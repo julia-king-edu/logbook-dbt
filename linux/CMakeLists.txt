@@ -16,6 +16,12 @@ cmake_policy(SET CMP0063 NEW)
 # Load bundled libraries from the lib/ directory relative to the binary.
 set(CMAKE_INSTALL_RPATH "$ORIGIN/lib")
 
+# The development headers are installed on this image, but CMake does not
+# discover the unversioned libraries automatically for the SQLCipher plugin.
+set(OPENSSL_CRYPTO_LIBRARY "/usr/lib/libcrypto.so" CACHE FILEPATH "OpenSSL crypto library")
+set(OPENSSL_SSL_LIBRARY "/usr/lib/libssl.so" CACHE FILEPATH "OpenSSL SSL library")
+set(OPENSSL_USE_STATIC_LIBS OFF CACHE BOOL "Prefer shared OpenSSL libraries")
+
 # Root filesystem for cross-building.
 if(FLUTTER_TARGET_PLATFORM_SYSROOT)
   set(CMAKE_SYSROOT ${FLUTTER_TARGET_PLATFORM_SYSROOT})
