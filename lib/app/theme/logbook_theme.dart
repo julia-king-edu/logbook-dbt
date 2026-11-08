@@ -6,6 +6,7 @@ abstract final class LogbookColors {
   static const panel = Color(0xFF103E43);
   static const panelLight = Color(0xFF164C4D);
   static const aqua = Color(0xFF7DE2D1);
+  static const positiveGreen = Color(0xFF76C893);
   static const mint = Color(0xFFB8F3DE);
   static const amber = Color(0xFFFFC56B);
   static const coral = Color(0xFFFF7B72);

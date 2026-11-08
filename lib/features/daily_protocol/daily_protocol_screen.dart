@@ -4,6 +4,7 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
+import '../../core/models/slider_polarity.dart';
 import '../crisis/crisis_safety_sheet.dart';
 import '../shared/day_selector.dart';
 
@@ -152,6 +153,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 'Distress',
                 distress,
                 5,
+                SliderPolarity.negative,
                 (value) => _update(() => distress = value),
               ),
               _metricSlider(
@@ -159,6 +161,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 'Self-compassion',
                 selfCompassion,
                 5,
+                SliderPolarity.positive,
                 (value) => _update(() => selfCompassion = value),
               ),
               _metricSlider(
@@ -166,6 +169,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 'Dissociation',
                 dissociation,
                 5,
+                SliderPolarity.negative,
                 (value) => _update(() => dissociation = value),
               ),
             ],
@@ -193,9 +197,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 min: 0,
                 max: 6,
                 divisions: 6,
-                activeColor: suicidalIdeation >= 4
-                    ? LogbookColors.coral
-                    : LogbookColors.aqua,
+                activeColor: _sliderColor(
+                  suicidalIdeation,
+                  6,
+                  SliderPolarity.negative,
+                ),
                 inactiveColor: LogbookColors.panelLight,
                 onChanged: _updateSuicidalIdeation,
               ),
@@ -300,6 +306,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     String subtitle,
     int value,
     int max,
+    SliderPolarity polarity,
     ValueChanged<int> onChanged,
   ) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
@@ -331,9 +338,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             trackHeight: 6,
-            activeTrackColor: _metricColor(value, max),
+            activeTrackColor: _sliderColor(value, max, polarity),
             inactiveTrackColor: LogbookColors.panelLight,
-            thumbColor: _metricColor(value, max),
+            thumbColor: _sliderColor(value, max, polarity),
           ),
           child: Slider(
             value: value.toDouble(),
@@ -347,19 +354,23 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     ),
   );
 
-  Color _metricColor(int value, int max) {
+  Color _sliderColor(int value, int max, SliderPolarity polarity) {
     final progress = value / max;
-    if (progress <= .65) {
+    if (polarity == SliderPolarity.neutral) return LogbookColors.aqua;
+    final semanticProgress = polarity == SliderPolarity.positive
+        ? 1 - progress
+        : progress;
+    if (semanticProgress <= .65) {
       return Color.lerp(
-        LogbookColors.aqua,
+        LogbookColors.positiveGreen,
         LogbookColors.amber,
-        progress / .65,
+        semanticProgress / .65,
       )!;
     }
     return Color.lerp(
       LogbookColors.amber,
       LogbookColors.coral,
-      (progress - .65) / .35,
+      (semanticProgress - .65) / .35,
     )!;
   }
 
