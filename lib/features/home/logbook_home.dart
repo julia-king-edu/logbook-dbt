@@ -4,6 +4,10 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/logbook_config.dart';
 import '../daily_protocol/daily_protocol_screen.dart';
+import '../backup/logbook_backup_service.dart';
+import '../crisis/emergency_skill_kit.dart';
+import '../notifications/local_check_in_service.dart';
+import '../review/review_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
 
 class LogbookHome extends StatefulWidget {
@@ -18,6 +22,7 @@ class LogbookHome extends StatefulWidget {
 class _LogbookHomeState extends State<LogbookHome> {
   final LogbookConfig config = LogbookConfig();
   int selectedTab = 0;
+  DateTime selectedDate = DateTime.now();
   bool isLoading = true;
   bool isAddingBehavior = false;
   bool isAddingSkill = false;
@@ -305,8 +310,18 @@ class _LogbookHomeState extends State<LogbookHome> {
                   DailyProtocolScreen(
                     config: config,
                     database: widget.database,
+                    date: selectedDate,
+                    onDateChanged: (date) =>
+                        setState(() => selectedDate = date),
                   ),
-                  TensionCurveScreen(config: config, database: widget.database),
+                  TensionCurveScreen(
+                    config: config,
+                    database: widget.database,
+                    date: selectedDate,
+                    onDateChanged: (date) =>
+                        setState(() => selectedDate = date),
+                  ),
+                  ReviewScreen(config: config, database: widget.database),
                   _buildSettings(),
                 ],
               ),
@@ -331,6 +346,14 @@ class _LogbookHomeState extends State<LogbookHome> {
             label: 'Curve',
           ),
           NavigationDestination(
+            icon: Icon(Icons.analytics_outlined),
+            selectedIcon: Icon(
+              Icons.analytics_outlined,
+              color: LogbookColors.aqua,
+            ),
+            label: 'Review',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.tune_rounded),
             selectedIcon: Icon(Icons.tune_rounded, color: LogbookColors.aqua),
             label: 'Setup',
@@ -338,7 +361,10 @@ class _LogbookHomeState extends State<LogbookHome> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: showEmergencyKit,
+        onPressed: () => showEmergencySkillKit(
+          context,
+          showContacts: config.showCrisisContacts,
+        ),
         backgroundColor: LogbookColors.coral,
         foregroundColor: LogbookColors.ink,
         tooltip: 'Open emergency skill kit',
@@ -710,6 +736,8 @@ class _LogbookHomeState extends State<LogbookHome> {
       const SizedBox(height: 22),
       _safetySettings(),
       const SizedBox(height: 22),
+      _weekFourActions(),
+      const SizedBox(height: 22),
       Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
@@ -732,6 +760,169 @@ class _LogbookHomeState extends State<LogbookHome> {
       ),
     ],
   );
+
+  Widget _weekFourActions() => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Privacy and rhythm',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          'Keep a protected copy and make check-ins easier to remember.',
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: 12,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _exportBackup,
+                icon: const Icon(Icons.upload_file_rounded),
+                label: const Text('Export backup'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _importBackup,
+                icon: const Icon(Icons.download_rounded),
+                label: const Text('Restore'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _scheduleCheckIn,
+            icon: const Icon(Icons.notifications_active_outlined),
+            label: const Text('Schedule daily check-in'),
+            style: FilledButton.styleFrom(
+              backgroundColor: LogbookColors.panelLight,
+              foregroundColor: LogbookColors.mint,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Future<String?> _backupPassword() async {
+    final controller = TextEditingController();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Backup password'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          obscureText: true,
+          onSubmitted: (_) => Navigator.pop(context, controller.text),
+          decoration: const InputDecoration(
+            hintText: 'Required to encrypt or restore',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return password?.isEmpty == true ? null : password;
+  }
+
+  Future<void> _exportBackup() async {
+    final password = await _backupPassword();
+    if (password == null) return;
+    try {
+      final path = await LogbookBackupService.exportBackup(
+        database: widget.database,
+        password: password,
+      );
+      if (mounted && path != null)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Encrypted backup saved to $path')),
+        );
+    } catch (error) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Backup failed: $error')));
+    }
+  }
+
+  Future<void> _importBackup() async {
+    final password = await _backupPassword();
+    if (password == null) return;
+    try {
+      await LogbookBackupService.importBackup(
+        database: widget.database,
+        password: password,
+      );
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Backup restored. Reopen Logbook to refresh all screens.',
+            ),
+          ),
+        );
+    } catch (error) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not restore that backup. Check the password and file.',
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _scheduleCheckIn() async {
+    try {
+      await LocalCheckInService.instance.initialize();
+      final scheduled = await LocalCheckInService.instance
+          .scheduleDailyCheckIn();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            scheduled
+                ? 'Daily check-in scheduled.'
+                : 'Recurring notifications are unavailable on Linux desktop.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Notifications are unavailable on this device.'),
+          ),
+        );
+    }
+  }
 
   Widget _safetySettings() => Container(
     padding: const EdgeInsets.all(17),

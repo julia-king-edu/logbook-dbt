@@ -1553,6 +1553,322 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   }
 }
 
+class $TensionLogsTable extends TensionLogs
+    with TableInfo<$TensionLogsTable, TensionLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TensionLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dayKeyMeta = const VerificationMeta('dayKey');
+  @override
+  late final GeneratedColumn<int> dayKey = GeneratedColumn<int>(
+    'day_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hourMeta = const VerificationMeta('hour');
+  @override
+  late final GeneratedColumn<int> hour = GeneratedColumn<int>(
+    'hour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tensionMeta = const VerificationMeta(
+    'tension',
+  );
+  @override
+  late final GeneratedColumn<int> tension = GeneratedColumn<int>(
+    'tension',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _loggedAtMillisMeta = const VerificationMeta(
+    'loggedAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> loggedAtMillis = GeneratedColumn<int>(
+    'logged_at_millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [dayKey, hour, tension, loggedAtMillis];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tension_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TensionLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('day_key')) {
+      context.handle(
+        _dayKeyMeta,
+        dayKey.isAcceptableOrUnknown(data['day_key']!, _dayKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayKeyMeta);
+    }
+    if (data.containsKey('hour')) {
+      context.handle(
+        _hourMeta,
+        hour.isAcceptableOrUnknown(data['hour']!, _hourMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hourMeta);
+    }
+    if (data.containsKey('tension')) {
+      context.handle(
+        _tensionMeta,
+        tension.isAcceptableOrUnknown(data['tension']!, _tensionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tensionMeta);
+    }
+    if (data.containsKey('logged_at_millis')) {
+      context.handle(
+        _loggedAtMillisMeta,
+        loggedAtMillis.isAcceptableOrUnknown(
+          data['logged_at_millis']!,
+          _loggedAtMillisMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_loggedAtMillisMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {dayKey, hour};
+  @override
+  TensionLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TensionLog(
+      dayKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_key'],
+      )!,
+      hour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hour'],
+      )!,
+      tension: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tension'],
+      )!,
+      loggedAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}logged_at_millis'],
+      )!,
+    );
+  }
+
+  @override
+  $TensionLogsTable createAlias(String alias) {
+    return $TensionLogsTable(attachedDatabase, alias);
+  }
+}
+
+class TensionLog extends DataClass implements Insertable<TensionLog> {
+  final int dayKey;
+  final int hour;
+  final int tension;
+  final int loggedAtMillis;
+  const TensionLog({
+    required this.dayKey,
+    required this.hour,
+    required this.tension,
+    required this.loggedAtMillis,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['day_key'] = Variable<int>(dayKey);
+    map['hour'] = Variable<int>(hour);
+    map['tension'] = Variable<int>(tension);
+    map['logged_at_millis'] = Variable<int>(loggedAtMillis);
+    return map;
+  }
+
+  TensionLogsCompanion toCompanion(bool nullToAbsent) {
+    return TensionLogsCompanion(
+      dayKey: Value(dayKey),
+      hour: Value(hour),
+      tension: Value(tension),
+      loggedAtMillis: Value(loggedAtMillis),
+    );
+  }
+
+  factory TensionLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TensionLog(
+      dayKey: serializer.fromJson<int>(json['dayKey']),
+      hour: serializer.fromJson<int>(json['hour']),
+      tension: serializer.fromJson<int>(json['tension']),
+      loggedAtMillis: serializer.fromJson<int>(json['loggedAtMillis']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'dayKey': serializer.toJson<int>(dayKey),
+      'hour': serializer.toJson<int>(hour),
+      'tension': serializer.toJson<int>(tension),
+      'loggedAtMillis': serializer.toJson<int>(loggedAtMillis),
+    };
+  }
+
+  TensionLog copyWith({
+    int? dayKey,
+    int? hour,
+    int? tension,
+    int? loggedAtMillis,
+  }) => TensionLog(
+    dayKey: dayKey ?? this.dayKey,
+    hour: hour ?? this.hour,
+    tension: tension ?? this.tension,
+    loggedAtMillis: loggedAtMillis ?? this.loggedAtMillis,
+  );
+  TensionLog copyWithCompanion(TensionLogsCompanion data) {
+    return TensionLog(
+      dayKey: data.dayKey.present ? data.dayKey.value : this.dayKey,
+      hour: data.hour.present ? data.hour.value : this.hour,
+      tension: data.tension.present ? data.tension.value : this.tension,
+      loggedAtMillis: data.loggedAtMillis.present
+          ? data.loggedAtMillis.value
+          : this.loggedAtMillis,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TensionLog(')
+          ..write('dayKey: $dayKey, ')
+          ..write('hour: $hour, ')
+          ..write('tension: $tension, ')
+          ..write('loggedAtMillis: $loggedAtMillis')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(dayKey, hour, tension, loggedAtMillis);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TensionLog &&
+          other.dayKey == this.dayKey &&
+          other.hour == this.hour &&
+          other.tension == this.tension &&
+          other.loggedAtMillis == this.loggedAtMillis);
+}
+
+class TensionLogsCompanion extends UpdateCompanion<TensionLog> {
+  final Value<int> dayKey;
+  final Value<int> hour;
+  final Value<int> tension;
+  final Value<int> loggedAtMillis;
+  final Value<int> rowid;
+  const TensionLogsCompanion({
+    this.dayKey = const Value.absent(),
+    this.hour = const Value.absent(),
+    this.tension = const Value.absent(),
+    this.loggedAtMillis = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TensionLogsCompanion.insert({
+    required int dayKey,
+    required int hour,
+    required int tension,
+    required int loggedAtMillis,
+    this.rowid = const Value.absent(),
+  }) : dayKey = Value(dayKey),
+       hour = Value(hour),
+       tension = Value(tension),
+       loggedAtMillis = Value(loggedAtMillis);
+  static Insertable<TensionLog> custom({
+    Expression<int>? dayKey,
+    Expression<int>? hour,
+    Expression<int>? tension,
+    Expression<int>? loggedAtMillis,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (dayKey != null) 'day_key': dayKey,
+      if (hour != null) 'hour': hour,
+      if (tension != null) 'tension': tension,
+      if (loggedAtMillis != null) 'logged_at_millis': loggedAtMillis,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TensionLogsCompanion copyWith({
+    Value<int>? dayKey,
+    Value<int>? hour,
+    Value<int>? tension,
+    Value<int>? loggedAtMillis,
+    Value<int>? rowid,
+  }) {
+    return TensionLogsCompanion(
+      dayKey: dayKey ?? this.dayKey,
+      hour: hour ?? this.hour,
+      tension: tension ?? this.tension,
+      loggedAtMillis: loggedAtMillis ?? this.loggedAtMillis,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (dayKey.present) {
+      map['day_key'] = Variable<int>(dayKey.value);
+    }
+    if (hour.present) {
+      map['hour'] = Variable<int>(hour.value);
+    }
+    if (tension.present) {
+      map['tension'] = Variable<int>(tension.value);
+    }
+    if (loggedAtMillis.present) {
+      map['logged_at_millis'] = Variable<int>(loggedAtMillis.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TensionLogsCompanion(')
+          ..write('dayKey: $dayKey, ')
+          ..write('hour: $hour, ')
+          ..write('tension: $tension, ')
+          ..write('loggedAtMillis: $loggedAtMillis, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LogbookDatabase extends GeneratedDatabase {
   _$LogbookDatabase(QueryExecutor e) : super(e);
   $LogbookDatabaseManager get managers => $LogbookDatabaseManager(this);
@@ -1561,6 +1877,7 @@ abstract class _$LogbookDatabase extends GeneratedDatabase {
   );
   late final $CrisisAnalysesTable crisisAnalyses = $CrisisAnalysesTable(this);
   late final $DailyLogsTable dailyLogs = $DailyLogsTable(this);
+  late final $TensionLogsTable tensionLogs = $TensionLogsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1569,6 +1886,7 @@ abstract class _$LogbookDatabase extends GeneratedDatabase {
     logbookSettings,
     crisisAnalyses,
     dailyLogs,
+    tensionLogs,
   ];
 }
 
@@ -2393,6 +2711,198 @@ typedef $$DailyLogsTableProcessedTableManager =
       DailyLog,
       PrefetchHooks Function()
     >;
+typedef $$TensionLogsTableCreateCompanionBuilder =
+    TensionLogsCompanion Function({
+      required int dayKey,
+      required int hour,
+      required int tension,
+      required int loggedAtMillis,
+      Value<int> rowid,
+    });
+typedef $$TensionLogsTableUpdateCompanionBuilder =
+    TensionLogsCompanion Function({
+      Value<int> dayKey,
+      Value<int> hour,
+      Value<int> tension,
+      Value<int> loggedAtMillis,
+      Value<int> rowid,
+    });
+
+class $$TensionLogsTableFilterComposer
+    extends Composer<_$LogbookDatabase, $TensionLogsTable> {
+  $$TensionLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get dayKey => $composableBuilder(
+    column: $table.dayKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hour => $composableBuilder(
+    column: $table.hour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tension => $composableBuilder(
+    column: $table.tension,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get loggedAtMillis => $composableBuilder(
+    column: $table.loggedAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TensionLogsTableOrderingComposer
+    extends Composer<_$LogbookDatabase, $TensionLogsTable> {
+  $$TensionLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get dayKey => $composableBuilder(
+    column: $table.dayKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hour => $composableBuilder(
+    column: $table.hour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get tension => $composableBuilder(
+    column: $table.tension,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get loggedAtMillis => $composableBuilder(
+    column: $table.loggedAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TensionLogsTableAnnotationComposer
+    extends Composer<_$LogbookDatabase, $TensionLogsTable> {
+  $$TensionLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get dayKey =>
+      $composableBuilder(column: $table.dayKey, builder: (column) => column);
+
+  GeneratedColumn<int> get hour =>
+      $composableBuilder(column: $table.hour, builder: (column) => column);
+
+  GeneratedColumn<int> get tension =>
+      $composableBuilder(column: $table.tension, builder: (column) => column);
+
+  GeneratedColumn<int> get loggedAtMillis => $composableBuilder(
+    column: $table.loggedAtMillis,
+    builder: (column) => column,
+  );
+}
+
+class $$TensionLogsTableTableManager
+    extends
+        RootTableManager<
+          _$LogbookDatabase,
+          $TensionLogsTable,
+          TensionLog,
+          $$TensionLogsTableFilterComposer,
+          $$TensionLogsTableOrderingComposer,
+          $$TensionLogsTableAnnotationComposer,
+          $$TensionLogsTableCreateCompanionBuilder,
+          $$TensionLogsTableUpdateCompanionBuilder,
+          (
+            TensionLog,
+            BaseReferences<_$LogbookDatabase, $TensionLogsTable, TensionLog>,
+          ),
+          TensionLog,
+          PrefetchHooks Function()
+        > {
+  $$TensionLogsTableTableManager(_$LogbookDatabase db, $TensionLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TensionLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TensionLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TensionLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> dayKey = const Value.absent(),
+                Value<int> hour = const Value.absent(),
+                Value<int> tension = const Value.absent(),
+                Value<int> loggedAtMillis = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TensionLogsCompanion(
+                dayKey: dayKey,
+                hour: hour,
+                tension: tension,
+                loggedAtMillis: loggedAtMillis,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int dayKey,
+                required int hour,
+                required int tension,
+                required int loggedAtMillis,
+                Value<int> rowid = const Value.absent(),
+              }) => TensionLogsCompanion.insert(
+                dayKey: dayKey,
+                hour: hour,
+                tension: tension,
+                loggedAtMillis: loggedAtMillis,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TensionLogsTable, TensionLog>(table),
+                  BaseReferences<
+                    _$LogbookDatabase,
+                    $TensionLogsTable,
+                    TensionLog
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TensionLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LogbookDatabase,
+      $TensionLogsTable,
+      TensionLog,
+      $$TensionLogsTableFilterComposer,
+      $$TensionLogsTableOrderingComposer,
+      $$TensionLogsTableAnnotationComposer,
+      $$TensionLogsTableCreateCompanionBuilder,
+      $$TensionLogsTableUpdateCompanionBuilder,
+      (
+        TensionLog,
+        BaseReferences<_$LogbookDatabase, $TensionLogsTable, TensionLog>,
+      ),
+      TensionLog,
+      PrefetchHooks Function()
+    >;
 
 class $LogbookDatabaseManager {
   final _$LogbookDatabase _db;
@@ -2403,4 +2913,6 @@ class $LogbookDatabaseManager {
       $$CrisisAnalysesTableTableManager(_db, _db.crisisAnalyses);
   $$DailyLogsTableTableManager get dailyLogs =>
       $$DailyLogsTableTableManager(_db, _db.dailyLogs);
+  $$TensionLogsTableTableManager get tensionLogs =>
+      $$TensionLogsTableTableManager(_db, _db.tensionLogs);
 }

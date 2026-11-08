@@ -5,16 +5,21 @@ import '../../core/database/logbook_database.dart';
 import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../crisis/crisis_safety_sheet.dart';
+import '../shared/day_selector.dart';
 
 class DailyProtocolScreen extends StatefulWidget {
   const DailyProtocolScreen({
     super.key,
     required this.config,
     required this.database,
+    required this.date,
+    required this.onDateChanged,
   });
 
   final LogbookConfig config;
   final LogbookDatabase database;
+  final DateTime date;
+  final ValueChanged<DateTime> onDateChanged;
 
   @override
   State<DailyProtocolScreen> createState() => _DailyProtocolScreenState();
@@ -29,8 +34,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   final Set<String> difficultEvents = {};
 
   int get dayKey {
-    final now = DateTime.now();
-    return now.year * 10000 + now.month * 100 + now.day;
+    return widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
   }
 
   @override
@@ -39,9 +43,28 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     _loadLog();
   }
 
+  @override
+  void didUpdateWidget(covariant DailyProtocolScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.date != widget.date) _loadLog();
+  }
+
   Future<void> _loadLog() async {
-    final log = await widget.database.loadDailyLog(dayKey);
-    if (!mounted || log == null) return;
+    final requestedDayKey = dayKey;
+    final log = await widget.database.loadDailyLog(requestedDayKey);
+    if (!mounted || requestedDayKey != dayKey) return;
+    if (log == null) {
+      setState(() {
+        distress = 0;
+        selfCompassion = 0;
+        dissociation = 0;
+        suicidalIdeation = 0;
+        pleasantEvents.clear();
+        difficultEvents.clear();
+      });
+      await _saveLog();
+      return;
+    }
     setState(() {
       distress = log.distress;
       selfCompassion = log.selfCompassion;
@@ -103,6 +126,8 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           ),
         ),
         const SizedBox(height: 8),
+        DaySelector(date: widget.date, onChanged: widget.onDateChanged),
+        const SizedBox(height: 16),
         const Text(
           'How is today landing?',
           style: TextStyle(
@@ -303,18 +328,40 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           subtitle,
           style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
         ),
-        Slider(
-          value: value.toDouble(),
-          min: 0,
-          max: max.toDouble(),
-          divisions: max,
-          activeColor: value >= 4 ? LogbookColors.amber : LogbookColors.aqua,
-          inactiveColor: LogbookColors.panelLight,
-          onChanged: (next) => onChanged(next.round()),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 6,
+            activeTrackColor: _metricColor(value, max),
+            inactiveTrackColor: LogbookColors.panelLight,
+            thumbColor: _metricColor(value, max),
+          ),
+          child: Slider(
+            value: value.toDouble(),
+            min: 0,
+            max: max.toDouble(),
+            divisions: max,
+            onChanged: (next) => onChanged(next.round()),
+          ),
         ),
       ],
     ),
   );
+
+  Color _metricColor(int value, int max) {
+    final progress = value / max;
+    if (progress <= .65) {
+      return Color.lerp(
+        LogbookColors.aqua,
+        LogbookColors.amber,
+        progress / .65,
+      )!;
+    }
+    return Color.lerp(
+      LogbookColors.amber,
+      LogbookColors.coral,
+      (progress - .65) / .35,
+    )!;
+  }
 
   Widget _section(String title, IconData icon, Widget content) => Container(
     decoration: BoxDecoration(

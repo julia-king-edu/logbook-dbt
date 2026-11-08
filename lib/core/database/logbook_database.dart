@@ -9,6 +9,7 @@ import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 import '../models/logbook_config.dart';
 import '../models/crisis_analysis.dart';
 import '../models/daily_log.dart';
+import '../models/tension_point.dart';
 
 part 'logbook_database.g.dart';
 
@@ -59,12 +60,24 @@ class DailyLogs extends Table {
   Set<Column<Object>> get primaryKey => {dayKey};
 }
 
-@DriftDatabase(tables: [LogbookSettings, CrisisAnalyses, DailyLogs])
+class TensionLogs extends Table {
+  IntColumn get dayKey => integer()();
+  IntColumn get hour => integer()();
+  IntColumn get tension => integer()();
+  IntColumn get loggedAtMillis => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {dayKey, hour};
+}
+
+@DriftDatabase(
+  tables: [LogbookSettings, CrisisAnalyses, DailyLogs, TensionLogs],
+)
 class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +93,9 @@ class LogbookDatabase extends _$LogbookDatabase {
       }
       if (from < 3) {
         await m.createTable(dailyLogs);
+      }
+      if (from < 4) {
+        await m.createTable(tensionLogs);
       }
     },
   );
@@ -223,6 +239,186 @@ class LogbookDatabase extends _$LogbookDatabase {
         difficultEvents: Value(_encodeList(log.difficultEvents)),
       ),
     );
+  }
+
+  Future<List<TensionPoint>> loadTensionPoints(int dayKey) async {
+    final rows =
+        await (select(tensionLogs)
+              ..where((table) => table.dayKey.equals(dayKey))
+              ..orderBy([(table) => OrderingTerm.asc(table.hour)]))
+            .get();
+    return rows
+        .map(
+          (row) => TensionPoint(
+            hour: row.hour,
+            tension: row.tension,
+            loggedAt: DateTime.fromMillisecondsSinceEpoch(row.loggedAtMillis),
+          ),
+        )
+        .toList();
+  }
+
+  Future<Map<int, List<TensionPoint>>> loadAllTensionPoints() async {
+    final rows = await (select(
+      tensionLogs,
+    )..orderBy([(table) => OrderingTerm.asc(table.hour)])).get();
+    final result = <int, List<TensionPoint>>{};
+    for (final row in rows) {
+      result
+          .putIfAbsent(row.dayKey, () => [])
+          .add(
+            TensionPoint(
+              hour: row.hour,
+              tension: row.tension,
+              loggedAt: DateTime.fromMillisecondsSinceEpoch(row.loggedAtMillis),
+            ),
+          );
+    }
+    return result;
+  }
+
+  Future<void> saveTensionPoint(int dayKey, TensionPoint point) async {
+    await into(tensionLogs).insertOnConflictUpdate(
+      TensionLogsCompanion.insert(
+        dayKey: dayKey,
+        hour: point.hour,
+        tension: point.tension,
+        loggedAtMillis: point.loggedAt.millisecondsSinceEpoch,
+      ),
+    );
+  }
+
+  Future<void> deleteTensionPoint(int dayKey, int hour) async {
+    await (delete(tensionLogs)..where(
+          (table) => table.dayKey.equals(dayKey) & table.hour.equals(hour),
+        ))
+        .go();
+  }
+
+  Future<Map<String, dynamic>> exportSnapshot() async {
+    final config = await loadConfig();
+    final dailyLogs = await loadDailyLogs();
+    final analyses = await loadCrisisAnalyses();
+    final tensionLogs = await loadAllTensionPoints();
+    return {
+      'version': 1,
+      'config': {
+        'dayStartHour': config.cycle.startHour,
+        'targetBehaviors': config.targetBehaviors,
+        'skills': config.skills,
+        'hydrationTracked': config.hydrationTracked,
+        'sleepHours': config.sleepHours,
+        'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
+        'showCrisisContacts': config.showCrisisContacts,
+      },
+      'dailyLogs': dailyLogs.values
+          .map(
+            (log) => {
+              'dayKey': log.dayKey,
+              'distress': log.distress,
+              'selfCompassion': log.selfCompassion,
+              'dissociation': log.dissociation,
+              'suicidalIdeation': log.suicidalIdeation,
+              'pleasantEvents': log.pleasantEvents,
+              'difficultEvents': log.difficultEvents,
+            },
+          )
+          .toList(),
+      'crisisAnalyses': analyses
+          .map(
+            (analysis) => {
+              'crisisKey': analysis.crisisKey,
+              'dayKey': analysis.dayKey,
+              'hour': analysis.hour,
+              'tension': analysis.tension,
+              'situation': analysis.situation,
+              'thoughts': analysis.thoughts,
+              'feelings': analysis.feelings,
+              'behavior': analysis.behavior,
+              'consequences': analysis.consequences,
+            },
+          )
+          .toList(),
+      'tensionPoints': tensionLogs.entries
+          .expand(
+            (entry) => entry.value.map(
+              (point) => {
+                'dayKey': entry.key,
+                'hour': point.hour,
+                'tension': point.tension,
+                'loggedAtMillis': point.loggedAt.millisecondsSinceEpoch,
+              },
+            ),
+          )
+          .toList(),
+    };
+  }
+
+  Future<void> restoreSnapshot(Map<String, dynamic> snapshot) async {
+    final rawConfig = Map<String, dynamic>.from(snapshot['config'] as Map);
+    final config =
+        LogbookConfig(
+            cycle: DayCycleConfig(startHour: rawConfig['dayStartHour'] as int),
+          )
+          ..targetBehaviors.replaceRange(
+            0,
+            1,
+            List<String>.from(rawConfig['targetBehaviors'] as List),
+          )
+          ..skills.replaceRange(
+            0,
+            1,
+            List<String>.from(rawConfig['skills'] as List),
+          )
+          ..hydrationTracked = rawConfig['hydrationTracked'] as bool
+          ..sleepHours = rawConfig['sleepHours'] as int
+          ..crisisPopupWindowMinutes =
+              rawConfig['crisisPopupWindowMinutes'] as int
+          ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool;
+    await saveConfig(config);
+    for (final raw in (snapshot['dailyLogs'] as List)) {
+      final log = Map<String, dynamic>.from(raw as Map);
+      await saveDailyLog(
+        DailyProtocolLog(
+          dayKey: log['dayKey'] as int,
+          distress: log['distress'] as int,
+          selfCompassion: log['selfCompassion'] as int,
+          dissociation: log['dissociation'] as int,
+          suicidalIdeation: log['suicidalIdeation'] as int,
+          pleasantEvents: List<String>.from(log['pleasantEvents'] as List),
+          difficultEvents: List<String>.from(log['difficultEvents'] as List),
+        ),
+      );
+    }
+    for (final raw in (snapshot['crisisAnalyses'] as List)) {
+      final analysis = Map<String, dynamic>.from(raw as Map);
+      await saveCrisisAnalysis(
+        CrisisAnalysis(
+          crisisKey: analysis['crisisKey'] as String,
+          dayKey: analysis['dayKey'] as int,
+          hour: analysis['hour'] as int,
+          tension: analysis['tension'] as int,
+          situation: analysis['situation'] as String,
+          thoughts: analysis['thoughts'] as String,
+          feelings: analysis['feelings'] as String,
+          behavior: analysis['behavior'] as String,
+          consequences: analysis['consequences'] as String,
+        ),
+      );
+    }
+    for (final raw in (snapshot['tensionPoints'] as List? ?? const [])) {
+      final point = Map<String, dynamic>.from(raw as Map);
+      await saveTensionPoint(
+        point['dayKey'] as int,
+        TensionPoint(
+          hour: point['hour'] as int,
+          tension: point['tension'] as int,
+          loggedAt: DateTime.fromMillisecondsSinceEpoch(
+            point['loggedAtMillis'] as int,
+          ),
+        ),
+      );
+    }
   }
 
   List<String> _decodeList(String value, String fallback) {

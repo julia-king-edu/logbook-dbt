@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/database/logbook_database.dart';
 import '../features/home/logbook_home.dart';
+import '../features/notifications/local_check_in_service.dart';
 import 'theme/logbook_theme.dart';
 
 class LogbookApp extends StatefulWidget {
@@ -13,6 +14,12 @@ class LogbookApp extends StatefulWidget {
 
 class _LogbookAppState extends State<LogbookApp> {
   late final Future<LogbookDatabase> database = openLogbookDatabase();
+
+  @override
+  void initState() {
+    super.initState();
+    LocalCheckInService.instance.initialize();
+  }
 
   @override
   void dispose() {

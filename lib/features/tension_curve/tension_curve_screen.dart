@@ -11,6 +11,7 @@ import '../../core/models/tension_point.dart';
 import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/crisis_safety_sheet.dart';
 import '../reports/logbook_pdf_report.dart';
+import '../shared/day_selector.dart';
 import 'widgets/tension_curve_painter.dart';
 
 class TensionCurveScreen extends StatefulWidget {
@@ -18,10 +19,14 @@ class TensionCurveScreen extends StatefulWidget {
     super.key,
     required this.config,
     required this.database,
+    required this.date,
+    required this.onDateChanged,
   });
 
   final LogbookConfig config;
   final LogbookDatabase database;
+  final DateTime date;
+  final ValueChanged<DateTime> onDateChanged;
 
   @override
   State<TensionCurveScreen> createState() => _TensionCurveScreenState();
@@ -30,6 +35,30 @@ class TensionCurveScreen extends StatefulWidget {
 class _TensionCurveScreenState extends State<TensionCurveScreen> {
   final List<TensionPoint> points = [];
   final Set<int> safetyShownHours = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPoints();
+  }
+
+  @override
+  void didUpdateWidget(covariant TensionCurveScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.date != widget.date) _loadPoints();
+  }
+
+  Future<void> _loadPoints() async {
+    final requestedDayKey = _dayKey;
+    final saved = await widget.database.loadTensionPoints(requestedDayKey);
+    if (!mounted || requestedDayKey != _dayKey) return;
+    setState(() {
+      points
+        ..clear()
+        ..addAll(saved);
+      safetyShownHours.clear();
+    });
+  }
 
   Future<void> exportReport() async {
     final analyses = await widget.database.loadCrisisAnalyses();
@@ -54,7 +83,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     }
     final file = await LogbookPdfReport.exportWeeklyReport(
       config: widget.config,
-      pointsByWeekday: {DateTime.now().weekday: points},
+      pointsByWeekday: {widget.date.weekday: points},
       analysesByWeekday: analysesByWeekday,
       dailyLogsByWeekday: dailyLogsByWeekday,
     );
@@ -78,6 +107,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       points.removeWhere((existing) => existing.hour == hour);
       points.add(point);
     });
+    widget.database.saveTensionPoint(_dayKey, point);
     final isRecent = _isRecentCrisisPoint(point);
     if (tension >= 7 && isRecent && safetyShownHours.add(hour)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -96,9 +126,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   bool _isRecentCrisisPoint(TensionPoint point) {
     final now = DateTime.now();
     var cycleStart = DateTime(
-      now.year,
-      now.month,
-      now.day,
+      widget.date.year,
+      widget.date.month,
+      widget.date.day,
       widget.config.cycle.startHour,
     );
     if (now.isBefore(cycleStart)) {
@@ -115,6 +145,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     final removed = points.where((point) => point.hour == hour).toList();
     if (removed.isEmpty) return;
     setState(() => points.removeWhere((point) => point.hour == hour));
+    widget.database.deleteTensionPoint(_dayKey, hour);
   }
 
   String _hourLabel(int hour) {
@@ -123,8 +154,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   }
 
   int get _dayKey {
-    final now = DateTime.now();
-    return now.year * 10000 + now.month * 100 + now.day;
+    return widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
   }
 
   String _crisisKey(TensionPoint point) => '$_dayKey-${point.hour}';
@@ -147,6 +177,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           ),
         ),
         const SizedBox(height: 8),
+        DaySelector(date: widget.date, onChanged: widget.onDateChanged),
+        const SizedBox(height: 16),
         const Text(
           'Notice the shape.',
           style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
