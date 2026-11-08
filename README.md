@@ -1,10 +1,10 @@
-# MindTide (DBT Companion App)
+# Logbook (DBT Companion App)
 
 ## Executive Summary
 
 Transposing paper-based Dialectical Behavior Therapy (DBT) worksheets (*Spannungskurve* and *Wochenprotokoll*) into a mobile format presents a classic UX paradox: high tracking burden vs. high cognitive load during crisis.
 
-When patients experience intense distress (high *Spannung*), filling out dense forms or navigating complex menus causes immediate drop-off. MindTide addresses this through micro-interaction design, dynamic user-driven curve plotting, local-first privacy, and therapist-oriented export tools.
+When patients experience intense distress (high *Spannung*), filling out dense forms or navigating complex menus causes immediate drop-off. Logbook addresses this through micro-interaction design, dynamic user-driven curve plotting, local-first privacy, and therapist-oriented export tools.
 
 ## Core UX Philosophy: Zero-Friction Principles
 
@@ -18,7 +18,7 @@ When patients experience intense distress (high *Spannung*), filling out dense f
 
 ```text
                   ┌─────────────────────────────────────────┐
-                  │               MINDTIDE                  │
+                  │                LOGBOOK                  │
                   └────────────────────┬────────────────────┘
                                        │
          ┌─────────────────────────────┼─────────────────────────────┐
@@ -225,7 +225,7 @@ Tension (1-10)
 | Emergency Skill Kit | Floating crisis button with TIPP and paced breathing guides | Reduces cognitive overload at high tension (`>= 7`) |
 | Configurable Day Cycles | Custom day boundaries (`04:00→03:59`, etc.) | Supports non-standard routines |
 | Spline Curve Engine | Tap dots + auto smooth interpolation | Removes rigid hourly prompts |
-| Encrypted Local Backups | AES-encrypted `.mindtide` export/import | Prevents data loss on device replacement |
+| Encrypted Local Backups | AES-encrypted `.logbook` export/import | Prevents data loss on device replacement |
 | Biometric Lock | FaceID / fingerprint / PIN | Protects sensitive therapy entries |
 
 ## Technical Stack (Flutter)
@@ -255,4 +255,4 @@ Tension (1-10)
 
 ## Pitch Summary
 
-> MindTide transforms paper DBT tracking into a 30-second daily habit tailored to each patient's routine. With customizable day boundaries, dynamic curve plotting, and isolated crisis intervention, it minimizes logging friction during dysregulation while keeping health data private and encrypted on-device, and still provides clinicians with familiar paper-replica reports.
+> Logbook transforms paper DBT tracking into a 30-second daily habit tailored to each patient's routine. With customizable day boundaries, dynamic curve plotting, and isolated crisis intervention, it minimizes logging friction during dysregulation while keeping health data private and encrypted on-device, and still provides clinicians with familiar paper-replica reports.
