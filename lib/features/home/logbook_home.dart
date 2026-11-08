@@ -43,6 +43,8 @@ class _LogbookHomeState extends State<LogbookHome> {
         ..addAll(saved.skills);
       config.hydrationTracked = saved.hydrationTracked;
       config.sleepHours = saved.sleepHours;
+      config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;
+      config.showCrisisContacts = saved.showCrisisContacts;
       isLoading = false;
     });
   }
@@ -111,7 +113,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${selectedHour.toString().padLeft(2, '0')}:00 - ${((selectedHour + 23) % 24).toString().padLeft(2, '0')}:59',
+                    '${selectedHour.toString().padLeft(2, '0')}:00 - ${selectedHour.toString().padLeft(2, '0')}:00',
                     style: const TextStyle(
                       color: LogbookColors.aqua,
                       fontSize: 18,
@@ -215,29 +217,30 @@ class _LogbookHomeState extends State<LogbookHome> {
               'Press your feet into the floor, then let your shoulders drop.',
             ),
             const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.call_outlined),
-                    label: const Text('Therapist'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.phone_in_talk_outlined),
-                    label: const Text('Crisis line'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: LogbookColors.coral,
-                      foregroundColor: LogbookColors.ink,
+            if (config.showCrisisContacts)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.call_outlined),
+                      label: const Text('Therapist'),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.phone_in_talk_outlined),
+                      label: const Text('Crisis line'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: LogbookColors.coral,
+                        foregroundColor: LogbookColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
@@ -299,8 +302,11 @@ class _LogbookHomeState extends State<LogbookHome> {
             : IndexedStack(
                 index: selectedTab,
                 children: [
-                  DailyProtocolScreen(config: config),
-                  TensionCurveScreen(config: config),
+                  DailyProtocolScreen(
+                    config: config,
+                    database: widget.database,
+                  ),
+                  TensionCurveScreen(config: config, database: widget.database),
                   _buildSettings(),
                 ],
               ),
@@ -702,6 +708,8 @@ class _LogbookHomeState extends State<LogbookHome> {
       const SizedBox(height: 14),
       _setupGroup('Skills and new ways', config.skills, false),
       const SizedBox(height: 22),
+      _safetySettings(),
+      const SizedBox(height: 22),
       Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
@@ -723,6 +731,76 @@ class _LogbookHomeState extends State<LogbookHome> {
         ),
       ),
     ],
+  );
+
+  Widget _safetySettings() => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Crisis safety',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          'Show the safety popup only for a recent high-tension point.',
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: 12,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            const Icon(Icons.timer_outlined, color: LogbookColors.aqua),
+            const SizedBox(width: 12),
+            const Expanded(child: Text('Popup recency window')),
+            DropdownButton<int>(
+              value: config.crisisPopupWindowMinutes,
+              dropdownColor: LogbookColors.panel,
+              items: [30, 60, 90, 120, 150, 180]
+                  .map(
+                    (minutes) => DropdownMenuItem(
+                      value: minutes,
+                      child: Text('$minutes min'),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) async {
+                if (value == null) return;
+                setState(() => config.crisisPopupWindowMinutes = value);
+                await _saveConfig();
+              },
+            ),
+          ],
+        ),
+        const Divider(color: LogbookColors.panelLight, height: 24),
+        Row(
+          children: [
+            const Icon(Icons.phone_in_talk_outlined, color: LogbookColors.aqua),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text('Show psychologist and crisis line buttons'),
+            ),
+            Switch(
+              value: config.showCrisisContacts,
+              activeThumbColor: LogbookColors.aqua,
+              onChanged: (value) async {
+                setState(() => config.showCrisisContacts = value);
+                await _saveConfig();
+              },
+            ),
+          ],
+        ),
+      ],
+    ),
   );
 
   Widget _setupGroup(

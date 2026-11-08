@@ -5,8 +5,7 @@ class DayCycleConfig {
 
   String get startLabel => '${startHour.toString().padLeft(2, '0')}:00';
 
-  String get endLabel =>
-      '${((startHour + 23) % 24).toString().padLeft(2, '0')}:59';
+  String get endLabel => startLabel;
 }
 
 class LogbookConfig {
@@ -17,4 +16,6 @@ class LogbookConfig {
   final List<String> skills = ['Pause and breathe'];
   bool hydrationTracked = false;
   int sleepHours = 7;
+  int crisisPopupWindowMinutes = 90;
+  bool showCrisisContacts = true;
 }

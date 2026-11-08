@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.1.5
+  pdf: ^3.11.3
   sqlcipher_flutter_libs: ^0.6.7
 
 dev_dependencies:

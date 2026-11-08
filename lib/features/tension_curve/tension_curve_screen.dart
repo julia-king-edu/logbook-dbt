@@ -1,15 +1,27 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../core/database/logbook_database.dart';
+import '../../core/models/crisis_analysis.dart';
+import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/crisis_safety_sheet.dart';
+import '../reports/logbook_pdf_report.dart';
 import 'widgets/tension_curve_painter.dart';
 
 class TensionCurveScreen extends StatefulWidget {
-  const TensionCurveScreen({super.key, required this.config});
+  const TensionCurveScreen({
+    super.key,
+    required this.config,
+    required this.database,
+  });
 
   final LogbookConfig config;
+  final LogbookDatabase database;
 
   @override
   State<TensionCurveScreen> createState() => _TensionCurveScreenState();
@@ -17,38 +29,111 @@ class TensionCurveScreen extends StatefulWidget {
 
 class _TensionCurveScreenState extends State<TensionCurveScreen> {
   final List<TensionPoint> points = [];
-  bool hasShownCrisis = false;
+  final Set<int> safetyShownHours = {};
+
+  Future<void> exportReport() async {
+    final analyses = await widget.database.loadCrisisAnalyses();
+    final dailyLogs = await widget.database.loadDailyLogs();
+    final analysesByWeekday = <int, List<CrisisAnalysis>>{};
+    for (final analysis in analyses) {
+      final date = DateTime(
+        analysis.dayKey ~/ 10000,
+        (analysis.dayKey % 10000) ~/ 100,
+        analysis.dayKey % 100,
+      );
+      analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
+    }
+    final dailyLogsByWeekday = <int, DailyProtocolLog>{};
+    for (final log in dailyLogs.values) {
+      final date = DateTime(
+        log.dayKey ~/ 10000,
+        (log.dayKey % 10000) ~/ 100,
+        log.dayKey % 100,
+      );
+      dailyLogsByWeekday[date.weekday] = log;
+    }
+    final file = await LogbookPdfReport.exportWeeklyReport(
+      config: widget.config,
+      pointsByWeekday: {DateTime.now().weekday: points},
+      analysesByWeekday: analysesByWeekday,
+      dailyLogsByWeekday: dailyLogsByWeekday,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Report saved to ${file.path}')));
+  }
 
   void addPoint(Offset localPosition, Size size) {
-    final hour = (localPosition.dx / size.width * 24)
-        .clamp(0, 23.99)
-        .toDouble();
+    final hour = (localPosition.dx / size.width * 24).round().clamp(0, 23);
     final tension = (10 - localPosition.dy / size.height * 10).round().clamp(
       1,
       10,
     );
-    final point = TensionPoint(hour: hour, tension: tension);
+    final point = TensionPoint(
+      hour: hour,
+      tension: tension,
+      loggedAt: DateTime.now(),
+    );
     setState(() {
-      points.removeWhere((existing) => (existing.hour - hour).abs() < .75);
+      points.removeWhere((existing) => existing.hour == hour);
       points.add(point);
     });
-    if (tension >= 7 && !hasShownCrisis) {
-      hasShownCrisis = true;
+    final isRecent = _isRecentCrisisPoint(point);
+    if (tension >= 7 && isRecent && safetyShownHours.add(hour)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           showCrisisSafetySheet(
             context,
             reason:
-                'A tension point of $tension/10 was recorded. Your curve is saved in this moment; the rest can wait.',
+                'A tension point of $tension/10 was recorded at ${_hourLabel(hour)}. Your curve is saved in this moment; the rest can wait.',
+            showContacts: widget.config.showCrisisContacts,
           );
         }
       });
     }
   }
 
+  bool _isRecentCrisisPoint(TensionPoint point) {
+    final now = DateTime.now();
+    var cycleStart = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      widget.config.cycle.startHour,
+    );
+    if (now.isBefore(cycleStart)) {
+      cycleStart = cycleStart.subtract(const Duration(days: 1));
+    }
+    final pointTime = cycleStart.add(Duration(hours: point.hour));
+    final age = now.difference(pointTime);
+    return !age.isNegative &&
+        age.inMinutes <= widget.config.crisisPopupWindowMinutes;
+  }
+
+  void deletePoint(Offset localPosition, Size size) {
+    final hour = (localPosition.dx / size.width * 24).round().clamp(0, 23);
+    final removed = points.where((point) => point.hour == hour).toList();
+    if (removed.isEmpty) return;
+    setState(() => points.removeWhere((point) => point.hour == hour));
+  }
+
+  String _hourLabel(int hour) {
+    final actualHour = (widget.config.cycle.startHour + hour) % 24;
+    return '${actualHour.toString().padLeft(2, '0')}:00';
+  }
+
+  int get _dayKey {
+    final now = DateTime.now();
+    return now.year * 10000 + now.month * 100 + now.day;
+  }
+
+  String _crisisKey(TensionPoint point) => '$_dayKey-${point.hour}';
+
   @override
   Widget build(BuildContext context) {
     final highTension = points.any((point) => point.tension >= 7);
+    final crisisPoints = [...points.where((point) => point.tension >= 7)]
+      ..sort((a, b) => a.hour.compareTo(b.hour));
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
       children: [
@@ -102,45 +187,97 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 ],
               ),
               const SizedBox(height: 14),
-              SizedBox(
-                height: 260,
-                width: double.infinity,
-                child: LayoutBuilder(
-                  builder: (context, constraints) => GestureDetector(
-                    onTapDown: (details) => addPoint(
-                      details.localPosition,
-                      Size(constraints.maxWidth, 260),
-                    ),
-                    child: CustomPaint(
-                      painter: TensionCurvePainter(points: points),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    widget.config.cycle.startLabel,
-                    style: const TextStyle(
-                      color: LogbookColors.muted,
-                      fontSize: 11,
-                    ),
-                  ),
-                  const Text(
-                    '12:00',
-                    style: TextStyle(color: LogbookColors.muted, fontSize: 11),
-                  ),
-                  Text(
-                    widget.config.cycle.endLabel,
-                    style: const TextStyle(
-                      color: LogbookColors.muted,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final chartWidth = math.max(
+                    constraints.maxWidth - 32,
+                    24 * 42.0,
+                  );
+                  final hourWidth = chartWidth / 24;
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        height: 260,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(
+                            10,
+                            (index) => Text(
+                              '${10 - index}',
+                              style: const TextStyle(
+                                color: LogbookColors.muted,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                width: chartWidth,
+                                height: 260,
+                                child: GestureDetector(
+                                  onTapDown: (details) => addPoint(
+                                    details.localPosition,
+                                    Size(chartWidth, 260),
+                                  ),
+                                  onLongPressStart: (details) => deletePoint(
+                                    details.localPosition,
+                                    Size(chartWidth, 260),
+                                  ),
+                                  child: CustomPaint(
+                                    painter: TensionCurvePainter(
+                                      points: points,
+                                    ),
+                                    child: const SizedBox.expand(),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                width: chartWidth,
+                                height: 42,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: List.generate(
+                                    13,
+                                    (index) => Positioned(
+                                      left: index * hourWidth * 2 - hourWidth,
+                                      width: hourWidth * 2,
+                                      top: 0,
+                                      child: Transform.translate(
+                                        offset: const Offset(-8, 0),
+                                        child: Transform.rotate(
+                                          angle: -math.pi / 4,
+                                          alignment: Alignment.topCenter,
+                                          child: Text(
+                                            _hourLabel(index * 2),
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              color: LogbookColors.muted,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -173,6 +310,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   onPressed: () => showCrisisSafetySheet(
                     context,
                     reason: 'You marked a high-tension moment. Choose one grounding step before doing any analysis.',
+                    showContacts: widget.config.showCrisisContacts,
                   ),
                   child: const Text(
                     'Ground',
@@ -182,7 +320,49 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 10),
+          Column(
+            children: crisisPoints
+                .map(
+                  (point) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => showDeferredChainAnalysisSheet(
+                          context,
+                          database: widget.database,
+                          crisisKey: _crisisKey(point),
+                          dayKey: _dayKey,
+                          hour: point.hour,
+                          tension: point.tension,
+                          trigger:
+                              'High tension at ${_hourLabel(point.hour)} (${point.tension}/10). Continue only if you feel grounded.',
+                        ),
+                        icon: const Icon(Icons.history_edu_rounded),
+                        label: Text(
+                          'Analyze ${_hourLabel(point.hour)} crisis point',
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
         ],
+        const SizedBox(height: 18),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: exportReport,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('Export local PDF report'),
+            style: FilledButton.styleFrom(
+              backgroundColor: LogbookColors.panelLight,
+              foregroundColor: LogbookColors.mint,
+            ),
+          ),
+        ),
         const SizedBox(height: 18),
         _legend(),
       ],

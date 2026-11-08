@@ -5,6 +5,7 @@ import '../../app/theme/logbook_theme.dart';
 Future<void> showCrisisSafetySheet(
   BuildContext context, {
   required String reason,
+  bool showContacts = true,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -66,29 +67,30 @@ Future<void> showCrisisSafetySheet(
             'Press your feet into the floor, then let your shoulders drop.',
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.call_outlined),
-                  label: const Text('Therapist'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.phone_in_talk_outlined),
-                  label: const Text('Crisis line'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LogbookColors.coral,
-                    foregroundColor: LogbookColors.ink,
+          if (showContacts)
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.call_outlined),
+                    label: const Text('Therapist'),
                   ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.phone_in_talk_outlined),
+                    label: const Text('Crisis line'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: LogbookColors.coral,
+                      foregroundColor: LogbookColors.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,

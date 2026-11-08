@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../core/database/logbook_database.dart';
+import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../crisis/crisis_safety_sheet.dart';
 
 class DailyProtocolScreen extends StatefulWidget {
-  const DailyProtocolScreen({super.key, required this.config});
+  const DailyProtocolScreen({
+    super.key,
+    required this.config,
+    required this.database,
+  });
 
   final LogbookConfig config;
+  final LogbookDatabase database;
 
   @override
   State<DailyProtocolScreen> createState() => _DailyProtocolScreenState();
@@ -21,14 +28,62 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   final Set<String> pleasantEvents = {};
   final Set<String> difficultEvents = {};
 
+  int get dayKey {
+    final now = DateTime.now();
+    return now.year * 10000 + now.month * 100 + now.day;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLog();
+  }
+
+  Future<void> _loadLog() async {
+    final log = await widget.database.loadDailyLog(dayKey);
+    if (!mounted || log == null) return;
+    setState(() {
+      distress = log.distress;
+      selfCompassion = log.selfCompassion;
+      dissociation = log.dissociation;
+      suicidalIdeation = log.suicidalIdeation;
+      pleasantEvents
+        ..clear()
+        ..addAll(log.pleasantEvents);
+      difficultEvents
+        ..clear()
+        ..addAll(log.difficultEvents);
+    });
+  }
+
+  Future<void> _saveLog() => widget.database.saveDailyLog(
+    DailyProtocolLog(
+      dayKey: dayKey,
+      distress: distress,
+      selfCompassion: selfCompassion,
+      dissociation: dissociation,
+      suicidalIdeation: suicidalIdeation,
+      pleasantEvents: pleasantEvents.toList(),
+      difficultEvents: difficultEvents.toList(),
+    ),
+  );
+
+  void _update(VoidCallback change) {
+    setState(change);
+    _saveLog();
+  }
+
   Future<void> _updateSuicidalIdeation(double value) async {
     final score = value.round();
     setState(() => suicidalIdeation = score);
+    await _saveLog();
+    if (!mounted) return;
     if (score >= 4) {
       await showCrisisSafetySheet(
         context,
         reason:
             'Your suicidal ideation score is $score/6. You do not have to complete the rest of the log right now.',
+        showContacts: widget.config.showCrisisContacts,
       );
     }
   }
@@ -72,21 +127,21 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 'Distress',
                 distress,
                 5,
-                (value) => setState(() => distress = value),
+                (value) => _update(() => distress = value),
               ),
               _metricSlider(
                 'Selbstmitgefühl',
                 'Self-compassion',
                 selfCompassion,
                 5,
-                (value) => setState(() => selfCompassion = value),
+                (value) => _update(() => selfCompassion = value),
               ),
               _metricSlider(
                 'Dissoziative Symptome',
                 'Dissociation',
                 dissociation,
                 5,
-                (value) => setState(() => dissociation = value),
+                (value) => _update(() => dissociation = value),
               ),
             ],
           ),
@@ -293,7 +348,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       ? color
                       : LogbookColors.panelLight,
                 ),
-                onSelected: (value) => setState(() {
+                onSelected: (value) => _update(() {
                   if (value) {
                     selected.add(label);
                   } else {

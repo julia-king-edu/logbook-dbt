@@ -24,15 +24,24 @@ class TensionCurvePainter extends CustomPainter {
     final dotPaint = Paint()..color = LogbookColors.mint;
     final alertPaint = Paint()
       ..color = LogbookColors.coral.withValues(alpha: .2);
+    final thresholdPaint = Paint()
+      ..color = LogbookColors.panelLight
+      ..strokeWidth = 2.5;
 
-    for (var index = 0; index <= 10; index++) {
+    for (var index = 1; index <= 10; index++) {
       final y = _yForTension(index, size.height);
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
-    for (var index = 0; index <= 6; index++) {
-      final x = size.width * index / 6;
+    for (var index = 0; index <= 24; index++) {
+      final x = size.width * index / 24;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
+    final thresholdY = _yForTension(7, size.height);
+    canvas.drawLine(
+      Offset(0, thresholdY),
+      Offset(size.width, thresholdY),
+      thresholdPaint,
+    );
 
     if (points.isEmpty) return;
     final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
@@ -104,12 +113,11 @@ class TensionCurvePainter extends CustomPainter {
     return path;
   }
 
-  double _xForHour(double hour, double width) => width * hour / 24;
+  double _xForHour(num hour, double width) => width * hour / 24;
 
   double _yForTension(int tension, double height) =>
-      height - (height * tension / 10);
+      height - (height * (tension - 1) / 9);
 
   @override
-  bool shouldRepaint(covariant TensionCurvePainter oldDelegate) =>
-      oldDelegate.points != points;
+  bool shouldRepaint(covariant TensionCurvePainter oldDelegate) => true;
 }
