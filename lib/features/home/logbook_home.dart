@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/logbook_config.dart';
+import '../daily_protocol/daily_protocol_screen.dart';
+import '../tension_curve/tension_curve_screen.dart';
 
 class LogbookHome extends StatefulWidget {
   const LogbookHome({super.key, required this.database});
@@ -296,7 +298,11 @@ class _LogbookHomeState extends State<LogbookHome> {
               )
             : IndexedStack(
                 index: selectedTab,
-                children: [_buildToday(), _buildSettings()],
+                children: [
+                  DailyProtocolScreen(config: config),
+                  TensionCurveScreen(config: config),
+                  _buildSettings(),
+                ],
               ),
       ),
       bottomNavigationBar: NavigationBar(
@@ -308,7 +314,15 @@ class _LogbookHomeState extends State<LogbookHome> {
           NavigationDestination(
             icon: Icon(Icons.waves_rounded),
             selectedIcon: Icon(Icons.waves_rounded, color: LogbookColors.aqua),
-            label: 'Today',
+            label: 'Log',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.show_chart_rounded),
+            selectedIcon: Icon(
+              Icons.show_chart_rounded,
+              color: LogbookColors.aqua,
+            ),
+            label: 'Curve',
           ),
           NavigationDestination(
             icon: Icon(Icons.tune_rounded),
