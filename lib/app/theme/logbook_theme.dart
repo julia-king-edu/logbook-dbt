@@ -17,6 +17,11 @@ ThemeData buildLogbookTheme() {
   return ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: LogbookColors.ink,
+    dividerColor: Colors.transparent,
+    expansionTileTheme: const ExpansionTileThemeData(
+      shape: Border(),
+      collapsedShape: Border(),
+    ),
     colorScheme: ColorScheme.fromSeed(
       seedColor: LogbookColors.aqua,
       brightness: Brightness.dark,

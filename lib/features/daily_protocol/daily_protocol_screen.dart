@@ -165,9 +165,27 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     }
   }
 
+  Color _suicidalIdeationColor(int score) {
+    if (score == 0) return LogbookColors.positiveGreen;
+    if (score <= 2) return LogbookColors.aqua;
+    if (score == 3) return LogbookColors.amber;
+    return LogbookColors.coral;
+  }
+
   bool _isItemEnabled(String id) {
     final item = widget.config.layoutItems.where((e) => e.id == id).firstOrNull;
     return item == null || item.enabled;
+  }
+
+  List<LogItemConfig> _customItemsForSection(String section) {
+    return widget.config.layoutItems
+        .where(
+          (e) =>
+              e.enabled &&
+              e.section == section &&
+              !LogItemConfig.defaultLayout().any((def) => def.id == e.id),
+        )
+        .toList();
   }
 
   @override
@@ -235,9 +253,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           _buildSundayHighlights(l10n),
           const SizedBox(height: 14),
         ],
-
-        // User Custom Added Fields (if any)
-        ..._buildCustomFields(l10n),
       ],
     );
   }
@@ -249,8 +264,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     final showPleasant = _isItemEnabled('pleasant_events');
     final showDifficult = _isItemEnabled('difficult_events');
     final showSelfEfficacy = _isItemEnabled('self_efficacy');
+    final customItems = _customItemsForSection('whatHappened');
 
-    if (!showPleasant && !showDifficult && !showSelfEfficacy) {
+    if (!showPleasant && !showDifficult && !showSelfEfficacy && customItems.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -340,6 +356,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               },
             ),
           ],
+          for (final item in customItems) ...[
+            const SizedBox(height: 16),
+            _buildCustomFieldWidget(item, l10n),
+          ],
         ],
       ),
     );
@@ -387,9 +407,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             Text(
               l10n.suicidalIdeationLevel(currentLog.suicidalIdeation),
               style: TextStyle(
-                color: currentLog.suicidalIdeation >= 4
-                    ? LogbookColors.coral
-                    : LogbookColors.aqua,
+                color: _suicidalIdeationColor(currentLog.suicidalIdeation),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -400,9 +418,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               min: 0,
               max: 6,
               divisions: 6,
-              activeColor: currentLog.suicidalIdeation >= 4
-                  ? LogbookColors.coral
-                  : LogbookColors.aqua,
+              activeColor:
+                  _suicidalIdeationColor(currentLog.suicidalIdeation),
+              thumbColor:
+                  _suicidalIdeationColor(currentLog.suicidalIdeation),
               inactiveColor: LogbookColors.panelLight,
               onChanged: _updateSuicidalIdeation,
             ),
@@ -413,9 +432,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 Text(
                   '${currentLog.suicidalIdeation} / 6',
                   style: TextStyle(
-                    color: currentLog.suicidalIdeation >= 4
-                        ? LogbookColors.coral
-                        : LogbookColors.mint,
+                    color: _suicidalIdeationColor(currentLog.suicidalIdeation),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -446,6 +463,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               polarity: SliderPolarity.positive,
               onChanged: (v) => _update((p) => p.copyWith(sleepQuality: v)),
             ),
+          for (final item in _customItemsForSection('symptoms')) ...[
+            const SizedBox(height: 16),
+            _buildCustomFieldWidget(item, l10n),
+          ],
         ],
       ),
     );
@@ -568,6 +589,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               polarity: SliderPolarity.positive,
               onChanged: (v) => _update((p) => p.copyWith(therapyTrust: v)),
             ),
+          for (final item in _customItemsForSection('newWays')) ...[
+            const SizedBox(height: 16),
+            _buildCustomFieldWidget(item, l10n),
+          ],
         ],
       ),
     );
@@ -577,7 +602,8 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // SECTION 4: Problemverhalten
   // ==========================================
   Widget _buildSectionFour(AppLocalizations l10n) {
-    if (!_isItemEnabled('problem_behaviors_group')) {
+    final customItems = _customItemsForSection('problemBehavior');
+    if (!_isItemEnabled('problem_behaviors_group') && customItems.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -664,6 +690,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ],
               ),
             ),
+          ],
+          for (final item in customItems) ...[
+            const SizedBox(height: 16),
+            _buildCustomFieldWidget(item, l10n),
           ],
         ],
       ),
@@ -758,6 +788,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               currentLog.menstruation,
               (val) => _update((p) => p.copyWith(menstruation: val)),
             ),
+          for (final item in _customItemsForSection('dailyProtocol')) ...[
+            const SizedBox(height: 16),
+            _buildCustomFieldWidget(item, l10n),
+          ],
         ],
       ),
     );
@@ -891,35 +925,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // ==========================================
   // CUSTOM USER ADDED FIELDS
   // ==========================================
-  List<Widget> _buildCustomFields(AppLocalizations l10n) {
-    final customItems = widget.config.layoutItems
-        .where(
-          (e) =>
-              e.enabled &&
-              !LogItemConfig.defaultLayout().any((def) => def.id == e.id),
-        )
-        .toList();
-
-    if (customItems.isEmpty) return const [];
-
-    return [
-      _sectionCard(
-        title: 'Custom fields',
-        icon: Icons.tune_rounded,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final item in customItems) ...[
-              _buildSingleCustomField(item, l10n),
-              const SizedBox(height: 12),
-            ],
-          ],
-        ),
-      ),
-    ];
-  }
-
-  Widget _buildSingleCustomField(
+  Widget _buildCustomFieldWidget(
     LogItemConfig item,
     AppLocalizations l10n,
   ) {
@@ -954,18 +960,67 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         );
       case LogItemType.scale:
         final currentInt = (val as num?)?.toInt() ?? item.min;
-        return _sliderItem(
-          title: title,
-          subtitle: '${item.min} - ${item.max}',
-          value: currentInt,
-          min: item.min,
-          max: item.max,
-          polarity: SliderPolarity.neutral,
-          onChanged: (v) {
-            final map = Map<String, dynamic>.from(currentLog.customValues);
-            map[item.id] = v;
-            _update((p) => p.copyWith(customValues: map));
-          },
+        final meaning = item.valueLabels[currentInt];
+        final color = item.colorForValue(currentInt);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            if (meaning != null && meaning.isNotEmpty)
+              Text(
+                meaning,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            const SizedBox(height: 6),
+            Slider(
+              value: currentInt.toDouble().clamp(
+                    item.min.toDouble(),
+                    item.max.toDouble(),
+                  ),
+              min: item.min.toDouble(),
+              max: item.max.toDouble(),
+              divisions: (item.max - item.min).clamp(1, 10),
+              activeColor: color,
+              thumbColor: color,
+              inactiveColor: LogbookColors.panelLight,
+              onChanged: (newVal) {
+                final map = Map<String, dynamic>.from(currentLog.customValues);
+                map[item.id] = newVal.round();
+                _update((p) => p.copyWith(customValues: map));
+              },
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${item.min}${item.valueLabels[item.min] != null ? ' (${item.valueLabels[item.min]})' : ''}',
+                  style: const TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: 11,
+                  ),
+                ),
+                Text(
+                  '$currentInt / ${item.max}',
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  '${item.max}${item.valueLabels[item.max] != null ? ' (${item.valueLabels[item.max]})' : ''}',
+                  style: const TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ],
         );
       case LogItemType.toggle:
         return _toggleRow(
@@ -1028,11 +1083,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   }) =>
       Material(
         color: LogbookColors.deepTeal,
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: LogbookColors.panelLight),
         ),
         child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
           initiallyExpanded: true,
           tilePadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
           childrenPadding: const EdgeInsets.fromLTRB(17, 0, 17, 17),

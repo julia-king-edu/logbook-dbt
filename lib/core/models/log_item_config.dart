@@ -1,3 +1,7 @@
+import 'package:flutter/material.dart';
+
+import '../../app/theme/logbook_theme.dart';
+
 enum LogItemType { text, scale, toggle, number, entityGroup }
 
 class LogItemConfig {
@@ -11,6 +15,9 @@ class LogItemConfig {
     this.max = 5,
     this.unit = '',
     this.enabled = true,
+    this.interpretation = 'neutral',
+    this.valueLabels = const {},
+    this.valueColors = const {},
   });
 
   final String id;
@@ -22,6 +29,9 @@ class LogItemConfig {
   final int max;
   final String unit;
   final bool enabled;
+  final String interpretation; // 'positive', 'negative', 'neutral', 'custom'
+  final Map<int, String> valueLabels;
+  final Map<int, String> valueColors;
 
   LogItemConfig copyWith({
     String? id,
@@ -33,6 +43,9 @@ class LogItemConfig {
     int? max,
     String? unit,
     bool? enabled,
+    String? interpretation,
+    Map<int, String>? valueLabels,
+    Map<int, String>? valueColors,
   }) {
     return LogItemConfig(
       id: id ?? this.id,
@@ -44,6 +57,9 @@ class LogItemConfig {
       max: max ?? this.max,
       unit: unit ?? this.unit,
       enabled: enabled ?? this.enabled,
+      interpretation: interpretation ?? this.interpretation,
+      valueLabels: valueLabels ?? this.valueLabels,
+      valueColors: valueColors ?? this.valueColors,
     );
   }
 
@@ -57,9 +73,30 @@ class LogItemConfig {
     'max': max,
     'unit': unit,
     'enabled': enabled,
+    'interpretation': interpretation,
+    'valueLabels': valueLabels.map((k, v) => MapEntry(k.toString(), v)),
+    'valueColors': valueColors.map((k, v) => MapEntry(k.toString(), v)),
   };
 
   factory LogItemConfig.fromJson(Map<String, dynamic> json) {
+    Map<int, String> parseLabels(dynamic map) {
+      if (map is Map) {
+        return map.map(
+          (k, v) => MapEntry(int.tryParse(k.toString()) ?? 0, v.toString()),
+        );
+      }
+      return const {};
+    }
+
+    Map<int, String> parseColors(dynamic map) {
+      if (map is Map) {
+        return map.map(
+          (k, v) => MapEntry(int.tryParse(k.toString()) ?? 0, v.toString()),
+        );
+      }
+      return const {};
+    }
+
     return LogItemConfig(
       id: json['id'] as String,
       section: json['section'] as String,
@@ -70,7 +107,72 @@ class LogItemConfig {
       max: (json['max'] as num?)?.toInt() ?? 5,
       unit: (json['unit'] as String?) ?? '',
       enabled: (json['enabled'] as bool?) ?? true,
+      interpretation: (json['interpretation'] as String?) ?? 'neutral',
+      valueLabels: parseLabels(json['valueLabels']),
+      valueColors: parseColors(json['valueColors']),
     );
+  }
+
+  Color colorForValue(int value) {
+    if (interpretation == 'custom') {
+      final colorName = valueColors[value];
+      return resolveColor(colorName ?? 'default');
+    } else if (interpretation == 'negative') {
+      final span = (max - min).clamp(1, 10);
+      final normalized = (value - min) / span;
+      if (normalized <= 0.05) return LogbookColors.positiveGreen;
+      if (normalized <= 0.45) return LogbookColors.aqua;
+      if (normalized <= 0.75) return LogbookColors.amber;
+      return LogbookColors.coral;
+    } else if (interpretation == 'positive') {
+      final span = (max - min).clamp(1, 10);
+      final normalized = (value - min) / span;
+      if (normalized >= 0.8) return LogbookColors.positiveGreen;
+      if (normalized >= 0.5) return LogbookColors.aqua;
+      if (normalized >= 0.25) return LogbookColors.amber;
+      return LogbookColors.coral;
+    } else {
+      return LogbookColors.aqua;
+    }
+  }
+
+  static String plannedColorName({
+    required String interpretation,
+    required int value,
+    required int min,
+    required int max,
+  }) {
+    if (interpretation == 'negative') {
+      final span = (max - min).clamp(1, 10);
+      final normalized = (value - min) / span;
+      if (normalized <= 0.05) return 'positiveGreen';
+      if (normalized <= 0.45) return 'default';
+      if (normalized <= 0.75) return 'amber';
+      return 'coral';
+    } else if (interpretation == 'positive') {
+      final span = (max - min).clamp(1, 10);
+      final normalized = (value - min) / span;
+      if (normalized >= 0.8) return 'positiveGreen';
+      if (normalized >= 0.5) return 'default';
+      if (normalized >= 0.25) return 'amber';
+      return 'coral';
+    } else {
+      return 'default';
+    }
+  }
+
+  static Color resolveColor(String colorName) {
+    switch (colorName) {
+      case 'positiveGreen':
+        return LogbookColors.positiveGreen;
+      case 'amber':
+        return LogbookColors.amber;
+      case 'coral':
+        return LogbookColors.coral;
+      case 'default':
+      default:
+        return LogbookColors.aqua;
+    }
   }
 
   static List<LogItemConfig> defaultLayout() => List<LogItemConfig>.of(const [

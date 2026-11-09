@@ -40,7 +40,7 @@ class $LogbookSettingsTable extends LogbookSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('["Schneiden"]'),
+    defaultValue: const Constant('["Selbstverletzung"]'),
   );
   static const VerificationMeta _skillsMeta = const VerificationMeta('skills');
   @override
@@ -50,7 +50,7 @@ class $LogbookSettingsTable extends LogbookSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('["(Selbst-)Akzeptanz üben"]'),
+    defaultValue: const Constant('["Gedankenstopp"]'),
   );
   static const VerificationMeta _hydrationTrackedMeta = const VerificationMeta(
     'hydrationTracked',

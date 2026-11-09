@@ -510,10 +510,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get skillsTitle => 'Neue Wege & Skills';
 
   @override
-  String get hintBehavior => 'z. B. Schneiden';
+  String get hintBehavior => 'z. B. Selbstverletzung';
 
   @override
-  String get hintSkill => 'z. B. (Selbst-)Akzeptanz üben';
+  String get hintSkill => 'z. B. Gedankenstopp';
 
   @override
   String get crisisSafetySection => 'Krisensicherheit';
@@ -632,6 +632,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get delete => 'Löschen';
+
+  @override
+  String get interpretationLabel => 'Interpretation';
+
+  @override
+  String get interpretationPositive => 'Positiv (höher = besser)';
+
+  @override
+  String get interpretationNegative => 'Negativ (höher = schlechter)';
+
+  @override
+  String get interpretationNeutral => 'Neutral';
+
+  @override
+  String get interpretationCustom => 'Benutzerdefiniert (eigene Farben)';
+
+  @override
+  String get scaleMinLabel => 'Minimum';
+
+  @override
+  String get scaleMaxLabel => 'Maximum (max. 6)';
+
+  @override
+  String get scaleStepValuesTitle => 'Bedeutung der Skalenwerte';
+
+  @override
+  String get scaleStepValuesSubtitle => 'Beschreibe, was jede Zahl bedeutet:';
+
+  @override
+  String get colorPositiveGreen => 'Grün';
+
+  @override
+  String get colorDefault => 'Standard';
+
+  @override
+  String get colorAmber => 'Gelb / Orange';
+
+  @override
+  String get colorCoral => 'Rot / Kritisch';
+
+  @override
+  String get nextStep => 'Weiter';
+
+  @override
+  String get backStep => 'Zurück';
+
+  @override
+  String get substantiveMeaningHint => 'Bedeutung eingeben...';
 
   // PDF Export
   @override

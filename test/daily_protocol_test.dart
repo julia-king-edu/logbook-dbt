@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logbook/app/theme/logbook_theme.dart';
 import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/daily_log.dart';
 import 'package:logbook/core/models/log_item_config.dart';
@@ -56,7 +57,7 @@ void main() {
         sleepQuality: 4,
         // Section 3: New ways
         newWaysData: {
-          '(Selbst-)Akzeptanz üben': {
+          'Gedankenstopp': {
             'thoughtOf': true,
             'tried': 3,
           },
@@ -65,7 +66,7 @@ void main() {
         therapyTrust: 5,
         // Section 4: Problem behavior
         problemBehaviorsData: {
-          'Schneiden': {
+          'Selbstverletzung': {
             'urge': 2,
             'action': false,
           },
@@ -99,13 +100,13 @@ void main() {
       expect(loaded.dissociation, 1);
       expect(loaded.sleepQuality, 4);
 
-      expect(loaded.newWaysData['(Selbst-)Akzeptanz üben']?['thoughtOf'], true);
-      expect(loaded.newWaysData['(Selbst-)Akzeptanz üben']?['tried'], 3);
+      expect(loaded.newWaysData['Gedankenstopp']?['thoughtOf'], true);
+      expect(loaded.newWaysData['Gedankenstopp']?['tried'], 3);
       expect(loaded.skillsApplied, 4);
       expect(loaded.therapyTrust, 5);
 
-      expect(loaded.problemBehaviorsData['Schneiden']?['urge'], 2);
-      expect(loaded.problemBehaviorsData['Schneiden']?['action'], false);
+      expect(loaded.problemBehaviorsData['Selbstverletzung']?['urge'], 2);
+      expect(loaded.problemBehaviorsData['Selbstverletzung']?['action'], false);
 
       expect(loaded.pleasantActivities, 3);
       expect(loaded.exercise, 2);
@@ -273,5 +274,131 @@ void main() {
         expect(sundayLog?.mostPleasantWeekly, 'Montag Kaffee im Park');
       },
     );
+
+    test('default problem behavior is Selbstverletzung and skill is Gedankenstopp', () {
+      final freshConfig = LogbookConfig();
+      expect(freshConfig.targetBehaviors, ['Selbstverletzung']);
+      expect(freshConfig.skills, ['Gedankenstopp']);
+    });
+
+    test('LogItemConfig scale customization roundtrips interpretation, valueLabels, and valueColors', () {
+      const scaleItem = LogItemConfig(
+        id: 'custom_anxiety',
+        section: 'symptoms',
+        type: LogItemType.scale,
+        customTitle: 'Angst / Panik',
+        min: 1,
+        max: 6,
+        interpretation: 'custom',
+        valueLabels: {1: 'Kaum spürbar', 3: 'Mittel', 6: 'Panik'},
+        valueColors: {
+          1: 'positiveGreen',
+          2: 'default',
+          3: 'amber',
+          6: 'coral',
+        },
+      );
+
+      final json = scaleItem.toJson();
+      final restored = LogItemConfig.fromJson(json);
+
+      expect(restored.min, 1);
+      expect(restored.max, 6);
+      expect(restored.interpretation, 'custom');
+      expect(restored.valueLabels[1], 'Kaum spürbar');
+      expect(restored.valueLabels[6], 'Panik');
+      expect(restored.valueColors[1], 'positiveGreen');
+      expect(restored.valueColors[6], 'coral');
+
+      expect(restored.colorForValue(1), LogbookColors.positiveGreen);
+      expect(restored.colorForValue(2), LogbookColors.aqua);
+      expect(restored.colorForValue(3), LogbookColors.amber);
+      expect(restored.colorForValue(6), LogbookColors.coral);
+    });
+
+    testWidgets('suicidal ideation shows correct color per level', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // Level 0: 0 = keine -> positiveGreen
+      await database.saveDailyLog(DailyProtocolLog(dayKey: 20261109, suicidalIdeation: 0));
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: DailyProtocolScreen(
+            config: config,
+            database: database,
+            date: DateTime(2026, 11, 9),
+            onDateChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final text0 = tester.widget<Text>(find.text('0 / 6').first);
+      expect(text0.style?.color, LogbookColors.positiveGreen);
+
+      // Level 3: amber
+      final slider = tester.widget<Slider>(
+        find.byWidgetPredicate((w) => w is Slider && w.max == 6).first,
+      );
+      slider.onChanged!(3.0);
+      await tester.pumpAndSettle();
+      final text3 = tester.widget<Text>(find.text('3 / 6').first);
+      expect(text3.style?.color, LogbookColors.amber);
+
+      // Level 4: coral and crisis overlay
+      slider.onChanged!(4.0);
+      await tester.pumpAndSettle();
+      final text4 = tester.widget<Text>(find.text('4 / 6').first);
+      expect(text4.style?.color, LogbookColors.coral);
+    });
+
+    testWidgets('renders custom scale inside its assigned section with substantive meanings and colors', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // Add custom scale to symptoms
+      config.layoutItems.add(
+        const LogItemConfig(
+          id: 'custom_tension',
+          section: 'symptoms',
+          type: LogItemType.scale,
+          customTitle: 'Kopfschmerz',
+          min: 0,
+          max: 4,
+          interpretation: 'custom',
+          valueLabels: {0: 'Keine Schmerzen', 4: 'Extrem stark'},
+          valueColors: {0: 'positiveGreen', 4: 'coral'},
+        ),
+      );
+
+      await database.saveDailyLog(
+        DailyProtocolLog(
+          dayKey: 20261109,
+          customValues: {'custom_tension': 4},
+        ),
+      );
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: DailyProtocolScreen(
+            config: config,
+            database: database,
+            date: DateTime(2026, 11, 9),
+            onDateChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kopfschmerz'), findsOneWidget);
+      expect(find.text('Extrem stark'), findsOneWidget);
+      final scoreText = tester.widget<Text>(find.text('4 / 4'));
+      expect(scoreText.style?.color, LogbookColors.coral);
+    });
   });
 }

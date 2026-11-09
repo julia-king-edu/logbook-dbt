@@ -238,6 +238,22 @@ abstract class AppLocalizations {
   String get typeToggle;
   String get typeNumber;
   String get delete;
+  String get interpretationLabel;
+  String get interpretationPositive;
+  String get interpretationNegative;
+  String get interpretationNeutral;
+  String get interpretationCustom;
+  String get scaleMinLabel;
+  String get scaleMaxLabel;
+  String get scaleStepValuesTitle;
+  String get scaleStepValuesSubtitle;
+  String get colorPositiveGreen;
+  String get colorDefault;
+  String get colorAmber;
+  String get colorCoral;
+  String get nextStep;
+  String get backStep;
+  String get substantiveMeaningHint;
 
   // PDF Export
   String get pdfWeeklyProtocolTitle;

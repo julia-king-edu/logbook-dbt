@@ -18,9 +18,9 @@ class LogbookSettings extends Table {
   IntColumn get id => integer()();
   IntColumn get dayStartHour => integer().withDefault(const Constant(4))();
   TextColumn get targetBehaviors =>
-      text().withDefault(const Constant('["Schneiden"]'))();
+      text().withDefault(const Constant('["Selbstverletzung"]'))();
   TextColumn get skills =>
-      text().withDefault(const Constant('["(Selbst-)Akzeptanz üben"]'))();
+      text().withDefault(const Constant('["Gedankenstopp"]'))();
   BoolColumn get hydrationTracked =>
       boolean().withDefault(const Constant(false))();
   IntColumn get sleepHours => integer().withDefault(const Constant(7))();
@@ -155,12 +155,12 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..targetBehaviors.replaceRange(
             0,
             1,
-            _decodeList(row.targetBehaviors, 'Schneiden'),
+            _decodeList(row.targetBehaviors, 'Selbstverletzung'),
           )
           ..skills.replaceRange(
             0,
             1,
-            _decodeList(row.skills, '(Selbst-)Akzeptanz üben'),
+            _decodeList(row.skills, 'Gedankenstopp'),
           )
           ..hydrationTracked = row.hydrationTracked
           ..sleepHours = row.sleepHours

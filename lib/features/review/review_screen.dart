@@ -209,11 +209,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Widget _section(String title, Widget child) => Material(
     color: LogbookColors.deepTeal,
+    clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
       side: const BorderSide(color: LogbookColors.panelLight),
     ),
     child: ExpansionTile(
+      shape: const Border(),
+      collapsedShape: const Border(),
       initiallyExpanded: true,
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       leading: const Icon(Icons.analytics_outlined, color: LogbookColors.aqua),

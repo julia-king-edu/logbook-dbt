@@ -489,6 +489,14 @@ class _LogbookHomeState extends State<LogbookHome> {
   );
 
   Future<void> showLayoutCustomizer(AppLocalizations l10n) async {
+    const sectionKeys = [
+      'whatHappened',
+      'symptoms',
+      'newWays',
+      'problemBehavior',
+      'dailyProtocol',
+    ];
+
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -517,19 +525,9 @@ class _LogbookHomeState extends State<LogbookHome> {
                         ),
                       ),
                     ),
-                    FilledButton.icon(
-                      onPressed: () =>
-                          showAddCustomFieldDialog(l10n, setSheetState),
-                      icon: const Icon(Icons.add, size: 16),
-                      label: Text(l10n.addField),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: LogbookColors.aqua,
-                        foregroundColor: LogbookColors.ink,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                      ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
@@ -543,80 +541,18 @@ class _LogbookHomeState extends State<LogbookHome> {
                 ),
                 const SizedBox(height: 16),
                 Expanded(
-                  child: ListView.separated(
+                  child: ListView(
                     controller: scrollController,
-                    itemCount: config.layoutItems.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final item = config.layoutItems[index];
-                      final isCustom = !LogItemConfig.defaultLayout().any(
-                        (def) => def.id == item.id,
-                      );
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
+                    children: [
+                      for (final secKey in sectionKeys) ...[
+                        _buildSectionHeaderAndItems(
+                          secKey: secKey,
+                          l10n: l10n,
+                          setSheetState: setSheetState,
                         ),
-                        decoration: BoxDecoration(
-                          color: LogbookColors.panel,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: LogbookColors.panelLight),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _itemTitle(item, l10n),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${item.section} • ${item.type.name}',
-                                    style: const TextStyle(
-                                      color: LogbookColors.muted,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Switch(
-                              value: item.enabled,
-                              activeThumbColor: LogbookColors.aqua,
-                              onChanged: (val) async {
-                                setSheetState(() {
-                                  config.layoutItems[index] =
-                                      item.copyWith(enabled: val);
-                                });
-                                await _saveConfig();
-                                if (mounted) setState(() {});
-                              },
-                            ),
-                            if (isCustom)
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  color: LogbookColors.coral,
-                                  size: 20,
-                                ),
-                                onPressed: () async {
-                                  setSheetState(() {
-                                    config.layoutItems.removeAt(index);
-                                  });
-                                  await _saveConfig();
-                                  if (mounted) setState(() {});
-                                },
-                              ),
-                          ],
-                        ),
-                      );
-                    },
+                        const SizedBox(height: 20),
+                      ],
+                    ],
                   ),
                 ),
               ],
@@ -627,102 +563,276 @@ class _LogbookHomeState extends State<LogbookHome> {
     );
   }
 
-  Future<void> showAddCustomFieldDialog(
-    AppLocalizations l10n,
-    StateSetter setSheetState,
-  ) async {
-    final titleController = TextEditingController();
-    var selectedType = LogItemType.text;
+  (String, IconData) _sectionInfo(String secKey, AppLocalizations l10n) {
+    switch (secKey) {
+      case 'whatHappened':
+        return (l10n.whatHappenedHeader, Icons.event_note_outlined);
+      case 'symptoms':
+        return (l10n.symptomsHeader, Icons.monitor_heart_outlined);
+      case 'newWays':
+        return (l10n.newWaysHeader, Icons.auto_awesome_outlined);
+      case 'problemBehavior':
+        return (l10n.problemBehaviorHeader, Icons.shield_outlined);
+      case 'dailyProtocol':
+      default:
+        return (l10n.dailyProtocolSectionHeader, Icons.checklist_rounded);
+    }
+  }
 
-    await showDialog<void>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: LogbookColors.panel,
-          title: Text(l10n.addField),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: titleController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: l10n.fieldTitle,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.fieldType,
-                style: const TextStyle(
-                  color: LogbookColors.muted,
-                  fontSize: 12,
-                ),
-              ),
-              DropdownButton<LogItemType>(
-                value: selectedType,
-                isExpanded: true,
-                dropdownColor: LogbookColors.panel,
-                items: [
-                  DropdownMenuItem(
-                    value: LogItemType.text,
-                    child: Text(l10n.typeText),
-                  ),
-                  DropdownMenuItem(
-                    value: LogItemType.scale,
-                    child: Text(l10n.typeScale),
-                  ),
-                  DropdownMenuItem(
-                    value: LogItemType.toggle,
-                    child: Text(l10n.typeToggle),
-                  ),
-                  DropdownMenuItem(
-                    value: LogItemType.number,
-                    child: Text(l10n.typeNumber),
+  Widget _buildSectionHeaderAndItems({
+    required String secKey,
+    required AppLocalizations l10n,
+    required StateSetter setSheetState,
+  }) {
+    final (secTitle, secIcon) = _sectionInfo(secKey, l10n);
+    final itemsInSection =
+        config.layoutItems.where((e) => e.section == secKey).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(secIcon, color: LogbookColors.aqua, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      secTitle,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        color: LogbookColors.aqua,
+                      ),
+                    ),
                   ),
                 ],
-                onChanged: (val) {
-                  if (val != null) {
-                    setDialogState(() => selectedType = val);
-                  }
-                },
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
-              onPressed: () async {
-                final title = titleController.text.trim();
-                if (title.isEmpty) return;
-                final id =
-                    'custom_${DateTime.now().millisecondsSinceEpoch}';
-                final newItem = LogItemConfig(
-                  id: id,
-                  section: 'custom',
-                  type: selectedType,
-                  customTitle: title,
-                  min: 0,
-                  max: 5,
-                  enabled: true,
-                );
-                setSheetState(() {
-                  config.layoutItems.add(newItem);
-                });
-                await _saveConfig();
-                if (mounted) setState(() {});
-                if (context.mounted) Navigator.pop(context);
-              },
-              child: Text(l10n.add),
+            FilledButton.tonalIcon(
+              onPressed: () =>
+                  _addCustomItemToSection(secKey, l10n, setSheetState),
+              icon: const Icon(Icons.add, size: 16),
+              label: Text(l10n.addField),
+              style: FilledButton.styleFrom(
+                backgroundColor: LogbookColors.panelLight,
+                foregroundColor: LogbookColors.aqua,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                visualDensity: VisualDensity.compact,
+              ),
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        if (itemsInSection.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: LogbookColors.panel.withValues(alpha: .5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'Keine Elemente',
+              style: TextStyle(color: LogbookColors.muted, fontSize: 12),
+            ),
+          )
+        else
+          for (var i = 0; i < itemsInSection.length; i++) ...[
+            _buildCustomizerItemRow(
+              item: itemsInSection[i],
+              indexInSection: i,
+              totalInSection: itemsInSection.length,
+              secKey: secKey,
+              l10n: l10n,
+              setSheetState: setSheetState,
+            ),
+            const SizedBox(height: 6),
+          ],
+      ],
+    );
+  }
+
+  Widget _buildCustomizerItemRow({
+    required LogItemConfig item,
+    required int indexInSection,
+    required int totalInSection,
+    required String secKey,
+    required AppLocalizations l10n,
+    required StateSetter setSheetState,
+  }) {
+    final isCustom =
+        !LogItemConfig.defaultLayout().any((def) => def.id == item.id);
+    final globalIndex = config.layoutItems.indexOf(item);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: LogbookColors.panel,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Row(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: indexInSection > 0
+                    ? () => _moveItemInSection(secKey, item, -1, setSheetState)
+                    : null,
+                child: Icon(
+                  Icons.arrow_drop_up_rounded,
+                  size: 20,
+                  color:
+                      indexInSection > 0 ? LogbookColors.aqua : Colors.white24,
+                ),
+              ),
+              InkWell(
+                onTap: indexInSection < totalInSection - 1
+                    ? () => _moveItemInSection(secKey, item, 1, setSheetState)
+                    : null,
+                child: Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 20,
+                  color: indexInSection < totalInSection - 1
+                      ? LogbookColors.aqua
+                      : Colors.white24,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _itemTitle(item, l10n),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _itemSubtitle(item, l10n),
+                  style: const TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: item.enabled,
+            activeThumbColor: LogbookColors.aqua,
+            onChanged: (val) async {
+              setSheetState(() {
+                config.layoutItems[globalIndex] = item.copyWith(enabled: val);
+              });
+              await _saveConfig();
+              if (mounted) setState(() {});
+            },
+          ),
+          if (isCustom)
+            IconButton(
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: LogbookColors.coral,
+                size: 20,
+              ),
+              onPressed: () async {
+                setSheetState(() {
+                  config.layoutItems.removeAt(globalIndex);
+                });
+                await _saveConfig();
+                if (mounted) setState(() {});
+              },
+            ),
+        ],
       ),
     );
-    titleController.dispose();
+  }
+
+  String _itemSubtitle(LogItemConfig item, AppLocalizations l10n) {
+    switch (item.type) {
+      case LogItemType.scale:
+        return '${l10n.typeScale} (${item.min}–${item.max})';
+      case LogItemType.toggle:
+        return l10n.typeToggle;
+      case LogItemType.number:
+        return item.unit.isNotEmpty
+            ? '${l10n.typeNumber} (${item.unit})'
+            : l10n.typeNumber;
+      case LogItemType.text:
+        return l10n.typeText;
+      case LogItemType.entityGroup:
+        return 'Group';
+    }
+  }
+
+  Future<void> _moveItemInSection(
+    String secKey,
+    LogItemConfig item,
+    int delta,
+    StateSetter setSheetState,
+  ) async {
+    final itemsInSection =
+        config.layoutItems.where((e) => e.section == secKey).toList();
+    final curSecIdx = itemsInSection.indexOf(item);
+    final targetSecIdx = curSecIdx + delta;
+    if (targetSecIdx < 0 || targetSecIdx >= itemsInSection.length) return;
+
+    final otherItem = itemsInSection[targetSecIdx];
+    final globalIdxA = config.layoutItems.indexOf(item);
+    final globalIdxB = config.layoutItems.indexOf(otherItem);
+
+    setSheetState(() {
+      config.layoutItems[globalIdxA] = otherItem;
+      config.layoutItems[globalIdxB] = item;
+    });
+    await _saveConfig();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addCustomItemToSection(
+    String section,
+    AppLocalizations l10n,
+    StateSetter setSheetState,
+  ) async {
+    final newItem = await showDialog<LogItemConfig>(
+      context: context,
+      builder: (context) => _AddCustomItemWizardDialog(
+        section: section,
+        l10n: l10n,
+      ),
+    );
+
+    if (newItem == null) return;
+
+    // Insert at bottom of this section
+    int lastSecIdx = -1;
+    for (var i = 0; i < config.layoutItems.length; i++) {
+      if (config.layoutItems[i].section == section) {
+        lastSecIdx = i;
+      }
+    }
+
+    setSheetState(() {
+      if (lastSecIdx >= 0) {
+        config.layoutItems.insert(lastSecIdx + 1, newItem);
+      } else {
+        config.layoutItems.add(newItem);
+      }
+    });
+
+    await _saveConfig();
+    if (mounted) setState(() {});
   }
 
   Future<void> resetLayoutToDefaults(AppLocalizations l10n) async {
@@ -1114,4 +1224,458 @@ class _LogbookHomeState extends State<LogbookHome> {
       ],
     ),
   );
+}
+
+class _AddCustomItemWizardDialog extends StatefulWidget {
+  const _AddCustomItemWizardDialog({
+    required this.section,
+    required this.l10n,
+  });
+
+  final String section;
+  final AppLocalizations l10n;
+
+  @override
+  State<_AddCustomItemWizardDialog> createState() =>
+      _AddCustomItemWizardDialogState();
+}
+
+class _AddCustomItemWizardDialogState
+    extends State<_AddCustomItemWizardDialog> {
+  int _step = 0; // 0: Title & Type, 1: Min/Max/Interpretation, 2: Values & Meanings
+
+  final TextEditingController _titleController = TextEditingController();
+  LogItemType _selectedType = LogItemType.scale;
+
+  int _min = 0;
+  int _max = 5;
+  String _interpretation = 'negative'; // 'positive', 'negative', 'neutral', 'custom'
+
+  final Map<int, TextEditingController> _meaningControllers = {};
+  final Map<int, String> _valueColors = {};
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    for (final c in _meaningControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _initValuesStep() {
+    for (var v = _min; v <= _max; v++) {
+      _meaningControllers[v] ??= TextEditingController();
+      _valueColors[v] ??= LogItemConfig.plannedColorName(
+        interpretation: _interpretation,
+        value: v,
+        min: _min,
+        max: _max,
+      );
+    }
+  }
+
+  void _finish() {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) return;
+
+    final id = 'custom_${DateTime.now().millisecondsSinceEpoch}';
+    final labels = <int, String>{};
+    for (var v = _min; v <= _max; v++) {
+      final t = _meaningControllers[v]?.text.trim();
+      if (t != null && t.isNotEmpty) {
+        labels[v] = t;
+      }
+    }
+
+    final item = LogItemConfig(
+      id: id,
+      section: widget.section,
+      type: _selectedType,
+      customTitle: title,
+      min: _selectedType == LogItemType.scale ? _min : 0,
+      max: _selectedType == LogItemType.scale ? _max : 5,
+      interpretation:
+          _selectedType == LogItemType.scale ? _interpretation : 'neutral',
+      valueLabels: labels,
+      valueColors: _selectedType == LogItemType.scale ? _valueColors : const {},
+      enabled: true,
+    );
+    Navigator.pop(context, item);
+  }
+
+  Future<void> _pickColorForValue(int value) async {
+    final options = [
+      (
+        'positiveGreen',
+        widget.l10n.colorPositiveGreen,
+        LogbookColors.positiveGreen,
+      ),
+      ('default', widget.l10n.colorDefault, LogbookColors.aqua),
+      ('amber', widget.l10n.colorAmber, LogbookColors.amber),
+      ('coral', widget.l10n.colorCoral, LogbookColors.coral),
+    ];
+
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        backgroundColor: LogbookColors.panel,
+        title: Text('${widget.l10n.interpretationLabel}: $value'),
+        children: [
+          for (final (key, label, color) in options)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, key),
+              child: Row(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+
+    if (chosen != null) {
+      setState(() {
+        _valueColors[value] = chosen;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    switch (_step) {
+      case 1:
+        return _buildStep1ScaleParams();
+      case 2:
+        return _buildStep2Values();
+      case 0:
+      default:
+        return _buildStep0TitleAndType();
+    }
+  }
+
+  Widget _buildStep0TitleAndType() {
+    return AlertDialog(
+      backgroundColor: LogbookColors.panel,
+      title: Text(widget.l10n.addField),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _titleController,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: widget.l10n.fieldTitle,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            widget.l10n.fieldType,
+            style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+          ),
+          DropdownButton<LogItemType>(
+            value: _selectedType,
+            isExpanded: true,
+            dropdownColor: LogbookColors.panel,
+            items: [
+              DropdownMenuItem(
+                value: LogItemType.scale,
+                child: Text(widget.l10n.typeScale),
+              ),
+              DropdownMenuItem(
+                value: LogItemType.toggle,
+                child: Text(widget.l10n.typeToggle),
+              ),
+              DropdownMenuItem(
+                value: LogItemType.number,
+                child: Text(widget.l10n.typeNumber),
+              ),
+              DropdownMenuItem(
+                value: LogItemType.text,
+                child: Text(widget.l10n.typeText),
+              ),
+            ],
+            onChanged: (val) {
+              if (val != null) {
+                setState(() => _selectedType = val);
+              }
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_titleController.text.trim().isEmpty) return;
+            if (_selectedType == LogItemType.scale) {
+              setState(() => _step = 1);
+            } else {
+              _finish();
+            }
+          },
+          child: Text(
+            _selectedType == LogItemType.scale
+                ? widget.l10n.nextStep
+                : widget.l10n.add,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep1ScaleParams() {
+    return AlertDialog(
+      backgroundColor: LogbookColors.panel,
+      title: Text('${_titleController.text.trim()} – ${widget.l10n.typeScale}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.l10n.scaleMinLabel,
+                        style: const TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                      DropdownButton<int>(
+                        value: _min,
+                        isExpanded: true,
+                        dropdownColor: LogbookColors.panel,
+                        items: [
+                          for (var i = 0; i <= 5; i++)
+                            DropdownMenuItem(
+                              value: i,
+                              child: Text('$i'),
+                            ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() {
+                              _min = val;
+                              if (_max <= _min) {
+                                _max = (_min + 1).clamp(0, 6);
+                              }
+                            });
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.l10n.scaleMaxLabel,
+                        style: const TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                      DropdownButton<int>(
+                        value: _max,
+                        isExpanded: true,
+                        dropdownColor: LogbookColors.panel,
+                        items: [
+                          for (var i = _min + 1; i <= 6; i++)
+                            DropdownMenuItem(
+                              value: i,
+                              child: Text('$i'),
+                            ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _max = val);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              widget.l10n.interpretationLabel,
+              style: const TextStyle(
+                color: LogbookColors.muted,
+                fontSize: 12,
+              ),
+            ),
+            DropdownButton<String>(
+              value: _interpretation,
+              isExpanded: true,
+              dropdownColor: LogbookColors.panel,
+              items: [
+                DropdownMenuItem(
+                  value: 'positive',
+                  child: Text(widget.l10n.interpretationPositive),
+                ),
+                DropdownMenuItem(
+                  value: 'negative',
+                  child: Text(widget.l10n.interpretationNegative),
+                ),
+                DropdownMenuItem(
+                  value: 'neutral',
+                  child: Text(widget.l10n.interpretationNeutral),
+                ),
+                DropdownMenuItem(
+                  value: 'custom',
+                  child: Text(widget.l10n.interpretationCustom),
+                ),
+              ],
+              onChanged: (val) {
+                if (val != null) {
+                  setState(() => _interpretation = val);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => setState(() => _step = 0),
+          child: Text(widget.l10n.backStep),
+        ),
+        FilledButton(
+          onPressed: () {
+            _initValuesStep();
+            setState(() => _step = 2);
+          },
+          child: Text(widget.l10n.nextStep),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep2Values() {
+    return AlertDialog(
+      backgroundColor: LogbookColors.panel,
+      title: Text(widget.l10n.scaleStepValuesTitle),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                widget.l10n.scaleStepValuesSubtitle,
+                style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              for (var v = _min; v <= _max; v++) ...[
+                Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: LogItemConfig.resolveColor(
+                          _valueColors[v] ?? 'default',
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '$v',
+                        style: const TextStyle(
+                          color: LogbookColors.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _meaningControllers[v],
+                        decoration: InputDecoration(
+                          hintText: '$v: ${widget.l10n.substantiveMeaningHint}',
+                          isDense: true,
+                          filled: true,
+                          fillColor: LogbookColors.ink.withValues(alpha: .3),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (_interpretation == 'custom') ...[
+                      const SizedBox(width: 8),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => _pickColorForValue(v),
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: LogbookColors.panelLight,
+                              width: 2,
+                            ),
+                          ),
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              color: LogItemConfig.resolveColor(
+                                _valueColors[v] ?? 'default',
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => setState(() => _step = 1),
+          child: Text(widget.l10n.backStep),
+        ),
+        FilledButton(
+          onPressed: _finish,
+          child: Text(widget.l10n.add),
+        ),
+      ],
+    );
+  }
 }

@@ -509,10 +509,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillsTitle => 'New ways & skills';
 
   @override
-  String get hintBehavior => 'e.g. self-harm urges';
+  String get hintBehavior => 'e.g. Self-harm';
 
   @override
-  String get hintSkill => 'e.g. practice self-acceptance';
+  String get hintSkill => 'e.g. Thought stopping';
 
   @override
   String get crisisSafetySection => 'Crisis safety';
@@ -629,6 +629,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get interpretationLabel => 'Interpretation';
+
+  @override
+  String get interpretationPositive => 'Positive (higher = better)';
+
+  @override
+  String get interpretationNegative => 'Negative (higher = worse)';
+
+  @override
+  String get interpretationNeutral => 'Neutral';
+
+  @override
+  String get interpretationCustom => 'Custom (own colors)';
+
+  @override
+  String get scaleMinLabel => 'Minimum';
+
+  @override
+  String get scaleMaxLabel => 'Maximum (max. 6)';
+
+  @override
+  String get scaleStepValuesTitle => 'Meaning of scale values';
+
+  @override
+  String get scaleStepValuesSubtitle => 'Describe what each number means:';
+
+  @override
+  String get colorPositiveGreen => 'Green';
+
+  @override
+  String get colorDefault => 'Default';
+
+  @override
+  String get colorAmber => 'Amber / Orange';
+
+  @override
+  String get colorCoral => 'Coral / Critical';
+
+  @override
+  String get nextStep => 'Next';
+
+  @override
+  String get backStep => 'Back';
+
+  @override
+  String get substantiveMeaningHint => 'Enter meaning...';
 
   // PDF Export
   @override
