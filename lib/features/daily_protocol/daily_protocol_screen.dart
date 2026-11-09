@@ -39,19 +39,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   final difficultController = TextEditingController();
   final selfEfficacyController = TextEditingController();
   final fluidController = TextEditingController();
-  final mostPleasantWeeklyController = TextEditingController();
-  final mostUnpleasantWeeklyController = TextEditingController();
-
-  // Weekly entries for Sunday dropdowns
-  List<String> weeklyPleasantEntries = [];
-  List<String> weeklyDifficultEntries = [];
 
   Timer? _debounceSave;
 
   int get dayKey =>
       widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
-
-  bool get isSunday => widget.date.weekday == DateTime.sunday;
 
   @override
   void initState() {
@@ -74,8 +66,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     difficultController.dispose();
     selfEfficacyController.dispose();
     fluidController.dispose();
-    mostPleasantWeeklyController.dispose();
-    mostUnpleasantWeeklyController.dispose();
     super.dispose();
   }
 
@@ -92,44 +82,8 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
       selfEfficacyController.text = loaded.selfEfficacyMoment;
       fluidController.text =
           loaded.fluidIntakeMl > 0 ? '${loaded.fluidIntakeMl}' : '';
-      mostPleasantWeeklyController.text = loaded.mostPleasantWeekly;
-      mostUnpleasantWeeklyController.text = loaded.mostUnpleasantWeekly;
       isLoading = false;
     });
-
-    if (isSunday) {
-      await _loadWeeklyEntries();
-    }
-  }
-
-  Future<void> _loadWeeklyEntries() async {
-    final sundayDate = widget.date;
-    final mondayDate = sundayDate.subtract(const Duration(days: 6));
-    final allLogs = await widget.database.loadDailyLogs();
-
-    final pleasantList = <String>[];
-    final difficultList = <String>[];
-
-    for (var i = 0; i < 7; i++) {
-      final date = mondayDate.add(Duration(days: i));
-      final k = date.year * 10000 + date.month * 100 + date.day;
-      final dayLog = allLogs[k];
-      if (dayLog != null) {
-        if (dayLog.pleasantEvents.trim().isNotEmpty) {
-          pleasantList.add(dayLog.pleasantEvents.trim());
-        }
-        if (dayLog.difficultEvents.trim().isNotEmpty) {
-          difficultList.add(dayLog.difficultEvents.trim());
-        }
-      }
-    }
-
-    if (mounted) {
-      setState(() {
-        weeklyPleasantEntries = pleasantList.toSet().toList();
-        weeklyDifficultEntries = difficultList.toSet().toList();
-      });
-    }
   }
 
   Future<void> _saveLog() async {
@@ -177,14 +131,52 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return item == null || item.enabled;
   }
 
+  bool get isPastDay {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final itemDate =
+        DateTime(widget.date.year, widget.date.month, widget.date.day);
+    return itemDate.isBefore(today);
+  }
+
+  List<String> get displayedTargetBehaviors {
+    final list = <String>[...widget.config.targetBehaviors];
+    if (isPastDay) {
+      for (final b in widget.config.archivedTargetBehaviors) {
+        final data = currentLog.problemBehaviorsData[b];
+        if (data is Map && (data['urge'] != null || data['action'] != null)) {
+          if (!list.contains(b)) list.add(b);
+        }
+      }
+    }
+    return list;
+  }
+
+  List<String> get displayedSkills {
+    final list = <String>[...widget.config.skills];
+    if (isPastDay) {
+      for (final s in widget.config.archivedSkills) {
+        final data = currentLog.newWaysData[s];
+        if (data is Map && (data['thought'] != null || data['tried'] != null)) {
+          if (!list.contains(s)) list.add(s);
+        }
+      }
+    }
+    return list;
+  }
+
   List<LogItemConfig> _customItemsForSection(String section) {
     return widget.config.layoutItems
-        .where(
-          (e) =>
-              e.enabled &&
-              e.section == section &&
-              !LogItemConfig.defaultLayout().any((def) => def.id == e.id),
-        )
+        .where((e) {
+          if (e.section != section) return false;
+          final isDefault =
+              LogItemConfig.defaultLayout().any((def) => def.id == e.id);
+          if (isDefault) return false;
+          if (e.archived) {
+            return isPastDay && currentLog.customValues[e.id] != null;
+          }
+          return e.enabled;
+        })
         .toList();
   }
 
@@ -222,13 +214,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
 
         // 5. Tagesprotokoll
         _buildSectionFive(l10n),
-        const SizedBox(height: LogbookGaps.section),
-
-        // Sunday Weekly Highlights (only on Sundays)
-        if (isSunday) ...[
-          _buildSundayHighlights(l10n),
-          const SizedBox(height: LogbookGaps.section),
-        ],
       ],
     );
   }
@@ -495,7 +480,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         children: [
           // Dynamic items for each configured skill / new way
           if (showGroup) ...[
-            for (final skill in widget.config.skills) ...[
+            for (final skill in displayedSkills) ...[
               Container(
                 margin: const EdgeInsets.only(bottom: LogbookPaddings.padSmall),
                 padding: LogbookInsets.cardTight,
@@ -620,7 +605,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final behavior in widget.config.targetBehaviors) ...[
+          for (final behavior in displayedTargetBehaviors) ...[
             Container(
               margin: const EdgeInsets.only(bottom: LogbookPaddings.padSmall),
               padding: LogbookInsets.cardTight,
@@ -737,6 +722,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               value: currentLog.exercise,
               max: 6,
               polarity: SliderPolarity.neutral,
+              customColor: currentLog.exercise == 6
+                  ? LogbookColors.amber
+                  : LogbookColors.aqua,
               onChanged: (v) => _update((p) => p.copyWith(exercise: v)),
             ),
 
@@ -802,135 +790,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
-        ],
-      ),
-    );
-  }
-
-  // ==========================================
-  // SUNDAY HIGHLIGHTS: Angenehmstes & Unangenehmstes Ereignis
-  // ==========================================
-  Widget _buildSundayHighlights(AppLocalizations l10n) {
-    return _sectionCard(
-      title: l10n.sundayWeeklyHighlights,
-      icon: Icons.stars_rounded,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Angenehmstes Ereignis der Woche
-          Text(
-            l10n.mostPleasantWeekLabel,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textMedium,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.tiny),
-          if (weeklyPleasantEntries.isNotEmpty)
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              dropdownColor: LogbookColors.panel,
-              hint: Text(l10n.selectFromWeek, style: const TextStyle(fontSize: LogbookFontSizes.textSmall)),
-              items: [
-                for (final entry in weeklyPleasantEntries)
-                  DropdownMenuItem(value: entry, child: Text(entry, style: const TextStyle(fontSize: LogbookFontSizes.textSmall))),
-                DropdownMenuItem(
-                  value: '__custom__',
-                  child: Text(
-                    l10n.customEntryOption,
-                    style: const TextStyle(color: LogbookColors.aqua, fontSize: LogbookFontSizes.textSmall),
-                  ),
-                ),
-              ],
-              onChanged: (val) {
-                if (val != null && val != '__custom__') {
-                  setState(() {
-                    mostPleasantWeeklyController.text = val;
-                    currentLog = currentLog.copyWith(mostPleasantWeekly: val);
-                  });
-                  _saveLog();
-                }
-              },
-            ),
-          const SizedBox(height: LogbookGaps.tiny),
-          TextField(
-            controller: mostPleasantWeeklyController,
-            minLines: 1,
-            maxLines: 3,
-            decoration: InputDecoration(
-              hintText: l10n.customEntryOption,
-              hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-              isDense: true,
-              filled: true,
-              fillColor: LogbookColors.panel,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                borderSide: BorderSide.none,
-              ),
-            ),
-            onChanged: (text) {
-              currentLog = currentLog.copyWith(mostPleasantWeekly: text);
-              _debouncedSave();
-            },
-          ),
-          const SizedBox(height: LogbookGaps.medium),
-
-          // Unangenehmstes Ereignis der Woche
-          Text(
-            l10n.mostUnpleasantWeekLabel,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textMedium,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.tiny),
-          if (weeklyDifficultEntries.isNotEmpty)
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              dropdownColor: LogbookColors.panel,
-              hint: Text(l10n.selectFromWeek, style: const TextStyle(fontSize: LogbookFontSizes.textSmall)),
-              items: [
-                for (final entry in weeklyDifficultEntries)
-                  DropdownMenuItem(value: entry, child: Text(entry, style: const TextStyle(fontSize: LogbookFontSizes.textSmall))),
-                DropdownMenuItem(
-                  value: '__custom__',
-                  child: Text(
-                    l10n.customEntryOption,
-                    style: const TextStyle(color: LogbookColors.coral, fontSize: LogbookFontSizes.textSmall),
-                  ),
-                ),
-              ],
-              onChanged: (val) {
-                if (val != null && val != '__custom__') {
-                  setState(() {
-                    mostUnpleasantWeeklyController.text = val;
-                    currentLog = currentLog.copyWith(mostUnpleasantWeekly: val);
-                  });
-                  _saveLog();
-                }
-              },
-            ),
-          const SizedBox(height: LogbookGaps.tiny),
-          TextField(
-            controller: mostUnpleasantWeeklyController,
-            minLines: 1,
-            maxLines: 3,
-            decoration: InputDecoration(
-              hintText: l10n.customEntryOption,
-              hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-              isDense: true,
-              filled: true,
-              fillColor: LogbookColors.panel,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                borderSide: BorderSide.none,
-              ),
-            ),
-            onChanged: (text) {
-              currentLog = currentLog.copyWith(mostUnpleasantWeekly: text);
-              _debouncedSave();
-            },
-          ),
         ],
       ),
     );
@@ -1142,24 +1001,41 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     bool value,
     ValueChanged<bool> onChanged,
   ) =>
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: LogbookFontSizes.textMedium,
+      InkWell(
+        onTap: () => onChanged(!value),
+        borderRadius: BorderRadius.circular(LogbookRadii.small),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: LogbookPaddings.padTiny,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
+                ),
               ),
-            ),
+              Checkbox(
+                value: value,
+                activeColor: LogbookColors.aqua,
+                checkColor: LogbookColors.ink,
+                side: const BorderSide(
+                  color: LogbookColors.panelLight,
+                  width: 2,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                onChanged: (v) => onChanged(v ?? false),
+              ),
+            ],
           ),
-          Switch(
-            value: value,
-            activeThumbColor: LogbookColors.aqua,
-            onChanged: onChanged,
-          ),
-        ],
+        ),
       );
 
   Widget _sliderItem({
@@ -1169,60 +1045,63 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     int min = 0,
     required int max,
     required SliderPolarity polarity,
+    Color? customColor,
     required ValueChanged<int> onChanged,
-  }) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: LogbookPaddings.padMedium),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: LogbookFontSizes.textMedium,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$value / $max',
+  }) {
+    final effectiveColor = customColor ?? _sliderColor(value, max, polarity);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: LogbookPaddings.padMedium),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
                   style: const TextStyle(
-                    color: LogbookColors.mint,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
               ),
-            ),
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 4,
-                activeTrackColor: _sliderColor(value, max, polarity),
-                inactiveTrackColor: LogbookColors.panelLight,
-                thumbColor: _sliderColor(value, max, polarity),
+              Text(
+                '$value / $max',
+                style: TextStyle(
+                  color: effectiveColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
               ),
-              child: Slider(
-                value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
-                min: min.toDouble(),
-                max: max.toDouble(),
-                divisions: max - min,
-                onChanged: (next) => onChanged(next.round()),
-              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
             ),
-          ],
-        ),
-      );
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+              activeTrackColor: effectiveColor,
+              inactiveTrackColor: LogbookColors.panelLight,
+              thumbColor: effectiveColor,
+            ),
+            child: Slider(
+              value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
+              min: min.toDouble(),
+              max: max.toDouble(),
+              divisions: max - min,
+              onChanged: (next) => onChanged(next.round()),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _inlineSliderItem({
     required String title,

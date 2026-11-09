@@ -8,6 +8,7 @@ import 'package:logbook/core/models/daily_log.dart';
 import 'package:logbook/core/models/log_item_config.dart';
 import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
+import 'package:logbook/features/review/review_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 import 'package:logbook/l10n/app_localizations_de.dart';
 
@@ -228,21 +229,20 @@ void main() {
           ),
         );
 
-        // Render Sunday (2026-11-15)
+        // Render ReviewScreen for week of Sunday (2026-11-15)
         await tester.pumpWidget(
           buildTestableWidget(
-            child: DailyProtocolScreen(
+            child: ReviewScreen(
               config: config,
               database: database,
-              date: DateTime(2026, 11, 15),
-              onDateChanged: (_) {},
+              initialWeek: DateTime(2026, 11, 15),
             ),
           ),
         );
         await tester.pumpAndSettle();
 
-        // Verify Sunday section is present
-        expect(find.text('Wochen-Highlights (Sonntag)'), findsOneWidget);
+        // Verify Weekly Events section is present
+        expect(find.text('Weekly Events'), findsOneWidget);
 
         // Check dropdown for pleasant entries
         expect(
@@ -266,7 +266,7 @@ void main() {
         await tester.tap(find.text('Montag Kaffee im Park').last);
         await tester.pumpAndSettle();
 
-        // Verify that both the dropdown and the text field below show the selected item
+        // Verify that the dropdown and text field below show the selected item (freetext is excluded from matrix)
         expect(find.text('Montag Kaffee im Park'), findsNWidgets(2));
 
         // Also check that it gets persisted in Sunday's log

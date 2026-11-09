@@ -5,13 +5,11 @@ import 'package:flutter/material.dart';
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/crisis_analysis.dart';
-import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../l10n/app_localizations.dart';
 import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/crisis_safety_sheet.dart';
-import '../reports/logbook_pdf_report.dart';
 import '../shared/day_selector.dart';
 import 'widgets/tension_curve_painter.dart';
 
@@ -22,12 +20,14 @@ class TensionCurveScreen extends StatefulWidget {
     required this.database,
     required this.date,
     required this.onDateChanged,
+    this.isActive = true,
   });
 
   final LogbookConfig config;
   final LogbookDatabase database;
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
+  final bool isActive;
 
   @override
   State<TensionCurveScreen> createState() => _TensionCurveScreenState();
@@ -35,67 +35,62 @@ class TensionCurveScreen extends StatefulWidget {
 
 class _TensionCurveScreenState extends State<TensionCurveScreen> {
   final List<TensionPoint> points = [];
+  final Map<String, CrisisAnalysis> crisisAnalyses = {};
   final Set<int> safetyShownHours = {};
+  final ScrollController _curveScrollController = ScrollController();
+  bool _didInitialCenter = false;
 
   @override
   void initState() {
     super.initState();
-    _loadPoints();
+    _loadData();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
+  }
+
+  @override
+  void dispose() {
+    _curveScrollController.dispose();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(covariant TensionCurveScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.date != widget.date) {
-      _loadPoints();
+      _loadData();
+    }
+    if (!oldWidget.isActive && widget.isActive) {
+      _loadData();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
     }
   }
 
-  Future<void> _loadPoints() async {
+  Future<void> _loadData() async {
     final requestedDayKey = _dayKey;
     final saved = await widget.database.loadTensionPoints(requestedDayKey);
+    final allAnalyses = await widget.database.loadCrisisAnalyses();
     if (!mounted || requestedDayKey != _dayKey) return;
     setState(() {
       points
         ..clear()
         ..addAll(saved);
+      crisisAnalyses.clear();
+      for (final a in allAnalyses) {
+        if (a.dayKey == requestedDayKey) {
+          crisisAnalyses[a.crisisKey] = a;
+        }
+      }
       safetyShownHours.clear();
     });
   }
 
-  Future<void> exportReport() async {
-    final l10n = AppLocalizations.of(context);
-    final analyses = await widget.database.loadCrisisAnalyses();
-    final dailyLogs = await widget.database.loadDailyLogs();
-    final analysesByWeekday = <int, List<CrisisAnalysis>>{};
-    for (final analysis in analyses) {
-      final date = DateTime(
-        analysis.dayKey ~/ 10000,
-        (analysis.dayKey % 10000) ~/ 100,
-        analysis.dayKey % 100,
-      );
-      analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
+  void _centerPlot() {
+    if (!_curveScrollController.hasClients) return;
+    final position = _curveScrollController.position;
+    final maxScroll = position.maxScrollExtent;
+    if (maxScroll > 0) {
+      _curveScrollController.jumpTo(maxScroll / 2);
     }
-    final dailyLogsByWeekday = <int, DailyProtocolLog>{};
-    for (final log in dailyLogs.values) {
-      final date = DateTime(
-        log.dayKey ~/ 10000,
-        (log.dayKey % 10000) ~/ 100,
-        log.dayKey % 100,
-      );
-      dailyLogsByWeekday[date.weekday] = log;
-    }
-    final file = await LogbookPdfReport.exportWeeklyReport(
-      config: widget.config,
-      pointsByWeekday: {widget.date.weekday: points},
-      analysesByWeekday: analysesByWeekday,
-      dailyLogsByWeekday: dailyLogsByWeekday,
-      l10n: l10n,
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.reportSaved(file.path))),
-    );
   }
 
   void addPoint(Offset localPosition, Size size) {
@@ -214,9 +209,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 builder: (context, constraints) {
                   final chartWidth = math.max(
                     constraints.maxWidth - 32,
-                    24 * 42.0,
+                    24 * 26.0,
                   );
                   final hourWidth = chartWidth / 24;
+
+                  if (!_didInitialCenter) {
+                    _didInitialCenter = true;
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _centerPlot(),
+                    );
+                  }
+
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -240,6 +243,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                       const SizedBox(width: LogbookGaps.small),
                       Expanded(
                         child: SingleChildScrollView(
+                          controller: _curveScrollController,
                           scrollDirection: Axis.horizontal,
                           child: Column(
                             children: [
@@ -305,6 +309,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             ],
           ),
         ),
+        const SizedBox(height: LogbookGaps.small),
+        _legend(l10n),
         if (highTension) ...[
           const SizedBox(height: LogbookGaps.small),
           Container(
@@ -352,14 +358,21 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           ),
           const SizedBox(height: LogbookGaps.small),
           Column(
-            children: crisisPoints
-                .map(
-                  (point) => Padding(
-                    padding: const EdgeInsets.only(bottom: LogbookPaddings.padSmall),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () => showDeferredChainAnalysisSheet(
+            children: crisisPoints.map((point) {
+              final analysis = crisisAnalyses[_crisisKey(point)];
+              final hasAnswers = analysis != null &&
+                  analysis.answers.any((ans) => ans.trim().isNotEmpty);
+
+              return Padding(
+                padding: const EdgeInsets.only(
+                  bottom: LogbookPaddings.padSmall,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        await showDeferredChainAnalysisSheet(
                           context,
                           database: widget.database,
                           crisisKey: _crisisKey(point),
@@ -370,40 +383,99 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                             _hourLabel(point.hour),
                             point.tension,
                           ),
-                        ),
-                        icon: const Icon(Icons.history_edu_rounded),
-                        label: Text(
-                          l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
-                          style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                        );
+                        _loadData();
+                      },
+                      icon: const Icon(Icons.history_edu_rounded),
+                      label: Text(
+                        l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
                         ),
                       ),
                     ),
-                  ),
-                )
-                .toList(),
+                    if (hasAnswers) ...[
+                      const SizedBox(height: LogbookGaps.tiny),
+                      Container(
+                        padding: LogbookInsets.cardTight,
+                        decoration: BoxDecoration(
+                          color: LogbookColors.panel,
+                          borderRadius: BorderRadius.circular(
+                            LogbookRadii.card,
+                          ),
+                          border: Border.all(color: LogbookColors.panelLight),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (analysis.situation.trim().isNotEmpty)
+                              _analysisAnswerRow(
+                                l10n.stepSituationTitle,
+                                analysis.situation.trim(),
+                              ),
+                            if (analysis.thoughts.trim().isNotEmpty)
+                              _analysisAnswerRow(
+                                l10n.stepThoughtsTitle,
+                                analysis.thoughts.trim(),
+                              ),
+                            if (analysis.feelings.trim().isNotEmpty)
+                              _analysisAnswerRow(
+                                l10n.stepFeelingsTitle,
+                                analysis.feelings.trim(),
+                              ),
+                            if (analysis.behavior.trim().isNotEmpty)
+                              _analysisAnswerRow(
+                                l10n.stepBehaviorTitle,
+                                analysis.behavior.trim(),
+                              ),
+                            if (analysis.consequences.trim().isNotEmpty)
+                              _analysisAnswerRow(
+                                l10n.stepConsequencesTitle,
+                                analysis.consequences.trim(),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ],
-        const SizedBox(height: LogbookGaps.medium),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: exportReport,
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: Text(
-              l10n.exportLocalPdfReport,
-              style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: LogbookColors.panelLight,
-              foregroundColor: LogbookColors.mint,
-            ),
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.medium),
-        _legend(l10n),
       ],
     );
   }
+
+  Widget _analysisAnswerRow(String title, String content) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 105,
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: LogbookColors.aqua,
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textSmall,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            content,
+            style: const TextStyle(
+              color: LogbookColors.mint,
+              fontSize: LogbookFontSizes.textSmall,
+              height: 1.3,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _legend(AppLocalizations l10n) => Row(
     children: [

@@ -150,18 +150,21 @@ class LogbookDatabase extends _$LogbookDatabase {
       return config;
     }
 
+    final (behaviors, archivedBehaviors) =
+        _decodeListWithArchived(row.targetBehaviors, 'Selbstverletzung');
+    final (skills, archivedSkills) =
+        _decodeListWithArchived(row.skills, 'Gedankenstopp');
+
     final config =
         LogbookConfig(cycle: DayCycleConfig(startHour: row.dayStartHour))
-          ..targetBehaviors.replaceRange(
-            0,
-            1,
-            _decodeList(row.targetBehaviors, 'Selbstverletzung'),
-          )
-          ..skills.replaceRange(
-            0,
-            1,
-            _decodeList(row.skills, 'Gedankenstopp'),
-          )
+          ..targetBehaviors.clear()
+          ..targetBehaviors.addAll(behaviors)
+          ..archivedTargetBehaviors.clear()
+          ..archivedTargetBehaviors.addAll(archivedBehaviors)
+          ..skills.clear()
+          ..skills.addAll(skills)
+          ..archivedSkills.clear()
+          ..archivedSkills.addAll(archivedSkills)
           ..hydrationTracked = row.hydrationTracked
           ..sleepHours = row.sleepHours
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
@@ -181,8 +184,18 @@ class LogbookDatabase extends _$LogbookDatabase {
       LogbookSettingsCompanion.insert(
         id: const Value(1),
         dayStartHour: Value(config.cycle.startHour),
-        targetBehaviors: Value(_encodeList(config.targetBehaviors)),
-        skills: Value(_encodeList(config.skills)),
+        targetBehaviors: Value(
+          jsonEncode({
+            'active': config.targetBehaviors,
+            'archived': config.archivedTargetBehaviors,
+          }),
+        ),
+        skills: Value(
+          jsonEncode({
+            'active': config.skills,
+            'archived': config.archivedSkills,
+          }),
+        ),
         hydrationTracked: Value(config.hydrationTracked),
         sleepHours: Value(config.sleepHours),
         crisisPopupWindowMinutes: Value(config.crisisPopupWindowMinutes),
@@ -381,7 +394,9 @@ class LogbookDatabase extends _$LogbookDatabase {
       'config': {
         'dayStartHour': config.cycle.startHour,
         'targetBehaviors': config.targetBehaviors,
+        'archivedTargetBehaviors': config.archivedTargetBehaviors,
         'skills': config.skills,
+        'archivedSkills': config.archivedSkills,
         'hydrationTracked': config.hydrationTracked,
         'sleepHours': config.sleepHours,
         'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
@@ -461,8 +476,23 @@ class LogbookDatabase extends _$LogbookDatabase {
             0,
             1,
             List<String>.from(rawConfig['skills'] as List),
-          )
-          ..hydrationTracked = rawConfig['hydrationTracked'] as bool
+          );
+
+    if (rawConfig['archivedTargetBehaviors'] is List) {
+      config.archivedTargetBehaviors
+        ..clear()
+        ..addAll(
+          List<String>.from(rawConfig['archivedTargetBehaviors'] as List),
+        );
+    }
+    if (rawConfig['archivedSkills'] is List) {
+      config.archivedSkills
+        ..clear()
+        ..addAll(List<String>.from(rawConfig['archivedSkills'] as List));
+    }
+
+    config
+      ..hydrationTracked = rawConfig['hydrationTracked'] as bool
           ..sleepHours = rawConfig['sleepHours'] as int
           ..crisisPopupWindowMinutes =
               rawConfig['crisisPopupWindowMinutes'] as int
@@ -584,19 +614,45 @@ class LogbookDatabase extends _$LogbookDatabase {
     return LogItemConfig.defaultLayout();
   }
 
-  List<String> _decodeList(String value, String fallback) {
-    final decoded = jsonDecode(value);
-    if (decoded is List) {
-      final values = decoded
-          .whereType<String>()
-          .where((item) => item.isNotEmpty)
-          .toList();
-      if (values.isNotEmpty) return values;
-    }
-    return fallback.isEmpty ? const [] : [fallback];
+  (List<String>, List<String>) _decodeListWithArchived(
+    String value,
+    String fallback,
+  ) {
+    try {
+      final decoded = jsonDecode(value);
+      if (decoded is Map) {
+        final active = (decoded['active'] as List?)
+                ?.whereType<String>()
+                .where((item) => item.isNotEmpty)
+                .toList() ??
+            [];
+        final archived = (decoded['archived'] as List?)
+                ?.whereType<String>()
+                .where((item) => item.isNotEmpty)
+                .toList() ??
+            [];
+        return (
+          active.isNotEmpty
+              ? active
+              : (fallback.isEmpty ? <String>[] : [fallback]),
+          archived,
+        );
+      }
+      if (decoded is List) {
+        final active = decoded
+            .whereType<String>()
+            .where((item) => item.isNotEmpty)
+            .toList();
+        return (
+          active.isNotEmpty
+              ? active
+              : (fallback.isEmpty ? <String>[] : [fallback]),
+          <String>[],
+        );
+      }
+    } catch (_) {}
+    return (fallback.isEmpty ? <String>[] : [fallback], <String>[]);
   }
-
-  String _encodeList(List<String> values) => jsonEncode(values);
 }
 
 Future<LogbookDatabase> openLogbookDatabase() async {

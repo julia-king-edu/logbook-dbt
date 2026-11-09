@@ -257,7 +257,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get menstruationLabel => 'Menstruation';
 
-  // Sunday highlights
+  // Weekly Events / Highlights
+  @override
+  String get weeklyEventsSection => 'Weekly Events';
+
   @override
   String get sundayWeeklyHighlights => 'Sunday weekly highlights';
 
@@ -629,6 +632,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedHeader => 'Archived';
+
+  @override
+  String get nameCannotBeBlankOrDuplicate =>
+      'Name cannot be blank or duplicate an existing item.';
 
   @override
   String get interpretationLabel => 'Interpretation';

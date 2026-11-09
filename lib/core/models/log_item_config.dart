@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 enum LogItemType { text, scale, toggle, number, entityGroup }
 
@@ -15,6 +16,7 @@ class LogItemConfig {
     this.max = 5,
     this.unit = '',
     this.enabled = true,
+    this.archived = false,
     this.interpretation = 'neutral',
     this.valueLabels = const {},
     this.valueColors = const {},
@@ -29,6 +31,7 @@ class LogItemConfig {
   final int max;
   final String unit;
   final bool enabled;
+  final bool archived;
   final String interpretation; // 'positive', 'negative', 'neutral', 'custom'
   final Map<int, String> valueLabels;
   final Map<int, String> valueColors;
@@ -43,6 +46,7 @@ class LogItemConfig {
     int? max,
     String? unit,
     bool? enabled,
+    bool? archived,
     String? interpretation,
     Map<int, String>? valueLabels,
     Map<int, String>? valueColors,
@@ -57,6 +61,7 @@ class LogItemConfig {
       max: max ?? this.max,
       unit: unit ?? this.unit,
       enabled: enabled ?? this.enabled,
+      archived: archived ?? this.archived,
       interpretation: interpretation ?? this.interpretation,
       valueLabels: valueLabels ?? this.valueLabels,
       valueColors: valueColors ?? this.valueColors,
@@ -73,6 +78,7 @@ class LogItemConfig {
     'max': max,
     'unit': unit,
     'enabled': enabled,
+    'archived': archived,
     'interpretation': interpretation,
     'valueLabels': valueLabels.map((k, v) => MapEntry(k.toString(), v)),
     'valueColors': valueColors.map((k, v) => MapEntry(k.toString(), v)),
@@ -107,10 +113,55 @@ class LogItemConfig {
       max: (json['max'] as num?)?.toInt() ?? 5,
       unit: (json['unit'] as String?) ?? '',
       enabled: (json['enabled'] as bool?) ?? true,
+      archived: (json['archived'] as bool?) ?? false,
       interpretation: (json['interpretation'] as String?) ?? 'neutral',
       valueLabels: parseLabels(json['valueLabels']),
       valueColors: parseColors(json['valueColors']),
     );
+  }
+
+  String localizedTitle(AppLocalizations l10n) {
+    if (customTitle != null && customTitle!.isNotEmpty) {
+      return customTitle!;
+    }
+    switch (titleKey) {
+      case 'pleasantEvents':
+        return l10n.pleasantEventsLabel;
+      case 'difficultEvents':
+        return l10n.difficultEventsLabel;
+      case 'selfEfficacy':
+        return l10n.selfEfficacyLabel;
+      case 'distress':
+        return l10n.distressLabel;
+      case 'selfCompassion':
+        return l10n.selfCompassionLabel;
+      case 'suicidalIdeation':
+        return l10n.suicidalIdeationLabel;
+      case 'dissociation':
+        return l10n.dissociationLabel;
+      case 'sleepQuality':
+        return l10n.sleepQualityLabel;
+      case 'newWaysGroup':
+        return l10n.newWaysHeader;
+      case 'skillsApplied':
+        return l10n.skillsAppliedLabel;
+      case 'therapyTrust':
+        return l10n.therapyTrustLabel;
+      case 'problemBehaviorsGroup':
+        return l10n.problemBehaviorHeader;
+      case 'pleasantActivities':
+        return l10n.pleasantActivitiesLabel;
+      case 'exercise':
+        return l10n.exerciseLabel;
+      case 'therapyTasks':
+        return l10n.therapyTasksLabel;
+      case 'fluidIntake':
+        return l10n.fluidIntakeLabel;
+      case 'menstruation':
+        return l10n.menstruationLabel;
+      default:
+        return id;
+    }
   }
 
   Color colorForValue(int value) {
@@ -286,6 +337,16 @@ class LogItemConfig {
       titleKey: 'exercise',
       min: 0,
       max: 6,
+      interpretation: 'custom',
+      valueColors: {
+        0: 'default',
+        1: 'default',
+        2: 'default',
+        3: 'default',
+        4: 'default',
+        5: 'default',
+        6: 'amber',
+      },
     ),
     LogItemConfig(
       id: 'therapy_tasks',

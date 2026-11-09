@@ -112,7 +112,8 @@ abstract class AppLocalizations {
   String get fluidIntakeUnit;
   String get menstruationLabel;
 
-  // Sunday highlights
+  // Weekly Events / Highlights
+  String get weeklyEventsSection;
   String get sundayWeeklyHighlights;
   String get sundayWeeklyHighlightsSubtitle;
   String get mostPleasantWeekLabel;
@@ -238,6 +239,10 @@ abstract class AppLocalizations {
   String get typeToggle;
   String get typeNumber;
   String get delete;
+  String get archive;
+  String get unarchive;
+  String get archivedHeader;
+  String get nameCannotBeBlankOrDuplicate;
   String get interpretationLabel;
   String get interpretationPositive;
   String get interpretationNegative;

@@ -1,26 +1,66 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
+import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
 
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({super.key, required this.config, required this.database});
+  const ReviewScreen({
+    super.key,
+    required this.config,
+    required this.database,
+    this.initialWeek,
+  });
 
   final LogbookConfig config;
   final LogbookDatabase database;
+  final DateTime? initialWeek;
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  DateTime selectedWeek = DateTime.now();
+  late DateTime selectedWeek = widget.initialWeek ?? DateTime.now();
+
+  final mostPleasantWeeklyController = TextEditingController();
+  final mostUnpleasantWeeklyController = TextEditingController();
+  final _patternScrollController = ScrollController();
+  bool _didInitialPatternCenter = false;
+  Timer? _debounceSave;
+  int? _lastLoadedSundayKey;
+
+  @override
+  void dispose() {
+    _debounceSave?.cancel();
+    mostPleasantWeeklyController.dispose();
+    mostUnpleasantWeeklyController.dispose();
+    _patternScrollController.dispose();
+    super.dispose();
+  }
+
+  void _centerPatternPlot() {
+    if (!_patternScrollController.hasClients) return;
+    final position = _patternScrollController.position;
+    final maxScroll = position.maxScrollExtent;
+    if (maxScroll > 0) {
+      _patternScrollController.jumpTo(maxScroll / 2);
+    }
+  }
+
+  String _patternHourLabel(int hour) {
+    final actualHour = (widget.config.cycle.startHour + hour) % 24;
+    return '${actualHour.toString().padLeft(2, '0')}:00';
+  }
 
   DateTime get selectedMonday {
     final monday = selectedWeek.subtract(
@@ -29,7 +69,36 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return DateTime(monday.year, monday.month, monday.day);
   }
 
+  Future<void> _saveWeeklyEvents(
+    int sundayKey, {
+    String? pleasant,
+    String? unpleasant,
+  }) async {
+    _debounceSave?.cancel();
+    final currentSundayLog =
+        await widget.database.loadDailyLog(sundayKey) ??
+        DailyProtocolLog(dayKey: sundayKey);
+    final updated = currentSundayLog.copyWith(
+      mostPleasantWeekly: pleasant ?? mostPleasantWeeklyController.text,
+      mostUnpleasantWeekly: unpleasant ?? mostUnpleasantWeeklyController.text,
+    );
+    await widget.database.saveDailyLog(updated);
+  }
+
+  void _debouncedSaveWeeklyEvents(int sundayKey) {
+    _debounceSave?.cancel();
+    _debounceSave = Timer(const Duration(milliseconds: 300), () {
+      _saveWeeklyEvents(sundayKey);
+    });
+  }
+
   Future<void> exportReview() async {
+    final sundayDate = selectedMonday.add(const Duration(days: 6));
+    final sundayKey =
+        sundayDate.year * 10000 + sundayDate.month * 100 + sundayDate.day;
+    await _saveWeeklyEvents(sundayKey);
+
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final dailyLogs = await widget.database.loadDailyLogs();
     final analyses = await widget.database.loadCrisisAnalyses();
@@ -90,40 +159,199 @@ class _ReviewScreenState extends State<ReviewScreen> {
             _weekSelector(l10n),
             const SizedBox(height: LogbookGaps.section),
             _section(
+              l10n.weeklyEventsSection,
+              _buildWeeklyEvents(logs, l10n),
+              icon: Icons.stars_rounded,
+            ),
+            const SizedBox(height: LogbookGaps.section),
+            _section(
               l10n.weeklyMatrixSection,
               _matrix(logs, l10n),
+              icon: Icons.grid_on_rounded,
             ),
             const SizedBox(height: LogbookGaps.section),
             _section(l10n.tensionPatternsSection, _patternCard(tension, l10n)),
-            const SizedBox(height: LogbookGaps.section),
-            _section(
-              l10n.offlineExportSection,
-              Row(
-                children: [
-                  const Icon(
-                    Icons.ios_share_rounded,
-                    color: LogbookColors.aqua,
-                  ),
-                  const SizedBox(width: LogbookGaps.small),
-                  Expanded(
-                    child: Text(
-                      l10n.offlineExportSubtitle,
-                      style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: exportReview,
-                    child: Text(
-                      l10n.export,
-                      style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildWeeklyEvents(
+    Map<int, DailyProtocolLog> logs,
+    AppLocalizations l10n,
+  ) {
+    final sundayDate = selectedMonday.add(const Duration(days: 6));
+    final sundayKey =
+        sundayDate.year * 10000 + sundayDate.month * 100 + sundayDate.day;
+
+    if (_lastLoadedSundayKey != sundayKey) {
+      _lastLoadedSundayKey = sundayKey;
+      final sundayLog = logs[sundayKey];
+      final pleasant = sundayLog?.mostPleasantWeekly ?? '';
+      final unpleasant = sundayLog?.mostUnpleasantWeekly ?? '';
+      mostPleasantWeeklyController.text = pleasant;
+      mostUnpleasantWeeklyController.text = unpleasant;
+    }
+
+    final pleasantList = <String>[];
+    final difficultList = <String>[];
+    for (var i = 0; i < 7; i++) {
+      final date = selectedMonday.add(Duration(days: i));
+      final k = date.year * 10000 + date.month * 100 + date.day;
+      final dayLog = logs[k];
+      if (dayLog != null) {
+        final p = dayLog.pleasantEvents.trim();
+        if (p.isNotEmpty && !pleasantList.contains(p)) {
+          pleasantList.add(p);
+        }
+        final d = dayLog.difficultEvents.trim();
+        if (d.isNotEmpty && !difficultList.contains(d)) {
+          difficultList.add(d);
+        }
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.mostPleasantWeekLabel,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: LogbookFontSizes.textMedium,
+          ),
+        ),
+        const SizedBox(height: LogbookGaps.tiny),
+        if (pleasantList.isNotEmpty) ...[
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            dropdownColor: LogbookColors.panel,
+            hint: Text(
+              l10n.selectFromWeek,
+              style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+            ),
+            initialValue: pleasantList.contains(mostPleasantWeeklyController.text)
+                ? mostPleasantWeeklyController.text
+                : null,
+            items: [
+              for (final entry in pleasantList)
+                DropdownMenuItem(
+                  value: entry,
+                  child: Text(
+                    entry,
+                    style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                  ),
+                ),
+              DropdownMenuItem(
+                value: '__custom__',
+                child: Text(
+                  l10n.customEntryOption,
+                  style: const TextStyle(
+                    color: LogbookColors.aqua,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
+              ),
+            ],
+            onChanged: (val) {
+              if (val != null && val != '__custom__') {
+                mostPleasantWeeklyController.text = val;
+                _saveWeeklyEvents(sundayKey, pleasant: val);
+              }
+            },
+          ),
+          const SizedBox(height: LogbookGaps.tiny),
+        ],
+        TextField(
+          controller: mostPleasantWeeklyController,
+          minLines: 1,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: l10n.customEntryOption,
+            hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+            isDense: true,
+            filled: true,
+            fillColor: LogbookColors.panel,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LogbookRadii.medium),
+              borderSide: BorderSide.none,
+            ),
+          ),
+          onChanged: (text) {
+            _debouncedSaveWeeklyEvents(sundayKey);
+          },
+        ),
+        const SizedBox(height: LogbookGaps.medium),
+        Text(
+          l10n.mostUnpleasantWeekLabel,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: LogbookFontSizes.textMedium,
+          ),
+        ),
+        const SizedBox(height: LogbookGaps.tiny),
+        if (difficultList.isNotEmpty) ...[
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            dropdownColor: LogbookColors.panel,
+            hint: Text(
+              l10n.selectFromWeek,
+              style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+            ),
+            initialValue:
+                difficultList.contains(mostUnpleasantWeeklyController.text)
+                    ? mostUnpleasantWeeklyController.text
+                    : null,
+            items: [
+              for (final entry in difficultList)
+                DropdownMenuItem(
+                  value: entry,
+                  child: Text(
+                    entry,
+                    style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                  ),
+                ),
+              DropdownMenuItem(
+                value: '__custom__',
+                child: Text(
+                  l10n.customEntryOption,
+                  style: const TextStyle(
+                    color: LogbookColors.coral,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
+              ),
+            ],
+            onChanged: (val) {
+              if (val != null && val != '__custom__') {
+                mostUnpleasantWeeklyController.text = val;
+                _saveWeeklyEvents(sundayKey, unpleasant: val);
+              }
+            },
+          ),
+          const SizedBox(height: LogbookGaps.tiny),
+        ],
+        TextField(
+          controller: mostUnpleasantWeeklyController,
+          minLines: 1,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: l10n.customEntryOption,
+            hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+            isDense: true,
+            filled: true,
+            fillColor: LogbookColors.panel,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LogbookRadii.medium),
+              borderSide: BorderSide.none,
+            ),
+          ),
+          onChanged: (text) {
+            _debouncedSaveWeeklyEvents(sundayKey);
+          },
+        ),
+      ],
     );
   }
 
@@ -185,7 +413,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  Widget _section(String title, Widget child) => Material(
+  Widget _section(
+    String title,
+    Widget child, {
+    IconData icon = Icons.analytics_outlined,
+  }) => Material(
     color: LogbookColors.deepTeal,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
@@ -205,56 +437,263 @@ class _ReviewScreenState extends State<ReviewScreen> {
           fontSize: LogbookFontSizes.textLarge,
         ),
       ),
-      leading: const Icon(Icons.analytics_outlined, color: LogbookColors.aqua),
+      leading: Icon(icon, color: LogbookColors.aqua),
       children: [child],
     ),
   );
 
+  bool _isItemActive(String id) {
+    final item = widget.config.layoutItems.where((e) => e.id == id).firstOrNull;
+    return item == null || (!item.archived && item.enabled);
+  }
+
+  List<LogItemConfig> _activeCustomItemsForSection(String section) {
+    return widget.config.layoutItems
+        .where(
+          (e) =>
+              !e.archived &&
+              e.enabled &&
+              e.section == section &&
+              e.type != LogItemType.text &&
+              !LogItemConfig.defaultLayout().any((def) => def.id == e.id),
+        )
+        .toList();
+  }
+
+  String _formatCustomItemValue(
+    LogItemConfig item,
+    DailyProtocolLog? log,
+    AppLocalizations l10n,
+  ) {
+    if (log == null) return '';
+    final val = log.customValues[item.id];
+    if (item.type == LogItemType.toggle) {
+      return val == true ? l10n.yes : l10n.no;
+    }
+    if (val == null) return '';
+    switch (item.type) {
+      case LogItemType.scale:
+        return '$val';
+      case LogItemType.toggle:
+        return val == true ? l10n.yes : l10n.no;
+      case LogItemType.number:
+        final unitStr = item.unit.isNotEmpty ? ' ${item.unit}' : '';
+        return '$val$unitStr';
+      case LogItemType.text:
+        return '';
+      case LogItemType.entityGroup:
+        return '';
+    }
+  }
+
   Widget _matrix(Map<int, DailyProtocolLog> logs, AppLocalizations l10n) {
     final days = l10n.matrixWeekdays;
     final monday = selectedMonday;
-    final rows = <(String, String Function(DailyProtocolLog?))>[
-      (l10n.distressLabel, (log) => log == null ? '-' : '${log.distress}'),
-      (
-        l10n.selfCompassionLabel,
-        (log) => log == null ? '-' : '${log.selfCompassion}',
-      ),
-      (
-        l10n.suicidalIdeationLabel,
-        (log) => log == null ? '-' : '${log.suicidalIdeation}',
-      ),
-      (
-        l10n.dissociationLabel,
-        (log) => log == null ? '-' : '${log.dissociation}',
-      ),
-      (
-        l10n.sleepQualityLabel,
-        (log) => log == null ? '-' : '${log.sleepQuality}',
-      ),
-      (
-        l10n.skillsAppliedLabel,
-        (log) => log == null ? '-' : '${log.skillsApplied}',
-      ),
-      (
-        l10n.therapyTrustLabel,
-        (log) => log == null ? '-' : '${log.therapyTrust}',
-      ),
-      (
-        l10n.pleasantActivitiesLabel,
-        (log) => log == null ? '-' : '${log.pleasantActivities}',
-      ),
-      (l10n.exerciseLabel, (log) => log == null ? '-' : '${log.exercise}'),
-      (
-        l10n.therapyTasksLabel,
-        (log) => log == null ? '-' : (log.therapyTasks ? l10n.yes : l10n.no),
-      ),
-      (
-        l10n.fluidIntakeLabel,
-        (log) => log == null || log.fluidIntakeMl <= 0
-            ? '-'
-            : '${log.fluidIntakeMl} ml',
-      ),
-    ];
+    final rows = <_MatrixMetricRow>[];
+
+    // 1. What happened? (Free text fields are omitted from weekly matrix)
+    for (final custom in _activeCustomItemsForSection('whatHappened')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: custom.localizedTitle(l10n),
+          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+        ),
+      );
+    }
+
+    // 2. Symptome
+    if (_isItemActive('distress')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.distressLabel,
+          valueForLog: (log) => log == null ? '' : '${log.distress}',
+        ),
+      );
+    }
+    if (_isItemActive('self_compassion')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.selfCompassionLabel,
+          valueForLog: (log) => log == null ? '' : '${log.selfCompassion}',
+        ),
+      );
+    }
+    if (_isItemActive('suicidal_ideation')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.suicidalIdeationLabel,
+          valueForLog: (log) => log == null ? '' : '${log.suicidalIdeation}',
+        ),
+      );
+    }
+    if (_isItemActive('dissociation')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.dissociationLabel,
+          valueForLog: (log) => log == null ? '' : '${log.dissociation}',
+        ),
+      );
+    }
+    if (_isItemActive('sleep_quality')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.sleepQualityLabel,
+          valueForLog: (log) => log == null ? '' : '${log.sleepQuality}',
+        ),
+      );
+    }
+    for (final custom in _activeCustomItemsForSection('symptoms')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: custom.localizedTitle(l10n),
+          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+        ),
+      );
+    }
+
+    // 3. Neue Wege
+    if (_isItemActive('new_ways_group')) {
+      for (final skill in widget.config.skills) {
+        rows.add(
+          _MatrixMetricRow(
+            title: '$skill: ${l10n.thoughtOfIt}',
+            valueForLog: (log) {
+              if (log == null) return '';
+              final item = log.newWaysData[skill];
+              final isTicked = item is Map && item['thought'] == true;
+              return isTicked ? l10n.yes : l10n.no;
+            },
+          ),
+        );
+        rows.add(
+          _MatrixMetricRow(
+            title: '$skill: ${l10n.triedIt}',
+            valueForLog: (log) {
+              if (log == null) return '';
+              final item = log.newWaysData[skill];
+              if (item is! Map || item['tried'] == null) return '';
+              return '${item['tried']}';
+            },
+          ),
+        );
+      }
+    }
+    if (_isItemActive('skills_applied')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.skillsAppliedLabel,
+          valueForLog: (log) => log == null ? '' : '${log.skillsApplied}',
+        ),
+      );
+    }
+    if (_isItemActive('therapy_trust')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.therapyTrustLabel,
+          valueForLog: (log) => log == null ? '' : '${log.therapyTrust}',
+        ),
+      );
+    }
+    for (final custom in _activeCustomItemsForSection('newWays')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: custom.localizedTitle(l10n),
+          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+        ),
+      );
+    }
+
+    // 4. Problemverhalten
+    if (_isItemActive('problem_behaviors_group')) {
+      for (final behavior in widget.config.targetBehaviors) {
+        rows.add(
+          _MatrixMetricRow(
+            title: '$behavior: ${l10n.urgeLabel}',
+            valueForLog: (log) {
+              if (log == null) return '';
+              final item = log.problemBehaviorsData[behavior];
+              if (item is! Map || item['urge'] == null) return '';
+              return '${item['urge']}';
+            },
+          ),
+        );
+        rows.add(
+          _MatrixMetricRow(
+            title: '$behavior: ${l10n.actionTakenLabel}',
+            valueForLog: (log) {
+              if (log == null) return '';
+              final item = log.problemBehaviorsData[behavior];
+              final isTicked = item is Map && item['action'] == true;
+              return isTicked ? l10n.yes : l10n.no;
+            },
+          ),
+        );
+      }
+    }
+    for (final custom in _activeCustomItemsForSection('problemBehavior')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: custom.localizedTitle(l10n),
+          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+        ),
+      );
+    }
+
+    // 5. Tagesprotokoll
+    if (_isItemActive('pleasant_activities')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.pleasantActivitiesLabel,
+          valueForLog: (log) => log == null ? '' : '${log.pleasantActivities}',
+        ),
+      );
+    }
+    if (_isItemActive('exercise')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.exerciseLabel,
+          valueForLog: (log) => log == null ? '' : '${log.exercise}',
+          colorForLog: (log) =>
+              log != null && log.exercise == 6 ? LogbookColors.amber : null,
+        ),
+      );
+    }
+    if (_isItemActive('therapy_tasks')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.therapyTasksLabel,
+          valueForLog: (log) =>
+              log == null ? '' : (log.therapyTasks ? l10n.yes : l10n.no),
+        ),
+      );
+    }
+    if (_isItemActive('fluid_intake')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.fluidIntakeLabel,
+          valueForLog: (log) => log == null || log.fluidIntakeMl <= 0
+              ? ''
+              : '${log.fluidIntakeMl} ml',
+        ),
+      );
+    }
+    if (_isItemActive('menstruation')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: l10n.menstruationLabel,
+          valueForLog: (log) =>
+              log == null ? '' : (log.menstruation ? l10n.yes : l10n.no),
+        ),
+      );
+    }
+    for (final custom in _activeCustomItemsForSection('dailyProtocol')) {
+      rows.add(
+        _MatrixMetricRow(
+          title: custom.localizedTitle(l10n),
+          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -277,12 +716,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
           ...List.generate(7, (index) {
             final dayDate = monday.add(Duration(days: index));
             return DataColumn(
-              label: Text(
-                '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textTiny,
+              headingRowAlignment: MainAxisAlignment.center,
+              label: Center(
+                child: Text(
+                  '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textTiny,
+                  ),
                 ),
               ),
             );
@@ -294,8 +736,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 cells: [
                   DataCell(
                     Text(
-                      row.$1,
-                      style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                      row.title,
+                      style:
+                          const TextStyle(fontSize: LogbookFontSizes.textSmall),
                     ),
                   ),
                   ...List.generate(
@@ -305,10 +748,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       final k = dayDate.year * 10000 +
                           dayDate.month * 100 +
                           dayDate.day;
+                      final log = logs[k];
+                      final val = row.valueForLog(log);
+                      final color = row.colorForLog?.call(log);
                       return DataCell(
-                        Text(
-                          row.$2(logs[k]),
-                          style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                        Center(
+                          child: Text(
+                            val,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: LogbookFontSizes.textSmall,
+                              color: color ?? Colors.white,
+                              fontWeight: color != null
+                                  ? FontWeight.w700
+                                  : FontWeight.normal,
+                            ),
+                          ),
                         ),
                       );
                     },
@@ -345,19 +800,102 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
     return Column(
       children: [
-        Container(
-          height: 130,
-          decoration: BoxDecoration(
-            color: LogbookColors.ink,
-            borderRadius: BorderRadius.circular(LogbookRadii.card),
-          ),
-          child: CustomPaint(
-            painter: _PatternPainter(
-              currentPoints: currentWeekPoints,
-              previousPoints: prevWeekPoints,
-            ),
-            child: const SizedBox.expand(),
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final chartWidth = math.max(
+              constraints.maxWidth - 32,
+              24 * 26.0,
+            );
+            final hourWidth = chartWidth / 24;
+
+            if (!_didInitialPatternCenter) {
+              _didInitialPatternCenter = true;
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _centerPatternPlot(),
+              );
+            }
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 24,
+                  height: 260,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(
+                      10,
+                      (index) => Text(
+                        '${10 - index}',
+                        style: const TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: LogbookFontSizes.textTiny,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: LogbookGaps.small),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _patternScrollController,
+                    scrollDirection: Axis.horizontal,
+                    child: Column(
+                      children: [
+                        Container(
+                          width: chartWidth,
+                          height: 260,
+                          decoration: BoxDecoration(
+                            color: LogbookColors.ink,
+                            borderRadius:
+                                BorderRadius.circular(LogbookRadii.card),
+                          ),
+                          child: CustomPaint(
+                            painter: _PatternPainter(
+                              currentPoints: currentWeekPoints,
+                              previousPoints: prevWeekPoints,
+                            ),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                        const SizedBox(height: LogbookGaps.small),
+                        SizedBox(
+                          width: chartWidth,
+                          height: 42,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: List.generate(
+                              13,
+                              (index) => Positioned(
+                                left: index * hourWidth * 2 - hourWidth,
+                                width: hourWidth * 2,
+                                top: 0,
+                                child: Transform.translate(
+                                  offset: const Offset(-8, 0),
+                                  child: Transform.rotate(
+                                    angle: -math.pi / 4,
+                                    alignment: Alignment.topCenter,
+                                    child: Text(
+                                      _patternHourLabel(index * 2),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: LogbookColors.muted,
+                                        fontSize: LogbookFontSizes.textTiny,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: LogbookGaps.small),
         Row(
@@ -389,6 +927,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 fontSize: LogbookFontSizes.textSmall,
               ),
             ),
+            const SizedBox(width: LogbookGaps.large),
+            Container(
+              width: 14,
+              height: 2.5,
+              color: LogbookColors.panelLight,
+            ),
+            const SizedBox(width: LogbookGaps.small),
+            Text(
+              l10n.groundingThreshold,
+              style: const TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
           ],
         ),
       ],
@@ -410,20 +962,37 @@ class _PatternPainter extends CustomPainter {
     final grid = Paint()
       ..color = LogbookColors.panelLight.withValues(alpha: .7)
       ..strokeWidth = 1;
-    for (var index = 0; index <= 6; index++) {
+    final thresholdPaint = Paint()
+      ..color = LogbookColors.panelLight
+      ..strokeWidth = 2.5;
+
+    // 24-hour vertical grid lines
+    for (var index = 0; index <= 24; index++) {
+      final x = size.width * index / 24;
       canvas.drawLine(
-        Offset(size.width * index / 6, 0),
-        Offset(size.width * index / 6, size.height),
+        Offset(x, 0),
+        Offset(x, size.height),
         grid,
       );
     }
-    for (var index = 0; index <= 4; index++) {
+
+    // 10 tension horizontal grid lines
+    for (var index = 1; index <= 10; index++) {
+      final y = _yForTension(index, size.height);
       canvas.drawLine(
-        Offset(0, size.height * index / 4),
-        Offset(size.width, size.height * index / 4),
+        Offset(0, y),
+        Offset(size.width, y),
         grid,
       );
     }
+
+    // Critical cutoff threshold line at tension 7
+    final thresholdY = _yForTension(7, size.height);
+    canvas.drawLine(
+      Offset(0, thresholdY),
+      Offset(size.width, thresholdY),
+      thresholdPaint,
+    );
 
     // Draw previous week curve (translucent)
     if (previousPoints.isNotEmpty) {
@@ -434,13 +1003,38 @@ class _PatternPainter extends CustomPainter {
       _drawPointsCurve(canvas, size, previousPoints, prevPaint);
     }
 
-    // Draw current week curve (solid)
+    // Draw current week curve (solid) + dots
     if (currentPoints.isNotEmpty) {
       final curPaint = Paint()
         ..color = LogbookColors.aqua
         ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke;
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
       _drawPointsCurve(canvas, size, currentPoints, curPaint);
+
+      final dotPaint = Paint()..color = LogbookColors.mint;
+      final alertPaint = Paint()
+        ..color = LogbookColors.coral.withValues(alpha: .2);
+      for (final point in currentPoints) {
+        final position = Offset(
+          _xForHour(point.hour, size.width),
+          _yForTension(point.tension, size.height),
+        );
+        if (point.tension >= 7) {
+          canvas.drawCircle(position, 12, alertPaint);
+        }
+        canvas.drawCircle(position, 4.5, dotPaint);
+        canvas.drawCircle(
+          position,
+          4.5,
+          Paint()
+            ..color = point.tension >= 7
+                ? LogbookColors.coral
+                : LogbookColors.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
     }
   }
 
@@ -451,10 +1045,18 @@ class _PatternPainter extends CustomPainter {
     Paint linePaint,
   ) {
     final sorted = [...pts]..sort((a, b) => a.hour.compareTo(b.hour));
+    if (sorted.length == 1) {
+      final pos = Offset(
+        _xForHour(sorted.first.hour, size.width),
+        _yForTension(sorted.first.tension, size.height),
+      );
+      canvas.drawCircle(pos, 3, linePaint);
+      return;
+    }
     final path = Path();
     for (var i = 0; i < sorted.length; i++) {
-      final x = sorted[i].hour / 24 * size.width;
-      final y = size.height - (size.height * (sorted[i].tension - 1) / 9);
+      final x = _xForHour(sorted[i].hour, size.width);
+      final y = _yForTension(sorted[i].tension, size.height);
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -464,6 +1066,23 @@ class _PatternPainter extends CustomPainter {
     canvas.drawPath(path, linePaint);
   }
 
+  double _xForHour(num hour, double width) => width * hour / 24;
+
+  double _yForTension(num tension, double height) =>
+      height - (height * (tension - 1) / 9);
+
   @override
   bool shouldRepaint(covariant _PatternPainter oldDelegate) => true;
+}
+
+class _MatrixMetricRow {
+  const _MatrixMetricRow({
+    required this.title,
+    required this.valueForLog,
+    this.colorForLog,
+  });
+
+  final String title;
+  final String Function(DailyProtocolLog? log) valueForLog;
+  final Color? Function(DailyProtocolLog? log)? colorForLog;
 }

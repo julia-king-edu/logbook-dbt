@@ -61,12 +61,32 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
     5,
     (index) => TextEditingController(text: widget.initialAnswers[index]),
   );
+  late final List<FocusNode> focusNodes = List.generate(
+    5,
+    (index) => FocusNode(),
+  );
   int page = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        focusNodes[0].requestFocus();
+        answers[0].selection = TextSelection.fromPosition(
+          TextPosition(offset: answers[0].text.length),
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
     for (final controller in answers) {
       controller.dispose();
+    }
+    for (final node in focusNodes) {
+      node.dispose();
     }
     super.dispose();
   }
@@ -91,6 +111,28 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
       return;
     }
     setState(() => page++);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        focusNodes[page].requestFocus();
+        answers[page].selection = TextSelection.fromPosition(
+          TextPosition(offset: answers[page].text.length),
+        );
+      }
+    });
+  }
+
+  void back() {
+    if (page > 0) {
+      setState(() => page--);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          focusNodes[page].requestFocus();
+          answers[page].selection = TextSelection.fromPosition(
+            TextPosition(offset: answers[page].text.length),
+          );
+        }
+      });
+    }
   }
 
   @override
@@ -174,7 +216,9 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
           ),
           const SizedBox(height: LogbookGaps.medium),
           TextField(
+            key: ValueKey(page),
             controller: answers[page],
+            focusNode: focusNodes[page],
             minLines: 3,
             maxLines: 6,
             autofocus: true,
@@ -202,7 +246,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
             children: [
               if (page > 0)
                 TextButton(
-                  onPressed: () => setState(() => page--),
+                  onPressed: back,
                   child: Text(
                     l10n.back,
                     style: const TextStyle(fontSize: LogbookFontSizes.textMedium),

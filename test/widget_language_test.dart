@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
+import 'package:logbook/features/review/review_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 
 void main() {
@@ -134,13 +135,13 @@ void main() {
       expect(find.text('Suicidal ideation'), findsNothing);
     });
 
-    testWidgets('renders Sunday weekly highlights only on Sundays', (tester) async {
+    testWidgets('renders Weekly Events in ReviewScreen and not in DailyProtocolScreen', (tester) async {
       tester.view.physicalSize = const Size(800, 3000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      // Sunday: 2026-11-15 (DateTime.sunday == 7)
+      // Sunday: 2026-11-15 (DateTime.sunday == 7) - DailyProtocolScreen should not contain weekly highlights
       await tester.pumpWidget(
         buildTestableWidget(
           locale: const Locale('de'),
@@ -154,7 +155,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Wochen-Highlights (Sonntag)'), findsOneWidget);
+      expect(find.text('Wochen-Highlights (Sonntag)'), findsNothing);
+      expect(find.text('Angenehmstes Ereignis der Woche'), findsNothing);
+
+      // ReviewScreen should display Weekly Events
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('de'),
+          child: ReviewScreen(
+            config: config,
+            database: database,
+            initialWeek: DateTime(2026, 11, 15),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Weekly Events'), findsOneWidget);
       expect(find.text('Angenehmstes Ereignis der Woche'), findsOneWidget);
       expect(find.text('Unangenehmstes Ereignis der Woche'), findsOneWidget);
     });
