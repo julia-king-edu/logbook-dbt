@@ -112,9 +112,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyLogSubtitle =>
       'Zero-friction daily check-in. Fill what feels right, leave the rest blank.';
 
-  // 1. What happened?
+  // 1. Reflection
   @override
-  String get whatHappenedHeader => '1. What happened?';
+  String get whatHappenedHeader => '1. Daily reflection';
 
   @override
   String get pleasantEventsLabel => 'Pleasant events';
@@ -186,7 +186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dissociationScale => '0 = none – 5 = very severe';
 
   @override
-  String get sleepQualityLabel => 'Sleep quality & restorativeness';
+  String get sleepQualityLabel => 'Sleep quality';
 
   @override
   String get sleepQualityScale => '0 = not restful – 5 = excellent';
@@ -229,9 +229,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actionTakenLabel => 'Action taken';
 
-  // 5. Tagesprotokoll
+  // 5. Influence factors
   @override
-  String get dailyProtocolSectionHeader => '5. Daily protocol';
+  String get dailyProtocolSectionHeader => '5. Influences';
 
   @override
   String get pleasantActivitiesLabel => 'Pleasant activities pursued?';
@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loggedTension => 'Logged tension';
 
   @override
-  String get groundingThreshold => 'Grounding threshold';
+  String get groundingThreshold => 'High-Tension Threshold';
 
   @override
   String get reviewHeader => 'REVIEW';
@@ -600,7 +600,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customizeLayoutButton => 'Customize layout';
 
   @override
-  String get resetLayoutButton => 'Reset layout to DBT defaults';
+  String get resetLayoutButton => 'Reset to DBT defaults';
 
   @override
   String get resetLayoutConfirm =>

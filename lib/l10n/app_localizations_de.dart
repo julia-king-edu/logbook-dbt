@@ -112,9 +112,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyLogSubtitle =>
       'Tägliches DBT-Check-in. Ein paar Eingaben genügen, der Rest kann frei bleiben.';
 
-  // 1. What happened?
+  // 1. Reflection
   @override
-  String get whatHappenedHeader => '1. What happened?';
+  String get whatHappenedHeader => '1. Tagesreflektion';
 
   @override
   String get pleasantEventsLabel => 'Angenehme Ereignisse';
@@ -229,9 +229,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get actionTakenLabel => 'Handlung';
 
-  // 5. Tagesprotokoll
+  // 5. Einflussfaktoren
   @override
-  String get dailyProtocolSectionHeader => '5. Tagesprotokoll';
+  String get dailyProtocolSectionHeader => '5. Einflussfaktoren';
 
   @override
   String get pleasantActivitiesLabel => 'Angenehme Aktivitäten aufgesucht?';
@@ -329,7 +329,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loggedTension => 'Erfasste Spannung';
 
   @override
-  String get groundingThreshold => 'Erdungsschwelle';
+  String get groundingThreshold => 'Hochspannungs-Schwelle';
 
   @override
   String get reviewHeader => 'RÜCKBLICK';
