@@ -173,38 +173,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       ..sort((a, b) => a.hour.compareTo(b.hour));
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
+      padding: LogbookInsets.screen,
       children: [
-        Text(
-          l10n.tensionCurveHeader,
-          style: const TextStyle(
-            color: LogbookColors.aqua,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.5,
-          ),
-        ),
-        const SizedBox(height: 8),
         DaySelector(date: widget.date, onChanged: widget.onDateChanged),
-        const SizedBox(height: 16),
-        Text(
-          l10n.tensionCurveTitle,
-          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.tensionCurveSubtitle(
-            widget.config.cycle.startLabel,
-            widget.config.cycle.endLabel,
-          ),
-          style: const TextStyle(color: LogbookColors.muted, height: 1.4),
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: LogbookGaps.section),
         Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          padding: LogbookInsets.card,
           decoration: BoxDecoration(
             color: LogbookColors.deepTeal,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(LogbookRadii.card),
             border: Border.all(
               color: highTension
                   ? LogbookColors.coral.withValues(alpha: .5)
@@ -217,19 +194,22 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 children: [
                   Text(
                     l10n.tensionLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textLarge,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     l10n.pointsCount(points.length),
                     style: const TextStyle(
                       color: LogbookColors.muted,
-                      fontSize: 12,
+                      fontSize: LogbookFontSizes.textSmall,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: LogbookGaps.medium),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final chartWidth = math.max(
@@ -251,13 +231,13 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                               '${10 - index}',
                               style: const TextStyle(
                                 color: LogbookColors.muted,
-                                fontSize: 10,
+                                fontSize: LogbookFontSizes.textTiny,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: LogbookGaps.small),
                       Expanded(
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
@@ -283,7 +263,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: LogbookGaps.small),
                               SizedBox(
                                 width: chartWidth,
                                 height: 42,
@@ -305,7 +285,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                             textAlign: TextAlign.center,
                                             style: const TextStyle(
                                               color: LogbookColors.muted,
-                                              fontSize: 10,
+                                              fontSize: LogbookFontSizes.textTiny,
                                             ),
                                           ),
                                         ),
@@ -326,12 +306,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           ),
         ),
         if (highTension) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: LogbookGaps.small),
           Container(
-            padding: const EdgeInsets.all(15),
+            padding: LogbookInsets.cardTight,
             decoration: BoxDecoration(
               color: LogbookColors.coral.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
               border: Border.all(
                 color: LogbookColors.coral.withValues(alpha: .35),
               ),
@@ -342,12 +322,13 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   Icons.pause_circle_outline_rounded,
                   color: LogbookColors.coral,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: LogbookGaps.small),
                 Expanded(
                   child: Text(
                     l10n.highTensionBanner,
                     style: const TextStyle(
                       color: LogbookColors.mint,
+                      fontSize: LogbookFontSizes.textSmall,
                       height: 1.35,
                     ),
                   ),
@@ -360,18 +341,21 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   ),
                   child: Text(
                     l10n.groundButton,
-                    style: const TextStyle(color: LogbookColors.coral),
+                    style: const TextStyle(
+                      color: LogbookColors.coral,
+                      fontSize: LogbookFontSizes.textSmall,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: LogbookGaps.small),
           Column(
             children: crisisPoints
                 .map(
                   (point) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: LogbookPaddings.padSmall),
                     child: SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -390,6 +374,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                         icon: const Icon(Icons.history_edu_rounded),
                         label: Text(
                           l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
+                          style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
                         ),
                       ),
                     ),
@@ -398,20 +383,23 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 .toList(),
           ),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: LogbookGaps.medium),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
             onPressed: exportReport,
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: Text(l10n.exportLocalPdfReport),
+            label: Text(
+              l10n.exportLocalPdfReport,
+              style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+            ),
             style: FilledButton.styleFrom(
               backgroundColor: LogbookColors.panelLight,
               foregroundColor: LogbookColors.mint,
             ),
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: LogbookGaps.medium),
         _legend(l10n),
       ],
     );
@@ -427,12 +415,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           shape: BoxShape.circle,
         ),
       ),
-      const SizedBox(width: 8),
+      const SizedBox(width: LogbookGaps.small),
       Text(
         l10n.loggedTension,
-        style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+        style: const TextStyle(
+          color: LogbookColors.muted,
+          fontSize: LogbookFontSizes.textSmall,
+        ),
       ),
-      const SizedBox(width: 18),
+      const SizedBox(width: LogbookGaps.large),
       Container(
         width: 10,
         height: 10,
@@ -441,10 +432,13 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           shape: BoxShape.circle,
         ),
       ),
-      const SizedBox(width: 8),
+      const SizedBox(width: LogbookGaps.small),
       Text(
         l10n.groundingThreshold,
-        style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+        style: const TextStyle(
+          color: LogbookColors.muted,
+          fontSize: LogbookFontSizes.textSmall,
+        ),
       ),
     ],
   );

@@ -63,7 +63,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('DAILY LOG'), findsOneWidget);
       expect(find.text('1. What happened?'), findsOneWidget);
       expect(find.text('Pleasant events'), findsOneWidget);
       expect(find.text('Unpleasant events'), findsOneWidget);
@@ -80,7 +79,6 @@ void main() {
       expect(find.text('5. Daily protocol'), findsOneWidget);
 
       // Verify German text is NOT shown
-      expect(find.text('TAGESPROTOKOLL'), findsNothing);
       expect(find.text('Angenehme Ereignisse'), findsNothing);
       expect(find.text('Unangenehme Ereignisse'), findsNothing);
       expect(find.text('Selbstwirksamer Moment'), findsNothing);
@@ -110,7 +108,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('TAGESPROTOKOLL'), findsOneWidget);
       expect(find.text('1. What happened?'), findsOneWidget);
       expect(find.text('Angenehme Ereignisse'), findsOneWidget);
       expect(find.text('Unangenehme Ereignisse'), findsOneWidget);
@@ -127,7 +124,6 @@ void main() {
       expect(find.text('5. Tagesprotokoll'), findsOneWidget);
 
       // Verify English text is NOT shown
-      expect(find.text('DAILY LOG'), findsNothing);
       expect(find.text('Pleasant events'), findsNothing);
       expect(find.text('Unpleasant events'), findsNothing);
       expect(find.text('Self-efficacy moment'), findsNothing);

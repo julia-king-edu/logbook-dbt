@@ -199,59 +199,35 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+      padding: LogbookInsets.screen,
       children: [
-        Text(
-          l10n.dailyLogHeader,
-          style: const TextStyle(
-            color: LogbookColors.aqua,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.5,
-          ),
-        ),
-        const SizedBox(height: 8),
         DaySelector(date: widget.date, onChanged: widget.onDateChanged),
-        const SizedBox(height: 16),
-        Text(
-          l10n.dailyLogTitle,
-          style: const TextStyle(
-            fontSize: 30,
-            height: 1.05,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.dailyLogSubtitle,
-          style: const TextStyle(color: LogbookColors.muted, height: 1.4),
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: LogbookGaps.section),
 
         // 1. What happened?
         _buildSectionOne(l10n),
-        const SizedBox(height: 14),
+        const SizedBox(height: LogbookGaps.section),
 
         // 2. Symptome
         _buildSectionTwo(l10n),
-        const SizedBox(height: 14),
+        const SizedBox(height: LogbookGaps.section),
 
         // 3. Neue Wege
         _buildSectionThree(l10n),
-        const SizedBox(height: 14),
+        const SizedBox(height: LogbookGaps.section),
 
         // 4. Problemverhalten
         _buildSectionFour(l10n),
-        const SizedBox(height: 14),
+        const SizedBox(height: LogbookGaps.section),
 
         // 5. Tagesprotokoll
         _buildSectionFive(l10n),
-        const SizedBox(height: 14),
+        const SizedBox(height: LogbookGaps.section),
 
         // Sunday Weekly Highlights (only on Sundays)
         if (isSunday) ...[
           _buildSundayHighlights(l10n),
-          const SizedBox(height: 14),
+          const SizedBox(height: LogbookGaps.section),
         ],
       ],
     );
@@ -279,20 +255,25 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           if (showPleasant) ...[
             Text(
               l10n.pleasantEventsLabel,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: LogbookGaps.tiny),
             TextField(
               controller: pleasantController,
-              minLines: 2,
-              maxLines: 4,
+              minLines: 1,
+              maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 hintText: l10n.pleasantEventsHint,
+                hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                isDense: true,
                 filled: true,
                 fillColor: LogbookColors.panel,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -301,25 +282,30 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 _debouncedSave();
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
           ],
           if (showDifficult) ...[
             Text(
               l10n.difficultEventsLabel,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: LogbookGaps.tiny),
             TextField(
               controller: difficultController,
-              minLines: 2,
-              maxLines: 4,
+              minLines: 1,
+              maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 hintText: l10n.difficultEventsHint,
+                hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                isDense: true,
                 filled: true,
                 fillColor: LogbookColors.panel,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -328,25 +314,30 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 _debouncedSave();
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
           ],
           if (showSelfEfficacy) ...[
             Text(
               l10n.selfEfficacyLabel,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: LogbookGaps.tiny),
             TextField(
               controller: selfEfficacyController,
-              minLines: 2,
-              maxLines: 4,
+              minLines: 1,
+              maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 hintText: l10n.selfEfficacyHint,
+                hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                isDense: true,
                 filled: true,
                 fillColor: LogbookColors.panel,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -357,7 +348,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             ),
           ],
           for (final item in customItems) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
         ],
@@ -401,18 +392,21 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           if (_isItemEnabled('suicidal_ideation')) ...[
             Text(
               l10n.suicidalIdeationLabel,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: LogbookGaps.tiny),
             Text(
               l10n.suicidalIdeationLevel(currentLog.suicidalIdeation),
               style: TextStyle(
                 color: _suicidalIdeationColor(currentLog.suicidalIdeation),
-                fontSize: 13,
+                fontSize: LogbookFontSizes.textSmall,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: LogbookGaps.tiny),
             Slider(
               value: currentLog.suicidalIdeation.toDouble(),
               min: 0,
@@ -428,18 +422,31 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('0', style: TextStyle(color: LogbookColors.muted)),
+                const Text(
+                  '0',
+                  style: TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
                 Text(
                   '${currentLog.suicidalIdeation} / 6',
                   style: TextStyle(
                     color: _suicidalIdeationColor(currentLog.suicidalIdeation),
                     fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
-                const Text('6', style: TextStyle(color: LogbookColors.muted)),
+                const Text(
+                  '6',
+                  style: TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: LogbookGaps.medium),
           ],
 
           // 2d. Dissoziative Symptome
@@ -464,7 +471,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               onChanged: (v) => _update((p) => p.copyWith(sleepQuality: v)),
             ),
           for (final item in _customItemsForSection('symptoms')) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
         ],
@@ -490,11 +497,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           if (showGroup) ...[
             for (final skill in widget.config.skills) ...[
               Container(
-                margin: const EdgeInsets.only(bottom: 14),
-                padding: const EdgeInsets.all(14),
+                margin: const EdgeInsets.only(bottom: LogbookPaddings.padSmall),
+                padding: LogbookInsets.cardTight,
                 decoration: BoxDecoration(
                   color: LogbookColors.panel,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(LogbookRadii.card),
                   border: Border.all(color: LogbookColors.panelLight),
                 ),
                 child: Column(
@@ -507,19 +514,19 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                           size: 18,
                           color: LogbookColors.aqua,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: LogbookGaps.small),
                         Expanded(
                           child: Text(
                             skill,
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              fontSize: LogbookFontSizes.textMedium,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const Divider(color: LogbookColors.panelLight, height: 20),
+                    const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
                     // 3a. dran gedacht (toggle)
                     _toggleRow(
                       l10n.thoughtOfIt,
@@ -538,7 +545,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         _update((p) => p.copyWith(newWaysData: map));
                       },
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: LogbookGaps.tiny),
                     // 3b. ausprobiert (0 - 5)
                     _inlineSliderItem(
                       title: l10n.triedIt,
@@ -590,7 +597,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               onChanged: (v) => _update((p) => p.copyWith(therapyTrust: v)),
             ),
           for (final item in _customItemsForSection('newWays')) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
         ],
@@ -615,11 +622,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         children: [
           for (final behavior in widget.config.targetBehaviors) ...[
             Container(
-              margin: const EdgeInsets.only(bottom: 14),
-              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: LogbookPaddings.padSmall),
+              padding: LogbookInsets.cardTight,
               decoration: BoxDecoration(
                 color: LogbookColors.panel,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(LogbookRadii.card),
                 border: Border.all(color: LogbookColors.panelLight),
               ),
               child: Column(
@@ -632,19 +639,19 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         size: 18,
                         color: LogbookColors.coral,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: LogbookGaps.small),
                       Expanded(
                         child: Text(
                           behavior,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 15,
+                            fontSize: LogbookFontSizes.textMedium,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const Divider(color: LogbookColors.panelLight, height: 20),
+                  const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
                   // 4a. Drang (0 - 5)
                   _inlineSliderItem(
                     title: l10n.urgeLabel,
@@ -668,7 +675,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       _update((p) => p.copyWith(problemBehaviorsData: map));
                     },
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: LogbookGaps.tiny),
                   // 4b. Handlung (toggle)
                   _toggleRow(
                     l10n.actionTakenLabel,
@@ -692,7 +699,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             ),
           ],
           for (final item in customItems) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
         ],
@@ -740,7 +747,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               currentLog.therapyTasks,
               (val) => _update((p) => p.copyWith(therapyTasks: val)),
             ),
-            const Divider(color: LogbookColors.panelLight, height: 20),
+            const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
           ],
 
           // 5d. Trinkmenge (number input in ml)
@@ -750,22 +757,25 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 Expanded(
                   child: Text(
                     l10n.fluidIntakeLabel,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
                   ),
                 ),
                 SizedBox(
-                  width: 110,
+                  width: 100,
                   child: TextField(
                     controller: fluidController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      hintText: 'e.g. 2000',
+                      hintText: '2000',
                       suffixText: l10n.fluidIntakeUnit,
                       isDense: true,
                       filled: true,
                       fillColor: LogbookColors.panel,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(LogbookRadii.small),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -778,7 +788,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
               ],
             ),
-            const Divider(color: LogbookColors.panelLight, height: 24),
+            const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
           ],
 
           // 5e. Menstruation (toggle)
@@ -789,7 +799,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               (val) => _update((p) => p.copyWith(menstruation: val)),
             ),
           for (final item in _customItemsForSection('dailyProtocol')) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
         ],
@@ -807,31 +817,28 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.sundayWeeklyHighlightsSubtitle,
-            style: const TextStyle(color: LogbookColors.muted, fontSize: 13),
-          ),
-          const SizedBox(height: 16),
-
           // Angenehmstes Ereignis der Woche
           Text(
             l10n.mostPleasantWeekLabel,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textMedium,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LogbookGaps.tiny),
           if (weeklyPleasantEntries.isNotEmpty)
             DropdownButtonFormField<String>(
               isExpanded: true,
               dropdownColor: LogbookColors.panel,
-              hint: Text(l10n.selectFromWeek),
+              hint: Text(l10n.selectFromWeek, style: const TextStyle(fontSize: LogbookFontSizes.textSmall)),
               items: [
                 for (final entry in weeklyPleasantEntries)
-                  DropdownMenuItem(value: entry, child: Text(entry)),
+                  DropdownMenuItem(value: entry, child: Text(entry, style: const TextStyle(fontSize: LogbookFontSizes.textSmall))),
                 DropdownMenuItem(
                   value: '__custom__',
                   child: Text(
                     l10n.customEntryOption,
-                    style: const TextStyle(color: LogbookColors.aqua),
+                    style: const TextStyle(color: LogbookColors.aqua, fontSize: LogbookFontSizes.textSmall),
                   ),
                 ),
               ],
@@ -845,17 +852,19 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 }
               },
             ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LogbookGaps.tiny),
           TextField(
             controller: mostPleasantWeeklyController,
-            minLines: 2,
-            maxLines: 4,
+            minLines: 1,
+            maxLines: 3,
             decoration: InputDecoration(
               hintText: l10n.customEntryOption,
+              hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+              isDense: true,
               filled: true,
               fillColor: LogbookColors.panel,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(LogbookRadii.medium),
                 borderSide: BorderSide.none,
               ),
             ),
@@ -864,27 +873,30 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               _debouncedSave();
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: LogbookGaps.medium),
 
           // Unangenehmstes Ereignis der Woche
           Text(
             l10n.mostUnpleasantWeekLabel,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textMedium,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LogbookGaps.tiny),
           if (weeklyDifficultEntries.isNotEmpty)
             DropdownButtonFormField<String>(
               isExpanded: true,
               dropdownColor: LogbookColors.panel,
-              hint: Text(l10n.selectFromWeek),
+              hint: Text(l10n.selectFromWeek, style: const TextStyle(fontSize: LogbookFontSizes.textSmall)),
               items: [
                 for (final entry in weeklyDifficultEntries)
-                  DropdownMenuItem(value: entry, child: Text(entry)),
+                  DropdownMenuItem(value: entry, child: Text(entry, style: const TextStyle(fontSize: LogbookFontSizes.textSmall))),
                 DropdownMenuItem(
                   value: '__custom__',
                   child: Text(
                     l10n.customEntryOption,
-                    style: const TextStyle(color: LogbookColors.coral),
+                    style: const TextStyle(color: LogbookColors.coral, fontSize: LogbookFontSizes.textSmall),
                   ),
                 ),
               ],
@@ -898,17 +910,19 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 }
               },
             ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LogbookGaps.tiny),
           TextField(
             controller: mostUnpleasantWeeklyController,
-            minLines: 2,
-            maxLines: 4,
+            minLines: 1,
+            maxLines: 3,
             decoration: InputDecoration(
               hintText: l10n.customEntryOption,
+              hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+              isDense: true,
               filled: true,
               fillColor: LogbookColors.panel,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(LogbookRadii.medium),
                 borderSide: BorderSide.none,
               ),
             ),
@@ -937,15 +951,22 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
+            Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
+            ),
+            const SizedBox(height: LogbookGaps.tiny),
             TextFormField(
               initialValue: val?.toString() ?? '',
               decoration: InputDecoration(
                 filled: true,
+                isDense: true,
                 fillColor: LogbookColors.panel,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -965,18 +986,24 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
+            ),
             const SizedBox(height: 2),
             if (meaning != null && meaning.isNotEmpty)
               Text(
                 meaning,
                 style: TextStyle(
                   color: color,
-                  fontSize: 13,
+                  fontSize: LogbookFontSizes.textSmall,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            const SizedBox(height: 6),
+            const SizedBox(height: LogbookGaps.tiny),
             Slider(
               value: currentInt.toDouble().clamp(
                     item.min.toDouble(),
@@ -1001,7 +1028,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   '${item.min}${item.valueLabels[item.min] != null ? ' (${item.valueLabels[item.min]})' : ''}',
                   style: const TextStyle(
                     color: LogbookColors.muted,
-                    fontSize: 11,
+                    fontSize: LogbookFontSizes.textTiny,
                   ),
                 ),
                 Text(
@@ -1009,13 +1036,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   style: TextStyle(
                     color: color,
                     fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
                 Text(
                   '${item.max}${item.valueLabels[item.max] != null ? ' (${item.valueLabels[item.max]})' : ''}',
                   style: const TextStyle(
                     color: LogbookColors.muted,
-                    fontSize: 11,
+                    fontSize: LogbookFontSizes.textTiny,
                   ),
                 ),
               ],
@@ -1038,7 +1066,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
               ),
             ),
             SizedBox(
@@ -1052,7 +1083,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   filled: true,
                   fillColor: LogbookColors.panel,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(LogbookRadii.medium),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -1085,19 +1116,22 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         color: LogbookColors.deepTeal,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(LogbookRadii.card),
           side: const BorderSide(color: LogbookColors.panelLight),
         ),
         child: ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
           initiallyExpanded: true,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
-          childrenPadding: const EdgeInsets.fromLTRB(17, 0, 17, 17),
+          tilePadding: LogbookInsets.sectionHeader,
+          childrenPadding: LogbookInsets.sectionBody,
           leading: Icon(icon, color: LogbookColors.aqua),
           title: Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textLarge,
+            ),
           ),
           children: [child],
         ),
@@ -1114,7 +1148,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
             ),
           ),
           Switch(
@@ -1135,7 +1172,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     required ValueChanged<int> onChanged,
   }) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: LogbookPaddings.padMedium),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1144,7 +1181,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
                   ),
                 ),
                 Text(
@@ -1152,6 +1192,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   style: const TextStyle(
                     color: LogbookColors.mint,
                     fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
               ],
@@ -1159,11 +1200,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+              style: const TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
             ),
             SliderTheme(
               data: SliderTheme.of(context).copyWith(
-                trackHeight: 6,
+                trackHeight: 4,
                 activeTrackColor: _sliderColor(value, max, polarity),
                 inactiveTrackColor: LogbookColors.panelLight,
                 thumbColor: _sliderColor(value, max, polarity),
@@ -1196,7 +1240,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
                 ),
               ),
               Text(
@@ -1204,22 +1251,31 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 style: const TextStyle(
                   color: LogbookColors.mint,
                   fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textMedium,
                 ),
               ),
             ],
           ),
           Text(
             subtitle,
-            style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+            style: const TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+            ),
           ),
-          Slider(
-            value: value.toDouble().clamp(0, max.toDouble()),
-            min: 0,
-            max: max.toDouble(),
-            divisions: max,
-            activeColor: _sliderColor(value, max, polarity),
-            inactiveColor: LogbookColors.panelLight,
-            onChanged: (next) => onChanged(next.round()),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+            ),
+            child: Slider(
+              value: value.toDouble().clamp(0, max.toDouble()),
+              min: 0,
+              max: max.toDouble(),
+              divisions: max,
+              activeColor: _sliderColor(value, max, polarity),
+              inactiveColor: LogbookColors.panelLight,
+              onChanged: (next) => onChanged(next.round()),
+            ),
           ),
         ],
       );

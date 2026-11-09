@@ -85,59 +85,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
         final tension = snapshot.data?.$2 ?? const {};
 
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          padding: LogbookInsets.screen,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.reviewHeader,
-                        style: const TextStyle(
-                          color: LogbookColors.aqua,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.reviewTitle,
-                        style: const TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.exportVectorPdfTooltip,
-                  onPressed: exportReview,
-                  icon: const Icon(
-                    Icons.picture_as_pdf_outlined,
-                    color: LogbookColors.mint,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.reviewSubtitle,
-              style: const TextStyle(color: LogbookColors.muted, height: 1.4),
-            ),
-            const SizedBox(height: 16),
             _weekSelector(l10n),
-            const SizedBox(height: 18),
+            const SizedBox(height: LogbookGaps.section),
             _section(
               l10n.weeklyMatrixSection,
               _matrix(logs, l10n),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: LogbookGaps.section),
             _section(l10n.tensionPatternsSection, _patternCard(tension, l10n)),
-            const SizedBox(height: 14),
+            const SizedBox(height: LogbookGaps.section),
             _section(
               l10n.offlineExportSection,
               Row(
@@ -146,15 +104,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     Icons.ios_share_rounded,
                     color: LogbookColors.aqua,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: LogbookGaps.small),
                   Expanded(
                     child: Text(
                       l10n.offlineExportSubtitle,
+                      style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
                     ),
                   ),
                   TextButton(
                     onPressed: exportReview,
-                    child: Text(l10n.export),
+                    child: Text(
+                      l10n.export,
+                      style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                    ),
                   ),
                 ],
               ),
@@ -171,14 +133,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final label =
         '${monday.day}.${monday.month}.${monday.year} - ${sunday.day}.${sunday.month}.${sunday.year}';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LogbookPaddings.padSmall,
+        vertical: LogbookPaddings.padTiny,
+      ),
       decoration: BoxDecoration(
         color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
         border: Border.all(color: LogbookColors.panelLight),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           IconButton(
             icon: const Icon(
@@ -189,9 +153,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
               selectedWeek = selectedWeek.subtract(const Duration(days: 7));
             }),
           ),
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          Expanded(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
+            ),
           ),
           IconButton(
             icon: const Icon(
@@ -202,6 +172,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
               selectedWeek = selectedWeek.add(const Duration(days: 7));
             }),
           ),
+          IconButton(
+            tooltip: l10n.exportVectorPdfTooltip,
+            onPressed: exportReview,
+            icon: const Icon(
+              Icons.picture_as_pdf_outlined,
+              color: LogbookColors.mint,
+            ),
+          ),
         ],
       ),
     );
@@ -211,16 +189,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
     color: LogbookColors.deepTeal,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
       side: const BorderSide(color: LogbookColors.panelLight),
     ),
     child: ExpansionTile(
       shape: const Border(),
       collapsedShape: const Border(),
       initiallyExpanded: true,
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      tilePadding: LogbookInsets.sectionHeader,
+      childrenPadding: LogbookInsets.sectionBody,
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: LogbookFontSizes.textLarge,
+        ),
+      ),
       leading: const Icon(Icons.analytics_outlined, color: LogbookColors.aqua),
-      childrenPadding: const EdgeInsets.fromLTRB(17, 0, 17, 17),
       children: [child],
     ),
   );
@@ -274,16 +259,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
-        columnSpacing: 18,
+        columnSpacing: 14,
+        dataRowMinHeight: 30,
+        dataRowMaxHeight: 36,
+        headingRowHeight: 38,
         headingRowColor: const WidgetStatePropertyAll(LogbookColors.panelLight),
         columns: [
-          DataColumn(label: Text(l10n.matrixMetric)),
+          DataColumn(
+            label: Text(
+              l10n.matrixMetric,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+          ),
           ...List.generate(7, (index) {
             final dayDate = monday.add(Duration(days: index));
             return DataColumn(
               label: Text(
                 '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
                 textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textTiny,
+                ),
               ),
             );
           }),
@@ -292,7 +292,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
             .map(
               (row) => DataRow(
                 cells: [
-                  DataCell(Text(row.$1)),
+                  DataCell(
+                    Text(
+                      row.$1,
+                      style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                    ),
+                  ),
                   ...List.generate(
                     7,
                     (index) {
@@ -301,7 +306,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           dayDate.month * 100 +
                           dayDate.day;
                       return DataCell(
-                        Text(row.$2(logs[k])),
+                        Text(
+                          row.$2(logs[k]),
+                          style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                        ),
                       );
                     },
                   ),
@@ -338,10 +346,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return Column(
       children: [
         Container(
-          height: 150,
+          height: 130,
           decoration: BoxDecoration(
             color: LogbookColors.ink,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(LogbookRadii.card),
           ),
           child: CustomPaint(
             painter: _PatternPainter(
@@ -351,7 +359,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             child: const SizedBox.expand(),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: LogbookGaps.small),
         Row(
           children: [
             const Icon(
@@ -359,21 +367,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
               size: 16,
               color: LogbookColors.aqua,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: LogbookGaps.small),
             Text(
               l10n.currentWeekLabel,
-              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+              style: const TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
             ),
-            const SizedBox(width: 18),
+            const SizedBox(width: LogbookGaps.large),
             Icon(
               Icons.layers_outlined,
               size: 16,
               color: LogbookColors.aqua.withValues(alpha: .35),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: LogbookGaps.small),
             Text(
               l10n.previousWeekLabel,
-              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+              style: const TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
             ),
           ],
         ),

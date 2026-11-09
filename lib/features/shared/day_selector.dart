@@ -35,10 +35,13 @@ class DaySelector extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LogbookPaddings.padSmall,
+        vertical: LogbookPaddings.padTiny,
+      ),
       decoration: BoxDecoration(
         color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
         border: Border.all(color: LogbookColors.panelLight),
       ),
       child: Row(
@@ -54,7 +57,7 @@ class DaySelector extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: () => _pick(context),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(LogbookRadii.small),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -63,10 +66,13 @@ class DaySelector extends StatelessWidget {
                     size: 15,
                     color: LogbookColors.aqua,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: LogbookGaps.small),
                   Text(
                     l10n.formatShortDate(date),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
                   ),
                 ],
               ),

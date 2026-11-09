@@ -107,10 +107,10 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
-        6,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 24,
+        LogbookPaddings.padLarge,
+        LogbookPaddings.padSmall,
+        LogbookPaddings.padLarge,
+        MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -119,54 +119,64 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
           Row(
             children: [
               const Icon(Icons.history_edu_rounded, color: LogbookColors.aqua),
-              const SizedBox(width: 10),
+              const SizedBox(width: LogbookGaps.small),
               Text(
                 l10n.deferredAnalysisTitle,
                 style: const TextStyle(
-                  fontSize: 22,
+                  fontSize: LogbookFontSizes.textHuge,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const Spacer(),
               Text(
                 '${page + 1} / ${pages.length}',
-                style: const TextStyle(color: LogbookColors.muted),
+                style: const TextStyle(
+                  color: LogbookColors.muted,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: LogbookGaps.small),
           Text(
             widget.trigger,
-            style: const TextStyle(color: LogbookColors.muted, height: 1.35),
+            style: const TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+              height: 1.35,
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: LogbookGaps.medium),
           LinearProgressIndicator(
             value: (page + 1) / pages.length,
             backgroundColor: LogbookColors.panelLight,
             color: LogbookColors.aqua,
-            minHeight: 5,
-            borderRadius: BorderRadius.circular(4),
+            minHeight: 4,
+            borderRadius: BorderRadius.circular(LogbookRadii.small),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: LogbookGaps.large),
           Text(
             current.$1,
             style: const TextStyle(
               color: LogbookColors.aqua,
-              fontSize: 13,
+              fontSize: LogbookFontSizes.textSmall,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.2,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LogbookGaps.tiny),
           Text(
             current.$2,
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontSize: LogbookFontSizes.textLarge,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: LogbookGaps.medium),
           TextField(
             controller: answers[page],
-            minLines: 4,
-            maxLines: 7,
+            minLines: 3,
+            maxLines: 6,
             autofocus: true,
             textInputAction: page == pages.length - 1
                 ? TextInputAction.done
@@ -175,22 +185,28 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               hintText: l10n.analysisInputHint,
-              hintStyle: const TextStyle(color: LogbookColors.muted),
+              hintStyle: const TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
               filled: true,
               fillColor: LogbookColors.deepTeal,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(LogbookRadii.medium),
                 borderSide: BorderSide.none,
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: LogbookGaps.medium),
           Row(
             children: [
               if (page > 0)
                 TextButton(
                   onPressed: () => setState(() => page--),
-                  child: Text(l10n.back),
+                  child: Text(
+                    l10n.back,
+                    style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                  ),
                 ),
               const Spacer(),
               FilledButton.icon(
@@ -200,7 +216,10 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
                       ? Icons.check_rounded
                       : Icons.arrow_forward_rounded,
                 ),
-                label: Text(page == pages.length - 1 ? l10n.finish : l10n.continueAction),
+                label: Text(
+                  page == pages.length - 1 ? l10n.finish : l10n.continueAction,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                ),
                 style: FilledButton.styleFrom(
                   backgroundColor: LogbookColors.aqua,
                   foregroundColor: LogbookColors.ink,

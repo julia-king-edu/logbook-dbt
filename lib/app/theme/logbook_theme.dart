@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+export 'app_dimensions.dart';
+
 abstract final class LogbookColors {
   static const ink = Color(0xFF071C24);
   static const deepTeal = Color(0xFF0B3037);

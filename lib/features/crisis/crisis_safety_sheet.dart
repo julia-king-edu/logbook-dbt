@@ -18,7 +18,7 @@ Future<void> showCrisisSafetySheet(
     backgroundColor: LogbookColors.ink,
     showDragHandle: true,
     builder: (context) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
+      padding: LogbookInsets.dialog,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,35 +26,39 @@ Future<void> showCrisisSafetySheet(
           Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: LogbookColors.coral.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
                 ),
                 child: const Icon(
                   Icons.shield_rounded,
                   color: LogbookColors.coral,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: LogbookGaps.small),
               Expanded(
                 child: Text(
                   l10n.crisisSafetyTitle,
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: LogbookFontSizes.textHuge,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: LogbookGaps.small),
           Text(
             reason,
-            style: const TextStyle(color: LogbookColors.muted, height: 1.4),
+            style: const TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+              height: 1.4,
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: LogbookGaps.large),
           _groundingCard(
             Icons.ac_unit_rounded,
             l10n.skillTemperatureTitle,
@@ -112,35 +116,41 @@ Future<void> showCrisisSafetySheet(
 }
 
 Widget _groundingCard(IconData icon, String title, String detail) => Container(
-  padding: const EdgeInsets.all(14),
+  padding: LogbookInsets.cardTight,
   decoration: BoxDecoration(
     color: LogbookColors.deepTeal,
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(LogbookRadii.card),
     border: Border.all(color: LogbookColors.panelLight),
   ),
   child: Row(
     children: [
       Container(
-        width: 40,
-        height: 40,
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
           color: LogbookColors.aqua.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(LogbookRadii.medium),
         ),
-        child: Icon(icon, color: LogbookColors.aqua),
+        child: Icon(icon, color: LogbookColors.aqua, size: 20),
       ),
-      const SizedBox(width: 12),
+      const SizedBox(width: LogbookGaps.small),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 3),
+            Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
+            ),
+            const SizedBox(height: 2),
             Text(
               detail,
               style: const TextStyle(
                 color: LogbookColors.muted,
-                fontSize: 12,
+                fontSize: LogbookFontSizes.textSmall,
                 height: 1.3,
               ),
             ),
