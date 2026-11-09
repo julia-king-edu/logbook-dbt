@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
+import '../models/log_item_config.dart';
 import '../models/logbook_config.dart';
 import '../models/crisis_analysis.dart';
 import '../models/daily_log.dart';
@@ -17,9 +18,9 @@ class LogbookSettings extends Table {
   IntColumn get id => integer()();
   IntColumn get dayStartHour => integer().withDefault(const Constant(4))();
   TextColumn get targetBehaviors =>
-      text().withDefault(const Constant('["Self-harm urges"]'))();
+      text().withDefault(const Constant('["Schneiden"]'))();
   TextColumn get skills =>
-      text().withDefault(const Constant('["Pause and breathe"]'))();
+      text().withDefault(const Constant('["(Selbst-)Akzeptanz üben"]'))();
   BoolColumn get hydrationTracked =>
       boolean().withDefault(const Constant(false))();
   IntColumn get sleepHours => integer().withDefault(const Constant(7))();
@@ -27,6 +28,8 @@ class LogbookSettings extends Table {
       integer().withDefault(const Constant(90))();
   BoolColumn get showCrisisContacts =>
       boolean().withDefault(const Constant(true))();
+  TextColumn get languageCode => text().nullable()();
+  TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -49,12 +52,31 @@ class CrisisAnalyses extends Table {
 
 class DailyLogs extends Table {
   IntColumn get dayKey => integer()();
+  TextColumn get pleasantEvents => text().withDefault(const Constant(''))();
+  TextColumn get difficultEvents => text().withDefault(const Constant(''))();
+  TextColumn get selfEfficacyMoment => text().withDefault(const Constant(''))();
   IntColumn get distress => integer().withDefault(const Constant(0))();
   IntColumn get selfCompassion => integer().withDefault(const Constant(0))();
-  IntColumn get dissociation => integer().withDefault(const Constant(0))();
   IntColumn get suicidalIdeation => integer().withDefault(const Constant(0))();
-  TextColumn get pleasantEvents => text().withDefault(const Constant('[]'))();
-  TextColumn get difficultEvents => text().withDefault(const Constant('[]'))();
+  IntColumn get dissociation => integer().withDefault(const Constant(0))();
+  IntColumn get sleepQuality => integer().withDefault(const Constant(0))();
+  TextColumn get newWaysJson => text().withDefault(const Constant('{}'))();
+  IntColumn get skillsApplied => integer().withDefault(const Constant(0))();
+  IntColumn get therapyTrust => integer().withDefault(const Constant(0))();
+  TextColumn get problemBehaviorsJson =>
+      text().withDefault(const Constant('{}'))();
+  IntColumn get pleasantActivities => integer().withDefault(const Constant(0))();
+  IntColumn get exerciseLevel => integer().withDefault(const Constant(0))();
+  BoolColumn get therapyTasksDone =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get fluidIntakeMl => integer().withDefault(const Constant(0))();
+  BoolColumn get menstruation =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get mostPleasantWeekly => text().withDefault(const Constant(''))();
+  TextColumn get mostUnpleasantWeekly =>
+      text().withDefault(const Constant(''))();
+  TextColumn get customValuesJson =>
+      text().withDefault(const Constant('{}'))();
 
   @override
   Set<Column<Object>> get primaryKey => {dayKey};
@@ -77,7 +99,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -97,6 +119,26 @@ class LogbookDatabase extends _$LogbookDatabase {
       if (from < 4) {
         await m.createTable(tensionLogs);
       }
+      if (from < 5) {
+        await m.addColumn(logbookSettings, logbookSettings.languageCode);
+      }
+      if (from < 6) {
+        await m.addColumn(logbookSettings, logbookSettings.logLayoutJson);
+        await m.addColumn(dailyLogs, dailyLogs.selfEfficacyMoment);
+        await m.addColumn(dailyLogs, dailyLogs.sleepQuality);
+        await m.addColumn(dailyLogs, dailyLogs.newWaysJson);
+        await m.addColumn(dailyLogs, dailyLogs.skillsApplied);
+        await m.addColumn(dailyLogs, dailyLogs.therapyTrust);
+        await m.addColumn(dailyLogs, dailyLogs.problemBehaviorsJson);
+        await m.addColumn(dailyLogs, dailyLogs.pleasantActivities);
+        await m.addColumn(dailyLogs, dailyLogs.exerciseLevel);
+        await m.addColumn(dailyLogs, dailyLogs.therapyTasksDone);
+        await m.addColumn(dailyLogs, dailyLogs.fluidIntakeMl);
+        await m.addColumn(dailyLogs, dailyLogs.menstruation);
+        await m.addColumn(dailyLogs, dailyLogs.mostPleasantWeekly);
+        await m.addColumn(dailyLogs, dailyLogs.mostUnpleasantWeekly);
+        await m.addColumn(dailyLogs, dailyLogs.customValuesJson);
+      }
     },
   );
 
@@ -113,17 +155,24 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..targetBehaviors.replaceRange(
             0,
             1,
-            _decodeList(row.targetBehaviors, 'Self-harm urges'),
+            _decodeList(row.targetBehaviors, 'Schneiden'),
           )
           ..skills.replaceRange(
             0,
             1,
-            _decodeList(row.skills, 'Pause and breathe'),
+            _decodeList(row.skills, '(Selbst-)Akzeptanz üben'),
           )
           ..hydrationTracked = row.hydrationTracked
           ..sleepHours = row.sleepHours
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
-          ..showCrisisContacts = row.showCrisisContacts;
+          ..showCrisisContacts = row.showCrisisContacts
+          ..languageCode = row.languageCode;
+
+    final layout = _decodeLayout(row.logLayoutJson);
+    config.layoutItems
+      ..clear()
+      ..addAll(layout);
+
     return config;
   }
 
@@ -138,6 +187,10 @@ class LogbookDatabase extends _$LogbookDatabase {
         sleepHours: Value(config.sleepHours),
         crisisPopupWindowMinutes: Value(config.crisisPopupWindowMinutes),
         showCrisisContacts: Value(config.showCrisisContacts),
+        languageCode: Value(config.languageCode),
+        logLayoutJson: Value(
+          jsonEncode(config.layoutItems.map((e) => e.toJson()).toList()),
+        ),
       ),
     );
   }
@@ -200,43 +253,66 @@ class LogbookDatabase extends _$LogbookDatabase {
       dailyLogs,
     )..where((table) => table.dayKey.equals(dayKey))).getSingleOrNull();
     if (row == null) return null;
-    return DailyProtocolLog(
-      dayKey: row.dayKey,
-      distress: row.distress,
-      selfCompassion: row.selfCompassion,
-      dissociation: row.dissociation,
-      suicidalIdeation: row.suicidalIdeation,
-      pleasantEvents: _decodeList(row.pleasantEvents, ''),
-      difficultEvents: _decodeList(row.difficultEvents, ''),
-    );
+    return _rowToDailyLog(row);
   }
 
   Future<Map<int, DailyProtocolLog>> loadDailyLogs() async {
     final rows = await select(dailyLogs).get();
     return {
-      for (final row in rows)
-        row.dayKey: DailyProtocolLog(
-          dayKey: row.dayKey,
-          distress: row.distress,
-          selfCompassion: row.selfCompassion,
-          dissociation: row.dissociation,
-          suicidalIdeation: row.suicidalIdeation,
-          pleasantEvents: _decodeList(row.pleasantEvents, ''),
-          difficultEvents: _decodeList(row.difficultEvents, ''),
-        ),
+      for (final row in rows) row.dayKey: _rowToDailyLog(row),
     };
+  }
+
+  DailyProtocolLog _rowToDailyLog(DailyLog row) {
+    return DailyProtocolLog(
+      dayKey: row.dayKey,
+      pleasantEvents: _decodeText(row.pleasantEvents),
+      difficultEvents: _decodeText(row.difficultEvents),
+      selfEfficacyMoment: row.selfEfficacyMoment,
+      distress: row.distress,
+      selfCompassion: row.selfCompassion,
+      suicidalIdeation: row.suicidalIdeation,
+      dissociation: row.dissociation,
+      sleepQuality: row.sleepQuality,
+      newWaysData: _decodeMap(row.newWaysJson),
+      skillsApplied: row.skillsApplied,
+      therapyTrust: row.therapyTrust,
+      problemBehaviorsData: _decodeMap(row.problemBehaviorsJson),
+      pleasantActivities: row.pleasantActivities,
+      exercise: row.exerciseLevel,
+      therapyTasks: row.therapyTasksDone,
+      fluidIntakeMl: row.fluidIntakeMl,
+      menstruation: row.menstruation,
+      mostPleasantWeekly: row.mostPleasantWeekly,
+      mostUnpleasantWeekly: row.mostUnpleasantWeekly,
+      customValues: _decodeMap(row.customValuesJson),
+    );
   }
 
   Future<void> saveDailyLog(DailyProtocolLog log) async {
     await into(dailyLogs).insertOnConflictUpdate(
       DailyLogsCompanion.insert(
         dayKey: Value(log.dayKey),
+        pleasantEvents: Value(log.pleasantEvents),
+        difficultEvents: Value(log.difficultEvents),
+        selfEfficacyMoment: Value(log.selfEfficacyMoment),
         distress: Value(log.distress),
         selfCompassion: Value(log.selfCompassion),
-        dissociation: Value(log.dissociation),
         suicidalIdeation: Value(log.suicidalIdeation),
-        pleasantEvents: Value(_encodeList(log.pleasantEvents)),
-        difficultEvents: Value(_encodeList(log.difficultEvents)),
+        dissociation: Value(log.dissociation),
+        sleepQuality: Value(log.sleepQuality),
+        newWaysJson: Value(jsonEncode(log.newWaysData)),
+        skillsApplied: Value(log.skillsApplied),
+        therapyTrust: Value(log.therapyTrust),
+        problemBehaviorsJson: Value(jsonEncode(log.problemBehaviorsData)),
+        pleasantActivities: Value(log.pleasantActivities),
+        exerciseLevel: Value(log.exercise),
+        therapyTasksDone: Value(log.therapyTasks),
+        fluidIntakeMl: Value(log.fluidIntakeMl),
+        menstruation: Value(log.menstruation),
+        mostPleasantWeekly: Value(log.mostPleasantWeekly),
+        mostUnpleasantWeekly: Value(log.mostUnpleasantWeekly),
+        customValuesJson: Value(jsonEncode(log.customValues)),
       ),
     );
   }
@@ -301,7 +377,7 @@ class LogbookDatabase extends _$LogbookDatabase {
     final analyses = await loadCrisisAnalyses();
     final tensionLogs = await loadAllTensionPoints();
     return {
-      'version': 1,
+      'version': 2,
       'config': {
         'dayStartHour': config.cycle.startHour,
         'targetBehaviors': config.targetBehaviors,
@@ -310,17 +386,33 @@ class LogbookDatabase extends _$LogbookDatabase {
         'sleepHours': config.sleepHours,
         'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
         'showCrisisContacts': config.showCrisisContacts,
+        'languageCode': config.languageCode,
+        'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
       },
       'dailyLogs': dailyLogs.values
           .map(
             (log) => {
               'dayKey': log.dayKey,
-              'distress': log.distress,
-              'selfCompassion': log.selfCompassion,
-              'dissociation': log.dissociation,
-              'suicidalIdeation': log.suicidalIdeation,
               'pleasantEvents': log.pleasantEvents,
               'difficultEvents': log.difficultEvents,
+              'selfEfficacyMoment': log.selfEfficacyMoment,
+              'distress': log.distress,
+              'selfCompassion': log.selfCompassion,
+              'suicidalIdeation': log.suicidalIdeation,
+              'dissociation': log.dissociation,
+              'sleepQuality': log.sleepQuality,
+              'newWaysData': log.newWaysData,
+              'skillsApplied': log.skillsApplied,
+              'therapyTrust': log.therapyTrust,
+              'problemBehaviorsData': log.problemBehaviorsData,
+              'pleasantActivities': log.pleasantActivities,
+              'exercise': log.exercise,
+              'therapyTasks': log.therapyTasks,
+              'fluidIntakeMl': log.fluidIntakeMl,
+              'menstruation': log.menstruation,
+              'mostPleasantWeekly': log.mostPleasantWeekly,
+              'mostUnpleasantWeekly': log.mostUnpleasantWeekly,
+              'customValues': log.customValues,
             },
           )
           .toList(),
@@ -374,22 +466,56 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..sleepHours = rawConfig['sleepHours'] as int
           ..crisisPopupWindowMinutes =
               rawConfig['crisisPopupWindowMinutes'] as int
-          ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool;
+          ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool
+          ..languageCode = rawConfig['languageCode'] as String?;
+
+    if (rawConfig['layoutItems'] is List) {
+      config.layoutItems
+        ..clear()
+        ..addAll(
+          (rawConfig['layoutItems'] as List).map(
+            (e) => LogItemConfig.fromJson(Map<String, dynamic>.from(e as Map)),
+          ),
+        );
+    }
+
     await saveConfig(config);
+
     for (final raw in (snapshot['dailyLogs'] as List)) {
       final log = Map<String, dynamic>.from(raw as Map);
       await saveDailyLog(
         DailyProtocolLog(
           dayKey: log['dayKey'] as int,
-          distress: log['distress'] as int,
-          selfCompassion: log['selfCompassion'] as int,
-          dissociation: log['dissociation'] as int,
-          suicidalIdeation: log['suicidalIdeation'] as int,
-          pleasantEvents: List<String>.from(log['pleasantEvents'] as List),
-          difficultEvents: List<String>.from(log['difficultEvents'] as List),
+          pleasantEvents: _decodeText(log['pleasantEvents']?.toString() ?? ''),
+          difficultEvents: _decodeText(log['difficultEvents']?.toString() ?? ''),
+          selfEfficacyMoment: log['selfEfficacyMoment']?.toString() ?? '',
+          distress: (log['distress'] as num?)?.toInt() ?? 0,
+          selfCompassion: (log['selfCompassion'] as num?)?.toInt() ?? 0,
+          dissociation: (log['dissociation'] as num?)?.toInt() ?? 0,
+          suicidalIdeation: (log['suicidalIdeation'] as num?)?.toInt() ?? 0,
+          sleepQuality: (log['sleepQuality'] as num?)?.toInt() ?? 0,
+          newWaysData: log['newWaysData'] is Map
+              ? Map<String, dynamic>.from(log['newWaysData'] as Map)
+              : {},
+          skillsApplied: (log['skillsApplied'] as num?)?.toInt() ?? 0,
+          therapyTrust: (log['therapyTrust'] as num?)?.toInt() ?? 0,
+          problemBehaviorsData: log['problemBehaviorsData'] is Map
+              ? Map<String, dynamic>.from(log['problemBehaviorsData'] as Map)
+              : {},
+          pleasantActivities: (log['pleasantActivities'] as num?)?.toInt() ?? 0,
+          exercise: (log['exercise'] as num?)?.toInt() ?? 0,
+          therapyTasks: (log['therapyTasks'] as bool?) ?? false,
+          fluidIntakeMl: (log['fluidIntakeMl'] as num?)?.toInt() ?? 0,
+          menstruation: (log['menstruation'] as bool?) ?? false,
+          mostPleasantWeekly: log['mostPleasantWeekly']?.toString() ?? '',
+          mostUnpleasantWeekly: log['mostUnpleasantWeekly']?.toString() ?? '',
+          customValues: log['customValues'] is Map
+              ? Map<String, dynamic>.from(log['customValues'] as Map)
+              : {},
         ),
       );
     }
+
     for (final raw in (snapshot['crisisAnalyses'] as List)) {
       final analysis = Map<String, dynamic>.from(raw as Map);
       await saveCrisisAnalysis(
@@ -406,6 +532,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         ),
       );
     }
+
     for (final raw in (snapshot['tensionPoints'] as List? ?? const [])) {
       final point = Map<String, dynamic>.from(raw as Map);
       await saveTensionPoint(
@@ -419,6 +546,42 @@ class LogbookDatabase extends _$LogbookDatabase {
         ),
       );
     }
+  }
+
+  String _decodeText(String raw) {
+    if (raw.startsWith('[') && raw.endsWith(']')) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          return decoded.whereType<String>().join(', ');
+        }
+      } catch (_) {}
+    }
+    return raw;
+  }
+
+  Map<String, dynamic> _decodeMap(String raw) {
+    if (raw.isEmpty || raw == '{}') return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    return {};
+  }
+
+  List<LogItemConfig> _decodeLayout(String raw) {
+    if (raw.isEmpty || raw == '[]') return LogItemConfig.defaultLayout();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded
+            .whereType<Map>()
+            .map((item) => LogItemConfig.fromJson(Map<String, dynamic>.from(item)))
+            .toList();
+      }
+    } catch (_) {}
+    return LogItemConfig.defaultLayout();
   }
 
   List<String> _decodeList(String value, String fallback) {

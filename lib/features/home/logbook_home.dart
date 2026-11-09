@@ -2,18 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
+import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
-import '../daily_protocol/daily_protocol_screen.dart';
+import '../../l10n/app_localizations.dart';
 import '../backup/logbook_backup_service.dart';
 import '../crisis/emergency_skill_kit.dart';
+import '../daily_protocol/daily_protocol_screen.dart';
 import '../notifications/local_check_in_service.dart';
 import '../review/review_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
 
 class LogbookHome extends StatefulWidget {
-  const LogbookHome({super.key, required this.database});
+  const LogbookHome({
+    super.key,
+    required this.database,
+    this.onLanguageChanged,
+  });
 
   final LogbookDatabase database;
+  final ValueChanged<String?>? onLanguageChanged;
 
   @override
   State<LogbookHome> createState() => _LogbookHomeState();
@@ -50,6 +57,7 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.sleepHours = saved.sleepHours;
       config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;
       config.showCrisisContacts = saved.showCrisisContacts;
+      config.languageCode = saved.languageCode;
       isLoading = false;
     });
   }
@@ -63,35 +71,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     super.dispose();
   }
 
-  String get dateLabel {
-    const weekdays = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final now = DateTime.now();
-    return '${weekdays[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
-  }
-
-  Future<void> showCycleEditor() async {
+  Future<void> showCycleEditor(AppLocalizations l10n) async {
     var selectedHour = config.cycle.startHour;
     await showModalBottomSheet<void>(
       context: context,
@@ -104,14 +84,17 @@ class _LogbookHomeState extends State<LogbookHome> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Your day cycle',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+              Text(
+                l10n.dayCycleTitle,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Choose when your 24-hour day begins. This keeps night-shift routines intact.',
-                style: TextStyle(color: LogbookColors.muted, height: 1.4),
+              Text(
+                l10n.dayCycleSubtitle,
+                style: const TextStyle(color: LogbookColors.muted, height: 1.4),
               ),
               const SizedBox(height: 18),
               Row(
@@ -153,9 +136,9 @@ class _LogbookHomeState extends State<LogbookHome> {
                     foregroundColor: LogbookColors.ink,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                   ),
-                  child: const Text(
-                    'Save day cycle',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  child: Text(
+                    l10n.saveDayCycle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -182,122 +165,10 @@ class _LogbookHomeState extends State<LogbookHome> {
     await _saveConfig();
   }
 
-  void showEmergencyKit() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: LogbookColors.ink,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'A softer next minute',
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 7),
-            const Text(
-              'Choose one small thing. Nothing else needs your attention right now.',
-              style: TextStyle(color: LogbookColors.muted, height: 1.4),
-            ),
-            const SizedBox(height: 18),
-            _groundingCard(
-              Icons.ac_unit_rounded,
-              'Temperature',
-              'Hold something cold against your cheeks for 30 seconds.',
-            ),
-            const SizedBox(height: 10),
-            _groundingCard(
-              Icons.air_rounded,
-              'Paced breathing',
-              'Inhale for 4 seconds. Exhale for 6. Repeat five times.',
-            ),
-            const SizedBox(height: 10),
-            _groundingCard(
-              Icons.self_improvement_rounded,
-              'Release tension',
-              'Press your feet into the floor, then let your shoulders drop.',
-            ),
-            const SizedBox(height: 18),
-            if (config.showCrisisContacts)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.call_outlined),
-                      label: const Text('Therapist'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.phone_in_talk_outlined),
-                      label: const Text('Crisis line'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: LogbookColors.coral,
-                        foregroundColor: LogbookColors.ink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _groundingCard(IconData icon, String title, String detail) =>
-      Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: LogbookColors.deepTeal,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: LogbookColors.panelLight),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: LogbookColors.aqua.withValues(alpha: .12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: LogbookColors.aqua),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    detail,
-                    style: const TextStyle(
-                      color: LogbookColors.muted,
-                      fontSize: 12,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       body: SafeArea(
         child: isLoading
@@ -322,7 +193,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                         setState(() => selectedDate = date),
                   ),
                   ReviewScreen(config: config, database: widget.database),
-                  _buildSettings(),
+                  _buildSettings(l10n),
                 ],
               ),
       ),
@@ -331,32 +202,38 @@ class _LogbookHomeState extends State<LogbookHome> {
         onDestinationSelected: (index) => setState(() => selectedTab = index),
         backgroundColor: LogbookColors.deepTeal,
         indicatorColor: LogbookColors.panelLight,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.waves_rounded),
-            selectedIcon: Icon(Icons.waves_rounded, color: LogbookColors.aqua),
-            label: 'Log',
+            icon: const Icon(Icons.waves_rounded),
+            selectedIcon: const Icon(
+              Icons.waves_rounded,
+              color: LogbookColors.aqua,
+            ),
+            label: l10n.navLog,
           ),
           NavigationDestination(
-            icon: Icon(Icons.show_chart_rounded),
-            selectedIcon: Icon(
+            icon: const Icon(Icons.show_chart_rounded),
+            selectedIcon: const Icon(
               Icons.show_chart_rounded,
               color: LogbookColors.aqua,
             ),
-            label: 'Curve',
+            label: l10n.navCurve,
           ),
           NavigationDestination(
-            icon: Icon(Icons.analytics_outlined),
-            selectedIcon: Icon(
+            icon: const Icon(Icons.analytics_outlined),
+            selectedIcon: const Icon(
               Icons.analytics_outlined,
               color: LogbookColors.aqua,
             ),
-            label: 'Review',
+            label: l10n.navReview,
           ),
           NavigationDestination(
-            icon: Icon(Icons.tune_rounded),
-            selectedIcon: Icon(Icons.tune_rounded, color: LogbookColors.aqua),
-            label: 'Setup',
+            icon: const Icon(Icons.tune_rounded),
+            selectedIcon: const Icon(
+              Icons.tune_rounded,
+              color: LogbookColors.aqua,
+            ),
+            label: l10n.navSetup,
           ),
         ],
       ),
@@ -367,124 +244,13 @@ class _LogbookHomeState extends State<LogbookHome> {
         ),
         backgroundColor: LogbookColors.coral,
         foregroundColor: LogbookColors.ink,
-        tooltip: 'Open emergency skill kit',
+        tooltip: l10n.openEmergencyKit,
         child: const Icon(Icons.favorite_rounded),
       ),
     );
   }
 
-  Widget _buildToday() => CustomScrollView(
-    slivers: [
-      SliverToBoxAdapter(child: _header()),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        sliver: SliverList(
-          delegate: SliverChildListDelegate([
-            _greeting(),
-            const SizedBox(height: 18),
-            _cycleCard(),
-            const SizedBox(height: 12),
-            _roadmapCard(),
-            const SizedBox(height: 12),
-            _section('Daily foundations', Icons.spa_rounded, _foundations()),
-            const SizedBox(height: 12),
-            _section(
-              'Personal tracking',
-              Icons.tune_rounded,
-              _personalTracking(),
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: Text(
-                'Week 1  •  Your private space',
-                style: TextStyle(
-                  color: LogbookColors.muted.withValues(alpha: .8),
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ]),
-        ),
-      ),
-    ],
-  );
-
-  Widget _header() => Container(
-    padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-    decoration: const BoxDecoration(
-      color: LogbookColors.deepTeal,
-      border: Border(bottom: BorderSide(color: LogbookColors.panelLight)),
-    ),
-    child: Row(
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            color: LogbookColors.aqua.withValues(alpha: .14),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Icon(
-            Icons.water_drop_rounded,
-            color: LogbookColors.aqua,
-          ),
-        ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Logbook',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: .2,
-                ),
-              ),
-              Text(
-                'A calmer way to notice',
-                style: TextStyle(color: LogbookColors.muted, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          onPressed: () => setState(() => selectedTab = 1),
-          icon: const Icon(
-            Icons.person_outline_rounded,
-            color: LogbookColors.mint,
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _greeting() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        dateLabel.toUpperCase(),
-        style: const TextStyle(
-          color: LogbookColors.aqua,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.5,
-        ),
-      ),
-      const SizedBox(height: 7),
-      const Text(
-        'A small check-in\nfor a real day.',
-        style: TextStyle(
-          fontSize: 30,
-          height: 1.05,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    ],
-  );
-
-  Widget _cycleCard() => Container(
+  Widget _cycleCard(AppLocalizations l10n) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
       color: LogbookColors.panel,
@@ -507,210 +273,99 @@ class _LogbookHomeState extends State<LogbookHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Your day cycle',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              Text(
+                l10n.dayCycleTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 3),
               Text(
-                '${config.cycle.startLabel} to ${config.cycle.endLabel}',
+                '${config.cycle.startLabel} - ${config.cycle.endLabel}',
                 style: const TextStyle(color: LogbookColors.mint, fontSize: 13),
               ),
             ],
           ),
         ),
-        TextButton(onPressed: showCycleEditor, child: const Text('Edit')),
+        TextButton(
+          onPressed: () => showCycleEditor(l10n),
+          child: Text(l10n.edit),
+        ),
       ],
     ),
   );
 
-  Widget _roadmapCard() => Container(
-    padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(
-      color: LogbookColors.amber.withValues(alpha: .08),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: LogbookColors.amber.withValues(alpha: .3)),
-    ),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.check_circle_outline_rounded,
-          color: LogbookColors.amber,
-          size: 22,
-        ),
-        SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _languageCard(AppLocalizations l10n) {
+    final currentLanguage = config.languageCode ?? 'system';
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.languageSection,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            l10n.languageSubtitle,
+            style: const TextStyle(
+              color: LogbookColors.muted,
+              fontSize: 12,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Text(
-                'Your foundation is ready',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              SizedBox(height: 4),
-              Text(
-                'Day-cycle settings and personal prompts are saved locally for this device.',
-                style: TextStyle(
-                  color: LogbookColors.muted,
-                  fontSize: 13,
-                  height: 1.35,
+              const Icon(Icons.language_rounded, color: LogbookColors.aqua),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DropdownButton<String>(
+                  value: currentLanguage,
+                  isExpanded: true,
+                  dropdownColor: LogbookColors.panel,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'system',
+                      child: Text(l10n.languageSystem),
+                    ),
+                    DropdownMenuItem(
+                      value: 'en',
+                      child: Text(l10n.languageEn),
+                    ),
+                    DropdownMenuItem(
+                      value: 'de',
+                      child: Text(l10n.languageDe),
+                    ),
+                  ],
+                  onChanged: (value) async {
+                    if (value == null) return;
+                    setState(() {
+                      config.languageCode = value == 'system' ? null : value;
+                    });
+                    await _saveConfig();
+                    widget.onLanguageChanged?.call(config.languageCode);
+                  },
                 ),
               ),
             ],
           ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _section(String title, IconData icon, Widget content) => Container(
-    decoration: BoxDecoration(
-      color: LogbookColors.deepTeal,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: LogbookColors.panelLight),
-    ),
-    child: ExpansionTile(
-      initiallyExpanded: true,
-      tilePadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
-      childrenPadding: const EdgeInsets.fromLTRB(17, 0, 17, 17),
-      leading: Icon(icon, color: LogbookColors.aqua),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      children: [content],
-    ),
-  );
-
-  Widget _foundations() => Column(
-    children: [
-      _toggleRow(
-        'Hydration',
-        'Enough water today?',
-        Icons.water_drop_outlined,
-        config.hydrationTracked,
-        (value) async {
-          setState(() => config.hydrationTracked = value);
-          await _saveConfig();
-        },
-      ),
-      const Divider(color: LogbookColors.panelLight, height: 24),
-      Row(
-        children: [
-          const Icon(Icons.nights_stay_outlined, color: LogbookColors.muted),
-          const SizedBox(width: 12),
-          const Expanded(child: Text('Sleep last night')),
-          Text(
-            '${config.sleepHours} h',
-            style: const TextStyle(
-              color: LogbookColors.mint,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
         ],
       ),
-      Slider(
-        value: config.sleepHours.toDouble(),
-        min: 0,
-        max: 12,
-        divisions: 12,
-        activeColor: LogbookColors.aqua,
-        inactiveColor: LogbookColors.panelLight,
-        onChanged: (value) async {
-          setState(() => config.sleepHours = value.round());
-          await _saveConfig();
-        },
-      ),
-    ],
-  );
+    );
+  }
 
-  Widget _toggleRow(
-    String title,
-    String subtitle,
-    IconData icon,
-    bool value,
-    ValueChanged<bool> onChanged,
-  ) => Row(
-    children: [
-      Icon(icon, color: value ? LogbookColors.aqua : LogbookColors.muted),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            Text(
-              subtitle,
-              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-      Switch(
-        value: value,
-        onChanged: onChanged,
-        activeThumbColor: LogbookColors.aqua,
-      ),
-    ],
-  );
-
-  Widget _personalTracking() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const Text(
-        'Target behaviors',
-        style: TextStyle(
-          color: LogbookColors.muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const SizedBox(height: 10),
-      _chips(config.targetBehaviors, true),
-      const SizedBox(height: 18),
-      const Text(
-        'Skills and new ways',
-        style: TextStyle(
-          color: LogbookColors.muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const SizedBox(height: 10),
-      _chips(config.skills, false),
-    ],
-  );
-
-  Widget _chips(List<String> items, bool behavior) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      ...items.map(
-        (item) => Chip(
-          label: Text(item),
-          avatar: Icon(
-            behavior ? Icons.flag_outlined : Icons.auto_awesome_outlined,
-            size: 16,
-            color: LogbookColors.aqua,
-          ),
-          backgroundColor: LogbookColors.panel,
-          side: BorderSide(color: LogbookColors.panelLight),
-        ),
-      ),
-      ActionChip(
-        label: const Text('Add'),
-        avatar: const Icon(Icons.add, size: 16),
-        onPressed: () => setState(
-          () => behavior ? isAddingBehavior = true : isAddingSkill = true,
-        ),
-      ),
-    ],
-  );
-
-  Widget _buildSettings() => ListView(
+  Widget _buildSettings(AppLocalizations l10n) => ListView(
     padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
     children: [
-      const Text(
-        'SETUP',
-        style: TextStyle(
+      Text(
+        l10n.setupHeader,
+        style: const TextStyle(
           color: LogbookColors.aqua,
           fontSize: 11,
           fontWeight: FontWeight.w800,
@@ -718,25 +373,34 @@ class _LogbookHomeState extends State<LogbookHome> {
         ),
       ),
       const SizedBox(height: 8),
-      const Text(
-        'Make it yours.',
-        style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+      Text(
+        l10n.setupTitle,
+        style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 8),
-      const Text(
-        'These settings shape your daily log. Keep them simple enough to use on difficult days.',
-        style: TextStyle(color: LogbookColors.muted, height: 1.4),
+      Text(
+        l10n.setupSubtitle,
+        style: const TextStyle(color: LogbookColors.muted, height: 1.4),
       ),
       const SizedBox(height: 24),
-      _cycleCard(),
-      const SizedBox(height: 18),
-      _setupGroup('Target behaviors', config.targetBehaviors, true),
+      _languageCard(l10n),
       const SizedBox(height: 14),
-      _setupGroup('Skills and new ways', config.skills, false),
+      _cycleCard(l10n),
+      const SizedBox(height: 18),
+      _setupGroup(
+        l10n.targetBehaviorsTitle,
+        config.targetBehaviors,
+        true,
+        l10n,
+      ),
+      const SizedBox(height: 14),
+      _setupGroup(l10n.skillsTitle, config.skills, false, l10n),
+      const SizedBox(height: 18),
+      _layoutCard(l10n),
       const SizedBox(height: 22),
-      _safetySettings(),
+      _safetySettings(l10n),
       const SizedBox(height: 22),
-      _weekFourActions(),
+      _weekFourActions(l10n),
       const SizedBox(height: 22),
       Container(
         padding: const EdgeInsets.all(17),
@@ -744,15 +408,15 @@ class _LogbookHomeState extends State<LogbookHome> {
           color: LogbookColors.aqua.withValues(alpha: .08),
           borderRadius: BorderRadius.circular(18),
         ),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
-            SizedBox(width: 12),
+            const Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Private by design\nYour configuration is stored in the local Logbook database. Encryption and backup are controlled by the app foundation.',
-                style: TextStyle(color: LogbookColors.mint, height: 1.4),
+                '${l10n.privateByDesignTitle}\n${l10n.privateByDesignBody}',
+                style: const TextStyle(color: LogbookColors.mint, height: 1.4),
               ),
             ),
           ],
@@ -761,7 +425,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     ],
   );
 
-  Widget _weekFourActions() => Container(
+  Widget _layoutCard(AppLocalizations l10n) => Container(
     padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
       color: LogbookColors.deepTeal,
@@ -771,14 +435,392 @@ class _LogbookHomeState extends State<LogbookHome> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Privacy and rhythm',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        Row(
+          children: [
+            const Icon(
+              Icons.dashboard_customize_outlined,
+              color: LogbookColors.aqua,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.layoutCustomizationTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 5),
-        const Text(
-          'Keep a protected copy and make check-ins easier to remember.',
-          style: TextStyle(
+        Text(
+          l10n.layoutCustomizationSubtitle,
+          style: const TextStyle(
+            color: LogbookColors.muted,
+            fontSize: 12,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => showLayoutCustomizer(l10n),
+                icon: const Icon(Icons.tune_rounded, size: 16),
+                label: Text(l10n.customizeLayoutButton),
+                style: FilledButton.styleFrom(
+                  backgroundColor: LogbookColors.panelLight,
+                  foregroundColor: LogbookColors.mint,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              onPressed: () => resetLayoutToDefaults(l10n),
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: Text(l10n.resetLayoutButton),
+              style: TextButton.styleFrom(
+                foregroundColor: LogbookColors.coral,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Future<void> showLayoutCustomizer(AppLocalizations l10n) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LogbookColors.ink,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => DraggableScrollableSheet(
+          initialChildSize: .85,
+          minChildSize: .5,
+          maxChildSize: .95,
+          expand: false,
+          builder: (context, scrollController) => Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.layoutCustomizationTitle,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          showAddCustomFieldDialog(l10n, setSheetState),
+                      icon: const Icon(Icons.add, size: 16),
+                      label: Text(l10n.addField),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: LogbookColors.aqua,
+                        foregroundColor: LogbookColors.ink,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.layoutCustomizationSubtitle,
+                  style: const TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.separated(
+                    controller: scrollController,
+                    itemCount: config.layoutItems.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final item = config.layoutItems[index];
+                      final isCustom = !LogItemConfig.defaultLayout().any(
+                        (def) => def.id == item.id,
+                      );
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: LogbookColors.panel,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: LogbookColors.panelLight),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _itemTitle(item, l10n),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${item.section} • ${item.type.name}',
+                                    style: const TextStyle(
+                                      color: LogbookColors.muted,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Switch(
+                              value: item.enabled,
+                              activeThumbColor: LogbookColors.aqua,
+                              onChanged: (val) async {
+                                setSheetState(() {
+                                  config.layoutItems[index] =
+                                      item.copyWith(enabled: val);
+                                });
+                                await _saveConfig();
+                                if (mounted) setState(() {});
+                              },
+                            ),
+                            if (isCustom)
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: LogbookColors.coral,
+                                  size: 20,
+                                ),
+                                onPressed: () async {
+                                  setSheetState(() {
+                                    config.layoutItems.removeAt(index);
+                                  });
+                                  await _saveConfig();
+                                  if (mounted) setState(() {});
+                                },
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> showAddCustomFieldDialog(
+    AppLocalizations l10n,
+    StateSetter setSheetState,
+  ) async {
+    final titleController = TextEditingController();
+    var selectedType = LogItemType.text;
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: LogbookColors.panel,
+          title: Text(l10n.addField),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: titleController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: l10n.fieldTitle,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.fieldType,
+                style: const TextStyle(
+                  color: LogbookColors.muted,
+                  fontSize: 12,
+                ),
+              ),
+              DropdownButton<LogItemType>(
+                value: selectedType,
+                isExpanded: true,
+                dropdownColor: LogbookColors.panel,
+                items: [
+                  DropdownMenuItem(
+                    value: LogItemType.text,
+                    child: Text(l10n.typeText),
+                  ),
+                  DropdownMenuItem(
+                    value: LogItemType.scale,
+                    child: Text(l10n.typeScale),
+                  ),
+                  DropdownMenuItem(
+                    value: LogItemType.toggle,
+                    child: Text(l10n.typeToggle),
+                  ),
+                  DropdownMenuItem(
+                    value: LogItemType.number,
+                    child: Text(l10n.typeNumber),
+                  ),
+                ],
+                onChanged: (val) {
+                  if (val != null) {
+                    setDialogState(() => selectedType = val);
+                  }
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final title = titleController.text.trim();
+                if (title.isEmpty) return;
+                final id =
+                    'custom_${DateTime.now().millisecondsSinceEpoch}';
+                final newItem = LogItemConfig(
+                  id: id,
+                  section: 'custom',
+                  type: selectedType,
+                  customTitle: title,
+                  min: 0,
+                  max: 5,
+                  enabled: true,
+                );
+                setSheetState(() {
+                  config.layoutItems.add(newItem);
+                });
+                await _saveConfig();
+                if (mounted) setState(() {});
+                if (context.mounted) Navigator.pop(context);
+              },
+              child: Text(l10n.add),
+            ),
+          ],
+        ),
+      ),
+    );
+    titleController.dispose();
+  }
+
+  Future<void> resetLayoutToDefaults(AppLocalizations l10n) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: LogbookColors.panel,
+        title: Text(l10n.resetLayoutButton),
+        content: Text(l10n.resetLayoutConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: LogbookColors.coral,
+              foregroundColor: LogbookColors.ink,
+            ),
+            child: Text(l10n.resetLayoutButton),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      setState(() {
+        config.layoutItems
+          ..clear()
+          ..addAll(LogItemConfig.defaultLayout());
+      });
+      await _saveConfig();
+    }
+  }
+
+  String _itemTitle(LogItemConfig item, AppLocalizations l10n) {
+    if (item.customTitle != null && item.customTitle!.isNotEmpty) {
+      return item.customTitle!;
+    }
+    switch (item.titleKey) {
+      case 'pleasantEvents':
+        return l10n.pleasantEventsLabel;
+      case 'difficultEvents':
+        return l10n.difficultEventsLabel;
+      case 'selfEfficacy':
+        return l10n.selfEfficacyLabel;
+      case 'distress':
+        return l10n.distressLabel;
+      case 'selfCompassion':
+        return l10n.selfCompassionLabel;
+      case 'suicidalIdeation':
+        return l10n.suicidalIdeationLabel;
+      case 'dissociation':
+        return l10n.dissociationLabel;
+      case 'sleepQuality':
+        return l10n.sleepQualityLabel;
+      case 'newWaysGroup':
+        return l10n.newWaysHeader;
+      case 'skillsApplied':
+        return l10n.skillsAppliedLabel;
+      case 'therapyTrust':
+        return l10n.therapyTrustLabel;
+      case 'problemBehaviorsGroup':
+        return l10n.problemBehaviorHeader;
+      case 'pleasantActivities':
+        return l10n.pleasantActivitiesLabel;
+      case 'exercise':
+        return l10n.exerciseLabel;
+      case 'therapyTasks':
+        return l10n.therapyTasksLabel;
+      case 'fluidIntake':
+        return l10n.fluidIntakeLabel;
+      case 'menstruation':
+        return l10n.menstruationLabel;
+      default:
+        return item.id;
+    }
+  }
+
+  Widget _weekFourActions(AppLocalizations l10n) => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.privacyRhythmTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          l10n.privacyRhythmSubtitle,
+          style: const TextStyle(
             color: LogbookColors.muted,
             fontSize: 12,
             height: 1.35,
@@ -789,17 +831,17 @@ class _LogbookHomeState extends State<LogbookHome> {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: _exportBackup,
+                onPressed: () => _exportBackup(l10n),
                 icon: const Icon(Icons.upload_file_rounded),
-                label: const Text('Export backup'),
+                label: Text(l10n.exportBackup),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: _importBackup,
+                onPressed: () => _importBackup(l10n),
                 icon: const Icon(Icons.download_rounded),
-                label: const Text('Restore'),
+                label: Text(l10n.restoreBackup),
               ),
             ),
           ],
@@ -808,9 +850,9 @@ class _LogbookHomeState extends State<LogbookHome> {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: _scheduleCheckIn,
+            onPressed: () => _scheduleCheckIn(l10n),
             icon: const Icon(Icons.notifications_active_outlined),
-            label: const Text('Schedule daily check-in'),
+            label: Text(l10n.scheduleCheckIn),
             style: FilledButton.styleFrom(
               backgroundColor: LogbookColors.panelLight,
               foregroundColor: LogbookColors.mint,
@@ -821,29 +863,29 @@ class _LogbookHomeState extends State<LogbookHome> {
     ),
   );
 
-  Future<String?> _backupPassword() async {
+  Future<String?> _backupPassword(AppLocalizations l10n) async {
     final controller = TextEditingController();
     final password = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Backup password'),
+        title: Text(l10n.backupPasswordTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
           obscureText: true,
           onSubmitted: (_) => Navigator.pop(context, controller.text),
-          decoration: const InputDecoration(
-            hintText: 'Required to encrypt or restore',
+          decoration: InputDecoration(
+            hintText: l10n.backupPasswordHint,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Continue'),
+            child: Text(l10n.continueAction),
           ),
         ],
       ),
@@ -852,54 +894,55 @@ class _LogbookHomeState extends State<LogbookHome> {
     return password?.isEmpty == true ? null : password;
   }
 
-  Future<void> _exportBackup() async {
-    final password = await _backupPassword();
+  Future<void> _exportBackup(AppLocalizations l10n) async {
+    final password = await _backupPassword(l10n);
     if (password == null) return;
     try {
       final path = await LogbookBackupService.exportBackup(
         database: widget.database,
         password: password,
       );
-      if (mounted && path != null)
+      if (mounted && path != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Encrypted backup saved to $path')),
+          SnackBar(content: Text(l10n.backupSaved(path))),
         );
+      }
     } catch (error) {
-      if (mounted)
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Backup failed: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.backupFailed(error.toString()))),
+        );
+      }
     }
   }
 
-  Future<void> _importBackup() async {
-    final password = await _backupPassword();
+  Future<void> _importBackup(AppLocalizations l10n) async {
+    final password = await _backupPassword(l10n);
     if (password == null) return;
     try {
       await LogbookBackupService.importBackup(
         database: widget.database,
         password: password,
       );
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Backup restored. Reopen Logbook to refresh all screens.',
-            ),
+          SnackBar(
+            content: Text(l10n.backupRestored),
           ),
         );
+      }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Could not restore that backup. Check the password and file.',
-            ),
+          SnackBar(
+            content: Text(l10n.backupRestoreFailed),
           ),
         );
+      }
     }
   }
 
-  Future<void> _scheduleCheckIn() async {
+  Future<void> _scheduleCheckIn(AppLocalizations l10n) async {
     try {
       await LocalCheckInService.instance.initialize();
       final scheduled = await LocalCheckInService.instance
@@ -909,22 +952,23 @@ class _LogbookHomeState extends State<LogbookHome> {
         SnackBar(
           content: Text(
             scheduled
-                ? 'Daily check-in scheduled.'
-                : 'Recurring notifications are unavailable on Linux desktop.',
+                ? l10n.checkInScheduled
+                : l10n.notificationsUnavailableLinux,
           ),
         ),
       );
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Notifications are unavailable on this device.'),
+          SnackBar(
+            content: Text(l10n.notificationsUnavailable),
           ),
         );
+      }
     }
   }
 
-  Widget _safetySettings() => Container(
+  Widget _safetySettings(AppLocalizations l10n) => Container(
     padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
       color: LogbookColors.deepTeal,
@@ -934,14 +978,14 @@ class _LogbookHomeState extends State<LogbookHome> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Crisis safety',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        Text(
+          l10n.crisisSafetySection,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 5),
-        const Text(
-          'Show the safety popup only for a recent high-tension point.',
-          style: TextStyle(
+        Text(
+          l10n.crisisSafetySubtitle,
+          style: const TextStyle(
             color: LogbookColors.muted,
             fontSize: 12,
             height: 1.35,
@@ -952,7 +996,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           children: [
             const Icon(Icons.timer_outlined, color: LogbookColors.aqua),
             const SizedBox(width: 12),
-            const Expanded(child: Text('Popup recency window')),
+            Expanded(child: Text(l10n.popupRecencyWindow)),
             DropdownButton<int>(
               value: config.crisisPopupWindowMinutes,
               dropdownColor: LogbookColors.panel,
@@ -960,7 +1004,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                   .map(
                     (minutes) => DropdownMenuItem(
                       value: minutes,
-                      child: Text('$minutes min'),
+                      child: Text('$minutes ${l10n.minutesUnit}'),
                     ),
                   )
                   .toList(),
@@ -977,8 +1021,8 @@ class _LogbookHomeState extends State<LogbookHome> {
           children: [
             const Icon(Icons.phone_in_talk_outlined, color: LogbookColors.aqua),
             const SizedBox(width: 12),
-            const Expanded(
-              child: Text('Show psychologist and crisis line buttons'),
+            Expanded(
+              child: Text(l10n.showContactsSwitch),
             ),
             Switch(
               value: config.showCrisisContacts,
@@ -998,6 +1042,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     String title,
     List<String> items,
     bool behavior,
+    AppLocalizations l10n,
   ) => Container(
     padding: const EdgeInsets.all(17),
     decoration: BoxDecoration(
@@ -1028,7 +1073,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               ),
             ),
             ActionChip(
-              label: const Text('Add'),
+              label: Text(l10n.add),
               avatar: const Icon(Icons.add, size: 16),
               onPressed: () => setState(
                 () => behavior ? isAddingBehavior = true : isAddingSkill = true,
@@ -1046,9 +1091,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                     controller: behavior ? behaviorController : skillController,
                     autofocus: true,
                     decoration: InputDecoration(
-                      hintText: behavior
-                          ? 'e.g. scrolling'
-                          : 'e.g. self-compassion',
+                      hintText: behavior ? l10n.hintBehavior : l10n.hintSkill,
                       filled: true,
                       fillColor: LogbookColors.ink,
                       border: OutlineInputBorder(

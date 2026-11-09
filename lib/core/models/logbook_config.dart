@@ -1,3 +1,5 @@
+import 'log_item_config.dart';
+
 class DayCycleConfig {
   DayCycleConfig({this.startHour = 4});
 
@@ -12,10 +14,12 @@ class LogbookConfig {
   LogbookConfig({DayCycleConfig? cycle}) : cycle = cycle ?? DayCycleConfig();
 
   final DayCycleConfig cycle;
-  final List<String> targetBehaviors = ['Self-harm urges'];
-  final List<String> skills = ['Pause and breathe'];
+  final List<String> targetBehaviors = ['Schneiden'];
+  final List<String> skills = ['(Selbst-)Akzeptanz üben'];
+  final List<LogItemConfig> layoutItems = LogItemConfig.defaultLayout();
   bool hydrationTracked = false;
   int sleepHours = 7;
   int crisisPopupWindowMinutes = 90;
   bool showCrisisContacts = true;
+  String? languageCode; // null or 'system', 'en', 'de'
 }

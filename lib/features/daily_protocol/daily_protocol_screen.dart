@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/daily_log.dart';
+import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/slider_polarity.dart';
+import '../../l10n/app_localizations.dart';
 import '../crisis/crisis_safety_sheet.dart';
 import '../shared/day_selector.dart';
 
@@ -27,16 +31,27 @@ class DailyProtocolScreen extends StatefulWidget {
 }
 
 class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
-  int distress = 0;
-  int selfCompassion = 0;
-  int dissociation = 0;
-  int suicidalIdeation = 0;
-  final Set<String> pleasantEvents = {};
-  final Set<String> difficultEvents = {};
+  DailyProtocolLog currentLog = const DailyProtocolLog(dayKey: 0);
+  bool isLoading = true;
 
-  int get dayKey {
-    return widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
-  }
+  // Controllers for free text fields
+  final pleasantController = TextEditingController();
+  final difficultController = TextEditingController();
+  final selfEfficacyController = TextEditingController();
+  final fluidController = TextEditingController();
+  final mostPleasantWeeklyController = TextEditingController();
+  final mostUnpleasantWeeklyController = TextEditingController();
+
+  // Weekly entries for Sunday dropdowns
+  List<String> weeklyPleasantEntries = [];
+  List<String> weeklyDifficultEntries = [];
+
+  Timer? _debounceSave;
+
+  int get dayKey =>
+      widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
+
+  bool get isSunday => widget.date.weekday == DateTime.sunday;
 
   @override
   void initState() {
@@ -47,79 +62,130 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   @override
   void didUpdateWidget(covariant DailyProtocolScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.date != widget.date) _loadLog();
+    if (oldWidget.date != widget.date) {
+      _loadLog();
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounceSave?.cancel();
+    pleasantController.dispose();
+    difficultController.dispose();
+    selfEfficacyController.dispose();
+    fluidController.dispose();
+    mostPleasantWeeklyController.dispose();
+    mostUnpleasantWeeklyController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadLog() async {
     final requestedDayKey = dayKey;
     final log = await widget.database.loadDailyLog(requestedDayKey);
     if (!mounted || requestedDayKey != dayKey) return;
-    if (log == null) {
-      setState(() {
-        distress = 0;
-        selfCompassion = 0;
-        dissociation = 0;
-        suicidalIdeation = 0;
-        pleasantEvents.clear();
-        difficultEvents.clear();
-      });
-      await _saveLog();
-      return;
-    }
+
+    final loaded = log ?? DailyProtocolLog(dayKey: requestedDayKey);
     setState(() {
-      distress = log.distress;
-      selfCompassion = log.selfCompassion;
-      dissociation = log.dissociation;
-      suicidalIdeation = log.suicidalIdeation;
-      pleasantEvents
-        ..clear()
-        ..addAll(log.pleasantEvents);
-      difficultEvents
-        ..clear()
-        ..addAll(log.difficultEvents);
+      currentLog = loaded;
+      pleasantController.text = loaded.pleasantEvents;
+      difficultController.text = loaded.difficultEvents;
+      selfEfficacyController.text = loaded.selfEfficacyMoment;
+      fluidController.text =
+          loaded.fluidIntakeMl > 0 ? '${loaded.fluidIntakeMl}' : '';
+      mostPleasantWeeklyController.text = loaded.mostPleasantWeekly;
+      mostUnpleasantWeeklyController.text = loaded.mostUnpleasantWeekly;
+      isLoading = false;
+    });
+
+    if (isSunday) {
+      await _loadWeeklyEntries();
+    }
+  }
+
+  Future<void> _loadWeeklyEntries() async {
+    final sundayDate = widget.date;
+    final mondayDate = sundayDate.subtract(const Duration(days: 6));
+    final allLogs = await widget.database.loadDailyLogs();
+
+    final pleasantList = <String>[];
+    final difficultList = <String>[];
+
+    for (var i = 0; i < 7; i++) {
+      final date = mondayDate.add(Duration(days: i));
+      final k = date.year * 10000 + date.month * 100 + date.day;
+      final dayLog = allLogs[k];
+      if (dayLog != null) {
+        if (dayLog.pleasantEvents.trim().isNotEmpty) {
+          pleasantList.add(dayLog.pleasantEvents.trim());
+        }
+        if (dayLog.difficultEvents.trim().isNotEmpty) {
+          difficultList.add(dayLog.difficultEvents.trim());
+        }
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        weeklyPleasantEntries = pleasantList.toSet().toList();
+        weeklyDifficultEntries = difficultList.toSet().toList();
+      });
+    }
+  }
+
+  Future<void> _saveLog() async {
+    _debounceSave?.cancel();
+    await widget.database.saveDailyLog(currentLog);
+  }
+
+  void _debouncedSave() {
+    _debounceSave?.cancel();
+    _debounceSave = Timer(const Duration(milliseconds: 300), () {
+      widget.database.saveDailyLog(currentLog);
     });
   }
 
-  Future<void> _saveLog() => widget.database.saveDailyLog(
-    DailyProtocolLog(
-      dayKey: dayKey,
-      distress: distress,
-      selfCompassion: selfCompassion,
-      dissociation: dissociation,
-      suicidalIdeation: suicidalIdeation,
-      pleasantEvents: pleasantEvents.toList(),
-      difficultEvents: difficultEvents.toList(),
-    ),
-  );
-
-  void _update(VoidCallback change) {
-    setState(change);
+  void _update(DailyProtocolLog Function(DailyProtocolLog prev) updateFn) {
+    setState(() {
+      currentLog = updateFn(currentLog);
+    });
     _saveLog();
   }
 
   Future<void> _updateSuicidalIdeation(double value) async {
     final score = value.round();
-    setState(() => suicidalIdeation = score);
-    await _saveLog();
+    _update((prev) => prev.copyWith(suicidalIdeation: score));
     if (!mounted) return;
     if (score >= 4) {
+      final l10n = AppLocalizations.of(context);
       await showCrisisSafetySheet(
         context,
-        reason:
-            'Your suicidal ideation score is $score/6. You do not have to complete the rest of the log right now.',
+        reason: l10n.suicidalIdeationWarning(score),
         showContacts: widget.config.showCrisisContacts,
       );
     }
   }
 
+  bool _isItemEnabled(String id) {
+    final item = widget.config.layoutItems.where((e) => e.id == id).firstOrNull;
+    return item == null || item.enabled;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: LogbookColors.aqua),
+      );
+    }
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       children: [
-        const Text(
-          'DAILY LOG',
-          style: TextStyle(
+        Text(
+          l10n.dailyLogHeader,
+          style: const TextStyle(
             color: LogbookColors.aqua,
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -129,191 +195,790 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         const SizedBox(height: 8),
         DaySelector(date: widget.date, onChanged: widget.onDateChanged),
         const SizedBox(height: 16),
-        const Text(
-          'How is today landing?',
-          style: TextStyle(
+        Text(
+          l10n.dailyLogTitle,
+          style: const TextStyle(
             fontSize: 30,
             height: 1.05,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 8),
-        const Text(
-          'A few taps are enough. You can leave the rest blank.',
-          style: TextStyle(color: LogbookColors.muted, height: 1.4),
+        const SizedBox(height: 6),
+        Text(
+          l10n.dailyLogSubtitle,
+          style: const TextStyle(color: LogbookColors.muted, height: 1.4),
         ),
         const SizedBox(height: 20),
-        _section(
-          'Core metrics',
-          Icons.tune_rounded,
-          Column(
-            children: [
-              _metricSlider(
-                'Not / Elend',
-                'Distress',
-                distress,
-                5,
-                SliderPolarity.negative,
-                (value) => _update(() => distress = value),
-              ),
-              _metricSlider(
-                'Selbstmitgefühl',
-                'Self-compassion',
-                selfCompassion,
-                5,
-                SliderPolarity.positive,
-                (value) => _update(() => selfCompassion = value),
-              ),
-              _metricSlider(
-                'Dissoziative Symptome',
-                'Dissociation',
-                dissociation,
-                5,
-                SliderPolarity.negative,
-                (value) => _update(() => dissociation = value),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _section(
-          'Safety anchor',
-          Icons.shield_outlined,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Suicidal ideation',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                '0 = none  •  6 = action',
-                style: TextStyle(color: LogbookColors.muted, fontSize: 12),
-              ),
-              const SizedBox(height: 6),
-              Slider(
-                value: suicidalIdeation.toDouble(),
-                min: 0,
-                max: 6,
-                divisions: 6,
-                activeColor: _sliderColor(
-                  suicidalIdeation,
-                  6,
-                  SliderPolarity.negative,
-                ),
-                inactiveColor: LogbookColors.panelLight,
-                onChanged: _updateSuicidalIdeation,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    '0',
-                    style: TextStyle(color: LogbookColors.muted, fontSize: 12),
-                  ),
-                  Text(
-                    '$suicidalIdeation / 6',
-                    style: TextStyle(
-                      color: suicidalIdeation >= 4
-                          ? LogbookColors.coral
-                          : LogbookColors.mint,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Text(
-                    '6',
-                    style: TextStyle(color: LogbookColors.muted, fontSize: 12),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _section(
-          'What happened?',
-          Icons.event_note_outlined,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Pleasant moments',
-                style: TextStyle(
-                  color: LogbookColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 9),
-              _eventChips(
-                ['Sunlight', 'A kind message', 'Good food'],
-                pleasantEvents,
-                LogbookColors.aqua,
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Difficult moments',
-                style: TextStyle(
-                  color: LogbookColors.muted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 9),
-              _eventChips(
-                ['Conflict', 'Loneliness', 'Overwhelm'],
-                difficultEvents,
-                LogbookColors.coral,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _section(
-          'Your configured supports',
-          Icons.auto_awesome_outlined,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${widget.config.skills.length} skill${widget.config.skills.length == 1 ? '' : 's'} ready when you need them.',
-                style: const TextStyle(color: LogbookColors.mint),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: widget.config.skills
-                    .map(
-                      (skill) => Chip(
-                        label: Text(skill),
-                        backgroundColor: LogbookColors.panel,
-                        side: BorderSide(color: LogbookColors.panelLight),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-          ),
-        ),
+
+        // 1. What happened?
+        _buildSectionOne(l10n),
+        const SizedBox(height: 14),
+
+        // 2. Symptome
+        _buildSectionTwo(l10n),
+        const SizedBox(height: 14),
+
+        // 3. Neue Wege
+        _buildSectionThree(l10n),
+        const SizedBox(height: 14),
+
+        // 4. Problemverhalten
+        _buildSectionFour(l10n),
+        const SizedBox(height: 14),
+
+        // 5. Tagesprotokoll
+        _buildSectionFive(l10n),
+        const SizedBox(height: 14),
+
+        // Sunday Weekly Highlights (only on Sundays)
+        if (isSunday) ...[
+          _buildSundayHighlights(l10n),
+          const SizedBox(height: 14),
+        ],
+
+        // User Custom Added Fields (if any)
+        ..._buildCustomFields(l10n),
       ],
     );
   }
 
-  Widget _metricSlider(
-    String title,
-    String subtitle,
-    int value,
-    int max,
-    SliderPolarity polarity,
-    ValueChanged<int> onChanged,
-  ) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+  // ==========================================
+  // SECTION 1: What happened?
+  // ==========================================
+  Widget _buildSectionOne(AppLocalizations l10n) {
+    final showPleasant = _isItemEnabled('pleasant_events');
+    final showDifficult = _isItemEnabled('difficult_events');
+    final showSelfEfficacy = _isItemEnabled('self_efficacy');
+
+    if (!showPleasant && !showDifficult && !showSelfEfficacy) {
+      return const SizedBox.shrink();
+    }
+
+    return _sectionCard(
+      title: l10n.whatHappenedHeader,
+      icon: Icons.event_note_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showPleasant) ...[
+            Text(
+              l10n.pleasantEventsLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: pleasantController,
+              minLines: 2,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: l10n.pleasantEventsHint,
+                filled: true,
+                fillColor: LogbookColors.panel,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (text) {
+                currentLog = currentLog.copyWith(pleasantEvents: text);
+                _debouncedSave();
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (showDifficult) ...[
+            Text(
+              l10n.difficultEventsLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: difficultController,
+              minLines: 2,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: l10n.difficultEventsHint,
+                filled: true,
+                fillColor: LogbookColors.panel,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (text) {
+                currentLog = currentLog.copyWith(difficultEvents: text);
+                _debouncedSave();
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (showSelfEfficacy) ...[
+            Text(
+              l10n.selfEfficacyLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: selfEfficacyController,
+              minLines: 2,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: l10n.selfEfficacyHint,
+                filled: true,
+                fillColor: LogbookColors.panel,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (text) {
+                currentLog = currentLog.copyWith(selfEfficacyMoment: text);
+                _debouncedSave();
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // SECTION 2: Symptome
+  // ==========================================
+  Widget _buildSectionTwo(AppLocalizations l10n) {
+    return _sectionCard(
+      title: l10n.symptomsHeader,
+      icon: Icons.monitor_heart_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 2a. Not / Elend
+          if (_isItemEnabled('distress'))
+            _sliderItem(
+              title: l10n.distressLabel,
+              subtitle: l10n.distressScale,
+              value: currentLog.distress,
+              max: 5,
+              polarity: SliderPolarity.negative,
+              onChanged: (v) => _update((p) => p.copyWith(distress: v)),
+            ),
+
+          // 2b. Selbstmitgefühl
+          if (_isItemEnabled('self_compassion'))
+            _sliderItem(
+              title: l10n.selfCompassionLabel,
+              subtitle: l10n.selfCompassionScale,
+              value: currentLog.selfCompassion,
+              max: 5,
+              polarity: SliderPolarity.positive,
+              onChanged: (v) => _update((p) => p.copyWith(selfCompassion: v)),
+            ),
+
+          // 2c. Suizidgedanken (0 - 6)
+          if (_isItemEnabled('suicidal_ideation')) ...[
+            Text(
+              l10n.suicidalIdeationLabel,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.suicidalIdeationLevel(currentLog.suicidalIdeation),
+              style: TextStyle(
+                color: currentLog.suicidalIdeation >= 4
+                    ? LogbookColors.coral
+                    : LogbookColors.aqua,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Slider(
+              value: currentLog.suicidalIdeation.toDouble(),
+              min: 0,
+              max: 6,
+              divisions: 6,
+              activeColor: currentLog.suicidalIdeation >= 4
+                  ? LogbookColors.coral
+                  : LogbookColors.aqua,
+              inactiveColor: LogbookColors.panelLight,
+              onChanged: _updateSuicidalIdeation,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('0', style: TextStyle(color: LogbookColors.muted)),
+                Text(
+                  '${currentLog.suicidalIdeation} / 6',
+                  style: TextStyle(
+                    color: currentLog.suicidalIdeation >= 4
+                        ? LogbookColors.coral
+                        : LogbookColors.mint,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Text('6', style: TextStyle(color: LogbookColors.muted)),
+              ],
+            ),
+            const SizedBox(height: 18),
+          ],
+
+          // 2d. Dissoziative Symptome
+          if (_isItemEnabled('dissociation'))
+            _sliderItem(
+              title: l10n.dissociationLabel,
+              subtitle: l10n.dissociationScale,
+              value: currentLog.dissociation,
+              max: 5,
+              polarity: SliderPolarity.negative,
+              onChanged: (v) => _update((p) => p.copyWith(dissociation: v)),
+            ),
+
+          // 2e. Erholsamkeit des Schlafs
+          if (_isItemEnabled('sleep_quality'))
+            _sliderItem(
+              title: l10n.sleepQualityLabel,
+              subtitle: l10n.sleepQualityScale,
+              value: currentLog.sleepQuality,
+              max: 5,
+              polarity: SliderPolarity.positive,
+              onChanged: (v) => _update((p) => p.copyWith(sleepQuality: v)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // SECTION 3: Neue Wege
+  // ==========================================
+  Widget _buildSectionThree(AppLocalizations l10n) {
+    final showGroup = _isItemEnabled('new_ways_group');
+    final showApplied = _isItemEnabled('skills_applied');
+    final showTrust = _isItemEnabled('therapy_trust');
+
+    return _sectionCard(
+      title: l10n.newWaysHeader,
+      icon: Icons.auto_awesome_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Dynamic items for each configured skill / new way
+          if (showGroup) ...[
+            for (final skill in widget.config.skills) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: LogbookColors.panel,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: LogbookColors.panelLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.lightbulb_outline_rounded,
+                          size: 18,
+                          color: LogbookColors.aqua,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            skill,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Divider(color: LogbookColors.panelLight, height: 20),
+                    // 3a. dran gedacht (toggle)
+                    _toggleRow(
+                      l10n.thoughtOfIt,
+                      (currentLog.newWaysData[skill]
+                              as Map<String, dynamic>?)?['thought'] ==
+                          true,
+                      (val) {
+                        final map = Map<String, dynamic>.from(
+                          currentLog.newWaysData,
+                        );
+                        final itemMap = Map<String, dynamic>.from(
+                          (map[skill] as Map?) ?? {},
+                        );
+                        itemMap['thought'] = val;
+                        map[skill] = itemMap;
+                        _update((p) => p.copyWith(newWaysData: map));
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    // 3b. ausprobiert (0 - 5)
+                    _inlineSliderItem(
+                      title: l10n.triedIt,
+                      subtitle: l10n.triedItScale,
+                      value: ((currentLog.newWaysData[skill]
+                                      as Map<String, dynamic>?)?['tried']
+                                  as num?)
+                              ?.toInt() ??
+                          0,
+                      max: 5,
+                      polarity: SliderPolarity.positive,
+                      onChanged: (val) {
+                        final map = Map<String, dynamic>.from(
+                          currentLog.newWaysData,
+                        );
+                        final itemMap = Map<String, dynamic>.from(
+                          (map[skill] as Map?) ?? {},
+                        );
+                        itemMap['tried'] = val;
+                        map[skill] = itemMap;
+                        _update((p) => p.copyWith(newWaysData: map));
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+
+          // 3c. Skills angewendet? (0 - 5)
+          if (showApplied)
+            _sliderItem(
+              title: l10n.skillsAppliedLabel,
+              subtitle: l10n.skillsAppliedScale,
+              value: currentLog.skillsApplied,
+              max: 5,
+              polarity: SliderPolarity.positive,
+              onChanged: (v) => _update((p) => p.copyWith(skillsApplied: v)),
+            ),
+
+          // 3d. Vertrauen in die Therapie (0 - 5)
+          if (showTrust)
+            _sliderItem(
+              title: l10n.therapyTrustLabel,
+              subtitle: l10n.therapyTrustScale,
+              value: currentLog.therapyTrust,
+              max: 5,
+              polarity: SliderPolarity.positive,
+              onChanged: (v) => _update((p) => p.copyWith(therapyTrust: v)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // SECTION 4: Problemverhalten
+  // ==========================================
+  Widget _buildSectionFour(AppLocalizations l10n) {
+    if (!_isItemEnabled('problem_behaviors_group')) {
+      return const SizedBox.shrink();
+    }
+
+    return _sectionCard(
+      title: l10n.problemBehaviorHeader,
+      icon: Icons.shield_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final behavior in widget.config.targetBehaviors) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: LogbookColors.panel,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: LogbookColors.panelLight),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.flag_outlined,
+                        size: 18,
+                        color: LogbookColors.coral,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          behavior,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(color: LogbookColors.panelLight, height: 20),
+                  // 4a. Drang (0 - 5)
+                  _inlineSliderItem(
+                    title: l10n.urgeLabel,
+                    subtitle: l10n.urgeScale,
+                    value: ((currentLog.problemBehaviorsData[behavior]
+                                    as Map<String, dynamic>?)?['urge']
+                                as num?)
+                            ?.toInt() ??
+                        0,
+                    max: 5,
+                    polarity: SliderPolarity.negative,
+                    onChanged: (val) {
+                      final map = Map<String, dynamic>.from(
+                        currentLog.problemBehaviorsData,
+                      );
+                      final itemMap = Map<String, dynamic>.from(
+                        (map[behavior] as Map?) ?? {},
+                      );
+                      itemMap['urge'] = val;
+                      map[behavior] = itemMap;
+                      _update((p) => p.copyWith(problemBehaviorsData: map));
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  // 4b. Handlung (toggle)
+                  _toggleRow(
+                    l10n.actionTakenLabel,
+                    (currentLog.problemBehaviorsData[behavior]
+                            as Map<String, dynamic>?)?['action'] ==
+                        true,
+                    (val) {
+                      final map = Map<String, dynamic>.from(
+                        currentLog.problemBehaviorsData,
+                      );
+                      final itemMap = Map<String, dynamic>.from(
+                        (map[behavior] as Map?) ?? {},
+                      );
+                      itemMap['action'] = val;
+                      map[behavior] = itemMap;
+                      _update((p) => p.copyWith(problemBehaviorsData: map));
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // SECTION 5: Tagesprotokoll
+  // ==========================================
+  Widget _buildSectionFive(AppLocalizations l10n) {
+    return _sectionCard(
+      title: l10n.dailyProtocolSectionHeader,
+      icon: Icons.checklist_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 5a. Angenehme Aktivitäten (0 - 5)
+          if (_isItemEnabled('pleasant_activities'))
+            _sliderItem(
+              title: l10n.pleasantActivitiesLabel,
+              subtitle: l10n.pleasantActivitiesScale,
+              value: currentLog.pleasantActivities,
+              max: 5,
+              polarity: SliderPolarity.positive,
+              onChanged: (v) =>
+                  _update((p) => p.copyWith(pleasantActivities: v)),
+            ),
+
+          // 5b. Sport gemacht? (0 - 6)
+          if (_isItemEnabled('exercise'))
+            _sliderItem(
+              title: l10n.exerciseLabel,
+              subtitle: l10n.exerciseScale,
+              value: currentLog.exercise,
+              max: 6,
+              polarity: SliderPolarity.neutral,
+              onChanged: (v) => _update((p) => p.copyWith(exercise: v)),
+            ),
+
+          // 5c. Therapieaufgaben erledigt? (toggle)
+          if (_isItemEnabled('therapy_tasks')) ...[
+            _toggleRow(
+              l10n.therapyTasksLabel,
+              currentLog.therapyTasks,
+              (val) => _update((p) => p.copyWith(therapyTasks: val)),
+            ),
+            const Divider(color: LogbookColors.panelLight, height: 20),
+          ],
+
+          // 5d. Trinkmenge (number input in ml)
+          if (_isItemEnabled('fluid_intake')) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.fluidIntakeLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                SizedBox(
+                  width: 110,
+                  child: TextField(
+                    controller: fluidController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      hintText: 'e.g. 2000',
+                      suffixText: l10n.fluidIntakeUnit,
+                      isDense: true,
+                      filled: true,
+                      fillColor: LogbookColors.panel,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onChanged: (text) {
+                      final parsed = int.tryParse(text.trim()) ?? 0;
+                      currentLog = currentLog.copyWith(fluidIntakeMl: parsed);
+                      _debouncedSave();
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const Divider(color: LogbookColors.panelLight, height: 24),
+          ],
+
+          // 5e. Menstruation (toggle)
+          if (_isItemEnabled('menstruation'))
+            _toggleRow(
+              l10n.menstruationLabel,
+              currentLog.menstruation,
+              (val) => _update((p) => p.copyWith(menstruation: val)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // SUNDAY HIGHLIGHTS: Angenehmstes & Unangenehmstes Ereignis
+  // ==========================================
+  Widget _buildSundayHighlights(AppLocalizations l10n) {
+    return _sectionCard(
+      title: l10n.sundayWeeklyHighlights,
+      icon: Icons.stars_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.sundayWeeklyHighlightsSubtitle,
+            style: const TextStyle(color: LogbookColors.muted, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+
+          // Angenehmstes Ereignis der Woche
+          Text(
+            l10n.mostPleasantWeekLabel,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          if (weeklyPleasantEntries.isNotEmpty)
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              dropdownColor: LogbookColors.panel,
+              hint: Text(l10n.selectFromWeek),
+              items: [
+                for (final entry in weeklyPleasantEntries)
+                  DropdownMenuItem(value: entry, child: Text(entry)),
+                DropdownMenuItem(
+                  value: '__custom__',
+                  child: Text(
+                    l10n.customEntryOption,
+                    style: const TextStyle(color: LogbookColors.aqua),
+                  ),
+                ),
+              ],
+              onChanged: (val) {
+                if (val != null && val != '__custom__') {
+                  setState(() {
+                    mostPleasantWeeklyController.text = val;
+                    currentLog = currentLog.copyWith(mostPleasantWeekly: val);
+                  });
+                  _saveLog();
+                }
+              },
+            ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: mostPleasantWeeklyController,
+            minLines: 2,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: l10n.customEntryOption,
+              filled: true,
+              fillColor: LogbookColors.panel,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onChanged: (text) {
+              currentLog = currentLog.copyWith(mostPleasantWeekly: text);
+              _debouncedSave();
+            },
+          ),
+          const SizedBox(height: 20),
+
+          // Unangenehmstes Ereignis der Woche
+          Text(
+            l10n.mostUnpleasantWeekLabel,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          if (weeklyDifficultEntries.isNotEmpty)
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              dropdownColor: LogbookColors.panel,
+              hint: Text(l10n.selectFromWeek),
+              items: [
+                for (final entry in weeklyDifficultEntries)
+                  DropdownMenuItem(value: entry, child: Text(entry)),
+                DropdownMenuItem(
+                  value: '__custom__',
+                  child: Text(
+                    l10n.customEntryOption,
+                    style: const TextStyle(color: LogbookColors.coral),
+                  ),
+                ),
+              ],
+              onChanged: (val) {
+                if (val != null && val != '__custom__') {
+                  setState(() {
+                    mostUnpleasantWeeklyController.text = val;
+                    currentLog = currentLog.copyWith(mostUnpleasantWeekly: val);
+                  });
+                  _saveLog();
+                }
+              },
+            ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: mostUnpleasantWeeklyController,
+            minLines: 2,
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: l10n.customEntryOption,
+              filled: true,
+              fillColor: LogbookColors.panel,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onChanged: (text) {
+              currentLog = currentLog.copyWith(mostUnpleasantWeekly: text);
+              _debouncedSave();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // CUSTOM USER ADDED FIELDS
+  // ==========================================
+  List<Widget> _buildCustomFields(AppLocalizations l10n) {
+    final customItems = widget.config.layoutItems
+        .where(
+          (e) =>
+              e.enabled &&
+              !LogItemConfig.defaultLayout().any((def) => def.id == e.id),
+        )
+        .toList();
+
+    if (customItems.isEmpty) return const [];
+
+    return [
+      _sectionCard(
+        title: 'Custom fields',
+        icon: Icons.tune_rounded,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final item in customItems) ...[
+              _buildSingleCustomField(item, l10n),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildSingleCustomField(
+    LogItemConfig item,
+    AppLocalizations l10n,
+  ) {
+    final title = item.customTitle ?? item.id;
+    final val = currentLog.customValues[item.id];
+
+    switch (item.type) {
+      case LogItemType.text:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            TextFormField(
+              initialValue: val?.toString() ?? '',
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: LogbookColors.panel,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (text) {
+                final map = Map<String, dynamic>.from(currentLog.customValues);
+                map[item.id] = text;
+                currentLog = currentLog.copyWith(customValues: map);
+                _debouncedSave();
+              },
+            ),
+          ],
+        );
+      case LogItemType.scale:
+        final currentInt = (val as num?)?.toInt() ?? item.min;
+        return _sliderItem(
+          title: title,
+          subtitle: '${item.min} - ${item.max}',
+          value: currentInt,
+          min: item.min,
+          max: item.max,
+          polarity: SliderPolarity.neutral,
+          onChanged: (v) {
+            final map = Map<String, dynamic>.from(currentLog.customValues);
+            map[item.id] = v;
+            _update((p) => p.copyWith(customValues: map));
+          },
+        );
+      case LogItemType.toggle:
+        return _toggleRow(
+          title,
+          val == true,
+          (b) {
+            final map = Map<String, dynamic>.from(currentLog.customValues);
+            map[item.id] = b;
+            _update((p) => p.copyWith(customValues: map));
+          },
+        );
+      case LogItemType.number:
+        return Row(
           children: [
             Expanded(
               child: Text(
@@ -321,40 +986,188 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
+            SizedBox(
+              width: 110,
+              child: TextFormField(
+                initialValue: val?.toString() ?? '',
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  suffixText: item.unit,
+                  isDense: true,
+                  filled: true,
+                  fillColor: LogbookColors.panel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (text) {
+                  final parsed = int.tryParse(text.trim()) ?? 0;
+                  final map =
+                      Map<String, dynamic>.from(currentLog.customValues);
+                  map[item.id] = parsed;
+                  currentLog = currentLog.copyWith(customValues: map);
+                  _debouncedSave();
+                },
+              ),
+            ),
+          ],
+        );
+      case LogItemType.entityGroup:
+        return const SizedBox.shrink();
+    }
+  }
+
+  // ==========================================
+  // HELPER WIDGETS
+  // ==========================================
+  Widget _sectionCard({
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) =>
+      Material(
+        color: LogbookColors.deepTeal,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: LogbookColors.panelLight),
+        ),
+        child: ExpansionTile(
+          initiallyExpanded: true,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
+          childrenPadding: const EdgeInsets.fromLTRB(17, 0, 17, 17),
+          leading: Icon(icon, color: LogbookColors.aqua),
+          title: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          ),
+          children: [child],
+        ),
+      );
+
+  Widget _toggleRow(
+    String title,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) =>
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Switch(
+            value: value,
+            activeThumbColor: LogbookColors.aqua,
+            onChanged: onChanged,
+          ),
+        ],
+      );
+
+  Widget _sliderItem({
+    required String title,
+    required String subtitle,
+    required int value,
+    int min = 0,
+    required int max,
+    required SliderPolarity polarity,
+    required ValueChanged<int> onChanged,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Text(
+                  '$value / $max',
+                  style: const TextStyle(
+                    color: LogbookColors.mint,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
             Text(
-              '$value / $max',
-              style: const TextStyle(
-                color: LogbookColors.mint,
-                fontWeight: FontWeight.w700,
+              subtitle,
+              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+            ),
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 6,
+                activeTrackColor: _sliderColor(value, max, polarity),
+                inactiveTrackColor: LogbookColors.panelLight,
+                thumbColor: _sliderColor(value, max, polarity),
+              ),
+              child: Slider(
+                value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
+                min: min.toDouble(),
+                max: max.toDouble(),
+                divisions: max - min,
+                onChanged: (next) => onChanged(next.round()),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 2),
-        Text(
-          subtitle,
-          style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            trackHeight: 6,
-            activeTrackColor: _sliderColor(value, max, polarity),
-            inactiveTrackColor: LogbookColors.panelLight,
-            thumbColor: _sliderColor(value, max, polarity),
+      );
+
+  Widget _inlineSliderItem({
+    required String title,
+    required String subtitle,
+    required int value,
+    required int max,
+    required SliderPolarity polarity,
+    required ValueChanged<int> onChanged,
+  }) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+              Text(
+                '$value / $max',
+                style: const TextStyle(
+                  color: LogbookColors.mint,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          child: Slider(
-            value: value.toDouble(),
+          Text(
+            subtitle,
+            style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+          ),
+          Slider(
+            value: value.toDouble().clamp(0, max.toDouble()),
             min: 0,
             max: max.toDouble(),
             divisions: max,
+            activeColor: _sliderColor(value, max, polarity),
+            inactiveColor: LogbookColors.panelLight,
             onChanged: (next) => onChanged(next.round()),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      );
 
   Color _sliderColor(int value, int max, SliderPolarity polarity) {
+    if (max <= 0) return LogbookColors.aqua;
     final progress = value / max;
     if (polarity == SliderPolarity.neutral) return LogbookColors.aqua;
     final semanticProgress = polarity == SliderPolarity.positive
@@ -373,48 +1186,4 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
       (semanticProgress - .65) / .35,
     )!;
   }
-
-  Widget _section(String title, IconData icon, Widget content) => Container(
-    decoration: BoxDecoration(
-      color: LogbookColors.deepTeal,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: LogbookColors.panelLight),
-    ),
-    child: ExpansionTile(
-      initiallyExpanded: true,
-      tilePadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 3),
-      childrenPadding: const EdgeInsets.fromLTRB(17, 0, 17, 17),
-      leading: Icon(icon, color: LogbookColors.aqua),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      children: [content],
-    ),
-  );
-
-  Widget _eventChips(List<String> labels, Set<String> selected, Color color) =>
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: labels
-            .map(
-              (label) => FilterChip(
-                label: Text(label),
-                selected: selected.contains(label),
-                selectedColor: color.withValues(alpha: .18),
-                checkmarkColor: color,
-                side: BorderSide(
-                  color: selected.contains(label)
-                      ? color
-                      : LogbookColors.panelLight,
-                ),
-                onSelected: (value) => _update(() {
-                  if (value) {
-                    selected.add(label);
-                  } else {
-                    selected.remove(label);
-                  }
-                }),
-              ),
-            )
-            .toList(),
-      );
 }

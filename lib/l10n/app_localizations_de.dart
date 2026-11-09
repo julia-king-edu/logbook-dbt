@@ -1,0 +1,729 @@
+import 'app_localizations.dart';
+
+class AppLocalizationsDe extends AppLocalizations {
+  const AppLocalizationsDe();
+
+  @override
+  String get appTitle => 'Logbook';
+
+  @override
+  String get navLog => 'Tagebuch';
+
+  @override
+  String get navCurve => 'Kurve';
+
+  @override
+  String get navReview => 'Rückblick';
+
+  @override
+  String get navSetup => 'Einstellungen';
+
+  @override
+  String get openEmergencyKit => 'Notfall-Skillkit öffnen';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get edit => 'Bearbeiten';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get continueAction => 'Weiter';
+
+  @override
+  String get finish => 'Fertigstellen';
+
+  @override
+  String get back => 'Zurück';
+
+  @override
+  String get export => 'Exportieren';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get yes => 'Ja';
+
+  @override
+  String get no => 'Nein';
+
+  @override
+  String pointsCount(int count) => '$count ${count == 1 ? 'Punkt' : 'Punkte'}';
+
+  @override
+  String skillsCount(int count) =>
+      '$count ${count == 1 ? 'Skill' : 'Skills'} bereit, wenn du sie brauchst.';
+
+  @override
+  String formatWeekday(int weekday) {
+    const weekdays = [
+      'Montag',
+      'Dienstag',
+      'Mittwoch',
+      'Donnerstag',
+      'Freitag',
+      'Samstag',
+      'Sonntag',
+    ];
+    return weekdays[(weekday - 1) % 7];
+  }
+
+  @override
+  String formatMonth(int month) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mär',
+      'Apr',
+      'Mai',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Dez',
+    ];
+    return months[(month - 1) % 12];
+  }
+
+  @override
+  String formatShortDate(DateTime date) {
+    const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    return '${weekdays[date.weekday - 1]}, ${formatMonth(date.month)} ${date.day}';
+  }
+
+  @override
+  String formatFullDate(DateTime date) {
+    return '${formatWeekday(date.weekday)}, ${formatMonth(date.month)} ${date.day}';
+  }
+
+  @override
+  String get dailyLogHeader => 'TAGESPROTOKOLL';
+
+  @override
+  String get dailyLogTitle => 'Wochenprotokoll';
+
+  @override
+  String get dailyLogSubtitle =>
+      'Tägliches DBT-Check-in. Ein paar Eingaben genügen, der Rest kann frei bleiben.';
+
+  // 1. What happened?
+  @override
+  String get whatHappenedHeader => '1. What happened?';
+
+  @override
+  String get pleasantEventsLabel => 'Angenehme Ereignisse';
+
+  @override
+  String get pleasantEventsHint => 'Was ist heute Angenehmes passiert?';
+
+  @override
+  String get difficultEventsLabel => 'Unangenehme Ereignisse';
+
+  @override
+  String get difficultEventsHint => 'Was ist heute Unangenehmes passiert?';
+
+  @override
+  String get selfEfficacyLabel => 'Selbstwirksamer Moment';
+
+  @override
+  String get selfEfficacyHint => 'Was machte ich gut?';
+
+  // 2. Symptome
+  @override
+  String get symptomsHeader => '2. Symptome';
+
+  @override
+  String get distressLabel => 'Not / Elend';
+
+  @override
+  String get distressScale => '0 = gar nicht – 5 = sehr hoch';
+
+  @override
+  String get selfCompassionLabel => 'Selbstmitgefühl';
+
+  @override
+  String get selfCompassionScale => '0 = gar nicht – 5 = sehr hoch';
+
+  @override
+  String get suicidalIdeationLabel => 'Suizidgedanken';
+
+  @override
+  String suicidalIdeationLevel(int level) {
+    switch (level) {
+      case 0:
+        return '0 = keine';
+      case 1:
+        return '1 = flüchtig/passiv, kaum belastend';
+      case 2:
+        return '2 = wiederkehrend, belastend, aber kontrollierbar';
+      case 3:
+        return '3 = anhaltend, schmerzhaft, schwer abzulenken';
+      case 4:
+        return '4 = sehr intensiv, überwältigend, Grenze der Kontrollierbarkeit';
+      case 5:
+        return '5 = akute Handlungsimpulse, starker Handlungsdruck';
+      case 6:
+        return '6 = konkrete Handlung oder konkrete Umsetzung';
+      default:
+        return '$level / 6';
+    }
+  }
+
+  @override
+  String suicidalIdeationWarning(int score) =>
+      'Dein Wert für Suizidgedanken liegt bei $score/6. Du musst den Rest des Protokolls jetzt nicht ausfüllen.';
+
+  @override
+  String get dissociationLabel => 'Dissoziative Symptome';
+
+  @override
+  String get dissociationScale => '0 = gar nicht – 5 = sehr stark';
+
+  @override
+  String get sleepQualityLabel => 'Erholsamkeit des Schlafs';
+
+  @override
+  String get sleepQualityScale => '0 = gar nicht – 5 = ausgezeichnet';
+
+  // 3. Neue Wege
+  @override
+  String get newWaysHeader => '3. Neue Wege';
+
+  @override
+  String get thoughtOfIt => 'dran gedacht';
+
+  @override
+  String get triedIt => 'ausprobiert';
+
+  @override
+  String get triedItScale => '0 = gar nicht – 5 = häufig';
+
+  @override
+  String get skillsAppliedLabel => 'Skills angewendet?';
+
+  @override
+  String get skillsAppliedScale => '0 = gar nicht – 5 = häufig';
+
+  @override
+  String get therapyTrustLabel => 'Vertrauen in die Therapie';
+
+  @override
+  String get therapyTrustScale => '0 = gar nicht – 5 = sehr stark';
+
+  // 4. Problemverhalten
+  @override
+  String get problemBehaviorHeader => '4. Problemverhalten';
+
+  @override
+  String get urgeLabel => 'Drang';
+
+  @override
+  String get urgeScale => '0 = gar nicht – 5 = sehr stark';
+
+  @override
+  String get actionTakenLabel => 'Handlung';
+
+  // 5. Tagesprotokoll
+  @override
+  String get dailyProtocolSectionHeader => '5. Tagesprotokoll';
+
+  @override
+  String get pleasantActivitiesLabel => 'Angenehme Aktivitäten aufgesucht?';
+
+  @override
+  String get pleasantActivitiesScale => '0 = gar nicht – 5 = viele';
+
+  @override
+  String get exerciseLabel => 'Sport gemacht?';
+
+  @override
+  String get exerciseScale => '0 = gar nicht – 5 = intensiv – 6 = zu viel';
+
+  @override
+  String get therapyTasksLabel => 'Therapieaufgaben erledigt?';
+
+  @override
+  String get fluidIntakeLabel => 'Trinkmenge';
+
+  @override
+  String get fluidIntakeUnit => 'ml';
+
+  @override
+  String get menstruationLabel => 'Menstruation';
+
+  // Sunday highlights
+  @override
+  String get sundayWeeklyHighlights => 'Wochen-Highlights (Sonntag)';
+
+  @override
+  String get sundayWeeklyHighlightsSubtitle =>
+      'Wähle das angenehmste und unangenehmste Ereignis der Woche oder gib eigenen Text ein.';
+
+  @override
+  String get mostPleasantWeekLabel => 'Angenehmstes Ereignis der Woche';
+
+  @override
+  String get mostUnpleasantWeekLabel => 'Unangenehmstes Ereignis der Woche';
+
+  @override
+  String get selectFromWeek => 'Aus den Einträgen dieser Woche wählen...';
+
+  @override
+  String get customEntryOption => 'Eigener Freitext...';
+
+  @override
+  String get noEntriesThisWeek => 'Keine vorherigen Einträge in dieser Woche';
+
+  // Tension Curve
+  @override
+  String get tensionCurveHeader => 'SPANNUNGSKURVE';
+
+  @override
+  String get tensionCurveTitle => 'Den Verlauf wahrnehmen.';
+
+  @override
+  String tensionCurveSubtitle(String start, String end) =>
+      '$start bis $end  •  Tippe auf das Raster, um einen Punkt zu setzen';
+
+  @override
+  String get tensionLabel => 'Spannung';
+
+  @override
+  String get highTensionBanner =>
+      'Hohe Spannung erfasst. Deine 5-Schritte-Analyse wartet, bis du dich wieder geerdet fühlst.';
+
+  @override
+  String get groundButton => 'Erden';
+
+  @override
+  String get groundReason =>
+      'Du hast einen Moment hoher Anspannung markiert. Wähle einen Erdungsschritt, bevor du analysierst.';
+
+  @override
+  String tensionCrisisRecorded(int tension, String time) =>
+      'Ein Spannungswert von $tension/10 wurde um $time erfasst. Deine Kurve ist gespeichert; alles andere kann warten.';
+
+  @override
+  String analyzeCrisisPoint(String time) => 'Krisenpunkt um $time analysieren';
+
+  @override
+  String deferredAnalysisTrigger(String time, int tension) =>
+      'Hohe Spannung um $time ($tension/10). Fahre nur fort, wenn du dich geerdet fühlst.';
+
+  @override
+  String get exportLocalPdfReport => 'Lokalen PDF-Bericht exportieren';
+
+  @override
+  String reportSaved(String path) => 'Bericht gespeichert unter $path';
+
+  @override
+  String get loggedTension => 'Erfasste Spannung';
+
+  @override
+  String get groundingThreshold => 'Erdungsschwelle';
+
+  @override
+  String get reviewHeader => 'RÜCKBLICK';
+
+  @override
+  String get reviewTitle => 'Die Woche auf einen Blick.';
+
+  @override
+  String get exportVectorPdfTooltip => 'Vektor-PDF exportieren';
+
+  @override
+  String get reviewSubtitle =>
+      'Übersicht für das therapeutische Gespräch im gewohnten Wochenrhythmus.';
+
+  @override
+  String get weeklyMatrixSection => 'Wochenmatrix';
+
+  @override
+  String get tensionPatternsSection => 'Spannungsverlauf';
+
+  @override
+  String get currentWeekLabel => 'Aktuelle Woche';
+
+  @override
+  String get previousWeekLabel => 'Vorherige Woche';
+
+  @override
+  String get offlineExportSection => 'Offline-Export';
+
+  @override
+  String get offlineExportSubtitle =>
+      'Erstelle das Wochenprotokoll und die 7 Tageskurven lokal auf dem Gerät.';
+
+  @override
+  String reviewPdfSaved(String path) => 'Rückblick-PDF gespeichert unter $path';
+
+  @override
+  String get matrixMetric => 'Metrik';
+
+  @override
+  List<String> get matrixWeekdays => const [
+    'Mo',
+    'Di',
+    'Mi',
+    'Do',
+    'Fr',
+    'Sa',
+    'So',
+  ];
+
+  @override
+  String get crisisSafetyTitle => 'Diesen Moment sicherer machen.';
+
+  @override
+  String get emergencyKitTitle => 'Die nächste Minute entlasten';
+
+  @override
+  String get emergencyKitSubtitle =>
+      'Wähle eine kleine Übung. Nichts anderes braucht im Moment deine Aufmerksamkeit.';
+
+  @override
+  String get skillTemperatureTitle => 'Temperatur';
+
+  @override
+  String get skillTemperatureDetail =>
+      'Halte für 30 Sekunden etwas Kaltes an deine Wangen.';
+
+  @override
+  String get skillBreathingTitle => 'Atemregulation';
+
+  @override
+  String get skillBreathingDetail =>
+      '4 Sekunden einatmen. 6 Sekunden ausatmen. Fünfmal wiederholen.';
+
+  @override
+  String get skillBreathingVisualDetail =>
+      '4 Sekunden einatmen. 6 Sekunden ausatmen. Folge dem Kreis.';
+
+  @override
+  String get skillReleaseTensionTitle => 'Muskelanspannung lösen';
+
+  @override
+  String get skillReleaseTensionDetail =>
+      'Drücke die Füße fest in den Boden und lass dann die Schultern sinken.';
+
+  @override
+  String get callTherapist => 'Therapeut';
+
+  @override
+  String get crisisLine => 'Telefonseelsorge';
+
+  @override
+  String get safeEnoughButton => 'Ich fühle mich sicher genug, um fortzufahren';
+
+  @override
+  String get deferredAnalysisTitle => 'Verhaltensanalyse';
+
+  @override
+  String get stepSituationTitle => 'Situation';
+
+  @override
+  String get stepSituationQuestion =>
+      'Was geschah unmittelbar bevor die Anspannung stieg?';
+
+  @override
+  String get stepThoughtsTitle => 'Gedanken';
+
+  @override
+  String get stepThoughtsQuestion =>
+      'Welche Gedanken oder inneren Bilder tauchten auf?';
+
+  @override
+  String get stepFeelingsTitle => 'Gefühle';
+
+  @override
+  String get stepFeelingsQuestion =>
+      'Welche Gefühle, Körpersignale oder Handlungsimpulse hast du bemerkt?';
+
+  @override
+  String get stepBehaviorTitle => 'Verhalten';
+
+  @override
+  String get stepBehaviorQuestion =>
+      'Was hast du danach getan, und welche Skills hast du ausprobiert?';
+
+  @override
+  String get stepConsequencesTitle => 'Konsequenzen';
+
+  @override
+  String get stepConsequencesQuestion =>
+      'Was geschah direkt danach, und was brauchst du jetzt?';
+
+  @override
+  String get analysisInputHint => 'Ein paar Worte genügen...';
+
+  @override
+  String get previousDayTooltip => 'Vorheriger Tag';
+
+  @override
+  String get nextDayTooltip => 'Nächster Tag';
+
+  @override
+  String get setupHeader => 'EINSTELLUNGEN';
+
+  @override
+  String get setupTitle => 'Dein persönlicher Raum.';
+
+  @override
+  String get setupSubtitle =>
+      'Diese Einstellungen prägen dein tägliches Protokoll. Halte sie so einfach, dass du sie auch an schwierigen Tagen nutzen kannst.';
+
+  @override
+  String get languageSection => 'Sprache';
+
+  @override
+  String get languageSubtitle => 'Anzeigesprache der App';
+
+  @override
+  String get languageSystem => 'Systemstandard';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get languageDe => 'Deutsch';
+
+  @override
+  String get dayCycleTitle => 'Dein Tageszyklus';
+
+  @override
+  String get dayCycleSubtitle =>
+      'Wähle, wann dein 24-Stunden-Tag beginnt. So bleiben Routinen bei Nachtschichten intakt.';
+
+  @override
+  String get saveDayCycle => 'Tageszyklus speichern';
+
+  @override
+  String get targetBehaviorsTitle => 'Problemverhalten';
+
+  @override
+  String get skillsTitle => 'Neue Wege & Skills';
+
+  @override
+  String get hintBehavior => 'z. B. Schneiden';
+
+  @override
+  String get hintSkill => 'z. B. (Selbst-)Akzeptanz üben';
+
+  @override
+  String get crisisSafetySection => 'Krisensicherheit';
+
+  @override
+  String get crisisSafetySubtitle =>
+      'Sicherheits-Popup nur bei kürzlich erfasstem Hochspannungspunkt anzeigen.';
+
+  @override
+  String get popupRecencyWindow => 'Zeitfenster für Popup';
+
+  @override
+  String get minutesUnit => 'Min.';
+
+  @override
+  String get showContactsSwitch =>
+      'Buttons für Psychologen und Krisentelefon anzeigen';
+
+  @override
+  String get privacyRhythmTitle => 'Privatsphäre und Rhythmus';
+
+  @override
+  String get privacyRhythmSubtitle =>
+      'Erstelle eine geschützte Kopie und erleichtere dir regelmäßige Check-ins.';
+
+  @override
+  String get exportBackup => 'Backup exportieren';
+
+  @override
+  String get restoreBackup => 'Wiederherstellen';
+
+  @override
+  String get scheduleCheckIn => 'Täglichen Check-in planen';
+
+  @override
+  String get privateByDesignTitle => 'Privat und lokal';
+
+  @override
+  String get privateByDesignBody =>
+      'Deine Konfiguration wird in der lokalen Logbook-Datenbank gespeichert. Verschlüsselung und Backup bleiben unter deiner Kontrolle.';
+
+  @override
+  String get backupPasswordTitle => 'Backup-Passwort';
+
+  @override
+  String get backupPasswordHint =>
+      'Erforderlich zum Verschlüsseln oder Wiederherstellen';
+
+  @override
+  String backupSaved(String path) =>
+      'Verschlüsseltes Backup gespeichert unter $path';
+
+  @override
+  String backupFailed(String error) => 'Backup fehlgeschlagen: $error';
+
+  @override
+  String get backupRestored =>
+      'Backup wiederhergestellt. Starte Logbook neu, um alle Ansichten zu aktualisieren.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Backup konnte nicht wiederhergestellt werden. Bitte prüfe Passwort und Datei.';
+
+  @override
+  String get checkInScheduled => 'Täglicher Check-in geplant.';
+
+  @override
+  String get notificationsUnavailableLinux =>
+      'Wiederkehrende Benachrichtigungen sind auf Linux Desktop nicht verfügbar.';
+
+  @override
+  String get notificationsUnavailable =>
+      'Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
+
+  // Layout customization in setup
+  @override
+  String get layoutCustomizationTitle => 'Protokoll-Aufbau & Felder';
+
+  @override
+  String get layoutCustomizationSubtitle =>
+      'Passe sichtbare Bereiche und Felder an oder füge eigene hinzu.';
+
+  @override
+  String get customizeLayoutButton => 'Felder anpassen';
+
+  @override
+  String get resetLayoutButton => 'Auf DBT-Standard zurücksetzen';
+
+  @override
+  String get resetLayoutConfirm =>
+      'Alle Felder und Bereiche auf das DBT-Standardlayout zurücksetzen?';
+
+  @override
+  String get addField => 'Eigenes Feld hinzufügen';
+
+  @override
+  String get fieldTitle => 'Feldbezeichnung';
+
+  @override
+  String get fieldType => 'Feldtyp';
+
+  @override
+  String get fieldSection => 'Bereich';
+
+  @override
+  String get typeText => 'Freitext';
+
+  @override
+  String get typeScale => 'Skala-Schieberegler';
+
+  @override
+  String get typeToggle => 'Ja/Nein Schalter';
+
+  @override
+  String get typeNumber => 'Zahlenfeld';
+
+  @override
+  String get delete => 'Löschen';
+
+  // PDF Export
+  @override
+  String get pdfWeeklyProtocolTitle => 'DBT Wochenprotokoll';
+
+  @override
+  String pdfWeekOf(int day, int month, int year) =>
+      'Woche vom $day.$month.$year';
+
+  @override
+  String get pdfPleasantEvents => 'Angenehme Ereignisse';
+
+  @override
+  String get pdfUnpleasantEvents => 'Unangenehme Ereignisse';
+
+  @override
+  String get pdfSelfEfficacyMoment => 'Selbstwirksamer Moment';
+
+  @override
+  String get pdfDistress => 'Not / Elend (0 - 5)';
+
+  @override
+  String get pdfSelfCompassion => 'Selbstmitgefühl (0 - 5)';
+
+  @override
+  String get pdfSuicidalIdeation => 'Suizidgedanken (0 - 6)';
+
+  @override
+  String get pdfDissociation => 'Dissoziative Symptome (0 - 5)';
+
+  @override
+  String get pdfSleepQuality => 'Erholsamkeit des Schlafs (0 - 5)';
+
+  @override
+  String get pdfNewWaysThought => 'Neue Wege: dran gedacht?';
+
+  @override
+  String get pdfNewWaysTried => 'Neue Wege: ausprobiert? (0 - 5)';
+
+  @override
+  String get pdfSkillsApplied => 'Skills angewendet? (0 - 5)';
+
+  @override
+  String get pdfTherapyTrust => 'Vertrauen in die Therapie (0 - 5)';
+
+  @override
+  String get pdfPleasantActivities => 'Angenehme Aktivitäten (0 - 5)';
+
+  @override
+  String get pdfExercise => 'Sport gemacht? (0 - 6)';
+
+  @override
+  String get pdfTherapyTasks => 'Therapieaufgaben erledigt?';
+
+  @override
+  String get pdfProblemBehaviorUrge => 'Problemverhalten: Drang (0 - 5)';
+
+  @override
+  String get pdfProblemBehaviorAction => 'Problemverhalten: Handlung';
+
+  @override
+  String get pdfHydration => 'Trinkmenge (ml)';
+
+  @override
+  String get pdfMenstruation => 'Menstruation';
+
+  @override
+  String get pdfMostPleasantWeek => 'Angenehmstes Ereignis der Woche:';
+
+  @override
+  String get pdfMostUnpleasantWeek => 'Unangenehmstes Ereignis der Woche:';
+
+  @override
+  String get pdfGeneratedLocally =>
+      'Lokal von Logbook generiert. Keine Daten wurden übertragen.';
+
+  @override
+  String get pdfTensionCurveTitle => 'Spannungskurve';
+
+  @override
+  String get pdfTensionScaleLabel => 'Spannung 1 - 10';
+
+  @override
+  String pdfHourlyPointsLogged(int count) =>
+      '$count stündliche ${count == 1 ? 'Punkt' : 'Punkte'} erfasst. Punkte ab 7 werden für eine spätere Verhaltensanalyse vorgemerkt.';
+
+  @override
+  String get pdfNoPointsLogged => 'Keine Spannungspunkte erfasst.';
+
+  @override
+  String get pdfDeferredEvaluations => 'Spätere Krisenanalysen';
+
+  @override
+  String get pdfDayCycle => 'Tageszyklus';
+}

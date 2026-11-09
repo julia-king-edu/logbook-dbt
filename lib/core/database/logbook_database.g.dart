@@ -40,7 +40,7 @@ class $LogbookSettingsTable extends LogbookSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('["Self-harm urges"]'),
+    defaultValue: const Constant('["Schneiden"]'),
   );
   static const VerificationMeta _skillsMeta = const VerificationMeta('skills');
   @override
@@ -50,7 +50,7 @@ class $LogbookSettingsTable extends LogbookSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('["Pause and breathe"]'),
+    defaultValue: const Constant('["(Selbst-)Akzeptanz üben"]'),
   );
   static const VerificationMeta _hydrationTrackedMeta = const VerificationMeta(
     'hydrationTracked',
@@ -105,6 +105,29 @@ class $LogbookSettingsTable extends LogbookSettings
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logLayoutJsonMeta = const VerificationMeta(
+    'logLayoutJson',
+  );
+  @override
+  late final GeneratedColumn<String> logLayoutJson = GeneratedColumn<String>(
+    'log_layout_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -115,6 +138,8 @@ class $LogbookSettingsTable extends LogbookSettings
     sleepHours,
     crisisPopupWindowMinutes,
     showCrisisContacts,
+    languageCode,
+    logLayoutJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -188,6 +213,24 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('log_layout_json')) {
+      context.handle(
+        _logLayoutJsonMeta,
+        logLayoutJson.isAcceptableOrUnknown(
+          data['log_layout_json']!,
+          _logLayoutJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -229,6 +272,14 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.bool,
         data['${effectivePrefix}show_crisis_contacts'],
       )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      ),
+      logLayoutJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_layout_json'],
+      )!,
     );
   }
 
@@ -247,6 +298,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final int sleepHours;
   final int crisisPopupWindowMinutes;
   final bool showCrisisContacts;
+  final String? languageCode;
+  final String logLayoutJson;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -256,6 +309,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.sleepHours,
     required this.crisisPopupWindowMinutes,
     required this.showCrisisContacts,
+    this.languageCode,
+    required this.logLayoutJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -270,6 +325,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       crisisPopupWindowMinutes,
     );
     map['show_crisis_contacts'] = Variable<bool>(showCrisisContacts);
+    if (!nullToAbsent || languageCode != null) {
+      map['language_code'] = Variable<String>(languageCode);
+    }
+    map['log_layout_json'] = Variable<String>(logLayoutJson);
     return map;
   }
 
@@ -283,6 +342,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       sleepHours: Value(sleepHours),
       crisisPopupWindowMinutes: Value(crisisPopupWindowMinutes),
       showCrisisContacts: Value(showCrisisContacts),
+      languageCode: languageCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(languageCode),
+      logLayoutJson: Value(logLayoutJson),
     );
   }
 
@@ -302,6 +365,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
         json['crisisPopupWindowMinutes'],
       ),
       showCrisisContacts: serializer.fromJson<bool>(json['showCrisisContacts']),
+      languageCode: serializer.fromJson<String?>(json['languageCode']),
+      logLayoutJson: serializer.fromJson<String>(json['logLayoutJson']),
     );
   }
   @override
@@ -318,6 +383,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
         crisisPopupWindowMinutes,
       ),
       'showCrisisContacts': serializer.toJson<bool>(showCrisisContacts),
+      'languageCode': serializer.toJson<String?>(languageCode),
+      'logLayoutJson': serializer.toJson<String>(logLayoutJson),
     };
   }
 
@@ -330,6 +397,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     int? sleepHours,
     int? crisisPopupWindowMinutes,
     bool? showCrisisContacts,
+    Value<String?> languageCode = const Value.absent(),
+    String? logLayoutJson,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -340,6 +409,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     crisisPopupWindowMinutes:
         crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
     showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
+    languageCode: languageCode.present ? languageCode.value : this.languageCode,
+    logLayoutJson: logLayoutJson ?? this.logLayoutJson,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -363,6 +434,12 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       showCrisisContacts: data.showCrisisContacts.present
           ? data.showCrisisContacts.value
           : this.showCrisisContacts,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      logLayoutJson: data.logLayoutJson.present
+          ? data.logLayoutJson.value
+          : this.logLayoutJson,
     );
   }
 
@@ -376,7 +453,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('hydrationTracked: $hydrationTracked, ')
           ..write('sleepHours: $sleepHours, ')
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
-          ..write('showCrisisContacts: $showCrisisContacts')
+          ..write('showCrisisContacts: $showCrisisContacts, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('logLayoutJson: $logLayoutJson')
           ..write(')'))
         .toString();
   }
@@ -391,6 +470,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     sleepHours,
     crisisPopupWindowMinutes,
     showCrisisContacts,
+    languageCode,
+    logLayoutJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -403,7 +484,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.hydrationTracked == this.hydrationTracked &&
           other.sleepHours == this.sleepHours &&
           other.crisisPopupWindowMinutes == this.crisisPopupWindowMinutes &&
-          other.showCrisisContacts == this.showCrisisContacts);
+          other.showCrisisContacts == this.showCrisisContacts &&
+          other.languageCode == this.languageCode &&
+          other.logLayoutJson == this.logLayoutJson);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -415,6 +498,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<int> sleepHours;
   final Value<int> crisisPopupWindowMinutes;
   final Value<bool> showCrisisContacts;
+  final Value<String?> languageCode;
+  final Value<String> logLayoutJson;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -424,6 +509,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.sleepHours = const Value.absent(),
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.logLayoutJson = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -434,6 +521,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.sleepHours = const Value.absent(),
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.logLayoutJson = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -444,6 +533,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<int>? sleepHours,
     Expression<int>? crisisPopupWindowMinutes,
     Expression<bool>? showCrisisContacts,
+    Expression<String>? languageCode,
+    Expression<String>? logLayoutJson,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -456,6 +547,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
         'crisis_popup_window_minutes': crisisPopupWindowMinutes,
       if (showCrisisContacts != null)
         'show_crisis_contacts': showCrisisContacts,
+      if (languageCode != null) 'language_code': languageCode,
+      if (logLayoutJson != null) 'log_layout_json': logLayoutJson,
     });
   }
 
@@ -468,6 +561,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<int>? sleepHours,
     Value<int>? crisisPopupWindowMinutes,
     Value<bool>? showCrisisContacts,
+    Value<String?>? languageCode,
+    Value<String>? logLayoutJson,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -479,6 +574,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       crisisPopupWindowMinutes:
           crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
       showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
+      languageCode: languageCode ?? this.languageCode,
+      logLayoutJson: logLayoutJson ?? this.logLayoutJson,
     );
   }
 
@@ -511,6 +608,12 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (showCrisisContacts.present) {
       map['show_crisis_contacts'] = Variable<bool>(showCrisisContacts.value);
     }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (logLayoutJson.present) {
+      map['log_layout_json'] = Variable<String>(logLayoutJson.value);
+    }
     return map;
   }
 
@@ -524,7 +627,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('hydrationTracked: $hydrationTracked, ')
           ..write('sleepHours: $sleepHours, ')
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
-          ..write('showCrisisContacts: $showCrisisContacts')
+          ..write('showCrisisContacts: $showCrisisContacts, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('logLayoutJson: $logLayoutJson')
           ..write(')'))
         .toString();
   }
@@ -1101,6 +1206,42 @@ class $DailyLogsTable extends DailyLogs
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pleasantEventsMeta = const VerificationMeta(
+    'pleasantEvents',
+  );
+  @override
+  late final GeneratedColumn<String> pleasantEvents = GeneratedColumn<String>(
+    'pleasant_events',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _difficultEventsMeta = const VerificationMeta(
+    'difficultEvents',
+  );
+  @override
+  late final GeneratedColumn<String> difficultEvents = GeneratedColumn<String>(
+    'difficult_events',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _selfEfficacyMomentMeta =
+      const VerificationMeta('selfEfficacyMoment');
+  @override
+  late final GeneratedColumn<String> selfEfficacyMoment =
+      GeneratedColumn<String>(
+        'self_efficacy_moment',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
   static const VerificationMeta _distressMeta = const VerificationMeta(
     'distress',
   );
@@ -1125,18 +1266,6 @@ class $DailyLogsTable extends DailyLogs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _dissociationMeta = const VerificationMeta(
-    'dissociation',
-  );
-  @override
-  late final GeneratedColumn<int> dissociation = GeneratedColumn<int>(
-    'dissociation',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
   static const VerificationMeta _suicidalIdeationMeta = const VerificationMeta(
     'suicidalIdeation',
   );
@@ -1149,39 +1278,202 @@ class $DailyLogsTable extends DailyLogs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _pleasantEventsMeta = const VerificationMeta(
-    'pleasantEvents',
+  static const VerificationMeta _dissociationMeta = const VerificationMeta(
+    'dissociation',
   );
   @override
-  late final GeneratedColumn<String> pleasantEvents = GeneratedColumn<String>(
-    'pleasant_events',
+  late final GeneratedColumn<int> dissociation = GeneratedColumn<int>(
+    'dissociation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sleepQualityMeta = const VerificationMeta(
+    'sleepQuality',
+  );
+  @override
+  late final GeneratedColumn<int> sleepQuality = GeneratedColumn<int>(
+    'sleep_quality',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _newWaysJsonMeta = const VerificationMeta(
+    'newWaysJson',
+  );
+  @override
+  late final GeneratedColumn<String> newWaysJson = GeneratedColumn<String>(
+    'new_ways_json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('[]'),
+    defaultValue: const Constant('{}'),
   );
-  static const VerificationMeta _difficultEventsMeta = const VerificationMeta(
-    'difficultEvents',
+  static const VerificationMeta _skillsAppliedMeta = const VerificationMeta(
+    'skillsApplied',
   );
   @override
-  late final GeneratedColumn<String> difficultEvents = GeneratedColumn<String>(
-    'difficult_events',
+  late final GeneratedColumn<int> skillsApplied = GeneratedColumn<int>(
+    'skills_applied',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _therapyTrustMeta = const VerificationMeta(
+    'therapyTrust',
+  );
+  @override
+  late final GeneratedColumn<int> therapyTrust = GeneratedColumn<int>(
+    'therapy_trust',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _problemBehaviorsJsonMeta =
+      const VerificationMeta('problemBehaviorsJson');
+  @override
+  late final GeneratedColumn<String> problemBehaviorsJson =
+      GeneratedColumn<String>(
+        'problem_behaviors_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
+  static const VerificationMeta _pleasantActivitiesMeta =
+      const VerificationMeta('pleasantActivities');
+  @override
+  late final GeneratedColumn<int> pleasantActivities = GeneratedColumn<int>(
+    'pleasant_activities',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _exerciseLevelMeta = const VerificationMeta(
+    'exerciseLevel',
+  );
+  @override
+  late final GeneratedColumn<int> exerciseLevel = GeneratedColumn<int>(
+    'exercise_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _therapyTasksDoneMeta = const VerificationMeta(
+    'therapyTasksDone',
+  );
+  @override
+  late final GeneratedColumn<bool> therapyTasksDone = GeneratedColumn<bool>(
+    'therapy_tasks_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("therapy_tasks_done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _fluidIntakeMlMeta = const VerificationMeta(
+    'fluidIntakeMl',
+  );
+  @override
+  late final GeneratedColumn<int> fluidIntakeMl = GeneratedColumn<int>(
+    'fluid_intake_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _menstruationMeta = const VerificationMeta(
+    'menstruation',
+  );
+  @override
+  late final GeneratedColumn<bool> menstruation = GeneratedColumn<bool>(
+    'menstruation',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("menstruation" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _mostPleasantWeeklyMeta =
+      const VerificationMeta('mostPleasantWeekly');
+  @override
+  late final GeneratedColumn<String> mostPleasantWeekly =
+      GeneratedColumn<String>(
+        'most_pleasant_weekly',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _mostUnpleasantWeeklyMeta =
+      const VerificationMeta('mostUnpleasantWeekly');
+  @override
+  late final GeneratedColumn<String> mostUnpleasantWeekly =
+      GeneratedColumn<String>(
+        'most_unpleasant_weekly',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _customValuesJsonMeta = const VerificationMeta(
+    'customValuesJson',
+  );
+  @override
+  late final GeneratedColumn<String> customValuesJson = GeneratedColumn<String>(
+    'custom_values_json',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('[]'),
+    defaultValue: const Constant('{}'),
   );
   @override
   List<GeneratedColumn> get $columns => [
     dayKey,
-    distress,
-    selfCompassion,
-    dissociation,
-    suicidalIdeation,
     pleasantEvents,
     difficultEvents,
+    selfEfficacyMoment,
+    distress,
+    selfCompassion,
+    suicidalIdeation,
+    dissociation,
+    sleepQuality,
+    newWaysJson,
+    skillsApplied,
+    therapyTrust,
+    problemBehaviorsJson,
+    pleasantActivities,
+    exerciseLevel,
+    therapyTasksDone,
+    fluidIntakeMl,
+    menstruation,
+    mostPleasantWeekly,
+    mostUnpleasantWeekly,
+    customValuesJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1199,39 +1491,6 @@ class $DailyLogsTable extends DailyLogs
       context.handle(
         _dayKeyMeta,
         dayKey.isAcceptableOrUnknown(data['day_key']!, _dayKeyMeta),
-      );
-    }
-    if (data.containsKey('distress')) {
-      context.handle(
-        _distressMeta,
-        distress.isAcceptableOrUnknown(data['distress']!, _distressMeta),
-      );
-    }
-    if (data.containsKey('self_compassion')) {
-      context.handle(
-        _selfCompassionMeta,
-        selfCompassion.isAcceptableOrUnknown(
-          data['self_compassion']!,
-          _selfCompassionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('dissociation')) {
-      context.handle(
-        _dissociationMeta,
-        dissociation.isAcceptableOrUnknown(
-          data['dissociation']!,
-          _dissociationMeta,
-        ),
-      );
-    }
-    if (data.containsKey('suicidal_ideation')) {
-      context.handle(
-        _suicidalIdeationMeta,
-        suicidalIdeation.isAcceptableOrUnknown(
-          data['suicidal_ideation']!,
-          _suicidalIdeationMeta,
-        ),
       );
     }
     if (data.containsKey('pleasant_events')) {
@@ -1252,6 +1511,165 @@ class $DailyLogsTable extends DailyLogs
         ),
       );
     }
+    if (data.containsKey('self_efficacy_moment')) {
+      context.handle(
+        _selfEfficacyMomentMeta,
+        selfEfficacyMoment.isAcceptableOrUnknown(
+          data['self_efficacy_moment']!,
+          _selfEfficacyMomentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('distress')) {
+      context.handle(
+        _distressMeta,
+        distress.isAcceptableOrUnknown(data['distress']!, _distressMeta),
+      );
+    }
+    if (data.containsKey('self_compassion')) {
+      context.handle(
+        _selfCompassionMeta,
+        selfCompassion.isAcceptableOrUnknown(
+          data['self_compassion']!,
+          _selfCompassionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('suicidal_ideation')) {
+      context.handle(
+        _suicidalIdeationMeta,
+        suicidalIdeation.isAcceptableOrUnknown(
+          data['suicidal_ideation']!,
+          _suicidalIdeationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('dissociation')) {
+      context.handle(
+        _dissociationMeta,
+        dissociation.isAcceptableOrUnknown(
+          data['dissociation']!,
+          _dissociationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sleep_quality')) {
+      context.handle(
+        _sleepQualityMeta,
+        sleepQuality.isAcceptableOrUnknown(
+          data['sleep_quality']!,
+          _sleepQualityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('new_ways_json')) {
+      context.handle(
+        _newWaysJsonMeta,
+        newWaysJson.isAcceptableOrUnknown(
+          data['new_ways_json']!,
+          _newWaysJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skills_applied')) {
+      context.handle(
+        _skillsAppliedMeta,
+        skillsApplied.isAcceptableOrUnknown(
+          data['skills_applied']!,
+          _skillsAppliedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('therapy_trust')) {
+      context.handle(
+        _therapyTrustMeta,
+        therapyTrust.isAcceptableOrUnknown(
+          data['therapy_trust']!,
+          _therapyTrustMeta,
+        ),
+      );
+    }
+    if (data.containsKey('problem_behaviors_json')) {
+      context.handle(
+        _problemBehaviorsJsonMeta,
+        problemBehaviorsJson.isAcceptableOrUnknown(
+          data['problem_behaviors_json']!,
+          _problemBehaviorsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pleasant_activities')) {
+      context.handle(
+        _pleasantActivitiesMeta,
+        pleasantActivities.isAcceptableOrUnknown(
+          data['pleasant_activities']!,
+          _pleasantActivitiesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('exercise_level')) {
+      context.handle(
+        _exerciseLevelMeta,
+        exerciseLevel.isAcceptableOrUnknown(
+          data['exercise_level']!,
+          _exerciseLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('therapy_tasks_done')) {
+      context.handle(
+        _therapyTasksDoneMeta,
+        therapyTasksDone.isAcceptableOrUnknown(
+          data['therapy_tasks_done']!,
+          _therapyTasksDoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fluid_intake_ml')) {
+      context.handle(
+        _fluidIntakeMlMeta,
+        fluidIntakeMl.isAcceptableOrUnknown(
+          data['fluid_intake_ml']!,
+          _fluidIntakeMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('menstruation')) {
+      context.handle(
+        _menstruationMeta,
+        menstruation.isAcceptableOrUnknown(
+          data['menstruation']!,
+          _menstruationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('most_pleasant_weekly')) {
+      context.handle(
+        _mostPleasantWeeklyMeta,
+        mostPleasantWeekly.isAcceptableOrUnknown(
+          data['most_pleasant_weekly']!,
+          _mostPleasantWeeklyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('most_unpleasant_weekly')) {
+      context.handle(
+        _mostUnpleasantWeeklyMeta,
+        mostUnpleasantWeekly.isAcceptableOrUnknown(
+          data['most_unpleasant_weekly']!,
+          _mostUnpleasantWeeklyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('custom_values_json')) {
+      context.handle(
+        _customValuesJsonMeta,
+        customValuesJson.isAcceptableOrUnknown(
+          data['custom_values_json']!,
+          _customValuesJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1265,6 +1683,18 @@ class $DailyLogsTable extends DailyLogs
         DriftSqlType.int,
         data['${effectivePrefix}day_key'],
       )!,
+      pleasantEvents: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pleasant_events'],
+      )!,
+      difficultEvents: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difficult_events'],
+      )!,
+      selfEfficacyMoment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}self_efficacy_moment'],
+      )!,
       distress: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}distress'],
@@ -1273,21 +1703,65 @@ class $DailyLogsTable extends DailyLogs
         DriftSqlType.int,
         data['${effectivePrefix}self_compassion'],
       )!,
-      dissociation: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}dissociation'],
-      )!,
       suicidalIdeation: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}suicidal_ideation'],
       )!,
-      pleasantEvents: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pleasant_events'],
+      dissociation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dissociation'],
       )!,
-      difficultEvents: attachedDatabase.typeMapping.read(
+      sleepQuality: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sleep_quality'],
+      )!,
+      newWaysJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}difficult_events'],
+        data['${effectivePrefix}new_ways_json'],
+      )!,
+      skillsApplied: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}skills_applied'],
+      )!,
+      therapyTrust: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}therapy_trust'],
+      )!,
+      problemBehaviorsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}problem_behaviors_json'],
+      )!,
+      pleasantActivities: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pleasant_activities'],
+      )!,
+      exerciseLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}exercise_level'],
+      )!,
+      therapyTasksDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}therapy_tasks_done'],
+      )!,
+      fluidIntakeMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fluid_intake_ml'],
+      )!,
+      menstruation: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}menstruation'],
+      )!,
+      mostPleasantWeekly: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}most_pleasant_weekly'],
+      )!,
+      mostUnpleasantWeekly: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}most_unpleasant_weekly'],
+      )!,
+      customValuesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_values_json'],
       )!,
     );
   }
@@ -1300,43 +1774,99 @@ class $DailyLogsTable extends DailyLogs
 
 class DailyLog extends DataClass implements Insertable<DailyLog> {
   final int dayKey;
-  final int distress;
-  final int selfCompassion;
-  final int dissociation;
-  final int suicidalIdeation;
   final String pleasantEvents;
   final String difficultEvents;
+  final String selfEfficacyMoment;
+  final int distress;
+  final int selfCompassion;
+  final int suicidalIdeation;
+  final int dissociation;
+  final int sleepQuality;
+  final String newWaysJson;
+  final int skillsApplied;
+  final int therapyTrust;
+  final String problemBehaviorsJson;
+  final int pleasantActivities;
+  final int exerciseLevel;
+  final bool therapyTasksDone;
+  final int fluidIntakeMl;
+  final bool menstruation;
+  final String mostPleasantWeekly;
+  final String mostUnpleasantWeekly;
+  final String customValuesJson;
   const DailyLog({
     required this.dayKey,
-    required this.distress,
-    required this.selfCompassion,
-    required this.dissociation,
-    required this.suicidalIdeation,
     required this.pleasantEvents,
     required this.difficultEvents,
+    required this.selfEfficacyMoment,
+    required this.distress,
+    required this.selfCompassion,
+    required this.suicidalIdeation,
+    required this.dissociation,
+    required this.sleepQuality,
+    required this.newWaysJson,
+    required this.skillsApplied,
+    required this.therapyTrust,
+    required this.problemBehaviorsJson,
+    required this.pleasantActivities,
+    required this.exerciseLevel,
+    required this.therapyTasksDone,
+    required this.fluidIntakeMl,
+    required this.menstruation,
+    required this.mostPleasantWeekly,
+    required this.mostUnpleasantWeekly,
+    required this.customValuesJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['day_key'] = Variable<int>(dayKey);
-    map['distress'] = Variable<int>(distress);
-    map['self_compassion'] = Variable<int>(selfCompassion);
-    map['dissociation'] = Variable<int>(dissociation);
-    map['suicidal_ideation'] = Variable<int>(suicidalIdeation);
     map['pleasant_events'] = Variable<String>(pleasantEvents);
     map['difficult_events'] = Variable<String>(difficultEvents);
+    map['self_efficacy_moment'] = Variable<String>(selfEfficacyMoment);
+    map['distress'] = Variable<int>(distress);
+    map['self_compassion'] = Variable<int>(selfCompassion);
+    map['suicidal_ideation'] = Variable<int>(suicidalIdeation);
+    map['dissociation'] = Variable<int>(dissociation);
+    map['sleep_quality'] = Variable<int>(sleepQuality);
+    map['new_ways_json'] = Variable<String>(newWaysJson);
+    map['skills_applied'] = Variable<int>(skillsApplied);
+    map['therapy_trust'] = Variable<int>(therapyTrust);
+    map['problem_behaviors_json'] = Variable<String>(problemBehaviorsJson);
+    map['pleasant_activities'] = Variable<int>(pleasantActivities);
+    map['exercise_level'] = Variable<int>(exerciseLevel);
+    map['therapy_tasks_done'] = Variable<bool>(therapyTasksDone);
+    map['fluid_intake_ml'] = Variable<int>(fluidIntakeMl);
+    map['menstruation'] = Variable<bool>(menstruation);
+    map['most_pleasant_weekly'] = Variable<String>(mostPleasantWeekly);
+    map['most_unpleasant_weekly'] = Variable<String>(mostUnpleasantWeekly);
+    map['custom_values_json'] = Variable<String>(customValuesJson);
     return map;
   }
 
   DailyLogsCompanion toCompanion(bool nullToAbsent) {
     return DailyLogsCompanion(
       dayKey: Value(dayKey),
-      distress: Value(distress),
-      selfCompassion: Value(selfCompassion),
-      dissociation: Value(dissociation),
-      suicidalIdeation: Value(suicidalIdeation),
       pleasantEvents: Value(pleasantEvents),
       difficultEvents: Value(difficultEvents),
+      selfEfficacyMoment: Value(selfEfficacyMoment),
+      distress: Value(distress),
+      selfCompassion: Value(selfCompassion),
+      suicidalIdeation: Value(suicidalIdeation),
+      dissociation: Value(dissociation),
+      sleepQuality: Value(sleepQuality),
+      newWaysJson: Value(newWaysJson),
+      skillsApplied: Value(skillsApplied),
+      therapyTrust: Value(therapyTrust),
+      problemBehaviorsJson: Value(problemBehaviorsJson),
+      pleasantActivities: Value(pleasantActivities),
+      exerciseLevel: Value(exerciseLevel),
+      therapyTasksDone: Value(therapyTasksDone),
+      fluidIntakeMl: Value(fluidIntakeMl),
+      menstruation: Value(menstruation),
+      mostPleasantWeekly: Value(mostPleasantWeekly),
+      mostUnpleasantWeekly: Value(mostUnpleasantWeekly),
+      customValuesJson: Value(customValuesJson),
     );
   }
 
@@ -1347,12 +1877,34 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DailyLog(
       dayKey: serializer.fromJson<int>(json['dayKey']),
-      distress: serializer.fromJson<int>(json['distress']),
-      selfCompassion: serializer.fromJson<int>(json['selfCompassion']),
-      dissociation: serializer.fromJson<int>(json['dissociation']),
-      suicidalIdeation: serializer.fromJson<int>(json['suicidalIdeation']),
       pleasantEvents: serializer.fromJson<String>(json['pleasantEvents']),
       difficultEvents: serializer.fromJson<String>(json['difficultEvents']),
+      selfEfficacyMoment: serializer.fromJson<String>(
+        json['selfEfficacyMoment'],
+      ),
+      distress: serializer.fromJson<int>(json['distress']),
+      selfCompassion: serializer.fromJson<int>(json['selfCompassion']),
+      suicidalIdeation: serializer.fromJson<int>(json['suicidalIdeation']),
+      dissociation: serializer.fromJson<int>(json['dissociation']),
+      sleepQuality: serializer.fromJson<int>(json['sleepQuality']),
+      newWaysJson: serializer.fromJson<String>(json['newWaysJson']),
+      skillsApplied: serializer.fromJson<int>(json['skillsApplied']),
+      therapyTrust: serializer.fromJson<int>(json['therapyTrust']),
+      problemBehaviorsJson: serializer.fromJson<String>(
+        json['problemBehaviorsJson'],
+      ),
+      pleasantActivities: serializer.fromJson<int>(json['pleasantActivities']),
+      exerciseLevel: serializer.fromJson<int>(json['exerciseLevel']),
+      therapyTasksDone: serializer.fromJson<bool>(json['therapyTasksDone']),
+      fluidIntakeMl: serializer.fromJson<int>(json['fluidIntakeMl']),
+      menstruation: serializer.fromJson<bool>(json['menstruation']),
+      mostPleasantWeekly: serializer.fromJson<String>(
+        json['mostPleasantWeekly'],
+      ),
+      mostUnpleasantWeekly: serializer.fromJson<String>(
+        json['mostUnpleasantWeekly'],
+      ),
+      customValuesJson: serializer.fromJson<String>(json['customValuesJson']),
     );
   }
   @override
@@ -1360,51 +1912,135 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'dayKey': serializer.toJson<int>(dayKey),
-      'distress': serializer.toJson<int>(distress),
-      'selfCompassion': serializer.toJson<int>(selfCompassion),
-      'dissociation': serializer.toJson<int>(dissociation),
-      'suicidalIdeation': serializer.toJson<int>(suicidalIdeation),
       'pleasantEvents': serializer.toJson<String>(pleasantEvents),
       'difficultEvents': serializer.toJson<String>(difficultEvents),
+      'selfEfficacyMoment': serializer.toJson<String>(selfEfficacyMoment),
+      'distress': serializer.toJson<int>(distress),
+      'selfCompassion': serializer.toJson<int>(selfCompassion),
+      'suicidalIdeation': serializer.toJson<int>(suicidalIdeation),
+      'dissociation': serializer.toJson<int>(dissociation),
+      'sleepQuality': serializer.toJson<int>(sleepQuality),
+      'newWaysJson': serializer.toJson<String>(newWaysJson),
+      'skillsApplied': serializer.toJson<int>(skillsApplied),
+      'therapyTrust': serializer.toJson<int>(therapyTrust),
+      'problemBehaviorsJson': serializer.toJson<String>(problemBehaviorsJson),
+      'pleasantActivities': serializer.toJson<int>(pleasantActivities),
+      'exerciseLevel': serializer.toJson<int>(exerciseLevel),
+      'therapyTasksDone': serializer.toJson<bool>(therapyTasksDone),
+      'fluidIntakeMl': serializer.toJson<int>(fluidIntakeMl),
+      'menstruation': serializer.toJson<bool>(menstruation),
+      'mostPleasantWeekly': serializer.toJson<String>(mostPleasantWeekly),
+      'mostUnpleasantWeekly': serializer.toJson<String>(mostUnpleasantWeekly),
+      'customValuesJson': serializer.toJson<String>(customValuesJson),
     };
   }
 
   DailyLog copyWith({
     int? dayKey,
-    int? distress,
-    int? selfCompassion,
-    int? dissociation,
-    int? suicidalIdeation,
     String? pleasantEvents,
     String? difficultEvents,
+    String? selfEfficacyMoment,
+    int? distress,
+    int? selfCompassion,
+    int? suicidalIdeation,
+    int? dissociation,
+    int? sleepQuality,
+    String? newWaysJson,
+    int? skillsApplied,
+    int? therapyTrust,
+    String? problemBehaviorsJson,
+    int? pleasantActivities,
+    int? exerciseLevel,
+    bool? therapyTasksDone,
+    int? fluidIntakeMl,
+    bool? menstruation,
+    String? mostPleasantWeekly,
+    String? mostUnpleasantWeekly,
+    String? customValuesJson,
   }) => DailyLog(
     dayKey: dayKey ?? this.dayKey,
-    distress: distress ?? this.distress,
-    selfCompassion: selfCompassion ?? this.selfCompassion,
-    dissociation: dissociation ?? this.dissociation,
-    suicidalIdeation: suicidalIdeation ?? this.suicidalIdeation,
     pleasantEvents: pleasantEvents ?? this.pleasantEvents,
     difficultEvents: difficultEvents ?? this.difficultEvents,
+    selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,
+    distress: distress ?? this.distress,
+    selfCompassion: selfCompassion ?? this.selfCompassion,
+    suicidalIdeation: suicidalIdeation ?? this.suicidalIdeation,
+    dissociation: dissociation ?? this.dissociation,
+    sleepQuality: sleepQuality ?? this.sleepQuality,
+    newWaysJson: newWaysJson ?? this.newWaysJson,
+    skillsApplied: skillsApplied ?? this.skillsApplied,
+    therapyTrust: therapyTrust ?? this.therapyTrust,
+    problemBehaviorsJson: problemBehaviorsJson ?? this.problemBehaviorsJson,
+    pleasantActivities: pleasantActivities ?? this.pleasantActivities,
+    exerciseLevel: exerciseLevel ?? this.exerciseLevel,
+    therapyTasksDone: therapyTasksDone ?? this.therapyTasksDone,
+    fluidIntakeMl: fluidIntakeMl ?? this.fluidIntakeMl,
+    menstruation: menstruation ?? this.menstruation,
+    mostPleasantWeekly: mostPleasantWeekly ?? this.mostPleasantWeekly,
+    mostUnpleasantWeekly: mostUnpleasantWeekly ?? this.mostUnpleasantWeekly,
+    customValuesJson: customValuesJson ?? this.customValuesJson,
   );
   DailyLog copyWithCompanion(DailyLogsCompanion data) {
     return DailyLog(
       dayKey: data.dayKey.present ? data.dayKey.value : this.dayKey,
-      distress: data.distress.present ? data.distress.value : this.distress,
-      selfCompassion: data.selfCompassion.present
-          ? data.selfCompassion.value
-          : this.selfCompassion,
-      dissociation: data.dissociation.present
-          ? data.dissociation.value
-          : this.dissociation,
-      suicidalIdeation: data.suicidalIdeation.present
-          ? data.suicidalIdeation.value
-          : this.suicidalIdeation,
       pleasantEvents: data.pleasantEvents.present
           ? data.pleasantEvents.value
           : this.pleasantEvents,
       difficultEvents: data.difficultEvents.present
           ? data.difficultEvents.value
           : this.difficultEvents,
+      selfEfficacyMoment: data.selfEfficacyMoment.present
+          ? data.selfEfficacyMoment.value
+          : this.selfEfficacyMoment,
+      distress: data.distress.present ? data.distress.value : this.distress,
+      selfCompassion: data.selfCompassion.present
+          ? data.selfCompassion.value
+          : this.selfCompassion,
+      suicidalIdeation: data.suicidalIdeation.present
+          ? data.suicidalIdeation.value
+          : this.suicidalIdeation,
+      dissociation: data.dissociation.present
+          ? data.dissociation.value
+          : this.dissociation,
+      sleepQuality: data.sleepQuality.present
+          ? data.sleepQuality.value
+          : this.sleepQuality,
+      newWaysJson: data.newWaysJson.present
+          ? data.newWaysJson.value
+          : this.newWaysJson,
+      skillsApplied: data.skillsApplied.present
+          ? data.skillsApplied.value
+          : this.skillsApplied,
+      therapyTrust: data.therapyTrust.present
+          ? data.therapyTrust.value
+          : this.therapyTrust,
+      problemBehaviorsJson: data.problemBehaviorsJson.present
+          ? data.problemBehaviorsJson.value
+          : this.problemBehaviorsJson,
+      pleasantActivities: data.pleasantActivities.present
+          ? data.pleasantActivities.value
+          : this.pleasantActivities,
+      exerciseLevel: data.exerciseLevel.present
+          ? data.exerciseLevel.value
+          : this.exerciseLevel,
+      therapyTasksDone: data.therapyTasksDone.present
+          ? data.therapyTasksDone.value
+          : this.therapyTasksDone,
+      fluidIntakeMl: data.fluidIntakeMl.present
+          ? data.fluidIntakeMl.value
+          : this.fluidIntakeMl,
+      menstruation: data.menstruation.present
+          ? data.menstruation.value
+          : this.menstruation,
+      mostPleasantWeekly: data.mostPleasantWeekly.present
+          ? data.mostPleasantWeekly.value
+          : this.mostPleasantWeekly,
+      mostUnpleasantWeekly: data.mostUnpleasantWeekly.present
+          ? data.mostUnpleasantWeekly.value
+          : this.mostUnpleasantWeekly,
+      customValuesJson: data.customValuesJson.present
+          ? data.customValuesJson.value
+          : this.customValuesJson,
     );
   }
 
@@ -1412,102 +2048,246 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   String toString() {
     return (StringBuffer('DailyLog(')
           ..write('dayKey: $dayKey, ')
+          ..write('pleasantEvents: $pleasantEvents, ')
+          ..write('difficultEvents: $difficultEvents, ')
+          ..write('selfEfficacyMoment: $selfEfficacyMoment, ')
           ..write('distress: $distress, ')
           ..write('selfCompassion: $selfCompassion, ')
-          ..write('dissociation: $dissociation, ')
           ..write('suicidalIdeation: $suicidalIdeation, ')
-          ..write('pleasantEvents: $pleasantEvents, ')
-          ..write('difficultEvents: $difficultEvents')
+          ..write('dissociation: $dissociation, ')
+          ..write('sleepQuality: $sleepQuality, ')
+          ..write('newWaysJson: $newWaysJson, ')
+          ..write('skillsApplied: $skillsApplied, ')
+          ..write('therapyTrust: $therapyTrust, ')
+          ..write('problemBehaviorsJson: $problemBehaviorsJson, ')
+          ..write('pleasantActivities: $pleasantActivities, ')
+          ..write('exerciseLevel: $exerciseLevel, ')
+          ..write('therapyTasksDone: $therapyTasksDone, ')
+          ..write('fluidIntakeMl: $fluidIntakeMl, ')
+          ..write('menstruation: $menstruation, ')
+          ..write('mostPleasantWeekly: $mostPleasantWeekly, ')
+          ..write('mostUnpleasantWeekly: $mostUnpleasantWeekly, ')
+          ..write('customValuesJson: $customValuesJson')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     dayKey,
-    distress,
-    selfCompassion,
-    dissociation,
-    suicidalIdeation,
     pleasantEvents,
     difficultEvents,
-  );
+    selfEfficacyMoment,
+    distress,
+    selfCompassion,
+    suicidalIdeation,
+    dissociation,
+    sleepQuality,
+    newWaysJson,
+    skillsApplied,
+    therapyTrust,
+    problemBehaviorsJson,
+    pleasantActivities,
+    exerciseLevel,
+    therapyTasksDone,
+    fluidIntakeMl,
+    menstruation,
+    mostPleasantWeekly,
+    mostUnpleasantWeekly,
+    customValuesJson,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DailyLog &&
           other.dayKey == this.dayKey &&
+          other.pleasantEvents == this.pleasantEvents &&
+          other.difficultEvents == this.difficultEvents &&
+          other.selfEfficacyMoment == this.selfEfficacyMoment &&
           other.distress == this.distress &&
           other.selfCompassion == this.selfCompassion &&
-          other.dissociation == this.dissociation &&
           other.suicidalIdeation == this.suicidalIdeation &&
-          other.pleasantEvents == this.pleasantEvents &&
-          other.difficultEvents == this.difficultEvents);
+          other.dissociation == this.dissociation &&
+          other.sleepQuality == this.sleepQuality &&
+          other.newWaysJson == this.newWaysJson &&
+          other.skillsApplied == this.skillsApplied &&
+          other.therapyTrust == this.therapyTrust &&
+          other.problemBehaviorsJson == this.problemBehaviorsJson &&
+          other.pleasantActivities == this.pleasantActivities &&
+          other.exerciseLevel == this.exerciseLevel &&
+          other.therapyTasksDone == this.therapyTasksDone &&
+          other.fluidIntakeMl == this.fluidIntakeMl &&
+          other.menstruation == this.menstruation &&
+          other.mostPleasantWeekly == this.mostPleasantWeekly &&
+          other.mostUnpleasantWeekly == this.mostUnpleasantWeekly &&
+          other.customValuesJson == this.customValuesJson);
 }
 
 class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   final Value<int> dayKey;
-  final Value<int> distress;
-  final Value<int> selfCompassion;
-  final Value<int> dissociation;
-  final Value<int> suicidalIdeation;
   final Value<String> pleasantEvents;
   final Value<String> difficultEvents;
+  final Value<String> selfEfficacyMoment;
+  final Value<int> distress;
+  final Value<int> selfCompassion;
+  final Value<int> suicidalIdeation;
+  final Value<int> dissociation;
+  final Value<int> sleepQuality;
+  final Value<String> newWaysJson;
+  final Value<int> skillsApplied;
+  final Value<int> therapyTrust;
+  final Value<String> problemBehaviorsJson;
+  final Value<int> pleasantActivities;
+  final Value<int> exerciseLevel;
+  final Value<bool> therapyTasksDone;
+  final Value<int> fluidIntakeMl;
+  final Value<bool> menstruation;
+  final Value<String> mostPleasantWeekly;
+  final Value<String> mostUnpleasantWeekly;
+  final Value<String> customValuesJson;
   const DailyLogsCompanion({
     this.dayKey = const Value.absent(),
-    this.distress = const Value.absent(),
-    this.selfCompassion = const Value.absent(),
-    this.dissociation = const Value.absent(),
-    this.suicidalIdeation = const Value.absent(),
     this.pleasantEvents = const Value.absent(),
     this.difficultEvents = const Value.absent(),
+    this.selfEfficacyMoment = const Value.absent(),
+    this.distress = const Value.absent(),
+    this.selfCompassion = const Value.absent(),
+    this.suicidalIdeation = const Value.absent(),
+    this.dissociation = const Value.absent(),
+    this.sleepQuality = const Value.absent(),
+    this.newWaysJson = const Value.absent(),
+    this.skillsApplied = const Value.absent(),
+    this.therapyTrust = const Value.absent(),
+    this.problemBehaviorsJson = const Value.absent(),
+    this.pleasantActivities = const Value.absent(),
+    this.exerciseLevel = const Value.absent(),
+    this.therapyTasksDone = const Value.absent(),
+    this.fluidIntakeMl = const Value.absent(),
+    this.menstruation = const Value.absent(),
+    this.mostPleasantWeekly = const Value.absent(),
+    this.mostUnpleasantWeekly = const Value.absent(),
+    this.customValuesJson = const Value.absent(),
   });
   DailyLogsCompanion.insert({
     this.dayKey = const Value.absent(),
-    this.distress = const Value.absent(),
-    this.selfCompassion = const Value.absent(),
-    this.dissociation = const Value.absent(),
-    this.suicidalIdeation = const Value.absent(),
     this.pleasantEvents = const Value.absent(),
     this.difficultEvents = const Value.absent(),
+    this.selfEfficacyMoment = const Value.absent(),
+    this.distress = const Value.absent(),
+    this.selfCompassion = const Value.absent(),
+    this.suicidalIdeation = const Value.absent(),
+    this.dissociation = const Value.absent(),
+    this.sleepQuality = const Value.absent(),
+    this.newWaysJson = const Value.absent(),
+    this.skillsApplied = const Value.absent(),
+    this.therapyTrust = const Value.absent(),
+    this.problemBehaviorsJson = const Value.absent(),
+    this.pleasantActivities = const Value.absent(),
+    this.exerciseLevel = const Value.absent(),
+    this.therapyTasksDone = const Value.absent(),
+    this.fluidIntakeMl = const Value.absent(),
+    this.menstruation = const Value.absent(),
+    this.mostPleasantWeekly = const Value.absent(),
+    this.mostUnpleasantWeekly = const Value.absent(),
+    this.customValuesJson = const Value.absent(),
   });
   static Insertable<DailyLog> custom({
     Expression<int>? dayKey,
-    Expression<int>? distress,
-    Expression<int>? selfCompassion,
-    Expression<int>? dissociation,
-    Expression<int>? suicidalIdeation,
     Expression<String>? pleasantEvents,
     Expression<String>? difficultEvents,
+    Expression<String>? selfEfficacyMoment,
+    Expression<int>? distress,
+    Expression<int>? selfCompassion,
+    Expression<int>? suicidalIdeation,
+    Expression<int>? dissociation,
+    Expression<int>? sleepQuality,
+    Expression<String>? newWaysJson,
+    Expression<int>? skillsApplied,
+    Expression<int>? therapyTrust,
+    Expression<String>? problemBehaviorsJson,
+    Expression<int>? pleasantActivities,
+    Expression<int>? exerciseLevel,
+    Expression<bool>? therapyTasksDone,
+    Expression<int>? fluidIntakeMl,
+    Expression<bool>? menstruation,
+    Expression<String>? mostPleasantWeekly,
+    Expression<String>? mostUnpleasantWeekly,
+    Expression<String>? customValuesJson,
   }) {
     return RawValuesInsertable({
       if (dayKey != null) 'day_key': dayKey,
-      if (distress != null) 'distress': distress,
-      if (selfCompassion != null) 'self_compassion': selfCompassion,
-      if (dissociation != null) 'dissociation': dissociation,
-      if (suicidalIdeation != null) 'suicidal_ideation': suicidalIdeation,
       if (pleasantEvents != null) 'pleasant_events': pleasantEvents,
       if (difficultEvents != null) 'difficult_events': difficultEvents,
+      if (selfEfficacyMoment != null)
+        'self_efficacy_moment': selfEfficacyMoment,
+      if (distress != null) 'distress': distress,
+      if (selfCompassion != null) 'self_compassion': selfCompassion,
+      if (suicidalIdeation != null) 'suicidal_ideation': suicidalIdeation,
+      if (dissociation != null) 'dissociation': dissociation,
+      if (sleepQuality != null) 'sleep_quality': sleepQuality,
+      if (newWaysJson != null) 'new_ways_json': newWaysJson,
+      if (skillsApplied != null) 'skills_applied': skillsApplied,
+      if (therapyTrust != null) 'therapy_trust': therapyTrust,
+      if (problemBehaviorsJson != null)
+        'problem_behaviors_json': problemBehaviorsJson,
+      if (pleasantActivities != null) 'pleasant_activities': pleasantActivities,
+      if (exerciseLevel != null) 'exercise_level': exerciseLevel,
+      if (therapyTasksDone != null) 'therapy_tasks_done': therapyTasksDone,
+      if (fluidIntakeMl != null) 'fluid_intake_ml': fluidIntakeMl,
+      if (menstruation != null) 'menstruation': menstruation,
+      if (mostPleasantWeekly != null)
+        'most_pleasant_weekly': mostPleasantWeekly,
+      if (mostUnpleasantWeekly != null)
+        'most_unpleasant_weekly': mostUnpleasantWeekly,
+      if (customValuesJson != null) 'custom_values_json': customValuesJson,
     });
   }
 
   DailyLogsCompanion copyWith({
     Value<int>? dayKey,
-    Value<int>? distress,
-    Value<int>? selfCompassion,
-    Value<int>? dissociation,
-    Value<int>? suicidalIdeation,
     Value<String>? pleasantEvents,
     Value<String>? difficultEvents,
+    Value<String>? selfEfficacyMoment,
+    Value<int>? distress,
+    Value<int>? selfCompassion,
+    Value<int>? suicidalIdeation,
+    Value<int>? dissociation,
+    Value<int>? sleepQuality,
+    Value<String>? newWaysJson,
+    Value<int>? skillsApplied,
+    Value<int>? therapyTrust,
+    Value<String>? problemBehaviorsJson,
+    Value<int>? pleasantActivities,
+    Value<int>? exerciseLevel,
+    Value<bool>? therapyTasksDone,
+    Value<int>? fluidIntakeMl,
+    Value<bool>? menstruation,
+    Value<String>? mostPleasantWeekly,
+    Value<String>? mostUnpleasantWeekly,
+    Value<String>? customValuesJson,
   }) {
     return DailyLogsCompanion(
       dayKey: dayKey ?? this.dayKey,
-      distress: distress ?? this.distress,
-      selfCompassion: selfCompassion ?? this.selfCompassion,
-      dissociation: dissociation ?? this.dissociation,
-      suicidalIdeation: suicidalIdeation ?? this.suicidalIdeation,
       pleasantEvents: pleasantEvents ?? this.pleasantEvents,
       difficultEvents: difficultEvents ?? this.difficultEvents,
+      selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,
+      distress: distress ?? this.distress,
+      selfCompassion: selfCompassion ?? this.selfCompassion,
+      suicidalIdeation: suicidalIdeation ?? this.suicidalIdeation,
+      dissociation: dissociation ?? this.dissociation,
+      sleepQuality: sleepQuality ?? this.sleepQuality,
+      newWaysJson: newWaysJson ?? this.newWaysJson,
+      skillsApplied: skillsApplied ?? this.skillsApplied,
+      therapyTrust: therapyTrust ?? this.therapyTrust,
+      problemBehaviorsJson: problemBehaviorsJson ?? this.problemBehaviorsJson,
+      pleasantActivities: pleasantActivities ?? this.pleasantActivities,
+      exerciseLevel: exerciseLevel ?? this.exerciseLevel,
+      therapyTasksDone: therapyTasksDone ?? this.therapyTasksDone,
+      fluidIntakeMl: fluidIntakeMl ?? this.fluidIntakeMl,
+      menstruation: menstruation ?? this.menstruation,
+      mostPleasantWeekly: mostPleasantWeekly ?? this.mostPleasantWeekly,
+      mostUnpleasantWeekly: mostUnpleasantWeekly ?? this.mostUnpleasantWeekly,
+      customValuesJson: customValuesJson ?? this.customValuesJson,
     );
   }
 
@@ -1517,23 +2297,69 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     if (dayKey.present) {
       map['day_key'] = Variable<int>(dayKey.value);
     }
+    if (pleasantEvents.present) {
+      map['pleasant_events'] = Variable<String>(pleasantEvents.value);
+    }
+    if (difficultEvents.present) {
+      map['difficult_events'] = Variable<String>(difficultEvents.value);
+    }
+    if (selfEfficacyMoment.present) {
+      map['self_efficacy_moment'] = Variable<String>(selfEfficacyMoment.value);
+    }
     if (distress.present) {
       map['distress'] = Variable<int>(distress.value);
     }
     if (selfCompassion.present) {
       map['self_compassion'] = Variable<int>(selfCompassion.value);
     }
-    if (dissociation.present) {
-      map['dissociation'] = Variable<int>(dissociation.value);
-    }
     if (suicidalIdeation.present) {
       map['suicidal_ideation'] = Variable<int>(suicidalIdeation.value);
     }
-    if (pleasantEvents.present) {
-      map['pleasant_events'] = Variable<String>(pleasantEvents.value);
+    if (dissociation.present) {
+      map['dissociation'] = Variable<int>(dissociation.value);
     }
-    if (difficultEvents.present) {
-      map['difficult_events'] = Variable<String>(difficultEvents.value);
+    if (sleepQuality.present) {
+      map['sleep_quality'] = Variable<int>(sleepQuality.value);
+    }
+    if (newWaysJson.present) {
+      map['new_ways_json'] = Variable<String>(newWaysJson.value);
+    }
+    if (skillsApplied.present) {
+      map['skills_applied'] = Variable<int>(skillsApplied.value);
+    }
+    if (therapyTrust.present) {
+      map['therapy_trust'] = Variable<int>(therapyTrust.value);
+    }
+    if (problemBehaviorsJson.present) {
+      map['problem_behaviors_json'] = Variable<String>(
+        problemBehaviorsJson.value,
+      );
+    }
+    if (pleasantActivities.present) {
+      map['pleasant_activities'] = Variable<int>(pleasantActivities.value);
+    }
+    if (exerciseLevel.present) {
+      map['exercise_level'] = Variable<int>(exerciseLevel.value);
+    }
+    if (therapyTasksDone.present) {
+      map['therapy_tasks_done'] = Variable<bool>(therapyTasksDone.value);
+    }
+    if (fluidIntakeMl.present) {
+      map['fluid_intake_ml'] = Variable<int>(fluidIntakeMl.value);
+    }
+    if (menstruation.present) {
+      map['menstruation'] = Variable<bool>(menstruation.value);
+    }
+    if (mostPleasantWeekly.present) {
+      map['most_pleasant_weekly'] = Variable<String>(mostPleasantWeekly.value);
+    }
+    if (mostUnpleasantWeekly.present) {
+      map['most_unpleasant_weekly'] = Variable<String>(
+        mostUnpleasantWeekly.value,
+      );
+    }
+    if (customValuesJson.present) {
+      map['custom_values_json'] = Variable<String>(customValuesJson.value);
     }
     return map;
   }
@@ -1542,12 +2368,26 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   String toString() {
     return (StringBuffer('DailyLogsCompanion(')
           ..write('dayKey: $dayKey, ')
+          ..write('pleasantEvents: $pleasantEvents, ')
+          ..write('difficultEvents: $difficultEvents, ')
+          ..write('selfEfficacyMoment: $selfEfficacyMoment, ')
           ..write('distress: $distress, ')
           ..write('selfCompassion: $selfCompassion, ')
-          ..write('dissociation: $dissociation, ')
           ..write('suicidalIdeation: $suicidalIdeation, ')
-          ..write('pleasantEvents: $pleasantEvents, ')
-          ..write('difficultEvents: $difficultEvents')
+          ..write('dissociation: $dissociation, ')
+          ..write('sleepQuality: $sleepQuality, ')
+          ..write('newWaysJson: $newWaysJson, ')
+          ..write('skillsApplied: $skillsApplied, ')
+          ..write('therapyTrust: $therapyTrust, ')
+          ..write('problemBehaviorsJson: $problemBehaviorsJson, ')
+          ..write('pleasantActivities: $pleasantActivities, ')
+          ..write('exerciseLevel: $exerciseLevel, ')
+          ..write('therapyTasksDone: $therapyTasksDone, ')
+          ..write('fluidIntakeMl: $fluidIntakeMl, ')
+          ..write('menstruation: $menstruation, ')
+          ..write('mostPleasantWeekly: $mostPleasantWeekly, ')
+          ..write('mostUnpleasantWeekly: $mostUnpleasantWeekly, ')
+          ..write('customValuesJson: $customValuesJson')
           ..write(')'))
         .toString();
   }
@@ -1900,6 +2740,8 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<int> sleepHours,
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
+      Value<String?> languageCode,
+      Value<String> logLayoutJson,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -1911,6 +2753,8 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<int> sleepHours,
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
+      Value<String?> languageCode,
+      Value<String> logLayoutJson,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -1959,6 +2803,16 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<bool> get showCrisisContacts => $composableBuilder(
     column: $table.showCrisisContacts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logLayoutJson => $composableBuilder(
+    column: $table.logLayoutJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2011,6 +2865,16 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.showCrisisContacts,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logLayoutJson => $composableBuilder(
+    column: $table.logLayoutJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -2055,6 +2919,16 @@ class $$LogbookSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get showCrisisContacts => $composableBuilder(
     column: $table.showCrisisContacts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get logLayoutJson => $composableBuilder(
+    column: $table.logLayoutJson,
     builder: (column) => column,
   );
 }
@@ -2104,6 +2978,8 @@ class $$LogbookSettingsTableTableManager
                 Value<int> sleepHours = const Value.absent(),
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
+                Value<String?> languageCode = const Value.absent(),
+                Value<String> logLayoutJson = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -2113,6 +2989,8 @@ class $$LogbookSettingsTableTableManager
                 sleepHours: sleepHours,
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
+                languageCode: languageCode,
+                logLayoutJson: logLayoutJson,
               ),
           createCompanionCallback:
               ({
@@ -2124,6 +3002,8 @@ class $$LogbookSettingsTableTableManager
                 Value<int> sleepHours = const Value.absent(),
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
+                Value<String?> languageCode = const Value.absent(),
+                Value<String> logLayoutJson = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -2133,6 +3013,8 @@ class $$LogbookSettingsTableTableManager
                 sleepHours: sleepHours,
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
+                languageCode: languageCode,
+                logLayoutJson: logLayoutJson,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2467,21 +3349,49 @@ typedef $$CrisisAnalysesTableProcessedTableManager =
     >;
 typedef $$DailyLogsTableCreateCompanionBuilder = DailyLogsCompanion Function({
   Value<int> dayKey,
-  Value<int> distress,
-  Value<int> selfCompassion,
-  Value<int> dissociation,
-  Value<int> suicidalIdeation,
   Value<String> pleasantEvents,
   Value<String> difficultEvents,
+  Value<String> selfEfficacyMoment,
+  Value<int> distress,
+  Value<int> selfCompassion,
+  Value<int> suicidalIdeation,
+  Value<int> dissociation,
+  Value<int> sleepQuality,
+  Value<String> newWaysJson,
+  Value<int> skillsApplied,
+  Value<int> therapyTrust,
+  Value<String> problemBehaviorsJson,
+  Value<int> pleasantActivities,
+  Value<int> exerciseLevel,
+  Value<bool> therapyTasksDone,
+  Value<int> fluidIntakeMl,
+  Value<bool> menstruation,
+  Value<String> mostPleasantWeekly,
+  Value<String> mostUnpleasantWeekly,
+  Value<String> customValuesJson,
 });
 typedef $$DailyLogsTableUpdateCompanionBuilder = DailyLogsCompanion Function({
   Value<int> dayKey,
-  Value<int> distress,
-  Value<int> selfCompassion,
-  Value<int> dissociation,
-  Value<int> suicidalIdeation,
   Value<String> pleasantEvents,
   Value<String> difficultEvents,
+  Value<String> selfEfficacyMoment,
+  Value<int> distress,
+  Value<int> selfCompassion,
+  Value<int> suicidalIdeation,
+  Value<int> dissociation,
+  Value<int> sleepQuality,
+  Value<String> newWaysJson,
+  Value<int> skillsApplied,
+  Value<int> therapyTrust,
+  Value<String> problemBehaviorsJson,
+  Value<int> pleasantActivities,
+  Value<int> exerciseLevel,
+  Value<bool> therapyTasksDone,
+  Value<int> fluidIntakeMl,
+  Value<bool> menstruation,
+  Value<String> mostPleasantWeekly,
+  Value<String> mostUnpleasantWeekly,
+  Value<String> customValuesJson,
 });
 
 class $$DailyLogsTableFilterComposer
@@ -2498,6 +3408,21 @@ class $$DailyLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get pleasantEvents => $composableBuilder(
+    column: $table.pleasantEvents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difficultEvents => $composableBuilder(
+    column: $table.difficultEvents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get selfEfficacyMoment => $composableBuilder(
+    column: $table.selfEfficacyMoment,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get distress => $composableBuilder(
     column: $table.distress,
     builder: (column) => ColumnFilters(column),
@@ -2508,23 +3433,78 @@ class $$DailyLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get dissociation => $composableBuilder(
-    column: $table.dissociation,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<int> get suicidalIdeation => $composableBuilder(
     column: $table.suicidalIdeation,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get pleasantEvents => $composableBuilder(
-    column: $table.pleasantEvents,
+  ColumnFilters<int> get dissociation => $composableBuilder(
+    column: $table.dissociation,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get difficultEvents => $composableBuilder(
-    column: $table.difficultEvents,
+  ColumnFilters<int> get sleepQuality => $composableBuilder(
+    column: $table.sleepQuality,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newWaysJson => $composableBuilder(
+    column: $table.newWaysJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get skillsApplied => $composableBuilder(
+    column: $table.skillsApplied,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get therapyTrust => $composableBuilder(
+    column: $table.therapyTrust,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get problemBehaviorsJson => $composableBuilder(
+    column: $table.problemBehaviorsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pleasantActivities => $composableBuilder(
+    column: $table.pleasantActivities,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get exerciseLevel => $composableBuilder(
+    column: $table.exerciseLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get therapyTasksDone => $composableBuilder(
+    column: $table.therapyTasksDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fluidIntakeMl => $composableBuilder(
+    column: $table.fluidIntakeMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get menstruation => $composableBuilder(
+    column: $table.menstruation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mostPleasantWeekly => $composableBuilder(
+    column: $table.mostPleasantWeekly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mostUnpleasantWeekly => $composableBuilder(
+    column: $table.mostUnpleasantWeekly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customValuesJson => $composableBuilder(
+    column: $table.customValuesJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2543,6 +3523,21 @@ class $$DailyLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pleasantEvents => $composableBuilder(
+    column: $table.pleasantEvents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficultEvents => $composableBuilder(
+    column: $table.difficultEvents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get selfEfficacyMoment => $composableBuilder(
+    column: $table.selfEfficacyMoment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get distress => $composableBuilder(
     column: $table.distress,
     builder: (column) => ColumnOrderings(column),
@@ -2553,23 +3548,78 @@ class $$DailyLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get dissociation => $composableBuilder(
-    column: $table.dissociation,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get suicidalIdeation => $composableBuilder(
     column: $table.suicidalIdeation,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get pleasantEvents => $composableBuilder(
-    column: $table.pleasantEvents,
+  ColumnOrderings<int> get dissociation => $composableBuilder(
+    column: $table.dissociation,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get difficultEvents => $composableBuilder(
-    column: $table.difficultEvents,
+  ColumnOrderings<int> get sleepQuality => $composableBuilder(
+    column: $table.sleepQuality,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newWaysJson => $composableBuilder(
+    column: $table.newWaysJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get skillsApplied => $composableBuilder(
+    column: $table.skillsApplied,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get therapyTrust => $composableBuilder(
+    column: $table.therapyTrust,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get problemBehaviorsJson => $composableBuilder(
+    column: $table.problemBehaviorsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pleasantActivities => $composableBuilder(
+    column: $table.pleasantActivities,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get exerciseLevel => $composableBuilder(
+    column: $table.exerciseLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get therapyTasksDone => $composableBuilder(
+    column: $table.therapyTasksDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fluidIntakeMl => $composableBuilder(
+    column: $table.fluidIntakeMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get menstruation => $composableBuilder(
+    column: $table.menstruation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mostPleasantWeekly => $composableBuilder(
+    column: $table.mostPleasantWeekly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mostUnpleasantWeekly => $composableBuilder(
+    column: $table.mostUnpleasantWeekly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get customValuesJson => $composableBuilder(
+    column: $table.customValuesJson,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -2586,6 +3636,21 @@ class $$DailyLogsTableAnnotationComposer
   GeneratedColumn<int> get dayKey =>
       $composableBuilder(column: $table.dayKey, builder: (column) => column);
 
+  GeneratedColumn<String> get pleasantEvents => $composableBuilder(
+    column: $table.pleasantEvents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get difficultEvents => $composableBuilder(
+    column: $table.difficultEvents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get selfEfficacyMoment => $composableBuilder(
+    column: $table.selfEfficacyMoment,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get distress =>
       $composableBuilder(column: $table.distress, builder: (column) => column);
 
@@ -2594,23 +3659,78 @@ class $$DailyLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get dissociation => $composableBuilder(
-    column: $table.dissociation,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<int> get suicidalIdeation => $composableBuilder(
     column: $table.suicidalIdeation,
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get pleasantEvents => $composableBuilder(
-    column: $table.pleasantEvents,
+  GeneratedColumn<int> get dissociation => $composableBuilder(
+    column: $table.dissociation,
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get difficultEvents => $composableBuilder(
-    column: $table.difficultEvents,
+  GeneratedColumn<int> get sleepQuality => $composableBuilder(
+    column: $table.sleepQuality,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get newWaysJson => $composableBuilder(
+    column: $table.newWaysJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get skillsApplied => $composableBuilder(
+    column: $table.skillsApplied,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get therapyTrust => $composableBuilder(
+    column: $table.therapyTrust,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get problemBehaviorsJson => $composableBuilder(
+    column: $table.problemBehaviorsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pleasantActivities => $composableBuilder(
+    column: $table.pleasantActivities,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get exerciseLevel => $composableBuilder(
+    column: $table.exerciseLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get therapyTasksDone => $composableBuilder(
+    column: $table.therapyTasksDone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fluidIntakeMl => $composableBuilder(
+    column: $table.fluidIntakeMl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get menstruation => $composableBuilder(
+    column: $table.menstruation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mostPleasantWeekly => $composableBuilder(
+    column: $table.mostPleasantWeekly,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mostUnpleasantWeekly => $composableBuilder(
+    column: $table.mostUnpleasantWeekly,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customValuesJson => $composableBuilder(
+    column: $table.customValuesJson,
     builder: (column) => column,
   );
 }
@@ -2647,38 +3767,94 @@ class $$DailyLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> dayKey = const Value.absent(),
-                Value<int> distress = const Value.absent(),
-                Value<int> selfCompassion = const Value.absent(),
-                Value<int> dissociation = const Value.absent(),
-                Value<int> suicidalIdeation = const Value.absent(),
                 Value<String> pleasantEvents = const Value.absent(),
                 Value<String> difficultEvents = const Value.absent(),
+                Value<String> selfEfficacyMoment = const Value.absent(),
+                Value<int> distress = const Value.absent(),
+                Value<int> selfCompassion = const Value.absent(),
+                Value<int> suicidalIdeation = const Value.absent(),
+                Value<int> dissociation = const Value.absent(),
+                Value<int> sleepQuality = const Value.absent(),
+                Value<String> newWaysJson = const Value.absent(),
+                Value<int> skillsApplied = const Value.absent(),
+                Value<int> therapyTrust = const Value.absent(),
+                Value<String> problemBehaviorsJson = const Value.absent(),
+                Value<int> pleasantActivities = const Value.absent(),
+                Value<int> exerciseLevel = const Value.absent(),
+                Value<bool> therapyTasksDone = const Value.absent(),
+                Value<int> fluidIntakeMl = const Value.absent(),
+                Value<bool> menstruation = const Value.absent(),
+                Value<String> mostPleasantWeekly = const Value.absent(),
+                Value<String> mostUnpleasantWeekly = const Value.absent(),
+                Value<String> customValuesJson = const Value.absent(),
               }) => DailyLogsCompanion(
                 dayKey: dayKey,
-                distress: distress,
-                selfCompassion: selfCompassion,
-                dissociation: dissociation,
-                suicidalIdeation: suicidalIdeation,
                 pleasantEvents: pleasantEvents,
                 difficultEvents: difficultEvents,
+                selfEfficacyMoment: selfEfficacyMoment,
+                distress: distress,
+                selfCompassion: selfCompassion,
+                suicidalIdeation: suicidalIdeation,
+                dissociation: dissociation,
+                sleepQuality: sleepQuality,
+                newWaysJson: newWaysJson,
+                skillsApplied: skillsApplied,
+                therapyTrust: therapyTrust,
+                problemBehaviorsJson: problemBehaviorsJson,
+                pleasantActivities: pleasantActivities,
+                exerciseLevel: exerciseLevel,
+                therapyTasksDone: therapyTasksDone,
+                fluidIntakeMl: fluidIntakeMl,
+                menstruation: menstruation,
+                mostPleasantWeekly: mostPleasantWeekly,
+                mostUnpleasantWeekly: mostUnpleasantWeekly,
+                customValuesJson: customValuesJson,
               ),
           createCompanionCallback:
               ({
                 Value<int> dayKey = const Value.absent(),
-                Value<int> distress = const Value.absent(),
-                Value<int> selfCompassion = const Value.absent(),
-                Value<int> dissociation = const Value.absent(),
-                Value<int> suicidalIdeation = const Value.absent(),
                 Value<String> pleasantEvents = const Value.absent(),
                 Value<String> difficultEvents = const Value.absent(),
+                Value<String> selfEfficacyMoment = const Value.absent(),
+                Value<int> distress = const Value.absent(),
+                Value<int> selfCompassion = const Value.absent(),
+                Value<int> suicidalIdeation = const Value.absent(),
+                Value<int> dissociation = const Value.absent(),
+                Value<int> sleepQuality = const Value.absent(),
+                Value<String> newWaysJson = const Value.absent(),
+                Value<int> skillsApplied = const Value.absent(),
+                Value<int> therapyTrust = const Value.absent(),
+                Value<String> problemBehaviorsJson = const Value.absent(),
+                Value<int> pleasantActivities = const Value.absent(),
+                Value<int> exerciseLevel = const Value.absent(),
+                Value<bool> therapyTasksDone = const Value.absent(),
+                Value<int> fluidIntakeMl = const Value.absent(),
+                Value<bool> menstruation = const Value.absent(),
+                Value<String> mostPleasantWeekly = const Value.absent(),
+                Value<String> mostUnpleasantWeekly = const Value.absent(),
+                Value<String> customValuesJson = const Value.absent(),
               }) => DailyLogsCompanion.insert(
                 dayKey: dayKey,
-                distress: distress,
-                selfCompassion: selfCompassion,
-                dissociation: dissociation,
-                suicidalIdeation: suicidalIdeation,
                 pleasantEvents: pleasantEvents,
                 difficultEvents: difficultEvents,
+                selfEfficacyMoment: selfEfficacyMoment,
+                distress: distress,
+                selfCompassion: selfCompassion,
+                suicidalIdeation: suicidalIdeation,
+                dissociation: dissociation,
+                sleepQuality: sleepQuality,
+                newWaysJson: newWaysJson,
+                skillsApplied: skillsApplied,
+                therapyTrust: therapyTrust,
+                problemBehaviorsJson: problemBehaviorsJson,
+                pleasantActivities: pleasantActivities,
+                exerciseLevel: exerciseLevel,
+                therapyTasksDone: therapyTasksDone,
+                fluidIntakeMl: fluidIntakeMl,
+                menstruation: menstruation,
+                mostPleasantWeekly: mostPleasantWeekly,
+                mostUnpleasantWeekly: mostUnpleasantWeekly,
+                customValuesJson: customValuesJson,
               ),
           withReferenceMapper: (p0) => p0
               .map(

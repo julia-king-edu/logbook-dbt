@@ -6,6 +6,7 @@ import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
 
 class ReviewScreen extends StatefulWidget {
@@ -19,12 +20,21 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  late Future<Map<int, DailyProtocolLog>> logs = widget.database
-      .loadDailyLogs();
+  DateTime selectedWeek = DateTime.now();
+
+  DateTime get selectedMonday {
+    final monday = selectedWeek.subtract(
+      Duration(days: selectedWeek.weekday - 1),
+    );
+    return DateTime(monday.year, monday.month, monday.day);
+  }
 
   Future<void> exportReview() async {
+    final l10n = AppLocalizations.of(context);
     final dailyLogs = await widget.database.loadDailyLogs();
     final analyses = await widget.database.loadCrisisAnalyses();
+    final allTension = await widget.database.loadAllTensionPoints();
+
     final analysesByWeekday = <int, List<CrisisAnalysis>>{};
     for (final analysis in analyses) {
       final date = DateTime(
@@ -34,108 +44,174 @@ class _ReviewScreenState extends State<ReviewScreen> {
       );
       analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
     }
+
     final dailyByWeekday = <int, DailyProtocolLog>{};
-    for (final log in dailyLogs.values) {
-      final date = DateTime(
-        log.dayKey ~/ 10000,
-        (log.dayKey % 10000) ~/ 100,
-        log.dayKey % 100,
-      );
-      dailyByWeekday[date.weekday] = log;
+    final pointsByWeekday = <int, List<TensionPoint>>{};
+    for (var i = 0; i < 7; i++) {
+      final dayDate = selectedMonday.add(Duration(days: i));
+      final k = dayDate.year * 10000 + dayDate.month * 100 + dayDate.day;
+      if (dailyLogs[k] != null) {
+        dailyByWeekday[i + 1] = dailyLogs[k]!;
+      }
+      pointsByWeekday[i + 1] = allTension[k] ?? [];
     }
+
     final file = await LogbookPdfReport.exportWeeklyReport(
       config: widget.config,
-      pointsByWeekday: const <int, List<TensionPoint>>{},
+      pointsByWeekday: pointsByWeekday,
       analysesByWeekday: analysesByWeekday,
       dailyLogsByWeekday: dailyByWeekday,
+      l10n: l10n,
     );
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('Review PDF saved to ${file.path}')));
+    ).showSnackBar(SnackBar(content: Text(l10n.reviewPdfSaved(file.path))));
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Map<int, DailyProtocolLog>>(
-      future: logs,
-      builder: (context, snapshot) => ListView(
-        padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'REVIEW',
-                      style: TextStyle(
-                        color: LogbookColors.aqua,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'A week at a glance.',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Export vector PDF',
-                onPressed: exportReview,
-                icon: const Icon(
-                  Icons.picture_as_pdf_outlined,
-                  color: LogbookColors.mint,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'A therapist-facing view of the same familiar worksheet rhythms.',
-            style: TextStyle(color: LogbookColors.muted, height: 1.4),
-          ),
-          const SizedBox(height: 20),
-          _section('Weekly matrix', _matrix(snapshot.data ?? const {})),
-          const SizedBox(height: 12),
-          _section('Tension patterns', _patternCard()),
-          const SizedBox(height: 12),
-          _section(
-            'Offline export',
+    final l10n = AppLocalizations.of(context);
+
+    return FutureBuilder<
+      (Map<int, DailyProtocolLog>, Map<int, List<TensionPoint>>)
+    >(
+      future: Future.wait([
+        widget.database.loadDailyLogs(),
+        widget.database.loadAllTensionPoints(),
+      ]).then((v) => (v[0] as Map<int, DailyProtocolLog>, v[1] as Map<int, List<TensionPoint>>)),
+      builder: (context, snapshot) {
+        final logs = snapshot.data?.$1 ?? const {};
+        final tension = snapshot.data?.$2 ?? const {};
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          children: [
             Row(
               children: [
-                const Icon(Icons.ios_share_rounded, color: LogbookColors.aqua),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Generate the Wochenprotokoll and seven day curve pages locally.',
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.reviewHeader,
+                        style: const TextStyle(
+                          color: LogbookColors.aqua,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.reviewTitle,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                TextButton(
+                IconButton(
+                  tooltip: l10n.exportVectorPdfTooltip,
                   onPressed: exportReview,
-                  child: const Text('Export'),
+                  icon: const Icon(
+                    Icons.picture_as_pdf_outlined,
+                    color: LogbookColors.mint,
+                  ),
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.reviewSubtitle,
+              style: const TextStyle(color: LogbookColors.muted, height: 1.4),
+            ),
+            const SizedBox(height: 16),
+            _weekSelector(l10n),
+            const SizedBox(height: 18),
+            _section(
+              l10n.weeklyMatrixSection,
+              _matrix(logs, l10n),
+            ),
+            const SizedBox(height: 14),
+            _section(l10n.tensionPatternsSection, _patternCard(tension, l10n)),
+            const SizedBox(height: 14),
+            _section(
+              l10n.offlineExportSection,
+              Row(
+                children: [
+                  const Icon(
+                    Icons.ios_share_rounded,
+                    color: LogbookColors.aqua,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.offlineExportSubtitle,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: exportReview,
+                    child: Text(l10n.export),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _weekSelector(AppLocalizations l10n) {
+    final monday = selectedMonday;
+    final sunday = monday.add(const Duration(days: 6));
+    final label =
+        '${monday.day}.${monday.month}.${monday.year} - ${sunday.day}.${sunday.month}.${sunday.year}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.chevron_left_rounded,
+              color: LogbookColors.mint,
+            ),
+            onPressed: () => setState(() {
+              selectedWeek = selectedWeek.subtract(const Duration(days: 7));
+            }),
+          ),
+          Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.chevron_right_rounded,
+              color: LogbookColors.mint,
+            ),
+            onPressed: () => setState(() {
+              selectedWeek = selectedWeek.add(const Duration(days: 7));
+            }),
           ),
         ],
       ),
     );
   }
 
-  Widget _section(String title, Widget child) => Container(
-    decoration: BoxDecoration(
-      color: LogbookColors.deepTeal,
+  Widget _section(String title, Widget child) => Material(
+    color: LogbookColors.deepTeal,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: LogbookColors.panelLight),
+      side: const BorderSide(color: LogbookColors.panelLight),
     ),
     child: ExpansionTile(
       initiallyExpanded: true,
@@ -146,22 +222,68 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ),
   );
 
-  Widget _matrix(Map<int, DailyProtocolLog> logs) {
-    const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-    final rows = <(String, int Function(DailyProtocolLog))>[
-      ('Distress', (log) => log.distress),
-      ('Self-compassion', (log) => log.selfCompassion),
-      ('Suicidal ideation', (log) => log.suicidalIdeation),
-      ('Dissociation', (log) => log.dissociation),
+  Widget _matrix(Map<int, DailyProtocolLog> logs, AppLocalizations l10n) {
+    final days = l10n.matrixWeekdays;
+    final monday = selectedMonday;
+    final rows = <(String, String Function(DailyProtocolLog?))>[
+      (l10n.distressLabel, (log) => log == null ? '-' : '${log.distress}'),
+      (
+        l10n.selfCompassionLabel,
+        (log) => log == null ? '-' : '${log.selfCompassion}',
+      ),
+      (
+        l10n.suicidalIdeationLabel,
+        (log) => log == null ? '-' : '${log.suicidalIdeation}',
+      ),
+      (
+        l10n.dissociationLabel,
+        (log) => log == null ? '-' : '${log.dissociation}',
+      ),
+      (
+        l10n.sleepQualityLabel,
+        (log) => log == null ? '-' : '${log.sleepQuality}',
+      ),
+      (
+        l10n.skillsAppliedLabel,
+        (log) => log == null ? '-' : '${log.skillsApplied}',
+      ),
+      (
+        l10n.therapyTrustLabel,
+        (log) => log == null ? '-' : '${log.therapyTrust}',
+      ),
+      (
+        l10n.pleasantActivitiesLabel,
+        (log) => log == null ? '-' : '${log.pleasantActivities}',
+      ),
+      (l10n.exerciseLabel, (log) => log == null ? '-' : '${log.exercise}'),
+      (
+        l10n.therapyTasksLabel,
+        (log) => log == null ? '-' : (log.therapyTasks ? l10n.yes : l10n.no),
+      ),
+      (
+        l10n.fluidIntakeLabel,
+        (log) => log == null || log.fluidIntakeMl <= 0
+            ? '-'
+            : '${log.fluidIntakeMl} ml',
+      ),
     ];
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
         columnSpacing: 18,
-        headingRowColor: WidgetStatePropertyAll(LogbookColors.panelLight),
+        headingRowColor: const WidgetStatePropertyAll(LogbookColors.panelLight),
         columns: [
-          const DataColumn(label: Text('Metric')),
-          ...days.map((day) => DataColumn(label: Text(day))),
+          DataColumn(label: Text(l10n.matrixMetric)),
+          ...List.generate(7, (index) {
+            final dayDate = monday.add(Duration(days: index));
+            return DataColumn(
+              label: Text(
+                '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
+                textAlign: TextAlign.center,
+              ),
+            );
+          }),
         ],
         rows: rows
             .map(
@@ -170,13 +292,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   DataCell(Text(row.$1)),
                   ...List.generate(
                     7,
-                    (index) => DataCell(
-                      Text(
-                        logs[index + 1] == null
-                            ? '-'
-                            : '${row.$2(logs[index + 1]!)}',
-                      ),
-                    ),
+                    (index) {
+                      final dayDate = monday.add(Duration(days: index));
+                      final k = dayDate.year * 10000 +
+                          dayDate.month * 100 +
+                          dayDate.day;
+                      return DataCell(
+                        Text(row.$2(logs[k])),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -186,85 +310,143 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  Widget _patternCard() => Column(
-    children: [
-      Container(
-        height: 150,
-        decoration: BoxDecoration(
-          color: LogbookColors.ink,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: CustomPaint(
-          painter: _PatternPainter(),
-          child: const SizedBox.expand(),
-        ),
-      ),
-      const SizedBox(height: 10),
-      const Row(
-        children: [
-          Icon(Icons.layers_outlined, size: 16, color: LogbookColors.muted),
-          SizedBox(width: 8),
-          Text(
-            'Current week',
-            style: TextStyle(color: LogbookColors.muted, fontSize: 12),
+  Widget _patternCard(
+    Map<int, List<TensionPoint>> allTension,
+    AppLocalizations l10n,
+  ) {
+    final currentWeekPoints = <TensionPoint>[];
+    final prevWeekPoints = <TensionPoint>[];
+
+    final curMonday = selectedMonday;
+    final prevMonday = curMonday.subtract(const Duration(days: 7));
+
+    for (var i = 0; i < 7; i++) {
+      final curDate = curMonday.add(Duration(days: i));
+      final curK =
+          curDate.year * 10000 + curDate.month * 100 + curDate.day;
+      currentWeekPoints.addAll(allTension[curK] ?? []);
+
+      final prevDate = prevMonday.add(Duration(days: i));
+      final prevK =
+          prevDate.year * 10000 + prevDate.month * 100 + prevDate.day;
+      prevWeekPoints.addAll(allTension[prevK] ?? []);
+    }
+
+    return Column(
+      children: [
+        Container(
+          height: 150,
+          decoration: BoxDecoration(
+            color: LogbookColors.ink,
+            borderRadius: BorderRadius.circular(14),
           ),
-          SizedBox(width: 18),
-          Icon(Icons.layers_outlined, size: 16, color: LogbookColors.aqua),
-          SizedBox(width: 8),
-          Text(
-            'Previous week',
-            style: TextStyle(color: LogbookColors.muted, fontSize: 12),
+          child: CustomPaint(
+            painter: _PatternPainter(
+              currentPoints: currentWeekPoints,
+              previousPoints: prevWeekPoints,
+            ),
+            child: const SizedBox.expand(),
           ),
-        ],
-      ),
-    ],
-  );
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            const Icon(
+              Icons.layers_outlined,
+              size: 16,
+              color: LogbookColors.aqua,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              l10n.currentWeekLabel,
+              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+            ),
+            const SizedBox(width: 18),
+            Icon(
+              Icons.layers_outlined,
+              size: 16,
+              color: LogbookColors.aqua.withValues(alpha: .35),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              l10n.previousWeekLabel,
+              style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class _PatternPainter extends CustomPainter {
+  const _PatternPainter({
+    required this.currentPoints,
+    required this.previousPoints,
+  });
+
+  final List<TensionPoint> currentPoints;
+  final List<TensionPoint> previousPoints;
+
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
       ..color = LogbookColors.panelLight.withValues(alpha: .7)
       ..strokeWidth = 1;
-    for (var index = 0; index <= 6; index++)
+    for (var index = 0; index <= 6; index++) {
       canvas.drawLine(
         Offset(size.width * index / 6, 0),
         Offset(size.width * index / 6, size.height),
         grid,
       );
-    for (var index = 0; index <= 4; index++)
+    }
+    for (var index = 0; index <= 4; index++) {
       canvas.drawLine(
         Offset(0, size.height * index / 4),
         Offset(size.width, size.height * index / 4),
         grid,
       );
-    final line = Paint()
-      ..color = LogbookColors.aqua
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(0, size.height * .7)
-      ..cubicTo(
-        size.width * .15,
-        size.height * .25,
-        size.width * .25,
-        size.height * .75,
-        size.width * .4,
-        size.height * .5,
-      )
-      ..cubicTo(
-        size.width * .6,
-        size.height * .2,
-        size.width * .75,
-        size.height * .8,
-        size.width,
-        size.height * .35,
-      );
-    canvas.drawPath(path, line);
+    }
+
+    // Draw previous week curve (translucent)
+    if (previousPoints.isNotEmpty) {
+      final prevPaint = Paint()
+        ..color = LogbookColors.aqua.withValues(alpha: .3)
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke;
+      _drawPointsCurve(canvas, size, previousPoints, prevPaint);
+    }
+
+    // Draw current week curve (solid)
+    if (currentPoints.isNotEmpty) {
+      final curPaint = Paint()
+        ..color = LogbookColors.aqua
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke;
+      _drawPointsCurve(canvas, size, currentPoints, curPaint);
+    }
+  }
+
+  void _drawPointsCurve(
+    Canvas canvas,
+    Size size,
+    List<TensionPoint> pts,
+    Paint linePaint,
+  ) {
+    final sorted = [...pts]..sort((a, b) => a.hour.compareTo(b.hour));
+    final path = Path();
+    for (var i = 0; i < sorted.length; i++) {
+      final x = sorted[i].hour / 24 * size.width;
+      final y = size.height - (size.height * (sorted[i].tension - 1) / 9);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(path, linePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _PatternPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PatternPainter oldDelegate) => true;
 }

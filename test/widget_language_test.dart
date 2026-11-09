@@ -1,0 +1,166 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:logbook/core/database/logbook_database.dart';
+import 'package:logbook/core/models/logbook_config.dart';
+import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
+import 'package:logbook/l10n/app_localizations.dart';
+
+void main() {
+  late LogbookDatabase database;
+  late LogbookConfig config;
+
+  setUp(() {
+    database = LogbookDatabase(NativeDatabase.memory());
+    config = LogbookConfig();
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  Widget buildTestableWidget({
+    required Locale? locale,
+    required Widget child,
+  }) {
+    return MaterialApp(
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      localeResolutionCallback: (deviceLocale, supportedLocales) {
+        if (deviceLocale != null && deviceLocale.languageCode == 'de') {
+          return const Locale('de');
+        }
+        return const Locale('en');
+      },
+      home: Scaffold(body: child),
+    );
+  }
+
+  group('DailyProtocolScreen single-language display', () {
+    testWidgets('renders purely in English when locale is en', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('en'),
+          child: DailyProtocolScreen(
+            config: config,
+            database: database,
+            date: DateTime(2026, 11, 9), // Monday
+            onDateChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('DAILY LOG'), findsOneWidget);
+      expect(find.text('1. What happened?'), findsOneWidget);
+      expect(find.text('Pleasant events'), findsOneWidget);
+      expect(find.text('Unpleasant events'), findsOneWidget);
+      expect(find.text('Self-efficacy moment'), findsOneWidget);
+
+      expect(find.text('2. Symptoms'), findsOneWidget);
+      expect(find.text('Distress'), findsOneWidget);
+      expect(find.text('Self-compassion'), findsOneWidget);
+      expect(find.text('Suicidal ideation'), findsOneWidget);
+      expect(find.text('Dissociative symptoms'), findsOneWidget);
+
+      expect(find.text('3. New ways'), findsOneWidget);
+      expect(find.text('4. Problem behavior'), findsOneWidget);
+      expect(find.text('5. Daily protocol'), findsOneWidget);
+
+      // Verify German text is NOT shown
+      expect(find.text('TAGESPROTOKOLL'), findsNothing);
+      expect(find.text('Angenehme Ereignisse'), findsNothing);
+      expect(find.text('Unangenehme Ereignisse'), findsNothing);
+      expect(find.text('Selbstwirksamer Moment'), findsNothing);
+      expect(find.text('2. Symptome'), findsNothing);
+      expect(find.text('Not / Elend'), findsNothing);
+      expect(find.text('Selbstmitgefühl'), findsNothing);
+      expect(find.text('Dissoziative Symptome'), findsNothing);
+      expect(find.text('Suizidgedanken'), findsNothing);
+    });
+
+    testWidgets('renders purely in German when locale is de', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('de'),
+          child: DailyProtocolScreen(
+            config: config,
+            database: database,
+            date: DateTime(2026, 11, 9),
+            onDateChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('TAGESPROTOKOLL'), findsOneWidget);
+      expect(find.text('1. What happened?'), findsOneWidget);
+      expect(find.text('Angenehme Ereignisse'), findsOneWidget);
+      expect(find.text('Unangenehme Ereignisse'), findsOneWidget);
+      expect(find.text('Selbstwirksamer Moment'), findsOneWidget);
+
+      expect(find.text('2. Symptome'), findsOneWidget);
+      expect(find.text('Not / Elend'), findsOneWidget);
+      expect(find.text('Selbstmitgefühl'), findsOneWidget);
+      expect(find.text('Dissoziative Symptome'), findsOneWidget);
+      expect(find.text('Suizidgedanken'), findsOneWidget);
+
+      expect(find.text('3. Neue Wege'), findsOneWidget);
+      expect(find.text('4. Problemverhalten'), findsOneWidget);
+      expect(find.text('5. Tagesprotokoll'), findsOneWidget);
+
+      // Verify English text is NOT shown
+      expect(find.text('DAILY LOG'), findsNothing);
+      expect(find.text('Pleasant events'), findsNothing);
+      expect(find.text('Unpleasant events'), findsNothing);
+      expect(find.text('Self-efficacy moment'), findsNothing);
+      expect(find.text('2. Symptoms'), findsNothing);
+      expect(find.text('Distress'), findsNothing);
+      expect(find.text('Self-compassion'), findsNothing);
+      expect(find.text('Dissociative symptoms'), findsNothing);
+      expect(find.text('Suicidal ideation'), findsNothing);
+    });
+
+    testWidgets('renders Sunday weekly highlights only on Sundays', (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // Sunday: 2026-11-15 (DateTime.sunday == 7)
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('de'),
+          child: DailyProtocolScreen(
+            config: config,
+            database: database,
+            date: DateTime(2026, 11, 15),
+            onDateChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wochen-Highlights (Sonntag)'), findsOneWidget);
+      expect(find.text('Angenehmstes Ereignis der Woche'), findsOneWidget);
+      expect(find.text('Unangenehmstes Ereignis der Woche'), findsOneWidget);
+    });
+  });
+}

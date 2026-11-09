@@ -8,6 +8,7 @@ import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../../l10n/app_localizations.dart';
 import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/crisis_safety_sheet.dart';
 import '../reports/logbook_pdf_report.dart';
@@ -45,7 +46,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   @override
   void didUpdateWidget(covariant TensionCurveScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.date != widget.date) _loadPoints();
+    if (oldWidget.date != widget.date) {
+      _loadPoints();
+    }
   }
 
   Future<void> _loadPoints() async {
@@ -61,6 +64,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   }
 
   Future<void> exportReport() async {
+    final l10n = AppLocalizations.of(context);
     final analyses = await widget.database.loadCrisisAnalyses();
     final dailyLogs = await widget.database.loadDailyLogs();
     final analysesByWeekday = <int, List<CrisisAnalysis>>{};
@@ -86,10 +90,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       pointsByWeekday: {widget.date.weekday: points},
       analysesByWeekday: analysesByWeekday,
       dailyLogsByWeekday: dailyLogsByWeekday,
+      l10n: l10n,
     );
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Report saved to ${file.path}')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.reportSaved(file.path))),
+    );
   }
 
   void addPoint(Offset localPosition, Size size) {
@@ -112,10 +118,10 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     if (tension >= 7 && isRecent && safetyShownHours.add(hour)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
+          final l10n = AppLocalizations.of(context);
           showCrisisSafetySheet(
             context,
-            reason:
-                'A tension point of $tension/10 was recorded at ${_hourLabel(hour)}. Your curve is saved in this moment; the rest can wait.',
+            reason: l10n.tensionCrisisRecorded(tension, _hourLabel(hour)),
             showContacts: widget.config.showCrisisContacts,
           );
         }
@@ -161,15 +167,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final highTension = points.any((point) => point.tension >= 7);
     final crisisPoints = [...points.where((point) => point.tension >= 7)]
       ..sort((a, b) => a.hour.compareTo(b.hour));
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
       children: [
-        const Text(
-          'SPANNUNGSKURVE',
-          style: TextStyle(
+        Text(
+          l10n.tensionCurveHeader,
+          style: const TextStyle(
             color: LogbookColors.aqua,
             fontSize: 11,
             fontWeight: FontWeight.w800,
@@ -179,13 +187,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         const SizedBox(height: 8),
         DaySelector(date: widget.date, onChanged: widget.onDateChanged),
         const SizedBox(height: 16),
-        const Text(
-          'Notice the shape.',
-          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
+        Text(
+          l10n.tensionCurveTitle,
+          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
-          '${widget.config.cycle.startLabel} to ${widget.config.cycle.endLabel}  •  tap anywhere to place a point',
+          l10n.tensionCurveSubtitle(
+            widget.config.cycle.startLabel,
+            widget.config.cycle.endLabel,
+          ),
           style: const TextStyle(color: LogbookColors.muted, height: 1.4),
         ),
         const SizedBox(height: 20),
@@ -204,13 +215,13 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'Tension',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  Text(
+                    l10n.tensionLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const Spacer(),
                   Text(
-                    '${points.length} ${points.length == 1 ? 'point' : 'points'}',
+                    l10n.pointsCount(points.length),
                     style: const TextStyle(
                       color: LogbookColors.muted,
                       fontSize: 12,
@@ -332,21 +343,24 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   color: LogbookColors.coral,
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'High tension recorded. Your 5-step analysis is deferred until you feel grounded.',
-                    style: TextStyle(color: LogbookColors.mint, height: 1.35),
+                    l10n.highTensionBanner,
+                    style: const TextStyle(
+                      color: LogbookColors.mint,
+                      height: 1.35,
+                    ),
                   ),
                 ),
                 TextButton(
                   onPressed: () => showCrisisSafetySheet(
                     context,
-                    reason: 'You marked a high-tension moment. Choose one grounding step before doing any analysis.',
+                    reason: l10n.groundReason,
                     showContacts: widget.config.showCrisisContacts,
                   ),
-                  child: const Text(
-                    'Ground',
-                    style: TextStyle(color: LogbookColors.coral),
+                  child: Text(
+                    l10n.groundButton,
+                    style: const TextStyle(color: LogbookColors.coral),
                   ),
                 ),
               ],
@@ -368,12 +382,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                           dayKey: _dayKey,
                           hour: point.hour,
                           tension: point.tension,
-                          trigger:
-                              'High tension at ${_hourLabel(point.hour)} (${point.tension}/10). Continue only if you feel grounded.',
+                          trigger: l10n.deferredAnalysisTrigger(
+                            _hourLabel(point.hour),
+                            point.tension,
+                          ),
                         ),
                         icon: const Icon(Icons.history_edu_rounded),
                         label: Text(
-                          'Analyze ${_hourLabel(point.hour)} crisis point',
+                          l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
                         ),
                       ),
                     ),
@@ -388,7 +404,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           child: FilledButton.icon(
             onPressed: exportReport,
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: const Text('Export local PDF report'),
+            label: Text(l10n.exportLocalPdfReport),
             style: FilledButton.styleFrom(
               backgroundColor: LogbookColors.panelLight,
               foregroundColor: LogbookColors.mint,
@@ -396,12 +412,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        _legend(),
+        _legend(l10n),
       ],
     );
   }
 
-  Widget _legend() => Row(
+  Widget _legend(AppLocalizations l10n) => Row(
     children: [
       Container(
         width: 10,
@@ -412,9 +428,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         ),
       ),
       const SizedBox(width: 8),
-      const Text(
-        'Logged tension',
-        style: TextStyle(color: LogbookColors.muted, fontSize: 12),
+      Text(
+        l10n.loggedTension,
+        style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
       ),
       const SizedBox(width: 18),
       Container(
@@ -426,9 +442,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         ),
       ),
       const SizedBox(width: 8),
-      const Text(
-        'Grounding threshold',
-        style: TextStyle(color: LogbookColors.muted, fontSize: 12),
+      Text(
+        l10n.groundingThreshold,
+        style: const TextStyle(color: LogbookColors.muted, fontSize: 12),
       ),
     ],
   );

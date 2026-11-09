@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 Future<void> showEmergencySkillKit(
   BuildContext context, {
@@ -39,34 +40,36 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'A softer next minute',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+          Text(
+            l10n.emergencyKitTitle,
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 7),
-          const Text(
-            'Choose one small thing. Nothing else needs your attention right now.',
-            style: TextStyle(color: LogbookColors.muted, height: 1.4),
+          Text(
+            l10n.emergencyKitSubtitle,
+            style: const TextStyle(color: LogbookColors.muted, height: 1.4),
           ),
           const SizedBox(height: 18),
           _groundingCard(
             Icons.ac_unit_rounded,
-            'Temperature',
-            'Hold something cold against your cheeks for 30 seconds.',
+            l10n.skillTemperatureTitle,
+            l10n.skillTemperatureDetail,
           ),
           const SizedBox(height: 10),
-          _breathingCard(),
+          _breathingCard(l10n),
           const SizedBox(height: 10),
           _groundingCard(
             Icons.self_improvement_rounded,
-            'Release tension',
-            'Press your feet into the floor, then let your shoulders drop.',
+            l10n.skillReleaseTensionTitle,
+            l10n.skillReleaseTensionDetail,
           ),
           if (widget.showContacts) ...[
             const SizedBox(height: 18),
@@ -76,7 +79,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
                   child: OutlinedButton.icon(
                     onPressed: () {},
                     icon: const Icon(Icons.call_outlined),
-                    label: const Text('Therapist'),
+                    label: Text(l10n.callTherapist),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -84,7 +87,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
                   child: FilledButton.icon(
                     onPressed: () {},
                     icon: const Icon(Icons.phone_in_talk_outlined),
-                    label: const Text('Crisis line'),
+                    label: Text(l10n.crisisLine),
                     style: FilledButton.styleFrom(
                       backgroundColor: LogbookColors.coral,
                       foregroundColor: LogbookColors.ink,
@@ -99,7 +102,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
     );
   }
 
-  Widget _breathingCard() => AnimatedBuilder(
+  Widget _breathingCard(AppLocalizations l10n) => AnimatedBuilder(
     animation: breathing,
     builder: (context, child) {
       final phase = breathing.value < .4
@@ -131,18 +134,18 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Paced breathing',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    l10n.skillBreathingTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  SizedBox(height: 3),
+                  const SizedBox(height: 3),
                   Text(
-                    'Inhale for 4 seconds. Exhale for 6. Follow the circle.',
-                    style: TextStyle(
+                    l10n.skillBreathingVisualDetail,
+                    style: const TextStyle(
                       color: LogbookColors.muted,
                       fontSize: 12,
                       height: 1.3,

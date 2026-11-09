@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/crisis_analysis.dart';
+import '../../l10n/app_localizations.dart';
 
 Future<void> showDeferredChainAnalysisSheet(
   BuildContext context, {
@@ -56,18 +57,8 @@ class _ChainAnalysisWizard extends StatefulWidget {
 }
 
 class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
-  final pages = const [
-    ('Situation', 'What was happening just before the tension rose?'),
-    ('Thoughts', 'What thoughts or images showed up?'),
-    ('Feelings', 'What feelings, body sensations, or urges did you notice?'),
-    ('Behavior', 'What did you do next, including skills you tried?'),
-    (
-      'Consequences',
-      'What happened immediately after, and what do you need now?',
-    ),
-  ];
   late final List<TextEditingController> answers = List.generate(
-    pages.length,
+    5,
     (index) => TextEditingController(text: widget.initialAnswers[index]),
   );
   int page = 0;
@@ -81,7 +72,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
   }
 
   Future<void> next() async {
-    if (page == pages.length - 1) {
+    if (page == 4) {
       await widget.database.saveCrisisAnalysis(
         CrisisAnalysis(
           crisisKey: widget.crisisKey,
@@ -104,7 +95,16 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final pages = [
+      (l10n.stepSituationTitle, l10n.stepSituationQuestion),
+      (l10n.stepThoughtsTitle, l10n.stepThoughtsQuestion),
+      (l10n.stepFeelingsTitle, l10n.stepFeelingsQuestion),
+      (l10n.stepBehaviorTitle, l10n.stepBehaviorQuestion),
+      (l10n.stepConsequencesTitle, l10n.stepConsequencesQuestion),
+    ];
     final current = pages[page];
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -120,9 +120,12 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
             children: [
               const Icon(Icons.history_edu_rounded, color: LogbookColors.aqua),
               const SizedBox(width: 10),
-              const Text(
-                'Deferred analysis',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              Text(
+                l10n.deferredAnalysisTitle,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const Spacer(),
               Text(
@@ -171,7 +174,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
             onSubmitted: (_) => next(),
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: 'A few words are enough...',
+              hintText: l10n.analysisInputHint,
               hintStyle: const TextStyle(color: LogbookColors.muted),
               filled: true,
               fillColor: LogbookColors.deepTeal,
@@ -187,7 +190,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
               if (page > 0)
                 TextButton(
                   onPressed: () => setState(() => page--),
-                  child: const Text('Back'),
+                  child: Text(l10n.back),
                 ),
               const Spacer(),
               FilledButton.icon(
@@ -197,7 +200,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
                       ? Icons.check_rounded
                       : Icons.arrow_forward_rounded,
                 ),
-                label: Text(page == pages.length - 1 ? 'Finish' : 'Next'),
+                label: Text(page == pages.length - 1 ? l10n.finish : l10n.continueAction),
                 style: FilledButton.styleFrom(
                   backgroundColor: LogbookColors.aqua,
                   foregroundColor: LogbookColors.ink,

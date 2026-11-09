@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 Future<void> showCrisisSafetySheet(
   BuildContext context, {
   required String reason,
   bool showContacts = true,
 }) {
+  final l10n = AppLocalizations.of(context);
+
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -35,10 +38,13 @@ Future<void> showCrisisSafetySheet(
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Let us make this moment safer.',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  l10n.crisisSafetyTitle,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -51,20 +57,20 @@ Future<void> showCrisisSafetySheet(
           const SizedBox(height: 18),
           _groundingCard(
             Icons.ac_unit_rounded,
-            'Temperature',
-            'Hold something cold against your cheeks for 30 seconds.',
+            l10n.skillTemperatureTitle,
+            l10n.skillTemperatureDetail,
           ),
           const SizedBox(height: 10),
           _groundingCard(
             Icons.air_rounded,
-            'Paced breathing',
-            'Inhale for 4 seconds. Exhale for 6. Repeat five times.',
+            l10n.skillBreathingTitle,
+            l10n.skillBreathingDetail,
           ),
           const SizedBox(height: 10),
           _groundingCard(
             Icons.self_improvement_rounded,
-            'Release tension',
-            'Press your feet into the floor, then let your shoulders drop.',
+            l10n.skillReleaseTensionTitle,
+            l10n.skillReleaseTensionDetail,
           ),
           const SizedBox(height: 18),
           if (showContacts)
@@ -74,7 +80,7 @@ Future<void> showCrisisSafetySheet(
                   child: OutlinedButton.icon(
                     onPressed: () {},
                     icon: const Icon(Icons.call_outlined),
-                    label: const Text('Therapist'),
+                    label: Text(l10n.callTherapist),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -82,7 +88,7 @@ Future<void> showCrisisSafetySheet(
                   child: FilledButton.icon(
                     onPressed: () {},
                     icon: const Icon(Icons.phone_in_talk_outlined),
-                    label: const Text('Crisis line'),
+                    label: Text(l10n.crisisLine),
                     style: FilledButton.styleFrom(
                       backgroundColor: LogbookColors.coral,
                       foregroundColor: LogbookColors.ink,
@@ -96,7 +102,7 @@ Future<void> showCrisisSafetySheet(
             width: double.infinity,
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('I am safe enough to continue'),
+              child: Text(l10n.safeEnoughButton),
             ),
           ),
         ],

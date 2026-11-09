@@ -1,13 +1,15 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../../core/models/logbook_config.dart';
 import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
+import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../../l10n/app_localizations.dart';
 
 class LogbookPdfReport {
   const LogbookPdfReport._();
@@ -17,14 +19,19 @@ class LogbookPdfReport {
     required Map<int, List<TensionPoint>> pointsByWeekday,
     required Map<int, List<CrisisAnalysis>> analysesByWeekday,
     required Map<int, DailyProtocolLog> dailyLogsByWeekday,
+    AppLocalizations? l10n,
   }) async {
-    final document = pw.Document(title: 'Logbook weekly report');
+    final reportL10n = l10n ??
+        AppLocalizations.lookupAppLocalizations(
+          Locale(config.languageCode ?? 'en'),
+        );
+    final document = pw.Document(title: reportL10n.pdfWeeklyProtocolTitle);
     final teal = PdfColor.fromHex('#0B3037');
     final aqua = PdfColor.fromHex('#2A9D8F');
     final muted = PdfColor.fromHex('#607D7D');
     final today = DateTime.now();
     final monday = today.subtract(Duration(days: today.weekday - 1));
-    final weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final weekdays = reportL10n.matrixWeekdays;
 
     document.addPage(
       pw.Page(
@@ -37,6 +44,7 @@ class LogbookPdfReport {
           dailyLogsByWeekday: dailyLogsByWeekday,
           teal: teal,
           muted: muted,
+          l10n: reportL10n,
         ),
       ),
     );
@@ -52,10 +60,11 @@ class LogbookPdfReport {
             date: date,
             points: pointsByWeekday[index + 1] ?? const [],
             analyses: analysesByWeekday[index + 1] ?? const [],
-            dayName: weekdays[index],
+            dayName: reportL10n.formatWeekday(index + 1),
             teal: teal,
             aqua: aqua,
             muted: muted,
+            l10n: reportL10n,
           ),
         ),
       );
@@ -74,6 +83,7 @@ class LogbookPdfReport {
     required Map<int, DailyProtocolLog> dailyLogsByWeekday,
     required PdfColor teal,
     required PdfColor muted,
+    required AppLocalizations l10n,
   }) {
     final headers = List.generate(
       7,
@@ -84,11 +94,12 @@ class LogbookPdfReport {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         _reportHeader(
-          'DBT Wochenprotokoll',
-          'Woche vom ${monday.day}.${monday.month}.${monday.year}',
+          l10n.pdfWeeklyProtocolTitle,
+          l10n.pdfWeekOf(monday.day, monday.month, monday.year),
           config,
           teal,
           muted,
+          l10n,
         ),
         pw.SizedBox(height: 22),
         pw.Table(
@@ -99,28 +110,44 @@ class LogbookPdfReport {
               index: const pw.FlexColumnWidth(1),
           },
           children: [
-            _row(['Metric', ...headers], header: true, teal: teal),
+            _row([l10n.matrixMetric, ...headers], header: true, teal: teal),
             _row([
-              'Angenehme Ereignisse',
+              l10n.pdfPleasantEvents,
               ...List.generate(
                 7,
                 (index) =>
-                    dailyLogsByWeekday[index + 1]?.pleasantEvents.join(', ') ??
-                    '-',
+                    dailyLogsByWeekday[index + 1]?.pleasantEvents.isNotEmpty ==
+                            true
+                        ? dailyLogsByWeekday[index + 1]!.pleasantEvents
+                        : '-',
               ),
             ]),
             _row([
-              'Unangenehme Ereignisse',
+              l10n.pdfUnpleasantEvents,
               ...List.generate(
                 7,
                 (index) =>
-                    dailyLogsByWeekday[index + 1]?.difficultEvents.join(', ') ??
-                    '-',
+                    dailyLogsByWeekday[index + 1]?.difficultEvents.isNotEmpty ==
+                            true
+                        ? dailyLogsByWeekday[index + 1]!.difficultEvents
+                        : '-',
               ),
             ]),
-            _row(['Selbstwirksamer Moment', ...List.filled(7, '')]),
             _row([
-              'Not / Elend (0 - 5)',
+              l10n.pdfSelfEfficacyMoment,
+              ...List.generate(
+                7,
+                (index) =>
+                    dailyLogsByWeekday[index + 1]
+                                ?.selfEfficacyMoment
+                                .isNotEmpty ==
+                            true
+                        ? dailyLogsByWeekday[index + 1]!.selfEfficacyMoment
+                        : '-',
+              ),
+            ]),
+            _row([
+              l10n.pdfDistress,
               ...List.generate(
                 7,
                 (index) => _dailyValue(
@@ -130,7 +157,7 @@ class LogbookPdfReport {
               ),
             ]),
             _row([
-              'Selbstmitgefühl (0 - 5)',
+              l10n.pdfSelfCompassion,
               ...List.generate(
                 7,
                 (index) => _dailyValue(
@@ -140,7 +167,7 @@ class LogbookPdfReport {
               ),
             ]),
             _row([
-              'Suizidgedanken (0 - 6)',
+              l10n.pdfSuicidalIdeation,
               ...List.generate(
                 7,
                 (index) => _dailyValue(
@@ -150,7 +177,7 @@ class LogbookPdfReport {
               ),
             ]),
             _row([
-              'Dissoziative Symptome (0 - 5)',
+              l10n.pdfDissociation,
               ...List.generate(
                 7,
                 (index) => _dailyValue(
@@ -159,13 +186,142 @@ class LogbookPdfReport {
                 ),
               ),
             ]),
-            _row(['Neue Wege: dran gedacht?', ...List.filled(7, '-')]),
-            _row(['Neue Wege: ausprobiert? (0 - 5)', ...List.filled(7, '-')]),
-            _row(['Skills angewendet? (0 - 5)', ...List.filled(7, '-')]),
-            _row(['Angenehme Aktivitäten (0 - 5)', ...List.filled(7, '-')]),
-            _row(['Problemverhalten: Drang (0 - 5)', ...List.filled(7, '-')]),
-            _row(['Problemverhalten: Handlung', ...List.filled(7, '-')]),
-            _row(['Ausreichend getrunken?', ...List.filled(7, '-')]),
+            _row([
+              l10n.pdfSleepQuality,
+              ...List.generate(
+                7,
+                (index) => _dailyValue(
+                  dailyLogsByWeekday[index + 1],
+                  (log) => log.sleepQuality,
+                ),
+              ),
+            ]),
+            _row([
+              l10n.pdfNewWaysThought,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  if (log == null || log.newWaysData.isEmpty) return '-';
+                  final firstSkill = config.skills.firstOrNull ?? '';
+                  final item = log.newWaysData[firstSkill] as Map?;
+                  return item?['thought'] == true ? 'Ja' : 'Nein';
+                },
+              ),
+            ]),
+            _row([
+              l10n.pdfNewWaysTried,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  if (log == null || log.newWaysData.isEmpty) return '-';
+                  final firstSkill = config.skills.firstOrNull ?? '';
+                  final item = log.newWaysData[firstSkill] as Map?;
+                  final tried = item?['tried'];
+                  return tried != null ? '$tried' : '-';
+                },
+              ),
+            ]),
+            _row([
+              l10n.pdfSkillsApplied,
+              ...List.generate(
+                7,
+                (index) => _dailyValue(
+                  dailyLogsByWeekday[index + 1],
+                  (log) => log.skillsApplied,
+                ),
+              ),
+            ]),
+            _row([
+              l10n.pdfTherapyTrust,
+              ...List.generate(
+                7,
+                (index) => _dailyValue(
+                  dailyLogsByWeekday[index + 1],
+                  (log) => log.therapyTrust,
+                ),
+              ),
+            ]),
+            _row([
+              l10n.pdfPleasantActivities,
+              ...List.generate(
+                7,
+                (index) => _dailyValue(
+                  dailyLogsByWeekday[index + 1],
+                  (log) => log.pleasantActivities,
+                ),
+              ),
+            ]),
+            _row([
+              l10n.pdfExercise,
+              ...List.generate(
+                7,
+                (index) => _dailyValue(
+                  dailyLogsByWeekday[index + 1],
+                  (log) => log.exercise,
+                ),
+              ),
+            ]),
+            _row([
+              l10n.pdfTherapyTasks,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  return log == null ? '-' : (log.therapyTasks ? 'Ja' : 'Nein');
+                },
+              ),
+            ]),
+            _row([
+              l10n.pdfProblemBehaviorUrge,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  if (log == null || log.problemBehaviorsData.isEmpty) return '-';
+                  final first = config.targetBehaviors.firstOrNull ?? '';
+                  final item = log.problemBehaviorsData[first] as Map?;
+                  final urge = item?['urge'];
+                  return urge != null ? '$urge' : '-';
+                },
+              ),
+            ]),
+            _row([
+              l10n.pdfProblemBehaviorAction,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  if (log == null || log.problemBehaviorsData.isEmpty) return '-';
+                  final first = config.targetBehaviors.firstOrNull ?? '';
+                  final item = log.problemBehaviorsData[first] as Map?;
+                  return item?['action'] == true ? 'Ja' : 'Nein';
+                },
+              ),
+            ]),
+            _row([
+              l10n.pdfHydration,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  return log == null || log.fluidIntakeMl <= 0
+                      ? '-'
+                      : '${log.fluidIntakeMl} ml';
+                },
+              ),
+            ]),
+            _row([
+              l10n.pdfMenstruation,
+              ...List.generate(
+                7,
+                (index) {
+                  final log = dailyLogsByWeekday[index + 1];
+                  return log == null ? '-' : (log.menstruation ? 'Ja' : '-');
+                },
+              ),
+            ]),
           ],
         ),
         pw.SizedBox(height: 18),
@@ -173,13 +329,13 @@ class LogbookPdfReport {
           children: [
             pw.Expanded(
               child: pw.Text(
-                'Angenehmstes Ereignis der Woche: ________________________________',
+                '${l10n.pdfMostPleasantWeek} ${dailyLogsByWeekday[7]?.mostPleasantWeekly.isNotEmpty == true ? dailyLogsByWeekday[7]!.mostPleasantWeekly : '________________________________'}',
                 style: pw.TextStyle(fontSize: 10, color: muted),
               ),
             ),
             pw.Expanded(
               child: pw.Text(
-                'Unangenehmstes Ereignis der Woche: ________________________________',
+                '${l10n.pdfMostUnpleasantWeek} ${dailyLogsByWeekday[7]?.mostUnpleasantWeekly.isNotEmpty == true ? dailyLogsByWeekday[7]!.mostUnpleasantWeekly : '________________________________'}',
                 style: pw.TextStyle(fontSize: 10, color: muted),
               ),
             ),
@@ -187,7 +343,7 @@ class LogbookPdfReport {
         ),
         pw.Spacer(),
         pw.Text(
-          'Generated locally by Logbook. No data was uploaded.',
+          l10n.pdfGeneratedLocally,
           style: pw.TextStyle(color: muted, fontSize: 9),
         ),
       ],
@@ -203,20 +359,22 @@ class LogbookPdfReport {
     required PdfColor teal,
     required PdfColor aqua,
     required PdfColor muted,
+    required AppLocalizations l10n,
   }) {
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         _reportHeader(
-          'Spannungskurve',
+          l10n.pdfTensionCurveTitle,
           '$dayName, ${date.day}.${date.month}.${date.year}',
           config,
           teal,
           muted,
+          l10n,
         ),
         pw.SizedBox(height: 20),
         pw.Text(
-          'Tension 1 - 10',
+          l10n.pdfTensionScaleLabel,
           style: pw.TextStyle(
             fontSize: 13,
             fontWeight: pw.FontWeight.bold,
@@ -283,14 +441,14 @@ class LogbookPdfReport {
         pw.SizedBox(height: 16),
         pw.Text(
           points.isEmpty
-              ? 'No tension points logged.'
-              : '${points.length} hourly point${points.length == 1 ? '' : 's'} logged. Points at 7 or higher are flagged for deferred analysis.',
+              ? l10n.pdfNoPointsLogged
+              : l10n.pdfHourlyPointsLogged(points.length),
           style: pw.TextStyle(fontSize: 10, color: muted),
         ),
         if (analyses.isNotEmpty) ...[
           pw.SizedBox(height: 18),
           pw.Text(
-            'Deferred crisis evaluations',
+            l10n.pdfDeferredEvaluations,
             style: pw.TextStyle(
               fontSize: 13,
               fontWeight: pw.FontWeight.bold,
@@ -318,23 +476,23 @@ class LogbookPdfReport {
                   ),
                   pw.SizedBox(height: 4),
                   pw.Text(
-                    'Situation: ${analysis.situation}',
+                    '${l10n.stepSituationTitle}: ${analysis.situation}',
                     style: const pw.TextStyle(fontSize: 8),
                   ),
                   pw.Text(
-                    'Thoughts: ${analysis.thoughts}',
+                    '${l10n.stepThoughtsTitle}: ${analysis.thoughts}',
                     style: const pw.TextStyle(fontSize: 8),
                   ),
                   pw.Text(
-                    'Feelings: ${analysis.feelings}',
+                    '${l10n.stepFeelingsTitle}: ${analysis.feelings}',
                     style: const pw.TextStyle(fontSize: 8),
                   ),
                   pw.Text(
-                    'Behavior: ${analysis.behavior}',
+                    '${l10n.stepBehaviorTitle}: ${analysis.behavior}',
                     style: const pw.TextStyle(fontSize: 8),
                   ),
                   pw.Text(
-                    'Consequences: ${analysis.consequences}',
+                    '${l10n.stepConsequencesTitle}: ${analysis.consequences}',
                     style: const pw.TextStyle(fontSize: 8),
                   ),
                 ],
@@ -360,6 +518,7 @@ class LogbookPdfReport {
     LogbookConfig config,
     PdfColor teal,
     PdfColor muted,
+    AppLocalizations l10n,
   ) => pw.Container(
     padding: const pw.EdgeInsets.only(bottom: 12),
     decoration: pw.BoxDecoration(
@@ -384,7 +543,7 @@ class LogbookPdfReport {
           ],
         ),
         pw.Text(
-          'Day cycle\n${config.cycle.startLabel} - ${config.cycle.endLabel}',
+          '${l10n.pdfDayCycle}\n${config.cycle.startLabel} - ${config.cycle.endLabel}',
           textAlign: pw.TextAlign.right,
           style: pw.TextStyle(color: muted, fontSize: 9),
         ),
