@@ -497,6 +497,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageDe => 'Deutsch';
 
   @override
+  String get themeSection => 'Design';
+
+  @override
+  String get themeSystemRegular => 'Systemstandard (klassisch)';
+
+  @override
+  String get themeSystemMaterialYou => 'Systemstandard (Material You)';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeMaterialYouLight => 'Material You (Hell)';
+
+  @override
+  String get themeMaterialYouDark => 'Material You (Dunkel)';
+
+  @override
   String get dayCycleTitle => 'Dein Tageszyklus';
 
   @override

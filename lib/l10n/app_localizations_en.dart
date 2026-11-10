@@ -496,6 +496,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageDe => 'Deutsch';
 
   @override
+  String get themeSection => 'Theme';
+
+  @override
+  String get themeSystemRegular => 'Follow system (regular)';
+
+  @override
+  String get themeSystemMaterialYou => 'Follow system (Material You)';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeMaterialYouLight => 'Material You (Light)';
+
+  @override
+  String get themeMaterialYouDark => 'Material You (Dark)';
+
+  @override
   String get dayCycleTitle => 'Your day cycle';
 
   @override

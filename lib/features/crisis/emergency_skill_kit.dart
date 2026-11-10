@@ -58,7 +58,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
           const SizedBox(height: LogbookGaps.tiny),
           Text(
             l10n.emergencyKitSubtitle,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
               height: 1.4,
@@ -139,7 +139,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
                 child: Container(
                   width: 18 + phase * 18,
                   height: 18 + phase * 18,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: LogbookColors.aqua,
                     shape: BoxShape.circle,
                   ),
@@ -161,7 +161,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
                   const SizedBox(height: 2),
                   Text(
                     l10n.skillBreathingVisualDetail,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LogbookColors.muted,
                       fontSize: LogbookFontSizes.textSmall,
                       height: 1.3,
@@ -210,7 +210,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
                   const SizedBox(height: 2),
                   Text(
                     detail,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LogbookColors.muted,
                       fontSize: LogbookFontSizes.textSmall,
                       height: 1.3,

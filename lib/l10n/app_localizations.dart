@@ -195,6 +195,13 @@ abstract class AppLocalizations {
   String get languageSystem;
   String get languageEn;
   String get languageDe;
+  String get themeSection;
+  String get themeSystemRegular;
+  String get themeSystemMaterialYou;
+  String get themeDark;
+  String get themeLight;
+  String get themeMaterialYouLight;
+  String get themeMaterialYouDark;
   String get dayCycleTitle;
   String get dayCycleSubtitle;
   String get saveDayCycle;

@@ -185,7 +185,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     final l10n = AppLocalizations.of(context);
 
     if (isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: LogbookColors.aqua),
       );
     }
@@ -407,7 +407,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   '0',
                   style: TextStyle(
                     color: LogbookColors.muted,
@@ -422,7 +422,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                     fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
-                const Text(
+                Text(
                   '6',
                   style: TextStyle(
                     color: LogbookColors.muted,
@@ -494,7 +494,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.lightbulb_outline_rounded,
                           size: 18,
                           color: LogbookColors.aqua,
@@ -511,7 +511,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         ),
                       ],
                     ),
-                    const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
+                    Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
                     // 3a. dran gedacht (toggle)
                     _toggleRow(
                       l10n.thoughtOfIt,
@@ -619,7 +619,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.flag_outlined,
                         size: 18,
                         color: LogbookColors.coral,
@@ -636,7 +636,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       ),
                     ],
                   ),
-                  const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
+                  Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
                   // 4a. Drang (0 - 5)
                   _inlineSliderItem(
                     title: l10n.urgeLabel,
@@ -735,7 +735,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               currentLog.therapyTasks,
               (val) => _update((p) => p.copyWith(therapyTasks: val)),
             ),
-            const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
+            Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
           ],
 
           // 5d. Trinkmenge (number input in ml)
@@ -776,7 +776,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
               ],
             ),
-            const Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
+            Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
           ],
 
           // 5e. Menstruation (toggle)
@@ -885,7 +885,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               children: [
                 Text(
                   '${item.min}${item.valueLabels[item.min] != null ? ' (${item.valueLabels[item.min]})' : ''}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LogbookColors.muted,
                     fontSize: LogbookFontSizes.textTiny,
                   ),
@@ -900,7 +900,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
                 Text(
                   '${item.max}${item.valueLabels[item.max] != null ? ' (${item.valueLabels[item.max]})' : ''}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LogbookColors.muted,
                     fontSize: LogbookFontSizes.textTiny,
                   ),
@@ -976,7 +976,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(LogbookRadii.card),
-          side: const BorderSide(color: LogbookColors.panelLight),
+          side: BorderSide(color: LogbookColors.panelLight),
         ),
         child: ExpansionTile(
           shape: const Border(),
@@ -1024,7 +1024,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 value: value,
                 activeColor: LogbookColors.aqua,
                 checkColor: LogbookColors.ink,
-                side: const BorderSide(
+                side: BorderSide(
                   color: LogbookColors.panelLight,
                   width: 2,
                 ),
@@ -1078,7 +1078,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
             ),
@@ -1127,7 +1127,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               ),
               Text(
                 '$value / $max',
-                style: const TextStyle(
+                style: TextStyle(
                   color: LogbookColors.mint,
                   fontWeight: FontWeight.w700,
                   fontSize: LogbookFontSizes.textMedium,
@@ -1137,7 +1137,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           ),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
             ),

@@ -32,7 +32,7 @@ Future<void> showCrisisSafetySheet(
                   color: LogbookColors.coral.withValues(alpha: .14),
                   borderRadius: BorderRadius.circular(LogbookRadii.medium),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.shield_rounded,
                   color: LogbookColors.coral,
                 ),
@@ -52,7 +52,7 @@ Future<void> showCrisisSafetySheet(
           const SizedBox(height: LogbookGaps.small),
           Text(
             reason,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
               height: 1.4,
@@ -148,7 +148,7 @@ Widget _groundingCard(IconData icon, String title, String detail) => Container(
             const SizedBox(height: 2),
             Text(
               detail,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
                 height: 1.3,

@@ -197,7 +197,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   const Spacer(),
                   Text(
                     l10n.pointsCount(points.length),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LogbookColors.muted,
                       fontSize: LogbookFontSizes.textSmall,
                     ),
@@ -232,7 +232,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                             10,
                             (index) => Text(
                               '${10 - index}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: LogbookColors.muted,
                                 fontSize: LogbookFontSizes.textTiny,
                               ),
@@ -287,7 +287,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                           child: Text(
                                             _hourLabel(index * 2),
                                             textAlign: TextAlign.center,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: LogbookColors.muted,
                                               fontSize: LogbookFontSizes.textTiny,
                                             ),
@@ -324,7 +324,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.pause_circle_outline_rounded,
                   color: LogbookColors.coral,
                 ),
@@ -332,7 +332,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 Expanded(
                   child: Text(
                     l10n.highTensionBanner,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LogbookColors.mint,
                       fontSize: LogbookFontSizes.textSmall,
                       height: 1.35,
@@ -347,7 +347,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   ),
                   child: Text(
                     l10n.groundButton,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LogbookColors.coral,
                       fontSize: LogbookFontSizes.textSmall,
                     ),
@@ -456,7 +456,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           width: 105,
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.aqua,
               fontWeight: FontWeight.w700,
               fontSize: LogbookFontSizes.textSmall,
@@ -466,7 +466,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         Expanded(
           child: Text(
             content,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.mint,
               fontSize: LogbookFontSizes.textSmall,
               height: 1.3,
@@ -482,7 +482,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       Container(
         width: 10,
         height: 10,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: LogbookColors.aqua,
           shape: BoxShape.circle,
         ),
@@ -490,7 +490,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       const SizedBox(width: LogbookGaps.small),
       Text(
         l10n.loggedTension,
-        style: const TextStyle(
+        style: TextStyle(
           color: LogbookColors.muted,
           fontSize: LogbookFontSizes.textSmall,
         ),
@@ -499,7 +499,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       Container(
         width: 10,
         height: 10,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: LogbookColors.coral,
           shape: BoxShape.circle,
         ),
@@ -507,7 +507,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       const SizedBox(width: LogbookGaps.small),
       Text(
         l10n.groundingThreshold,
-        style: const TextStyle(
+        style: TextStyle(
           color: LogbookColors.muted,
           fontSize: LogbookFontSizes.textSmall,
         ),

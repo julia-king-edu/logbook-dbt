@@ -160,7 +160,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
         children: [
           Row(
             children: [
-              const Icon(Icons.history_edu_rounded, color: LogbookColors.aqua),
+              Icon(Icons.history_edu_rounded, color: LogbookColors.aqua),
               const SizedBox(width: LogbookGaps.small),
               Text(
                 l10n.deferredAnalysisTitle,
@@ -172,7 +172,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
               const Spacer(),
               Text(
                 '${page + 1} / ${pages.length}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: LogbookColors.muted,
                   fontSize: LogbookFontSizes.textSmall,
                 ),
@@ -182,7 +182,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
           const SizedBox(height: LogbookGaps.small),
           Text(
             widget.trigger,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
               height: 1.35,
@@ -199,7 +199,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
           const SizedBox(height: LogbookGaps.large),
           Text(
             current.$1,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.aqua,
               fontSize: LogbookFontSizes.textSmall,
               fontWeight: FontWeight.w800,
@@ -229,7 +229,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               hintText: l10n.analysisInputHint,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
               ),

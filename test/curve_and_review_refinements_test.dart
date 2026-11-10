@@ -100,7 +100,7 @@ void main() {
 
       // Verify legend is present
       expect(find.text('Erfasste Spannung'), findsOneWidget);
-      expect(find.text('Erdungsschwelle'), findsOneWidget);
+      expect(find.text('Hochspannungs-Schwelle'), findsOneWidget);
     });
 
     testWidgets('ReviewScreen has only week selector export button and no offline export section', (tester) async {

@@ -17,10 +17,12 @@ class LogbookHome extends StatefulWidget {
     super.key,
     required this.database,
     this.onLanguageChanged,
+    this.onThemeChanged,
   });
 
   final LogbookDatabase database;
   final ValueChanged<String?>? onLanguageChanged;
+  final ValueChanged<String>? onThemeChanged;
 
   @override
   State<LogbookHome> createState() => _LogbookHomeState();
@@ -58,6 +60,7 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;
       config.showCrisisContacts = saved.showCrisisContacts;
       config.languageCode = saved.languageCode;
+      config.themeMode = saved.themeMode;
       isLoading = false;
     });
   }
@@ -94,7 +97,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               const SizedBox(height: LogbookGaps.small),
               Text(
                 l10n.dayCycleSubtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: LogbookColors.muted,
                   fontSize: LogbookFontSizes.textSmall,
                   height: 1.4,
@@ -106,13 +109,13 @@ class _LogbookHomeState extends State<LogbookHome> {
                 children: [
                   Text(
                     '${selectedHour.toString().padLeft(2, '0')}:00 - ${selectedHour.toString().padLeft(2, '0')}:00',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LogbookColors.aqua,
                       fontSize: LogbookFontSizes.textHuge,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const Icon(Icons.schedule_rounded, color: LogbookColors.aqua),
+                  Icon(Icons.schedule_rounded, color: LogbookColors.aqua),
                 ],
               ),
               Slider(
@@ -208,7 +211,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     return Scaffold(
       body: SafeArea(
         child: isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: LogbookColors.aqua),
               )
             : IndexedStack(
@@ -242,7 +245,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.waves_rounded),
-            selectedIcon: const Icon(
+            selectedIcon: Icon(
               Icons.waves_rounded,
               color: LogbookColors.aqua,
             ),
@@ -250,7 +253,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           ),
           NavigationDestination(
             icon: const Icon(Icons.show_chart_rounded),
-            selectedIcon: const Icon(
+            selectedIcon: Icon(
               Icons.show_chart_rounded,
               color: LogbookColors.aqua,
             ),
@@ -258,7 +261,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           ),
           NavigationDestination(
             icon: const Icon(Icons.analytics_outlined),
-            selectedIcon: const Icon(
+            selectedIcon: Icon(
               Icons.analytics_outlined,
               color: LogbookColors.aqua,
             ),
@@ -266,7 +269,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           ),
           NavigationDestination(
             icon: const Icon(Icons.tune_rounded),
-            selectedIcon: const Icon(
+            selectedIcon: Icon(
               Icons.tune_rounded,
               color: LogbookColors.aqua,
             ),
@@ -303,7 +306,7 @@ class _LogbookHomeState extends State<LogbookHome> {
             color: LogbookColors.aqua.withValues(alpha: .12),
             borderRadius: BorderRadius.circular(LogbookRadii.medium),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.bedtime_rounded,
             color: LogbookColors.aqua,
             size: 20,
@@ -324,7 +327,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               const SizedBox(height: 2),
               Text(
                 '${config.cycle.startLabel} - ${config.cycle.endLabel}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: LogbookColors.mint,
                   fontSize: LogbookFontSizes.textSmall,
                 ),
@@ -365,7 +368,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           const SizedBox(height: LogbookGaps.small),
           Row(
             children: [
-              const Icon(Icons.language_rounded, color: LogbookColors.aqua),
+              Icon(Icons.language_rounded, color: LogbookColors.aqua),
               const SizedBox(width: LogbookGaps.small),
               Expanded(
                 child: DropdownButton<String>(
@@ -419,9 +422,123 @@ class _LogbookHomeState extends State<LogbookHome> {
     );
   }
 
+  Widget _themeCard(AppLocalizations l10n) {
+    final currentTheme = switch (config.themeMode) {
+      'system_regular' || 'system' || 'follow_system_regular' => 'system_regular',
+      'system_material_you' ||
+      'material_you_system' ||
+      'follow_system_material_you' => 'system_material_you',
+      'light' => 'light',
+      'material_you_light' || 'materialYouLight' => 'material_you_light',
+      'material_you_dark' || 'materialYouDark' => 'material_you_dark',
+      _ => 'dark',
+    };
+    return Container(
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.themeSection,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textLarge,
+            ),
+          ),
+          const SizedBox(height: LogbookGaps.small),
+          Row(
+            children: [
+              Icon(Icons.palette_outlined, color: LogbookColors.aqua),
+              const SizedBox(width: LogbookGaps.small),
+              Expanded(
+                child: DropdownButton<String>(
+                  value: currentTheme,
+                  isExpanded: true,
+                  dropdownColor: LogbookColors.panel,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'system_regular',
+                      child: Text(
+                        l10n.themeSystemRegular,
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'system_material_you',
+                      child: Text(
+                        l10n.themeSystemMaterialYou,
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'dark',
+                      child: Text(
+                        l10n.themeDark,
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'light',
+                      child: Text(
+                        l10n.themeLight,
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'material_you_dark',
+                      child: Text(
+                        l10n.themeMaterialYouDark,
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'material_you_light',
+                      child: Text(
+                        l10n.themeMaterialYouLight,
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) async {
+                    if (value == null) return;
+                    setState(() {
+                      config.themeMode = value;
+                    });
+                    await _saveConfig();
+                    widget.onThemeChanged?.call(value);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSettings(AppLocalizations l10n) => ListView(
     padding: LogbookInsets.screen,
     children: [
+      _themeCard(l10n),
+      const SizedBox(height: LogbookGaps.section),
       _languageCard(l10n),
       const SizedBox(height: LogbookGaps.section),
       _cycleCard(l10n),
@@ -450,12 +567,12 @@ class _LogbookHomeState extends State<LogbookHome> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
+            Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
             const SizedBox(width: LogbookGaps.small),
             Expanded(
               child: Text(
                 '${l10n.privateByDesignTitle}\n${l10n.privateByDesignBody}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: LogbookColors.mint,
                   fontSize: LogbookFontSizes.textSmall,
                   height: 1.35,
@@ -480,7 +597,7 @@ class _LogbookHomeState extends State<LogbookHome> {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.dashboard_customize_outlined,
               color: LogbookColors.aqua,
             ),
@@ -641,7 +758,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                   Expanded(
                     child: Text(
                       secTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: LogbookFontSizes.textLarge,
                         color: LogbookColors.aqua,
@@ -677,7 +794,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               color: LogbookColors.panel.withValues(alpha: .5),
               borderRadius: BorderRadius.circular(LogbookRadii.medium),
             ),
-            child: const Text(
+            child: Text(
               'Keine Elemente',
               style: TextStyle(
                 color: LogbookColors.muted,
@@ -701,7 +818,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           const SizedBox(height: LogbookGaps.small),
           Text(
             l10n.archivedHeader,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
               fontWeight: FontWeight.w600,
@@ -753,7 +870,9 @@ class _LogbookHomeState extends State<LogbookHome> {
                   Icons.arrow_drop_up_rounded,
                   size: 20,
                   color:
-                      indexInSection > 0 ? LogbookColors.aqua : Colors.white24,
+                      indexInSection > 0
+                          ? LogbookColors.aqua
+                          : LogbookColors.muted.withValues(alpha: .3),
                 ),
               ),
               InkWell(
@@ -765,7 +884,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                   size: 20,
                   color: indexInSection < totalInSection - 1
                       ? LogbookColors.aqua
-                      : Colors.white24,
+                      : LogbookColors.muted.withValues(alpha: .3),
                 ),
               ),
             ],
@@ -785,7 +904,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                 const SizedBox(height: 2),
                 Text(
                   _itemSubtitle(item, l10n),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LogbookColors.muted,
                     fontSize: LogbookFontSizes.textTiny,
                   ),
@@ -806,7 +925,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           ),
           if (isCustom)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.archive_outlined,
                 color: LogbookColors.muted,
                 size: 20,
@@ -847,7 +966,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               children: [
                 Text(
                   _itemTitle(item, l10n),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: LogbookFontSizes.textMedium,
                     color: LogbookColors.muted,
@@ -856,7 +975,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                 const SizedBox(height: 2),
                 Text(
                   _itemSubtitle(item, l10n),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LogbookColors.muted,
                     fontSize: LogbookFontSizes.textTiny,
                   ),
@@ -865,7 +984,7 @@ class _LogbookHomeState extends State<LogbookHome> {
             ),
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.unarchive_outlined,
               color: LogbookColors.aqua,
               size: 20,
@@ -1188,7 +1307,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         const SizedBox(height: LogbookGaps.small),
         Row(
           children: [
-            const Icon(Icons.timer_outlined, color: LogbookColors.aqua),
+            Icon(Icons.timer_outlined, color: LogbookColors.aqua),
             const SizedBox(width: LogbookGaps.small),
             Expanded(
               child: Text(
@@ -1218,10 +1337,10 @@ class _LogbookHomeState extends State<LogbookHome> {
             ),
           ],
         ),
-        const Divider(color: LogbookColors.panelLight, height: LogbookGaps.large),
+        Divider(color: LogbookColors.panelLight, height: LogbookGaps.large),
         Row(
           children: [
-            const Icon(Icons.phone_in_talk_outlined, color: LogbookColors.aqua),
+            Icon(Icons.phone_in_talk_outlined, color: LogbookColors.aqua),
             const SizedBox(width: LogbookGaps.small),
             Expanded(
               child: Text(
@@ -1313,7 +1432,7 @@ class _LogbookHomeState extends State<LogbookHome> {
             const SizedBox(height: LogbookGaps.small),
             Text(
               l10n.archivedHeader,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
                 fontWeight: FontWeight.w600,
@@ -1328,7 +1447,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                   InputChip(
                     label: Text(
                       arch,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: LogbookFontSizes.textSmall,
                         color: LogbookColors.muted,
                       ),
@@ -1378,7 +1497,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                   ),
                   IconButton(
                     onPressed: () => addItem(behavior: behavior),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.check_rounded,
                       color: LogbookColors.aqua,
                     ),
@@ -1571,7 +1690,7 @@ class _AddCustomItemWizardDialogState
           const SizedBox(height: LogbookGaps.medium),
           Text(
             widget.l10n.fieldType,
-            style: const TextStyle(
+            style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
             ),
@@ -1681,7 +1800,7 @@ class _AddCustomItemWizardDialogState
                     children: [
                       Text(
                         widget.l10n.scaleMinLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: LogbookColors.muted,
                           fontSize: LogbookFontSizes.textSmall,
                         ),
@@ -1718,7 +1837,7 @@ class _AddCustomItemWizardDialogState
                     children: [
                       Text(
                         widget.l10n.scaleMaxLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: LogbookColors.muted,
                           fontSize: LogbookFontSizes.textSmall,
                         ),
@@ -1748,7 +1867,7 @@ class _AddCustomItemWizardDialogState
             const SizedBox(height: LogbookGaps.medium),
             Text(
               widget.l10n.interpretationLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
               ),
@@ -1831,7 +1950,7 @@ class _AddCustomItemWizardDialogState
             children: [
               Text(
                 widget.l10n.scaleStepValuesSubtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: LogbookColors.muted,
                   fontSize: LogbookFontSizes.textSmall,
                 ),
@@ -1852,7 +1971,7 @@ class _AddCustomItemWizardDialogState
                       alignment: Alignment.center,
                       child: Text(
                         '$v',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: LogbookColors.ink,
                           fontWeight: FontWeight.w800,
                           fontSize: LogbookFontSizes.textSmall,

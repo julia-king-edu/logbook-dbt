@@ -29,6 +29,7 @@ class LogbookSettings extends Table {
   BoolColumn get showCrisisContacts =>
       boolean().withDefault(const Constant(true))();
   TextColumn get languageCode => text().nullable()();
+  TextColumn get themeMode => text().withDefault(const Constant('dark'))();
   TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
 
   @override
@@ -99,7 +100,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -139,6 +140,9 @@ class LogbookDatabase extends _$LogbookDatabase {
         await m.addColumn(dailyLogs, dailyLogs.mostUnpleasantWeekly);
         await m.addColumn(dailyLogs, dailyLogs.customValuesJson);
       }
+      if (from < 7) {
+        await m.addColumn(logbookSettings, logbookSettings.themeMode);
+      }
     },
   );
 
@@ -169,7 +173,8 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..sleepHours = row.sleepHours
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
           ..showCrisisContacts = row.showCrisisContacts
-          ..languageCode = row.languageCode;
+          ..languageCode = row.languageCode
+          ..themeMode = row.themeMode;
 
     final layout = _decodeLayout(row.logLayoutJson);
     config.layoutItems
@@ -201,6 +206,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         crisisPopupWindowMinutes: Value(config.crisisPopupWindowMinutes),
         showCrisisContacts: Value(config.showCrisisContacts),
         languageCode: Value(config.languageCode),
+        themeMode: Value(config.themeMode),
         logLayoutJson: Value(
           jsonEncode(config.layoutItems.map((e) => e.toJson()).toList()),
         ),
@@ -402,6 +408,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
         'showCrisisContacts': config.showCrisisContacts,
         'languageCode': config.languageCode,
+        'themeMode': config.themeMode,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
       },
       'dailyLogs': dailyLogs.values
@@ -497,7 +504,8 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..crisisPopupWindowMinutes =
               rawConfig['crisisPopupWindowMinutes'] as int
           ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool
-          ..languageCode = rawConfig['languageCode'] as String?;
+          ..languageCode = rawConfig['languageCode'] as String?
+          ..themeMode = (rawConfig['themeMode'] as String?) ?? 'dark';
 
     if (rawConfig['layoutItems'] is List) {
       config.layoutItems

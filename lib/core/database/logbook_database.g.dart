@@ -116,6 +116,18 @@ class $LogbookSettingsTable extends LogbookSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('dark'),
+  );
   static const VerificationMeta _logLayoutJsonMeta = const VerificationMeta(
     'logLayoutJson',
   );
@@ -139,6 +151,7 @@ class $LogbookSettingsTable extends LogbookSettings
     crisisPopupWindowMinutes,
     showCrisisContacts,
     languageCode,
+    themeMode,
     logLayoutJson,
   ];
   @override
@@ -222,6 +235,12 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
     if (data.containsKey('log_layout_json')) {
       context.handle(
         _logLayoutJsonMeta,
@@ -276,6 +295,10 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}language_code'],
       ),
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      )!,
       logLayoutJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}log_layout_json'],
@@ -299,6 +322,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final int crisisPopupWindowMinutes;
   final bool showCrisisContacts;
   final String? languageCode;
+  final String themeMode;
   final String logLayoutJson;
   const LogbookSetting({
     required this.id,
@@ -310,6 +334,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.crisisPopupWindowMinutes,
     required this.showCrisisContacts,
     this.languageCode,
+    required this.themeMode,
     required this.logLayoutJson,
   });
   @override
@@ -328,6 +353,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     if (!nullToAbsent || languageCode != null) {
       map['language_code'] = Variable<String>(languageCode);
     }
+    map['theme_mode'] = Variable<String>(themeMode);
     map['log_layout_json'] = Variable<String>(logLayoutJson);
     return map;
   }
@@ -345,6 +371,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       languageCode: languageCode == null && nullToAbsent
           ? const Value.absent()
           : Value(languageCode),
+      themeMode: Value(themeMode),
       logLayoutJson: Value(logLayoutJson),
     );
   }
@@ -366,6 +393,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       ),
       showCrisisContacts: serializer.fromJson<bool>(json['showCrisisContacts']),
       languageCode: serializer.fromJson<String?>(json['languageCode']),
+      themeMode: serializer.fromJson<String>(json['themeMode']),
       logLayoutJson: serializer.fromJson<String>(json['logLayoutJson']),
     );
   }
@@ -384,6 +412,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       ),
       'showCrisisContacts': serializer.toJson<bool>(showCrisisContacts),
       'languageCode': serializer.toJson<String?>(languageCode),
+      'themeMode': serializer.toJson<String>(themeMode),
       'logLayoutJson': serializer.toJson<String>(logLayoutJson),
     };
   }
@@ -398,6 +427,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     int? crisisPopupWindowMinutes,
     bool? showCrisisContacts,
     Value<String?> languageCode = const Value.absent(),
+    String? themeMode,
     String? logLayoutJson,
   }) => LogbookSetting(
     id: id ?? this.id,
@@ -410,6 +440,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
         crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
     showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
     languageCode: languageCode.present ? languageCode.value : this.languageCode,
+    themeMode: themeMode ?? this.themeMode,
     logLayoutJson: logLayoutJson ?? this.logLayoutJson,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
@@ -437,6 +468,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       languageCode: data.languageCode.present
           ? data.languageCode.value
           : this.languageCode,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
       logLayoutJson: data.logLayoutJson.present
           ? data.logLayoutJson.value
           : this.logLayoutJson,
@@ -455,6 +487,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
           ..write('showCrisisContacts: $showCrisisContacts, ')
           ..write('languageCode: $languageCode, ')
+          ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson')
           ..write(')'))
         .toString();
@@ -471,6 +504,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     crisisPopupWindowMinutes,
     showCrisisContacts,
     languageCode,
+    themeMode,
     logLayoutJson,
   );
   @override
@@ -486,6 +520,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.crisisPopupWindowMinutes == this.crisisPopupWindowMinutes &&
           other.showCrisisContacts == this.showCrisisContacts &&
           other.languageCode == this.languageCode &&
+          other.themeMode == this.themeMode &&
           other.logLayoutJson == this.logLayoutJson);
 }
 
@@ -499,6 +534,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<int> crisisPopupWindowMinutes;
   final Value<bool> showCrisisContacts;
   final Value<String?> languageCode;
+  final Value<String> themeMode;
   final Value<String> logLayoutJson;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
@@ -510,6 +546,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
     this.languageCode = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
@@ -522,6 +559,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
     this.languageCode = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
@@ -534,6 +572,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<int>? crisisPopupWindowMinutes,
     Expression<bool>? showCrisisContacts,
     Expression<String>? languageCode,
+    Expression<String>? themeMode,
     Expression<String>? logLayoutJson,
   }) {
     return RawValuesInsertable({
@@ -548,6 +587,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (showCrisisContacts != null)
         'show_crisis_contacts': showCrisisContacts,
       if (languageCode != null) 'language_code': languageCode,
+      if (themeMode != null) 'theme_mode': themeMode,
       if (logLayoutJson != null) 'log_layout_json': logLayoutJson,
     });
   }
@@ -562,6 +602,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<int>? crisisPopupWindowMinutes,
     Value<bool>? showCrisisContacts,
     Value<String?>? languageCode,
+    Value<String>? themeMode,
     Value<String>? logLayoutJson,
   }) {
     return LogbookSettingsCompanion(
@@ -575,6 +616,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
       showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
       languageCode: languageCode ?? this.languageCode,
+      themeMode: themeMode ?? this.themeMode,
       logLayoutJson: logLayoutJson ?? this.logLayoutJson,
     );
   }
@@ -611,6 +653,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (languageCode.present) {
       map['language_code'] = Variable<String>(languageCode.value);
     }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
     if (logLayoutJson.present) {
       map['log_layout_json'] = Variable<String>(logLayoutJson.value);
     }
@@ -629,6 +674,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
           ..write('showCrisisContacts: $showCrisisContacts, ')
           ..write('languageCode: $languageCode, ')
+          ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson')
           ..write(')'))
         .toString();
@@ -2741,6 +2787,7 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
       Value<String?> languageCode,
+      Value<String> themeMode,
       Value<String> logLayoutJson,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
@@ -2754,6 +2801,7 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
       Value<String?> languageCode,
+      Value<String> themeMode,
       Value<String> logLayoutJson,
     });
 
@@ -2808,6 +2856,11 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get languageCode => $composableBuilder(
     column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2871,6 +2924,11 @@ class $$LogbookSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get logLayoutJson => $composableBuilder(
     column: $table.logLayoutJson,
     builder: (column) => ColumnOrderings(column),
@@ -2927,6 +2985,9 @@ class $$LogbookSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
   GeneratedColumn<String> get logLayoutJson => $composableBuilder(
     column: $table.logLayoutJson,
     builder: (column) => column,
@@ -2979,6 +3040,7 @@ class $$LogbookSettingsTableTableManager
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
                 Value<String?> languageCode = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
@@ -2990,6 +3052,7 @@ class $$LogbookSettingsTableTableManager
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
                 languageCode: languageCode,
+                themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
               ),
           createCompanionCallback:
@@ -3003,6 +3066,7 @@ class $$LogbookSettingsTableTableManager
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
                 Value<String?> languageCode = const Value.absent(),
+                Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
@@ -3014,6 +3078,7 @@ class $$LogbookSettingsTableTableManager
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
                 languageCode: languageCode,
+                themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
               ),
           withReferenceMapper: (p0) => p0

@@ -247,7 +247,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 value: '__custom__',
                 child: Text(
                   l10n.customEntryOption,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LogbookColors.aqua,
                     fontSize: LogbookFontSizes.textSmall,
                   ),
@@ -316,7 +316,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 value: '__custom__',
                 child: Text(
                   l10n.customEntryOption,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LogbookColors.coral,
                     fontSize: LogbookFontSizes.textSmall,
                   ),
@@ -373,7 +373,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_left_rounded,
               color: LogbookColors.mint,
             ),
@@ -392,7 +392,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_right_rounded,
               color: LogbookColors.mint,
             ),
@@ -403,7 +403,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           IconButton(
             tooltip: l10n.exportVectorPdfTooltip,
             onPressed: exportReview,
-            icon: const Icon(
+            icon: Icon(
               Icons.picture_as_pdf_outlined,
               color: LogbookColors.mint,
             ),
@@ -422,7 +422,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(LogbookRadii.card),
-      side: const BorderSide(color: LogbookColors.panelLight),
+      side: BorderSide(color: LogbookColors.panelLight),
     ),
     child: ExpansionTile(
       shape: const Border(),
@@ -702,7 +702,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         dataRowMinHeight: 30,
         dataRowMaxHeight: 36,
         headingRowHeight: 38,
-        headingRowColor: const WidgetStatePropertyAll(LogbookColors.panelLight),
+        headingRowColor: WidgetStatePropertyAll(LogbookColors.panelLight),
         columns: [
           DataColumn(
             label: Text(
@@ -758,7 +758,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: LogbookFontSizes.textSmall,
-                              color: color ?? Colors.white,
+                              color: color ??
+                                  (LogbookColors.brightness == Brightness.dark
+                                      ? Colors.white
+                                      : Colors.black87),
                               fontWeight: color != null
                                   ? FontWeight.w700
                                   : FontWeight.normal,
@@ -827,7 +830,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                       10,
                       (index) => Text(
                         '${10 - index}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: LogbookColors.muted,
                           fontSize: LogbookFontSizes.textTiny,
                         ),
@@ -878,7 +881,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     child: Text(
                                       _patternHourLabel(index * 2),
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: LogbookColors.muted,
                                         fontSize: LogbookFontSizes.textTiny,
                                       ),
@@ -900,7 +903,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         const SizedBox(height: LogbookGaps.small),
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.layers_outlined,
               size: 16,
               color: LogbookColors.aqua,
@@ -908,7 +911,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             const SizedBox(width: LogbookGaps.small),
             Text(
               l10n.currentWeekLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
               ),
@@ -922,7 +925,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             const SizedBox(width: LogbookGaps.small),
             Text(
               l10n.previousWeekLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
               ),
@@ -936,7 +939,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             const SizedBox(width: LogbookGaps.small),
             Text(
               l10n.groundingThreshold,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
               ),

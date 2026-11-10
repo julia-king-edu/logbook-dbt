@@ -24,4 +24,5 @@ class LogbookConfig {
   int crisisPopupWindowMinutes = 90;
   bool showCrisisContacts = true;
   String? languageCode; // null or 'system', 'en', 'de'
+  String themeMode = 'dark'; // 'dark', 'light', 'material_you_light', 'material_you_dark'
 }

@@ -335,7 +335,7 @@ void main() {
       }
 
       // Check grounding threshold label is rendered in pattern card legend
-      expect(find.text('Erdungsschwelle'), findsOneWidget);
+      expect(find.text('Hochspannungs-Schwelle'), findsOneWidget);
     });
 
     testWidgets('DailyProtocolScreen uses Checkbox for toggles', (tester) async {

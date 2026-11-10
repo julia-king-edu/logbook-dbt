@@ -17,8 +17,9 @@ class DaySelector extends StatelessWidget {
       lastDate: DateTime(2100),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: LogbookColors.aqua,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: LogbookColors.aqua,
+            brightness: LogbookColors.brightness,
             surface: LogbookColors.deepTeal,
           ),
         ),
@@ -49,7 +50,7 @@ class DaySelector extends StatelessWidget {
           IconButton(
             tooltip: l10n.previousDayTooltip,
             onPressed: () => onChanged(date.subtract(const Duration(days: 1))),
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_left_rounded,
               color: LogbookColors.mint,
             ),
@@ -61,7 +62,7 @@ class DaySelector extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_today_outlined,
                     size: 15,
                     color: LogbookColors.aqua,
@@ -81,7 +82,7 @@ class DaySelector extends StatelessWidget {
           IconButton(
             tooltip: l10n.nextDayTooltip,
             onPressed: () => onChanged(date.add(const Duration(days: 1))),
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_right_rounded,
               color: LogbookColors.mint,
             ),
