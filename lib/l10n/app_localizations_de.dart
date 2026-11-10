@@ -1,4 +1,6 @@
 import 'app_localizations.dart';
+import 'skills/skills_localizations.dart';
+import 'skills/skills_localizations_de.dart';
 
 class AppLocalizationsDe extends AppLocalizations {
   const AppLocalizationsDe();
@@ -11,6 +13,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get navCurve => 'Kurve';
+
+  @override
+  String get navSkills => 'Skills';
 
   @override
   String get navReview => 'Rückblick';
@@ -50,6 +55,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get no => 'Nein';
+
+  @override
+  String get noItems => 'Keine Elemente';
+
+  @override
+  SkillsLocalizations get skills => const SkillsLocalizationsDe();
 
   @override
   String pointsCount(int count) => '$count ${count == 1 ? 'Punkt' : 'Punkte'}';

@@ -10,6 +10,7 @@ import '../crisis/emergency_skill_kit.dart';
 import '../daily_protocol/daily_protocol_screen.dart';
 import '../notifications/local_check_in_service.dart';
 import '../review/review_screen.dart';
+import '../skills/skills_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
 
 class LogbookHome extends StatefulWidget {
@@ -232,6 +233,10 @@ class _LogbookHomeState extends State<LogbookHome> {
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 1,
                   ),
+                  SkillsScreen(
+                    config: config,
+                    database: widget.database,
+                  ),
                   ReviewScreen(config: config, database: widget.database),
                   _buildSettings(l10n),
                 ],
@@ -260,6 +265,14 @@ class _LogbookHomeState extends State<LogbookHome> {
             label: l10n.navCurve,
           ),
           NavigationDestination(
+            icon: const Icon(Icons.psychology_alt_outlined),
+            selectedIcon: Icon(
+              Icons.psychology_alt_rounded,
+              color: LogbookColors.aqua,
+            ),
+            label: l10n.navSkills,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.analytics_outlined),
             selectedIcon: Icon(
               Icons.analytics_outlined,
@@ -281,6 +294,8 @@ class _LogbookHomeState extends State<LogbookHome> {
         onPressed: () => showEmergencySkillKit(
           context,
           showContacts: config.showCrisisContacts,
+          config: config,
+          database: widget.database,
         ),
         backgroundColor: LogbookColors.coral,
         foregroundColor: LogbookColors.ink,
@@ -669,7 +684,7 @@ class _LogbookHomeState extends State<LogbookHome> {
           maxChildSize: .95,
           expand: false,
           builder: (context, scrollController) => Padding(
-            padding: LogbookInsets.screen,
+            padding: LogbookInsets.screenModal,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -795,7 +810,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               borderRadius: BorderRadius.circular(LogbookRadii.medium),
             ),
             child: Text(
-              'Keine Elemente',
+              l10n.noItems,
               style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,

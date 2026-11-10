@@ -1,0 +1,259 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+
+import '../../../l10n/app_localizations.dart';
+
+enum SkillCategory {
+  crisis,
+  emotion,
+  mindfulness;
+
+  String get id => name;
+
+  static SkillCategory fromId(String id) {
+    return switch (id) {
+      'emotion' => SkillCategory.emotion,
+      'mindfulness' => SkillCategory.mindfulness,
+      _ => SkillCategory.crisis,
+    };
+  }
+}
+
+const List<IconData> kKnownSkillIcons = [
+  Icons.flash_on_rounded,
+  Icons.air_rounded,
+  Icons.airline_seat_recline_normal_rounded,
+  Icons.psychology_rounded,
+  Icons.front_hand_rounded,
+  Icons.fitness_center_rounded,
+  Icons.visibility_rounded,
+  Icons.auto_fix_high_rounded,
+  Icons.swap_horiz_rounded,
+  Icons.fact_check_outlined,
+  Icons.tsunami_rounded,
+  Icons.volunteer_activism_rounded,
+  Icons.sentiment_satisfied_alt_rounded,
+  Icons.turn_right_rounded,
+  Icons.wb_sunny_rounded,
+  Icons.psychology_alt_rounded,
+  Icons.hub_rounded,
+  Icons.visibility_outlined,
+  Icons.edit_note_rounded,
+  Icons.filter_1_rounded,
+  Icons.accessibility_new_rounded,
+  Icons.waves_rounded,
+  Icons.nature_people_rounded,
+  Icons.star_rounded,
+  Icons.favorite_rounded,
+  Icons.spa_rounded,
+  Icons.self_improvement_rounded,
+  Icons.directions_walk_rounded,
+  Icons.music_note_rounded,
+  Icons.coffee_rounded,
+  Icons.book_rounded,
+  Icons.menu_book_rounded,
+  Icons.bedtime_rounded,
+  Icons.pets_rounded,
+  Icons.brush_rounded,
+  Icons.palette_rounded,
+  Icons.headphones_rounded,
+  Icons.call_rounded,
+  Icons.chat_bubble_outline_rounded,
+  Icons.healing_rounded,
+  Icons.nature_rounded,
+  Icons.local_fire_department_rounded,
+  Icons.water_drop_rounded,
+  Icons.ac_unit_rounded,
+];
+
+IconData resolveSkillIcon(int? codePoint) {
+  if (codePoint == null) return Icons.star_rounded;
+  for (final icon in kKnownSkillIcons) {
+    if (icon.codePoint == codePoint) return icon;
+  }
+  return Icons.star_rounded;
+}
+
+class DbtSkill {
+  const DbtSkill({
+    required this.id,
+    required this.category,
+    required this.name,
+    required this.description,
+    required this.iconData,
+    this.isCustom = false,
+  });
+
+  final String id;
+  final SkillCategory category;
+  final String name;
+  final String description;
+  final IconData iconData;
+  final bool isCustom;
+
+  String localizedName(AppLocalizations l10n) {
+    if (isCustom) return name;
+    return l10n.skills.skillName(id);
+  }
+
+  String localizedDescription(AppLocalizations l10n) {
+    if (isCustom) return description;
+    return l10n.skills.skillDescription(id);
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'category': category.id,
+    'name': name,
+    'description': description,
+    'iconCode': iconData.codePoint,
+    'iconFontFamily': iconData.fontFamily,
+    'isCustom': isCustom,
+  };
+
+  factory DbtSkill.fromJson(Map<String, dynamic> json) {
+    return DbtSkill(
+      id: json['id'] as String,
+      category: SkillCategory.fromId(json['category'] as String),
+      name: json['name'] as String,
+      description: (json['description'] as String?) ?? '',
+      iconData: resolveSkillIcon(json['iconCode'] as int?),
+      isCustom: (json['isCustom'] as bool?) ?? false,
+    );
+  }
+}
+
+class SkillLibraryState {
+  SkillLibraryState({
+    required this.activeSkillIds,
+    required this.customSkills,
+    required this.skillskette,
+    required this.favoriteSenseItems,
+  });
+
+  /// IDs of active skills per category
+  final Map<SkillCategory, List<String>> activeSkillIds;
+
+  /// Custom skills added by the user
+  final List<DbtSkill> customSkills;
+
+  /// The 4-slot Skillskette (favorites pinned to emergency kit)
+  final List<String> skillskette;
+
+  /// Favorited sub-items in the sensory stimuli skill
+  final List<String> favoriteSenseItems;
+
+  static const defaultSkillskette = [
+    'sensory_stimuli',
+    'paced_breathing',
+    'wallsits',
+    'opposite_action',
+  ];
+
+  static const defaultCrisisSkills = [
+    'sensory_stimuli',
+    'paced_breathing',
+    'wallsits',
+  ];
+
+  static const defaultEmotionSkills = [
+    'opposite_action',
+    'check_facts',
+    'emotion_wave',
+  ];
+
+  static const defaultMindfulnessSkills = [
+    'wise_mind',
+    'connection_tether',
+    'just_notice',
+  ];
+
+  static const defaultFavoriteSenseItems = [
+    'eispack',
+    'center_shock',
+    'ammoniak',
+  ];
+
+  factory SkillLibraryState.initial() {
+    return SkillLibraryState(
+      activeSkillIds: {
+        SkillCategory.crisis: List.from(defaultCrisisSkills),
+        SkillCategory.emotion: List.from(defaultEmotionSkills),
+        SkillCategory.mindfulness: List.from(defaultMindfulnessSkills),
+      },
+      customSkills: [],
+      skillskette: List.from(defaultSkillskette),
+      favoriteSenseItems: List.from(defaultFavoriteSenseItems),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'activeSkillIds': activeSkillIds.map(
+      (key, value) => MapEntry(key.id, value),
+    ),
+    'customSkills': customSkills.map((s) => s.toJson()).toList(),
+    'skillskette': skillskette,
+    'favoriteSenseItems': favoriteSenseItems,
+  };
+
+  factory SkillLibraryState.fromJson(Map<String, dynamic> json) {
+    final activeMap = <SkillCategory, List<String>>{
+      SkillCategory.crisis: List.from(defaultCrisisSkills),
+      SkillCategory.emotion: List.from(defaultEmotionSkills),
+      SkillCategory.mindfulness: List.from(defaultMindfulnessSkills),
+    };
+
+    if (json['activeSkillIds'] is Map) {
+      final map = json['activeSkillIds'] as Map;
+      for (final cat in SkillCategory.values) {
+        if (map[cat.id] is List) {
+          activeMap[cat] = (map[cat.id] as List).map((e) => e.toString()).toList();
+        }
+      }
+    }
+
+    final customList = <DbtSkill>[];
+    if (json['customSkills'] is List) {
+      for (final item in json['customSkills'] as List) {
+        if (item is Map<String, dynamic>) {
+          customList.add(DbtSkill.fromJson(item));
+        }
+      }
+    }
+
+    List<String> skette = List.from(defaultSkillskette);
+    if (json['skillskette'] is List) {
+      final list = (json['skillskette'] as List).map((e) => e.toString()).toList();
+      if (list.length == 4) {
+        skette = list;
+      }
+    }
+
+    List<String> senseFavorites = List.from(defaultFavoriteSenseItems);
+    if (json['favoriteSenseItems'] is List) {
+      senseFavorites =
+          (json['favoriteSenseItems'] as List).map((e) => e.toString()).toList();
+    }
+
+    return SkillLibraryState(
+      activeSkillIds: activeMap,
+      customSkills: customList,
+      skillskette: skette,
+      favoriteSenseItems: senseFavorites,
+    );
+  }
+
+  String encodeJson() => jsonEncode(toJson());
+
+  factory SkillLibraryState.decodeJson(String? raw) {
+    if (raw == null || raw.trim().isEmpty || raw == '{}') {
+      return SkillLibraryState.initial();
+    }
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return SkillLibraryState.fromJson(map);
+    } catch (_) {
+      return SkillLibraryState.initial();
+    }
+  }
+}

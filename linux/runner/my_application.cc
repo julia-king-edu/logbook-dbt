@@ -54,6 +54,35 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1280, 720);
 
+  // Set default icon name for desktop environments (Wayland and X11 icon theme lookup)
+  gtk_window_set_default_icon_name(APPLICATION_ID);
+
+  // Set window icon directly from file for X11 / window decoration fallback
+  g_autoptr(GError) icon_error = nullptr;
+  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", nullptr);
+  if (exe_path != nullptr) {
+    g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
+    const gchar* icon_relative_paths[] = {
+        "data/assets/app_icon.png",
+        "data/app_icon.png",
+        "runner/assets/app_icon.png",
+        "../linux/runner/assets/app_icon.png",
+        "../../linux/runner/assets/app_icon.png",
+        "../../../linux/runner/assets/app_icon.png",
+        nullptr};
+    for (int i = 0; icon_relative_paths[i] != nullptr; ++i) {
+      g_autofree gchar* icon_path =
+          g_build_filename(exe_dir, icon_relative_paths[i], nullptr);
+      if (g_file_test(icon_path, G_FILE_TEST_EXISTS)) {
+        gtk_window_set_icon_from_file(window, icon_path, &icon_error);
+        if (!icon_error) {
+          break;
+        }
+        g_clear_error(&icon_error);
+      }
+    }
+  }
+
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);

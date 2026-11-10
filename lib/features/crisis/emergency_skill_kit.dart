@@ -1,25 +1,42 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../core/database/logbook_database.dart';
+import '../../core/models/logbook_config.dart';
 import '../../l10n/app_localizations.dart';
+import '../skills/data/predefined_skills.dart';
+import '../skills/models/skill_models.dart';
+import '../skills/widgets/skill_guidance_sheet.dart';
 
 Future<void> showEmergencySkillKit(
   BuildContext context, {
   required bool showContacts,
+  LogbookConfig? config,
+  LogbookDatabase? database,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: LogbookColors.ink,
     showDragHandle: true,
-    builder: (context) => _EmergencySkillKit(showContacts: showContacts),
+    builder: (context) => _EmergencySkillKit(
+      showContacts: showContacts,
+      config: config,
+      database: database,
+    ),
   );
 }
 
 class _EmergencySkillKit extends StatefulWidget {
-  const _EmergencySkillKit({required this.showContacts});
+  const _EmergencySkillKit({
+    required this.showContacts,
+    this.config,
+    this.database,
+  });
 
   final bool showContacts;
+  final LogbookConfig? config;
+  final LogbookDatabase? database;
 
   @override
   State<_EmergencySkillKit> createState() => _EmergencySkillKitState();
@@ -38,9 +55,34 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
     super.dispose();
   }
 
+  SkillLibraryState get _libraryState =>
+      widget.config?.skillsLibrary ?? SkillLibraryState.initial();
+
+  Future<void> _saveLibraryState(SkillLibraryState newState) async {
+    if (widget.config != null && widget.database != null) {
+      widget.config!.skillsLibrary = newState;
+      await widget.database!.saveConfig(widget.config!);
+      setState(() {});
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final chain = _libraryState.skillskette;
+
+    final chainSkills = <DbtSkill>[];
+    for (final id in chain) {
+      if (id.isNotEmpty) {
+        final s = PredefinedSkills.findById(
+          id,
+          customSkills: _libraryState.customSkills,
+        );
+        if (s != null) {
+          chainSkills.add(s);
+        }
+      }
+    }
 
     return Padding(
       padding: LogbookInsets.dialog,
@@ -48,16 +90,25 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.emergencyKitTitle,
-            style: const TextStyle(
-              fontSize: LogbookFontSizes.textTitle,
-              fontWeight: FontWeight.w800,
-            ),
+          Row(
+            children: [
+              Icon(Icons.shield_outlined, color: LogbookColors.coral),
+              const SizedBox(width: LogbookGaps.small),
+              Expanded(
+                child: Text(
+                  l10n.emergencyKitTitle,
+                  style: TextStyle(
+                    color: LogbookColors.mint,
+                    fontSize: LogbookFontSizes.textTitle,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: LogbookGaps.tiny),
           Text(
-            l10n.emergencyKitSubtitle,
+            l10n.skills.chainEmergencySubtitle,
             style: TextStyle(
               color: LogbookColors.muted,
               fontSize: LogbookFontSizes.textSmall,
@@ -65,19 +116,26 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
             ),
           ),
           const SizedBox(height: LogbookGaps.medium),
-          _groundingCard(
-            Icons.ac_unit_rounded,
-            l10n.skillTemperatureTitle,
-            l10n.skillTemperatureDetail,
-          ),
-          const SizedBox(height: LogbookGaps.small),
-          _breathingCard(l10n),
-          const SizedBox(height: LogbookGaps.small),
-          _groundingCard(
-            Icons.self_improvement_rounded,
-            l10n.skillReleaseTensionTitle,
-            l10n.skillReleaseTensionDetail,
-          ),
+          if (chainSkills.isNotEmpty) ...[
+            for (int i = 0; i < chainSkills.length; i++) ...[
+              _buildSkillsketteItem(l10n, i + 1, chainSkills[i]),
+              const SizedBox(height: LogbookGaps.small),
+            ],
+          ] else ...[
+            _groundingCard(
+              Icons.ac_unit_rounded,
+              l10n.skillTemperatureTitle,
+              l10n.skillTemperatureDetail,
+            ),
+            const SizedBox(height: LogbookGaps.small),
+            _breathingCard(l10n),
+            const SizedBox(height: LogbookGaps.small),
+            _groundingCard(
+              Icons.self_improvement_rounded,
+              l10n.skillReleaseTensionTitle,
+              l10n.skillReleaseTensionDetail,
+            ),
+          ],
           if (widget.showContacts) ...[
             const SizedBox(height: LogbookGaps.medium),
             Row(
@@ -111,6 +169,89 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildSkillsketteItem(
+    AppLocalizations l10n,
+    int stepNumber,
+    DbtSkill skill,
+  ) {
+    return InkWell(
+      onTap: () => showSkillGuidanceSheet(
+        context,
+        skill: skill,
+        libraryState: _libraryState,
+        onSave: _saveLibraryState,
+      ),
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      child: Container(
+        padding: LogbookInsets.cardTight,
+        decoration: BoxDecoration(
+          color: LogbookColors.deepTeal,
+          borderRadius: BorderRadius.circular(LogbookRadii.card),
+          border: Border.all(color: LogbookColors.panelLight),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: LogbookColors.aqua.withValues(alpha: .18),
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '$stepNumber',
+                style: TextStyle(
+                  color: LogbookColors.aqua,
+                  fontWeight: FontWeight.w800,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
+              ),
+            ),
+            const SizedBox(width: LogbookGaps.small),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: LogbookColors.aqua.withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(LogbookRadii.medium),
+              ),
+              child: Icon(skill.iconData, color: LogbookColors.aqua, size: 20),
+            ),
+            const SizedBox(width: LogbookGaps.small),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    skill.localizedName(l10n),
+                    style: TextStyle(
+                      color: LogbookColors.mint,
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    skill.localizedDescription(l10n),
+                    style: TextStyle(
+                      color: LogbookColors.muted,
+                      fontSize: LogbookFontSizes.textSmall,
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios_rounded, color: LogbookColors.muted, size: 14),
+          ],
+        ),
       ),
     );
   }

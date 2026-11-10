@@ -140,6 +140,19 @@ class $LogbookSettingsTable extends LogbookSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
+  static const VerificationMeta _skillsLibraryJsonMeta = const VerificationMeta(
+    'skillsLibraryJson',
+  );
+  @override
+  late final GeneratedColumn<String> skillsLibraryJson =
+      GeneratedColumn<String>(
+        'skills_library_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -153,6 +166,7 @@ class $LogbookSettingsTable extends LogbookSettings
     languageCode,
     themeMode,
     logLayoutJson,
+    skillsLibraryJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -250,6 +264,15 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('skills_library_json')) {
+      context.handle(
+        _skillsLibraryJsonMeta,
+        skillsLibraryJson.isAcceptableOrUnknown(
+          data['skills_library_json']!,
+          _skillsLibraryJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -303,6 +326,10 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}log_layout_json'],
       )!,
+      skillsLibraryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skills_library_json'],
+      )!,
     );
   }
 
@@ -324,6 +351,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String? languageCode;
   final String themeMode;
   final String logLayoutJson;
+  final String skillsLibraryJson;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -336,6 +364,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     this.languageCode,
     required this.themeMode,
     required this.logLayoutJson,
+    required this.skillsLibraryJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -355,6 +384,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     }
     map['theme_mode'] = Variable<String>(themeMode);
     map['log_layout_json'] = Variable<String>(logLayoutJson);
+    map['skills_library_json'] = Variable<String>(skillsLibraryJson);
     return map;
   }
 
@@ -373,6 +403,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           : Value(languageCode),
       themeMode: Value(themeMode),
       logLayoutJson: Value(logLayoutJson),
+      skillsLibraryJson: Value(skillsLibraryJson),
     );
   }
 
@@ -395,6 +426,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       languageCode: serializer.fromJson<String?>(json['languageCode']),
       themeMode: serializer.fromJson<String>(json['themeMode']),
       logLayoutJson: serializer.fromJson<String>(json['logLayoutJson']),
+      skillsLibraryJson: serializer.fromJson<String>(json['skillsLibraryJson']),
     );
   }
   @override
@@ -414,6 +446,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'languageCode': serializer.toJson<String?>(languageCode),
       'themeMode': serializer.toJson<String>(themeMode),
       'logLayoutJson': serializer.toJson<String>(logLayoutJson),
+      'skillsLibraryJson': serializer.toJson<String>(skillsLibraryJson),
     };
   }
 
@@ -429,6 +462,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     Value<String?> languageCode = const Value.absent(),
     String? themeMode,
     String? logLayoutJson,
+    String? skillsLibraryJson,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -442,6 +476,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     languageCode: languageCode.present ? languageCode.value : this.languageCode,
     themeMode: themeMode ?? this.themeMode,
     logLayoutJson: logLayoutJson ?? this.logLayoutJson,
+    skillsLibraryJson: skillsLibraryJson ?? this.skillsLibraryJson,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -472,6 +507,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       logLayoutJson: data.logLayoutJson.present
           ? data.logLayoutJson.value
           : this.logLayoutJson,
+      skillsLibraryJson: data.skillsLibraryJson.present
+          ? data.skillsLibraryJson.value
+          : this.skillsLibraryJson,
     );
   }
 
@@ -488,7 +526,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('showCrisisContacts: $showCrisisContacts, ')
           ..write('languageCode: $languageCode, ')
           ..write('themeMode: $themeMode, ')
-          ..write('logLayoutJson: $logLayoutJson')
+          ..write('logLayoutJson: $logLayoutJson, ')
+          ..write('skillsLibraryJson: $skillsLibraryJson')
           ..write(')'))
         .toString();
   }
@@ -506,6 +545,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     languageCode,
     themeMode,
     logLayoutJson,
+    skillsLibraryJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -521,7 +561,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.showCrisisContacts == this.showCrisisContacts &&
           other.languageCode == this.languageCode &&
           other.themeMode == this.themeMode &&
-          other.logLayoutJson == this.logLayoutJson);
+          other.logLayoutJson == this.logLayoutJson &&
+          other.skillsLibraryJson == this.skillsLibraryJson);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -536,6 +577,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String?> languageCode;
   final Value<String> themeMode;
   final Value<String> logLayoutJson;
+  final Value<String> skillsLibraryJson;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -548,6 +590,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.languageCode = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
+    this.skillsLibraryJson = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -561,6 +604,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.languageCode = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
+    this.skillsLibraryJson = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -574,6 +618,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? languageCode,
     Expression<String>? themeMode,
     Expression<String>? logLayoutJson,
+    Expression<String>? skillsLibraryJson,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -589,6 +634,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (languageCode != null) 'language_code': languageCode,
       if (themeMode != null) 'theme_mode': themeMode,
       if (logLayoutJson != null) 'log_layout_json': logLayoutJson,
+      if (skillsLibraryJson != null) 'skills_library_json': skillsLibraryJson,
     });
   }
 
@@ -604,6 +650,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String?>? languageCode,
     Value<String>? themeMode,
     Value<String>? logLayoutJson,
+    Value<String>? skillsLibraryJson,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -618,6 +665,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       languageCode: languageCode ?? this.languageCode,
       themeMode: themeMode ?? this.themeMode,
       logLayoutJson: logLayoutJson ?? this.logLayoutJson,
+      skillsLibraryJson: skillsLibraryJson ?? this.skillsLibraryJson,
     );
   }
 
@@ -659,6 +707,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (logLayoutJson.present) {
       map['log_layout_json'] = Variable<String>(logLayoutJson.value);
     }
+    if (skillsLibraryJson.present) {
+      map['skills_library_json'] = Variable<String>(skillsLibraryJson.value);
+    }
     return map;
   }
 
@@ -675,7 +726,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('showCrisisContacts: $showCrisisContacts, ')
           ..write('languageCode: $languageCode, ')
           ..write('themeMode: $themeMode, ')
-          ..write('logLayoutJson: $logLayoutJson')
+          ..write('logLayoutJson: $logLayoutJson, ')
+          ..write('skillsLibraryJson: $skillsLibraryJson')
           ..write(')'))
         .toString();
   }
@@ -2789,6 +2841,7 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String?> languageCode,
       Value<String> themeMode,
       Value<String> logLayoutJson,
+      Value<String> skillsLibraryJson,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -2803,6 +2856,7 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String?> languageCode,
       Value<String> themeMode,
       Value<String> logLayoutJson,
+      Value<String> skillsLibraryJson,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -2866,6 +2920,11 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get logLayoutJson => $composableBuilder(
     column: $table.logLayoutJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skillsLibraryJson => $composableBuilder(
+    column: $table.skillsLibraryJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2933,6 +2992,11 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.logLayoutJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get skillsLibraryJson => $composableBuilder(
+    column: $table.skillsLibraryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -2992,6 +3056,11 @@ class $$LogbookSettingsTableAnnotationComposer
     column: $table.logLayoutJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get skillsLibraryJson => $composableBuilder(
+    column: $table.skillsLibraryJson,
+    builder: (column) => column,
+  );
 }
 
 class $$LogbookSettingsTableTableManager
@@ -3042,6 +3111,7 @@ class $$LogbookSettingsTableTableManager
                 Value<String?> languageCode = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
+                Value<String> skillsLibraryJson = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3054,6 +3124,7 @@ class $$LogbookSettingsTableTableManager
                 languageCode: languageCode,
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
+                skillsLibraryJson: skillsLibraryJson,
               ),
           createCompanionCallback:
               ({
@@ -3068,6 +3139,7 @@ class $$LogbookSettingsTableTableManager
                 Value<String?> languageCode = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
+                Value<String> skillsLibraryJson = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3080,6 +3152,7 @@ class $$LogbookSettingsTableTableManager
                 languageCode: languageCode,
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
+                skillsLibraryJson: skillsLibraryJson,
               ),
           withReferenceMapper: (p0) => p0
               .map(

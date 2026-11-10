@@ -1,3 +1,4 @@
+import '../../features/skills/models/skill_models.dart';
 import 'log_item_config.dart';
 
 class DayCycleConfig {
@@ -25,4 +26,5 @@ class LogbookConfig {
   bool showCrisisContacts = true;
   String? languageCode; // null or 'system', 'en', 'de'
   String themeMode = 'dark'; // 'dark', 'light', 'material_you_light', 'material_you_dark'
+  SkillLibraryState skillsLibrary = SkillLibraryState.initial();
 }

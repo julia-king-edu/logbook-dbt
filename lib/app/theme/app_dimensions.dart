@@ -20,12 +20,19 @@ abstract final class LogbookPaddings {
   static const double padLarge = 12.0;
   static const double padHuge = 15.0;
   static const double padScreen = 12.0;
+  static const double padScreenBottom = 88.0;
 }
 
 /// Central edge insets groupings for common UI containers.
 abstract final class LogbookInsets {
   // Screen and page level
-  static const screen = EdgeInsets.symmetric(
+  static const screen = EdgeInsets.fromLTRB(
+    LogbookPaddings.padScreen,
+    LogbookPaddings.padSmall,
+    LogbookPaddings.padScreen,
+    LogbookPaddings.padScreenBottom,
+  );
+  static const screenModal = EdgeInsets.symmetric(
     horizontal: LogbookPaddings.padScreen,
     vertical: LogbookPaddings.padSmall,
   );

@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
+import '../../features/skills/models/skill_models.dart';
 import '../models/log_item_config.dart';
 import '../models/logbook_config.dart';
 import '../models/crisis_analysis.dart';
@@ -31,6 +32,8 @@ class LogbookSettings extends Table {
   TextColumn get languageCode => text().nullable()();
   TextColumn get themeMode => text().withDefault(const Constant('dark'))();
   TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
+  TextColumn get skillsLibraryJson =>
+      text().withDefault(const Constant('{}'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -100,7 +103,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +146,9 @@ class LogbookDatabase extends _$LogbookDatabase {
       if (from < 7) {
         await m.addColumn(logbookSettings, logbookSettings.themeMode);
       }
+      if (from < 8) {
+        await m.addColumn(logbookSettings, logbookSettings.skillsLibraryJson);
+      }
     },
   );
 
@@ -174,7 +180,8 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
           ..showCrisisContacts = row.showCrisisContacts
           ..languageCode = row.languageCode
-          ..themeMode = row.themeMode;
+          ..themeMode = row.themeMode
+          ..skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson);
 
     final layout = _decodeLayout(row.logLayoutJson);
     config.layoutItems
@@ -210,6 +217,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         logLayoutJson: Value(
           jsonEncode(config.layoutItems.map((e) => e.toJson()).toList()),
         ),
+        skillsLibraryJson: Value(config.skillsLibrary.encodeJson()),
       ),
     );
   }
@@ -409,6 +417,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         'showCrisisContacts': config.showCrisisContacts,
         'languageCode': config.languageCode,
         'themeMode': config.themeMode,
+        'skillsLibrary': config.skillsLibrary.toJson(),
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
       },
       'dailyLogs': dailyLogs.values
@@ -506,6 +515,12 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool
           ..languageCode = rawConfig['languageCode'] as String?
           ..themeMode = (rawConfig['themeMode'] as String?) ?? 'dark';
+
+    if (rawConfig['skillsLibrary'] is Map) {
+      config.skillsLibrary = SkillLibraryState.fromJson(
+        Map<String, dynamic>.from(rawConfig['skillsLibrary'] as Map),
+      );
+    }
 
     if (rawConfig['layoutItems'] is List) {
       config.layoutItems

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'skills/skills_localizations.dart';
 
 abstract class AppLocalizations {
   const AppLocalizations();
@@ -35,6 +36,7 @@ abstract class AppLocalizations {
   String get appTitle;
   String get navLog;
   String get navCurve;
+  String get navSkills;
   String get navReview;
   String get navSetup;
   String get openEmergencyKit;
@@ -48,6 +50,9 @@ abstract class AppLocalizations {
   String get save;
   String get yes;
   String get no;
+  String get noItems;
+
+  SkillsLocalizations get skills;
 
   // Formatting & Units
   String pointsCount(int count);

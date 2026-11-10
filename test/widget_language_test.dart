@@ -6,6 +6,7 @@ import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
 import 'package:logbook/features/review/review_screen.dart';
+import 'package:logbook/features/skills/skills_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 
 void main() {
@@ -174,6 +175,82 @@ void main() {
       expect(find.text('Weekly Events'), findsOneWidget);
       expect(find.text('Angenehmstes Ereignis der Woche'), findsOneWidget);
       expect(find.text('Unangenehmstes Ereignis der Woche'), findsOneWidget);
+    });
+  });
+
+  group('SkillsScreen and EmergencyKit language display', () {
+    testWidgets('renders SkillsScreen purely in English when locale is en', (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('en'),
+          child: SkillsScreen(
+            config: config,
+            database: database,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Skill Chain'), findsOneWidget);
+      expect(find.text('Crisis Survival Skills'), findsOneWidget);
+      expect(find.text('Emotion Regulation Skills'), findsOneWidget);
+      expect(find.text('Mindfulness Exercises'), findsOneWidget);
+
+      expect(find.text('Intense Sensory Stimuli'), findsWidgets);
+      expect(find.text('Paced Breathing'), findsWidgets);
+      expect(find.text('Opposite Action'), findsWidgets);
+      expect(find.text('Wise Mind'), findsWidgets);
+
+      // Verify German text is NOT shown
+      expect(find.text('Skillskette'), findsNothing);
+      expect(find.text('Skills zur Krisenbewältigung'), findsNothing);
+      expect(find.text('Skills zur Gefühlsregulation'), findsNothing);
+      expect(find.text('Achtsamkeitsübungen'), findsNothing);
+      expect(find.text('Starke Sinnesreize'), findsNothing);
+      expect(find.text('Beruhigende Atmung (Paced Breathing)'), findsNothing);
+      expect(find.text('Entgegengesetztes Handeln'), findsNothing);
+      expect(find.text('Der Weise Geist (Wise Mind)'), findsNothing);
+    });
+
+    testWidgets('renders SkillsScreen purely in German when locale is de', (tester) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('de'),
+          child: SkillsScreen(
+            config: config,
+            database: database,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Skillskette'), findsOneWidget);
+      expect(find.text('Skills zur Krisenbewältigung'), findsOneWidget);
+      expect(find.text('Skills zur Gefühlsregulation'), findsOneWidget);
+      expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
+
+      expect(find.text('Starke Sinnesreize'), findsWidgets);
+      expect(find.text('Beruhigende Atmung (Paced Breathing)'), findsWidgets);
+      expect(find.text('Entgegengesetztes Handeln'), findsWidgets);
+      expect(find.text('Der Weise Geist (Wise Mind)'), findsWidgets);
+
+      // Verify English text is NOT shown
+      expect(find.text('Skill Chain'), findsNothing);
+      expect(find.text('Crisis Survival Skills'), findsNothing);
+      expect(find.text('Emotion Regulation Skills'), findsNothing);
+      expect(find.text('Mindfulness Exercises'), findsNothing);
+      expect(find.text('Intense Sensory Stimuli'), findsNothing);
+      expect(find.text('Paced Breathing'), findsNothing);
     });
   });
 }

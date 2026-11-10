@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Logbook
+GenericName=DBT Logbook
+Comment=Dialectical Behavior Therapy Logbook
+Exec=logbook %u
+Icon=com.example.logbook
+Terminal=false
+Categories=Utility;Healthcare;
+StartupWMClass=com.example.logbook
