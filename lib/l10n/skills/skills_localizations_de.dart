@@ -9,11 +9,11 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get chainSubtitle =>
-      'Deine 4 Notfall-Stufen für den Krisenkoffer. Tippe einen Skill an, um die Anleitung direkt zu öffnen:';
+      'Deine Skillskette. Tippe einen Skill an, um die Anleitung zu öffnen.';
 
   @override
   String get chainEmergencySubtitle =>
-      'Deine 4 Notfall-Stufen der Skillskette. Tippe eine Stufe an, um die interaktive Übung zu starten:';
+      'Deine Skillskette. Tippe einen Skill an, um die Anleitung zu öffnen:';
 
   @override
   String get crisisCategoryTitle => 'Skills zur Krisenbewältigung';
@@ -27,21 +27,21 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get emotionCategorySubtitle =>
-      'Emotionen verstehen, modulieren und verändern';
+      'Emotionen verstehen, versorgen und verändern';
 
   @override
   String get mindfulnessCategoryTitle => 'Achtsamkeitsübungen';
 
   @override
   String get mindfulnessCategorySubtitle =>
-      'Präsenz im Hier und Jetzt, nicht-bewertend und wirksam';
+      'Steigert Präsenz, Konzentration und Selbstwahrnehmung.';
 
   @override
   String get emptyCategory =>
       'Keine Skills in dieser Kategorie aktiv. Klicke auf [+], um Skills hinzuzufügen.';
 
   @override
-  String get customBadge => 'Eigen';
+  String get customBadge => 'Eigener Skill';
 
   @override
   String get addSkillTooltip => 'Skill hinzufügen';
@@ -57,7 +57,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get assignRecommendation =>
-      'Empfehlung nach Bohus: Nutze Slot 1–3 für Stresstoleranz (Spannung > 70%) und Slot 4 für den Umgang mit Gefühlen.';
+      'Empfehlung: Nutze Slot 1–3 für Stresstoleranz (Spannung > 70%) und Slot 4 für den Umgang mit Gefühlen.';
 
   @override
   String get slot1Rec => 'Slot 1: Stresstoleranz (z. B. Sensorischer Notstopp)';
@@ -90,7 +90,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
       'Alle vordefinierten Skills dieser Kategorie sind bereits aktiv.';
 
   @override
-  String get createCustomButton => '+ Eigenen Skill erstellen';
+  String get createCustomButton => 'Eigenen Skill erstellen';
 
   @override
   String get createCustomTitle => 'Eigenen Skill erstellen';
@@ -132,25 +132,25 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   @override
   String skillName(String id) => switch (id) {
     'sensory_stimuli' => 'Starke Sinnesreize',
-    'paced_breathing' => 'Beruhigende Atmung (Paced Breathing)',
+    'paced_breathing' => 'Atemübung',
     'wallsits' => '„Heißer Stuhl“ / Wallsits',
-    'distraction_math' => 'Ablenkung & „Hirn-Flick-Flacks“',
+    'distraction_math' => 'Ablenkung',
     'stop_skill' => 'STOPP-Skill',
     'pmr' => 'Progressive Muskelentspannung',
-    'grounding_54321' => '5-4-3-2-1 Sinnes-Erdung',
-    'improve_moment' => 'Den Augenblick verändern (IMPROVE)',
+    'grounding_54321' => '5-4-3-2-1',
+    'improve_moment' => 'Den Augenblick verändern',
     'opposite_action' => 'Entgegengesetztes Handeln',
     'check_facts' => 'Fakten prüfen (Check the Facts)',
-    'emotion_wave' => 'Gefühlswellen reiten (Emotion Surfing)',
+    'emotion_wave' => 'Emotionssurfen',
     'radical_acceptance' => 'Radikale Akzeptanz',
     'willingness_smile' => 'Innere Bereitschaft & Leichtes Lächeln',
     'turn_the_mind' => 'Entscheidung für den neuen Weg',
     'positive_events' => 'Positive Erlebnisse aufbauen',
-    'wise_mind' => 'Der Weise Geist (Wise Mind)',
+    'wise_mind' => 'Wise Mind',
     'connection_tether' => 'Verbundenheit spüren (Unsichtbares Band)',
     'just_notice' => 'Wahrnehmen ohne Worte',
     'describe_facts' => 'Beschreiben statt Bewerten',
-    'one_mindfully' => 'Eins nach dem anderen (One-Mindfully)',
+    'one_mindfully' => 'Eins nach dem anderen',
     'bodyscan' => 'Bodyscan / Körperreise',
     'breath_awareness' => 'Atembeobachtung',
     'leaves_on_stream' => 'Gedanken auf Blättern im Fluss',
@@ -160,47 +160,47 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   @override
   String skillDescription(String id) => switch (id) {
     'sensory_stimuli' =>
-      'Organbezogene Reize (Kälte, Schärfe, Geruch, Taktil, Akustik) zum raschen Abbau von Hochspannung und Dissoziation.',
+      'Organbezogene Reize (Kälte, Schärfe, Geruch, Taktil, Akustik) zum Abbau von Hochspannung und Dissoziation.',
     'paced_breathing' =>
-      '3s Einatmen, 1s Pause, 5s Ausatmen, 1s Pause. Verlängertes Ausatmen aktiviert gezielt den Parasympathikus.',
+      '3s Einatmen, 1s Pause, 5s Ausatmen, 1s Pause. Beruhigt das autonome Nervensystem.',
     'wallsits' =>
       'Rücken an die Wand, Knie 90 Grad gebeugt halten. Starker Muskelreiz in den Oberschenkeln bindet die Aufmerksamkeit.',
     'distraction_math' =>
-      'Kognitive Rechen- und Denkketten, die das Arbeitsgedächtnis fordern und quälendes Gedankenkreisen blockieren.',
+      'Rechenketten, die das Arbeitsgedächtnis fordern und quälendes Gedankenkreisen blockieren.',
     'stop_skill' =>
       'S = Stop, T = Take a step back, O = Observe, P = Proceed mindfully. Verhindert impulsive Handlungen in Krisen.',
     'pmr' =>
-      'Gezieltes Anspannen einzelner Muskelgruppen (5s) gefolgt von tiefem bewussten Loslassen (15s).',
+      'Gezieltes Anspannen einzelner Muskelgruppen (5s) gefolgt von bewussten lockerlassen (15s).',
     'grounding_54321' =>
-      'Orientierung im Hier und Jetzt: 5 Dinge sehen, 4 fühlen, 3 hören, 2 riechen, 1 schmecken.',
+      'Orientierung im Hier und Jetzt: 5 Dinge sehen, 4 hören, 3 fühlen, 2 riechen, 1 schmecken.',
     'improve_moment' =>
-      'Fantasie, Sinngebung, Entspannung, Ein Ding im Augenblick, Urlaub von sich selbst und Selbstermutigung nach Bohus.',
+      'Fantasie, Sinngebung, Entspannung, Ein Ding im Augenblick, Urlaub von sich selbst und Selbstermutigung.',
     'opposite_action' =>
-      'Dem dysfunktionalen Handlungsimpuls des Gefühls (Angst, Scham, Wut, Trauer) bewusst das genaue Gegenteil entgegensetzen.',
+      'Statt dem dysfunktionalen Handlungsimpuls des Gefühls (Angst, Scham, Wut, Trauer) bewusst das genaue Gegenteil tun.',
     'check_facts' =>
-      'Tatsächliche Situation von automatischen Interpretationen, Bewertungen und Katastrophenannahmen trennen.',
+      'Tatsächliche Situation von automatischen Interpretationen und Bewertungen trennen.',
     'emotion_wave' =>
-      'Ein Gefühl wie eine Meereswelle im Körper spüren, ohne es zu verstärken oder zu bekämpfen, bis es nach 90s abebbt.',
+      'Ein Gefühl wie eine Meereswelle im Körper spüren, ohne es zu verstärken oder zu bekämpfen, bis es abebbt.',
     'radical_acceptance' =>
-      'Die Realität so annehmen, wie sie im gegenwärtigen Moment ist: Leiden = Schmerz mal Nicht-Akzeptanz.',
+      'Die Realität so annehmen, wie sie im Moment ist.',
     'willingness_smile' =>
-      'Körperanker: Willing Hands (geöffnete Hände nach oben) und halbes Lächeln entspannen das neuronale Alarmsystem.',
+      'Geöffnete Hände nach oben und halbes Lächeln.',
     'turn_the_mind' =>
-      'An der Weggabelung bewusst die Entscheidung treffen: Weg von alten Automatismen, hin zu Würde und Werten.',
+      'Bewusst die Entscheidung treffen: Weg von alten Automatismen, hin zu funktionalen Verhaltensweisen.',
     'positive_events' =>
-      'Täglich kleine, machbare angenehme Aktivitäten zur Stärkung des emotionalen Schutzpolsters einbauen.',
+      'Täglich kleine, machbare angenehme Aktivitäten zur Stärkung der Resilienz einbauen.',
     'wise_mind' =>
       'Die Schnittmenge aus rationalem Verstandesgeist und emotionalem Gefühlsgeist in der Mitte finden.',
     'connection_tether' =>
-      'Ein inneres Band zu geliebten Menschen oder unterstützenden Bezugspersonen als heilsamen Anker visualisieren.',
+      'Ein inneres Band zu geliebten Menschen oder unterstützenden Bezugspersonen visualisieren.',
     'just_notice' =>
-      'Reine Sinnesreize registrieren, ohne inneren Kommentar, ohne Sprache und ohne jede Bewertung.',
+      'Sinnesreize registrieren, ohne inneren Kommentar, ohne Sprache und ohne jede Bewertung.',
     'describe_facts' =>
-      'Reine Tatsachen sprachlich formulieren („Mein Puls schlägt schnell“) statt verurteilender Zuschreibungen.',
+      'Tatsachen sprachlich formulieren, statt zu interpretieren.',
     'one_mindfully' =>
-      'Volle Präsenz und Konzentration auf genau eine Handlung zur Zeit. Anti-Multitasking für den Geist.',
+      'Volle Präsenz und Konzentration für eine Handlung nach der Anderen.',
     'bodyscan' =>
-      'Achtsames Erkunden des Körpers von den Fußsohlen bis zum Scheitel, Spannungen wahrnehmen und loslassen.',
+      'Achtsames Erkunden des Körpers von den Fußsohlen bis zum Kopf.',
     'breath_awareness' =>
       'Den natürlichen Atemfluss im Körper begleiten und Atemzüge von 1 bis 10 zählen.',
     'leaves_on_stream' =>
@@ -210,21 +210,21 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String senseTitle(String id) => switch (id) {
-    'eispack' => 'Eispack / Kälte-Tauchbad',
-    'igelball' => 'Igelball / Noppenball',
+    'eispack' => 'Eispack',
+    'igelball' => 'Igelball',
     'kaltes_wasser' => 'Kaltes Wasser über Unterarme',
     'gummiband' => 'Akupressur-Ring / Gummiband',
-    'center_shock' => 'Center Shock / Saure Brause',
+    'center_shock' => 'Saures Kaugummi',
     'chillibonbon' => 'Chillibonbon / Scharfe Sauce',
-    'zitrone' => 'Frische Zitrone beißen',
-    'fishermans' => 'Extra starkes Minzbonbon',
+    'zitrone' => 'In frische Zitrone beißen',
+    'fishermans' => 'Starkes Minzbonbon',
     'ammoniak' => 'Ammoniak-Riechstäbchen',
     'japanisches_oel' => 'Japanisches Heilpflanzenöl',
-    'lavendel' => 'Echtes Lavendelöl',
+    'lavendel' => 'Lavendelöl',
     'knackfolie' => 'Knackfolie / Luftpolsterfolie',
-    'signalton' => 'Schriller Ton / Akustischer Reiz',
+    'signalton' => 'Schriller Ton',
     'meeresrauschen' => 'Naturklänge & Weißes Rauschen',
-    'suchbild' => '3D-Suchbild / Wimmelbild',
+    'suchbild' => 'Wimmelbild',
     'optische_muster' => 'Kaleidoskop & Kontrastmuster',
     _ => id,
   };
@@ -232,35 +232,35 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   @override
   String senseDescription(String id) => switch (id) {
     'eispack' =>
-      'Kältepackung auf Wangen und Augenpartie legen oder Gesicht in kaltes Wasser tauchen. Löst den physiologischen Tauchreflex aus und bremst den Herzschlag.',
+      'Kältepackung auflegen oder Gesicht in kaltes Wasser tauchen.',
     'igelball' =>
-      'Einen Igelball mit beiden Händen so fest wie möglich zusammendrücken oder unter den Fußsohlen abrollen.',
+      'Einen Igelball mit beiden Händen so fest wie aushaltbar zusammendrücken oder unter den Fußsohlen abrollen.',
     'kaltes_wasser' =>
-      'Den Wasserhahn eiskalt aufdrehen und für 30 bis 60 Sekunden beide Unterarme und Handgelenke darunter halten.',
+      'Den Wasserhahn eiskalt aufdrehen und für 30 bis 60 Sekunden beide Unterarme und Handgelenke abwechselnd darunter halten.',
     'gummiband' =>
-      'Einen Akupressur-Ring intensiv über die Finger rollen oder ein breites Gummiband am Handgelenk sanft schnalzen lassen.',
+      'Einen Akupressur-Ring intensiv über die Finger rollen oder ein Gummiband am Handgelenk schnalzen lassen.',
     'center_shock' =>
-      'Ein extrem saures Kaugummi oder saure Brausebonbons zerkauen. Der schockartige Geschmack zwingt die Aufmerksamkeit sofort in den Mundraum.',
+      'Ein saures Kaugummi oder saure Brausebonbons zerkauen.',
     'chillibonbon' =>
-      'Einen Tropfen scharfe Sauce oder ein Chillibonbon auf die Zunge geben. Der Schärfereiz löst Endorphine aus und unterbricht dissoziative Zustände.',
+      'Einen Tropfen scharfe Sauce oder ein Chillibonbon auf die Zunge geben.',
     'zitrone' =>
-      'In eine frisch aufgeschnittene Zitrone beißen. Intensive Säure aktiviert sofort Speichelfluss und sensorische Präsenz.',
+      'In eine frisch aufgeschnittene Zitrone beißen.',
     'fishermans' =>
-      'Ein starkes Fishermans Friend oder Eukalyptus-Bonbon langsam auflösen und die Kühle beim Einatmen spüren.',
+      'Ein Eukalyptus-Bonbon langsam auflösen und die Kühle beim Einatmen spüren.',
     'ammoniak' =>
-      'Ein Riechstäbchen knicken und aus ca. 10 cm Entfernung vorsichtig daran schnuppern. Stärkster sensorischer Geruchsreiz bei drohender Dissoziation.',
+      'Ein Riechstäbchen knicken und vorsichtig daran schnuppern. Nicht direkt an die Schleimhäute führen.',
     'japanisches_oel' =>
       'Einen Tropfen Minzöl auf die Handflächen verreiben und mit den Händen vor dem Gesicht tief einatmen.',
     'lavendel' =>
-      'Herbes, intensives Lavendelöl einatmen. Wirkt beruhigend auf das limbische System, sobald die Hochspannung nachlässt.',
+      'Herbes, intensives Lavendelöl einatmen.',
     'knackfolie' =>
-      'Luftpolsterfolie Noppe für Noppe kräftig und rhythmisch mit Daumen und Zeigefinger zerdrücken. Akustisches und taktiles Feedback.',
+      'Luftpolsterfolie mit Daumen und Zeigefinger zerdrücken.',
     'signalton' =>
       'Eine Handglocke, Klangschale oder einen kurzen klaren Weckton anhören und dem Ausklingen der Schwingung bis zur völligen Stille folgen.',
     'meeresrauschen' =>
       'Intensives Meeresrauschen, Gewitter oder weißes Rauschen über Kopfhörer abspielen, um äußere Reizüberflutung abzuschirmen.',
     'suchbild' =>
-      'Ein Wimmelbild oder stereoskopisches 3D-Bild fokussieren. Zwingt das visuelle Zentrum des Gehirns zur präzisen Detailanalyse.',
+      'Ein Wimmelbild oder stereoskopisches 3D-Bild fokussieren.',
     'optische_muster' =>
       'Komplexe geometrische Mandalas oder fließende Kaleidoskop-Muster betrachten und die geometrischen Symmetrien nachverfolgen.',
     _ => '',
@@ -269,7 +269,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   @override
   String? senseSafetyWarning(String id) => switch (id) {
     'eispack' =>
-      'Wichtig: Kältepack nie ohne Tuch direkt auf die Haut auflegen, um Frostbrand/Erfrierungen zu vermeiden! Bei Herzerkrankungen vorab ärztlich abklären.',
+      'Wichtig: Kältepack nie oder nur vorsichtig ohne Tuch direkt auf die Haut auflegen, um Frostbrand zu vermeiden!',
     'ammoniak' =>
       'Nur im Sitzen oder Stehen mit sicherem Stand anwenden. Nicht direkt an die Schleimhäute führen.',
     _ => null,
@@ -303,16 +303,16 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
       'Atemrhythmus: 3s Ein – 1s Halten – 5s Aus – 1s Pause';
 
   @override
-  String get pacedInhale => 'Einatmen... (3 Sek.)';
+  String get pacedInhale => 'Einatmen...\n(3 Sek.)';
 
   @override
-  String get pacedHold => 'Halten... (1 Sek.)';
+  String get pacedHold => 'Halten...\n(1 Sek.)';
 
   @override
-  String get pacedExhale => 'Lange Ausatmen... (5 Sek.)';
+  String get pacedExhale => 'Ausatmen...\n(5 Sek.)';
 
   @override
-  String get pacedPause => 'Atempause... (1 Sek.)';
+  String get pacedPause => 'Atempause...\n(1 Sek.)';
 
   @override
   String get pacedReady => 'Bereit\nzum Atmen';
@@ -325,10 +325,10 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get pacedVagusNote =>
-      'Das verlängerte Ausatmen stimuliert den Vagusnerv und senkt physiologisch deinen Puls und Blutdruck.';
+      'Verlängertes Ausatmen senkt Puls und Blutdruck.';
 
   @override
-  String get wallsitsInstructionsTitle => 'Anleitung nach Martin Bohus:';
+  String get wallsitsInstructionsTitle => 'Anleitung:';
 
   @override
   String get wallsitsInstructions =>
@@ -341,7 +341,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String wallsitsRemaining(int sec) => '$sec Sekunden';
 
   @override
-  String get wallsitsGoal => '60 Sekunden Ziel';
+  String get wallsitsGoal => 'Ziel: 60 Sekunden';
 
   @override
   String get wallsitsStart => 'Timer starten (60s)';
@@ -351,7 +351,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get mathNote =>
-      'Hirn-Flick-Flacks fordern das Arbeitsgedächtnis so intensiv, dass für emotionale Katastrophengedanken neurologisch kein Platz bleibt.';
+      'Rechenaufgaben fordern das Arbeitsgedächtnis und lenken von emotionale Katastrophengedanken ab.';
 
   @override
   String mathStepTitle(int step) => 'Schritt $step';
@@ -375,45 +375,45 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   List<(String, String)> get stopSteps => const [
     (
       'S = Stop!',
-      'Friere deine Bewegung sofort ein. Nimm die Hände in die Hosentaschen. Reagiere nicht auf den Impuls. Halte inne.',
+      'Halte inne. Nimm die Hände in die Hosentaschen. Reagiere nicht auf den Impuls.',
     ),
     (
       'T = Take a step back',
-      'Tritt physisch und mental einen Schritt zurück. Atme tief durch. Verlasse kurz den Raum oder setze dich hin.',
+      'Trete mental einen Schritt zurück. Atme tief durch. Verlasse kurz den Raum oder setze dich hin.',
     ),
     (
       'O = Observe',
-      'Beobachte sachlich: Was passiert gerade in mir (Gedanken, Gefühle, Körpersignale) und um mich herum? Was sind die reinen Fakten?',
+      'Beobachte sachlich: Was passiert gerade in mir (Gedanken, Gefühle, Körpersignale) und um mich herum? Was sind die Fakten, und was ist meine Interpretation?',
     ),
     (
       'P = Proceed mindfully',
-      'Frage dich: Was ist jetzt in diesem Augenblick wirksam? Welche Handlung macht die Situation besser und nicht schlimmer?',
+      'Frage dich: Was ist jetzt in diesem Augenblick wirksam? Welche Handlung könnte die Situation besser machen?',
     ),
   ];
 
   @override
-  String get pmrTenseTitle => 'Feste anspannen!';
+  String get pmrTenseTitle => 'Anspannen!';
 
   @override
-  String get pmrReleaseTitle => 'Vollständig loslassen...';
+  String get pmrReleaseTitle => 'Entspannen...';
 
   @override
   String get pmrReadyTitle => 'Bereit machen für PMR';
 
   @override
   String pmrTenseDetail(int sec) =>
-      'Balle beide Hände zu festen Fäusten und ziehe die Schultern hoch zu den Ohren. Halte die Anspannung noch $sec Sekunden!';
+      'Balle beide Hände zu Fäusten und ziehe die Schultern hoch zu den Ohren. Halte die Anspannung noch $sec Sekunden!';
 
   @override
   String pmrReleaseDetail(int sec) =>
-      'Lass schlagartig alles locker. Spüre das Pulsieren, die Wärme und die Schwere in deinen Händen und Schultern. Noch $sec Sekunden nachspüren.';
+      'Lass schlagartig alles locker und achte auf die Empfindungen. Noch $sec Sekunden nachspüren.';
 
   @override
   String get pmrReadyDetail =>
-      '5 Sekunden maximale Anspannung, gefolgt von 15 Sekunden spürbarem Loslassen.';
+      '5 Sekunden maximale Anspannung, gefolgt von 15 Sekunden Entspannung.';
 
   @override
-  String get pmrStartButton => 'Übung starten (5s / 15s)';
+  String get pmrStartButton => 'Übung starten';
 
   @override
   String get groundingPrompt =>
@@ -421,20 +421,20 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   List<(String, String)> get groundingItems => const [
-    ('5 Dinge, die du siehst', 'Blicke dich um und benenne 5 sichtbare Gegenstände im Raum.'),
-    ('4 Dinge, die du spürst', 'Spüre deine Fußsohlen auf dem Boden, deine Kleidung, den Stuhl, den kühlen Tisch.'),
-    ('3 Dinge, die du hörst', 'Lausche genau: Uhr-Ticken, Autogeräusche, Atemgeräusch, Wind.'),
-    ('2 Dinge, die du riechst', 'Nimm 2 Gerüche wahr: Handcreme, Kaffee, Holz, frische Luft.'),
-    ('1 Ding, das du schmeckst', 'Achte auf den Geschmack im Mund (Kaugummi, Wasser oder reiner Speichel).'),
+    ('5 Dinge, die du siehst', '5 sichtbare Gegenstände.'),
+    ('4 Dinge, die du hörst', 'Autos, Vögel, Musik, Stimmen, Wind.'),
+    ('3 Dinge, die du spürst', 'Kleidung, Stuhl, Boden, Luftzug.'),
+    ('2 Dinge, die du riechst', 'Handcreme, Kaffee, Parfum, frische Luft.'),
+    ('1 Ding, das du schmeckst', 'Kaugummi, Wasser oder Speichel.'),
   ];
 
   @override
   List<(String, String)> get improveFacets => const [
-    ('I = Imagery (Fantasie)', 'Visualisiere deinen persönlichen sicheren Ort (Safe Place), an dem du vollkommen geborgen bist.'),
+    ('I = Imagery (Fantasie)', 'Visualisiere einen sicheren Ort, an dem du vollkommen geborgen bist.'),
     ('M = Meaning (Sinngebung)', 'Finde einen Sinn im Aushalten dieser Krise: Jedes Überstehen stärkt deine Selbstwirksamkeit.'),
     ('P = Prayer (Besinnung)', 'Verbinde dich mit deiner inneren Weisheit oder bitte um innere Gelassenheit.'),
     ('R = Relaxation (Entspannung)', 'Warmes Fußbad, Schultern sinken lassen, eine heiße Tasse Tee trinken.'),
-    ('O = One thing (Ein Ding)', 'Tue nur eine einzige winzige Handlung im gegenwärtigen Augenblick.'),
+    ('O = One thing (Ein Ding)', 'Tue nur eine Handlung im gegenwärtigen Augenblick.'),
     ('V = Vacation (Urlaub von sich selbst)', 'Decke über den Kopf für 10 Minuten, Handy aus, Rückzug ohne Bewertung.'),
     ('E = Encouragement (Selbstermutigung)', '„Ich kann das aushalten. Diese Minute geht vorüber. Ich habe schon Schlimmeres geschafft.“'),
   ];
@@ -447,28 +447,28 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
     'angst': (
       'Angst / Panik',
       'Handlungsimpuls: Vermeidung, Flucht, Rückzug.',
-      'Entgegengesetzte Handlung nach Bohus:\n• Suche die Situation bewusst auf (Annäherung).\n• Bleibe in der Situation, bis die Angst sinkt.\n• Kopf hoch, Schultern zurück, offene Körperhaltung.',
+      'Entgegengesetzte Handlung:\n• Bleibe in der Situation, bis die Angst sinkt.\n• Kopf hoch, Schultern zurück, offene Körperhaltung.',
     ),
     'wut': (
       'Wut / Ärger',
       'Handlungsimpuls: Angriff, laut werden, Vorwürfe machen, Türen schlagen.',
-      'Entgegengesetzte Handlung nach Bohus:\n• Gehe freundlich auf Distanz.\n• Senke bewusst die Stimmlage und sprich leise.\n• Öffne deine Hände (Willing Hands), entspanne die Kiefer.',
+      'Entgegengesetzte Handlung:\n• Gehe freundlich auf Distanz.\n• Senke bewusst die Stimmlage und sprich leise.\n• Öffne deine Hände, entspanne den Körper.',
     ),
     'scham': (
       'Scham / Schuld',
       'Handlungsimpuls: Verstecken, Blickkontakt meiden, sich unsichtbar machen.',
-      'Entgegengesetzte Handlung nach Bohus:\n• Richte den Blick nach oben und halte Blickkontakt.\n• Wenn unberechtigte Scham: Tue das, wofür du dich schämst, erst recht offen.',
+      'Entgegengesetzte Handlung:\n• Richte den Blick nach oben und halte Blickkontakt.\n• Wenn unberechtigte Scham: Tue das, wofür du dich schämst.',
     ),
     'trauer': (
       'Trauer / Depression',
       'Handlungsimpuls: Im Bett bleiben, Dunkelheit, Isolation.',
-      'Entgegengesetzte Handlung nach Bohus:\n• Zieh die Vorhänge auf, mach Licht an.\n• Geh nach draußen spazieren, triff dich mit jemandem, bewege dich.',
+      'Entgegengesetzte Handlung:\n• Zieh die Vorhänge auf, mach Licht an.\n• Treff dich mit jemandem oder geh nach draußen spazieren.',
     ),
   };
 
   @override
   List<String> get checkFactsSteps => const [
-    '1. Was ist das auslösende Ereignis? (Nur was eine Videokamera aufzeichnen könnte, ohne Interpretationen)',
+    '1. Was ist das auslösende Ereignis? (Nur was eine Kamera aufzeichnen könnte, ohne Interpretationen)',
     '2. Welche Gedanken und Bewertungen füge ich automatisch hinzu? („Er hasst mich“, „Ich versage immer“)',
     '3. Passt die Intensität meines Gefühls zu den objektiven Fakten?',
     '4. Was ist das Schlimmste, was realistisch passieren kann, und wie kann ich damit umgehen?',
@@ -476,7 +476,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get emotionWaveNote =>
-      'Neurochemisch hält ein Gefühl physiologisch nur etwa 60 bis 90 Sekunden an, wenn wir es wie eine Welle durch den Körper rollen lassen, ohne es durch neue Gedanken zu füttern.';
+      'Gefühle halten in dieser Intensität nur etwa 60 bis 90 Sekunden an, wenn wir es wie eine Welle durch den Körper rollen lassen, ohne es durch neue Gedanken zu füttern.';
 
   @override
   String emotionWaveRemaining(int sec) => '$sec Sekunden';
@@ -485,49 +485,49 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String get emotionWave90s => '90 Sekunden';
 
   @override
-  String get emotionWaveStart => 'Welle reiten (90s)';
+  String get emotionWaveStart => 'Welle reiten';
 
   @override
   String get emotionWaveStop => 'Surfen beenden';
 
   @override
-  String get radicalAcceptanceFormulaTitle => 'Formel nach Martin Bohus:';
+  String get radicalAcceptanceFormulaTitle => 'Idee:';
 
   @override
   String get radicalAcceptanceFormula => 'Leiden = Schmerz × Nicht-Akzeptanz';
 
   @override
   String get radicalAcceptanceDetail =>
-      'Schmerz gehört zum Leben. Leiden entsteht erst, wenn wir uns weigern, die Realität als gegeben anzuerkennen.\n\n'
-      'Radikale Akzeptanz bedeutet nicht, dass du die Situation gutheißt oder aufgibst. Es bedeutet lediglich, den sinnlosen Kampf gegen Tatsachen zu beenden, um handlungsfähig zu werden.';
+      'Schmerz gehört zum Leben. Leiden entsteht, wenn wir uns weigern, Unveränderliches als gegeben anzuerkennen.\n\n'
+      'Radikale Akzeptanz bedeutet nicht, dass du die Situation gutheißt oder aufgibst. Es bedeutet, den sinnlosen Kampf gegen Tatsachen zu beenden, um handlungsfähig zu werden.';
 
   @override
-  String get willingHandsTitle => '1. Willing Hands (Bereite Hände)';
+  String get willingHandsTitle => '1. Offene Hände';
 
   @override
   String get willingHandsDetail =>
-      'Lege deine Hände auf die Oberschenkel, öffne die Handflächen nach oben und entspanne die Finger. Ein offener Körper signalisiert dem Mandelkern im Gehirn Sicherheit.';
+      'Lege deine Hände auf die Oberschenkel, öffne die Handflächen nach oben und entspanne die Finger.';
 
   @override
-  String get halfSmileTitle => '2. Leichtes Lächeln (Half-Smile)';
+  String get halfSmileTitle => '2. Leichtes Lächeln';
 
   @override
   String get halfSmileDetail =>
-      'Entspanne Stirn, Schläfen und Zunge. Ziehe die Mundwinkel um einen halben Millimeter nach oben. Das sendet über die Gesichtsnerven beruhigende Rückkopplungen ans Gehirn.';
+      'Entspanne Stirn, Schläfen und Zunge. Ziehe die Mundwinkel um einen halben Millimeter nach oben.';
 
   @override
   String get oldWayTitle => 'Alter Weg';
 
   @override
   String get oldWayDetail =>
-      'Selbstschädigung, Suchtmittel, Isolation, Schuldzuweisung, Rückfall.';
+      'Selbstschädigung, Suchtmittel, Isolation, Schuldzuweisung.';
 
   @override
   String get newWayTitle => 'Neuer Weg';
 
   @override
   String get newWayDetail =>
-      'Skills anwenden, Selbstachtung, Würde wahren, langfristige Lebensziele.';
+      'Skills anwenden, Selbstachtung, langfristige Lebensziele.';
 
   @override
   String get chooseNewWayButton => 'Ich wähle den neuen Weg';
@@ -538,16 +538,16 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get positiveEventsTitle =>
-      'Sofort-Ideen für kleine angenehme Momente:';
+      'Ideen für kleine angenehme Momente:';
 
   @override
   List<String> get positiveEventsSuggestions => const [
-    'Eine heiße Tasse Lieblingstee oder Kakao kochen und ganz langsam trinken.',
-    'Frische Luft ins Gesicht wehen lassen bei einem 15-minütigen Spaziergang.',
-    'Drei Lieblingslieder über Kopfhörer in voller Lautstärke anhören.',
-    'Hände mit gut duftender Creme achtsam eincremen und massieren.',
-    'Ein warmes Bad oder eine heiße Dusche mit Duschgel genießen.',
-    'Eine lustige Serie oder ein Tiervideo anschauen.',
+    'Eine heiße Tasse Tee oder Kakao kochen und langsam trinken.',
+    'Frische Luft bei einem Spaziergang ins Gesicht wehen lassen.',
+    'Drei Lieblingslieder über Kopfhörer anhören.',
+    'Hände mit gut duftender Creme eincremen und massieren.',
+    'Ein warmes Bad oder eine heiße Dusche genießen.',
+    'Eine Comfort-Serie anschauen.',
   ];
 
   @override
@@ -555,11 +555,11 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
       'Der Weise Geist ist die innere Mitte: Die Integration aus Verstandesgeist (Logik, Fakten) und Gefühlsgeist (Emotionen, Wünsche).';
 
   @override
-  String get wiseMindImpulseTitle => 'Zentrierungs-Impuls nach Bohus:';
+  String get wiseMindImpulseTitle => 'Zentrierungs-Impuls:';
 
   @override
   String get wiseMindImpulse =>
-      '„Atme tief in den Bauchraum. Verweile kurz in der Pause nach dem Ausatmen und frage dich: Was rät mir mein Weiser Geist?“';
+      '„Atme tief in den Bauchraum. Verweile kurz in der Pause nach dem Ausatmen und frage dich: Was rät mir mein Wise Mind?“';
 
   @override
   String get wiseMindButton => '60s Stille & Reflexion';
@@ -574,22 +574,22 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   @override
   String get connectionTetherDetail =>
       '1. Schließe für einen Moment die Augen.\n'
-      '2. Denke an einen Menschen (oder ein Haustier), der dir wohlgesonnen ist – eine Freundin, deinen Therapeuten, Partner oder ein Familienmitglied.\n'
+      '2. Denke an einen Menschen (oder ein Haustier), der dir wohlgesonnen ist: Eine Freundin, Haustier, Partner oder ein Familienmitglied.\n'
       '3. Stelle dir ein feines, leuchtendes Band vor, das von deinem Herzen direkt zu dieser Person führt.\n'
       '4. Spüre: Diese Verbindung reißt nicht ab, nur weil ihr gerade räumlich getrennt seid. Du bist nicht allein.';
 
   @override
   String get justNoticeNote =>
-      'Registriere reine Sinneswahrnehmungen, ohne sie mit Worten zu versehen. Keine Beschreibungen, keine Urteile.';
+      'Registriere reine Sinneswahrnehmungen, ohne sie mit Wertungen zu versehen. Keine Beschreibungen, keine Urteile.';
 
   @override
-  String get justNotice2Min => '2 Minuten Präsenz';
+  String get justNotice2Min => '2 Minuten anwesend sein';
 
   @override
   String justNoticeSeconds(int sec) => '$sec Sekunden';
 
   @override
-  String get justNoticeStart => '2-Minuten-Gong starten';
+  String get justNoticeStart => 'Starten';
 
   @override
   String get justNoticeStop => 'Stoppen';
@@ -610,7 +610,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
     ),
     (
       'Bewertung (schädlich)',
-      '„Er ist böse auf mich.“',
+      '„Er hasst mich.“',
       'Tatsache (beschreibend)',
       '„Er hat heute die Stirn gerunzelt.“',
     ),
@@ -618,7 +618,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get oneMindfullyNote =>
-      'Tue genau eine Sache mit ungeteilter Aufmerksamkeit. Wenn deine Gedanken abschweifen: bemerke es freundlich und kehre zum gegenwärtigen Moment zurück.';
+      'Tue etwas mit ungeteilter Aufmerksamkeit. Wenn deine Gedanken abschweifen: bemerke es freundlich und kehre zum gegenwärtigen Moment zurück.';
 
   @override
   String get oneMindfully3Min => '3 Minuten Fokus';
@@ -660,11 +660,11 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String get bodyscanBack => 'Zurück';
 
   @override
-  String get bodyscanNext => 'Weiter zur nächsten Zone';
+  String get bodyscanNext => 'Weiter zum nächsten Bereich';
 
   @override
   String get breathAwarenessNote =>
-      'Beobachte den Atem. Zähle nach jeder Ausatmung: 1, 2, ... bis 10. Wenn du abgelenkt wirst, beginne freundlich wieder bei 1.';
+      'Beobachte den Atem. Zähle nach jeder Ausatmung: 1, 2, ... bis 20. Wenn du abgelenkt wirst, beginne wieder bei 1.';
 
   @override
   String get breathCountButton => 'Atemzug gezählt';

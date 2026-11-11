@@ -67,7 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String skillsCount(int count) =>
-      '$count ${count == 1 ? 'skill' : 'skills'} ready when you need them.';
+      '$count ${count == 1 ? 'skill' : 'skills'} ready for use.';
 
   @override
   String formatWeekday(int weekday) {
@@ -114,14 +114,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyLogHeader => 'DAILY LOG';
+  String get dailyLogHeader => 'Daily Log';
 
   @override
-  String get dailyLogTitle => 'Daily Protocol';
+  String get dailyLogTitle => 'Weekly Protocol';
 
   @override
   String get dailyLogSubtitle =>
-      'Zero-friction daily check-in. Fill what feels right, leave the rest blank.';
+      'Daily weekly protocol entries. Partial completion is fine.';
 
   // 1. Reflection
   @override
@@ -143,9 +143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selfEfficacyLabel => 'Self-efficacy moment';
 
   @override
-  String get selfEfficacyHint => 'What did I handle well today?';
+  String get selfEfficacyHint => 'What did I do well today?';
 
-  // 2. Symptome
+  // 2. Symptoms
   @override
   String get symptomsHeader => '2. Symptoms';
 
@@ -188,7 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String suicidalIdeationWarning(int score) =>
-      'Your suicidal ideation score is $score/6. You do not have to complete the rest of the log right now.';
+      'Your suicidal ideation score is $score/6. You do not have to fill out the rest of the log right now.';
 
   @override
   String get dissociationLabel => 'Dissociative symptoms';
@@ -202,7 +202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sleepQualityScale => '0 = not restful – 5 = excellent';
 
-  // 3. Neue Wege
+  // 3. New ways
   @override
   String get newWaysHeader => '3. New ways';
 
@@ -227,7 +227,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get therapyTrustScale => '0 = none – 5 = very strong';
 
-  // 4. Problemverhalten
+  // 4. Problem behavior
   @override
   String get problemBehaviorHeader => '4. Problem behavior';
 
@@ -270,14 +270,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   // Weekly Events / Highlights
   @override
-  String get weeklyEventsSection => 'Weekly Events';
+  String get weeklyEventsSection => 'Events of the week';
 
   @override
-  String get sundayWeeklyHighlights => 'Sunday weekly highlights';
+  String get sundayWeeklyHighlights => 'Events of the week (Sunday)';
 
   @override
   String get sundayWeeklyHighlightsSubtitle =>
-      'Select the week\'s most significant events or write custom ones.';
+      'Choose the most pleasant and unpleasant events of the week, or enter your own.';
 
   @override
   String get mostPleasantWeekLabel => 'Most pleasant event of the week';
@@ -296,39 +296,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   // Tension Curve
   @override
-  String get tensionCurveHeader => 'TENSION CURVE';
+  String get tensionCurveHeader => 'Tension Curve';
 
   @override
-  String get tensionCurveTitle => 'Notice the shape.';
+  String get tensionCurveTitle => 'The curve is generated between your points.';
 
   @override
   String tensionCurveSubtitle(String start, String end) =>
-      '$start to $end  •  tap anywhere to place a point';
+      '$start to $end • Tap anywhere to place points';
 
   @override
   String get tensionLabel => 'Tension';
 
   @override
   String get highTensionBanner =>
-      'High tension recorded. Your 5-step analysis is deferred until you feel grounded.';
+      'You are or were recently in high tension. Use skills before completing the analysis.';
 
   @override
-  String get groundButton => 'Ground';
+  String get groundButton => 'Open skill kit';
 
   @override
   String get groundReason =>
-      'You marked a high-tension moment. Choose one grounding step before doing any analysis.';
+      'You marked a high tension value. Use a skill before analyzing.';
 
   @override
   String tensionCrisisRecorded(int tension, String time) =>
-      'A tension point of $tension/10 was recorded at $time. Your curve is saved in this moment; the rest can wait.';
+      'A tension level of $tension/10 was logged at $time. Your curve is saved; the analysis can be completed later.';
 
   @override
-  String analyzeCrisisPoint(String time) => 'Analyze $time crisis point';
+  String analyzeCrisisPoint(String time) => 'Analyze high tension at $time';
 
   @override
   String deferredAnalysisTrigger(String time, int tension) =>
-      'High tension at $time ($tension/10). Continue only if you feel grounded.';
+      'High tension at $time ($tension/10). The analysis will also appear on your exported PDF.';
 
   @override
   String get exportLocalPdfReport => 'Export local PDF report';
@@ -343,23 +343,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groundingThreshold => 'High-Tension Threshold';
 
   @override
-  String get reviewHeader => 'REVIEW';
+  String get reviewHeader => 'Review';
 
   @override
-  String get reviewTitle => 'A week at a glance.';
+  String get reviewTitle => 'Overview of the week.';
 
   @override
-  String get exportVectorPdfTooltip => 'Export vector PDF';
+  String get exportVectorPdfTooltip =>
+      'Export weekly protocol and tension curves as PDF';
 
   @override
-  String get reviewSubtitle =>
-      'A therapist-facing view of the same familiar worksheet rhythms.';
+  String get reviewSubtitle => 'Helpful for therapy sessions.';
 
   @override
-  String get weeklyMatrixSection => 'Weekly matrix';
+  String get weeklyMatrixSection => 'Weekly table';
 
   @override
-  String get tensionPatternsSection => 'Tension patterns';
+  String get tensionPatternsSection => 'Tension pattern';
 
   @override
   String get currentWeekLabel => 'Current week';
@@ -372,13 +372,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineExportSubtitle =>
-      'Generate the Wochenprotokoll and seven day curve pages locally.';
+      'Export the weekly protocol and 7 daily curves as PDF.';
 
   @override
   String reviewPdfSaved(String path) => 'Review PDF saved to $path';
 
   @override
-  String get matrixMetric => 'Metric';
+  String get matrixMetric => '';
 
   @override
   List<String> get matrixWeekdays => const [
@@ -392,17 +392,16 @@ class AppLocalizationsEn extends AppLocalizations {
   ];
 
   @override
-  String get crisisSafetyTitle => 'Let us make this moment safer.';
+  String get crisisSafetyTitle => 'Skill chain';
 
   @override
-  String get emergencyKitTitle => 'A softer next minute';
+  String get emergencyKitTitle => 'Skill chain';
 
   @override
-  String get emergencyKitSubtitle =>
-      'Choose one small thing. Nothing else needs your attention right now.';
+  String get emergencyKitSubtitle => 'Your selected skills for acute crises.';
 
   @override
-  String get skillTemperatureTitle => 'Temperature';
+  String get skillTemperatureTitle => 'Cold';
 
   @override
   String get skillTemperatureDetail =>
@@ -412,8 +411,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skillBreathingTitle => 'Paced breathing';
 
   @override
-  String get skillBreathingDetail =>
-      'Inhale for 4 seconds. Exhale for 6. Repeat five times.';
+  String get skillBreathingDetail => 'Inhale for 4 seconds. Exhale for 6.';
 
   @override
   String get skillBreathingVisualDetail =>
@@ -436,7 +434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get safeEnoughButton => 'I am safe enough to continue';
 
   @override
-  String get deferredAnalysisTitle => 'Deferred analysis';
+  String get deferredAnalysisTitle => 'Crisis analysis';
 
   @override
   String get stepSituationTitle => 'Situation';
@@ -470,10 +468,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepConsequencesQuestion =>
-      'What happened immediately after, and what do you need now?';
+      'What are the short- and long-term consequences of your behavior?';
 
   @override
-  String get analysisInputHint => 'A few words are enough...';
+  String get analysisInputHint => 'Enter here...';
 
   @override
   String get previousDayTooltip => 'Previous day';
@@ -482,14 +480,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextDayTooltip => 'Next day';
 
   @override
-  String get setupHeader => 'SETUP';
+  String get setupHeader => 'Settings';
 
   @override
   String get setupTitle => 'Make it yours.';
 
   @override
   String get setupSubtitle =>
-      'These settings shape your daily log. Keep them simple enough to use on difficult days.';
+      'Here you can choose modules for your daily log. Keep them brief so you can also use them on difficult days.';
 
   @override
   String get languageSection => 'Language';
@@ -532,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayCycleSubtitle =>
-      'Choose when your 24-hour day begins. This keeps night-shift routines intact.';
+      'Choose when your 24-hour day begins. The tension curve will adjust accordingly.';
 
   @override
   String get saveDayCycle => 'Save day cycle';
@@ -554,40 +552,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crisisSafetySubtitle =>
-      'Show the safety popup only for a recent high-tension point.';
+      'Show safety popup only for recently logged high tension points.';
 
   @override
-  String get popupRecencyWindow => 'Popup recency window';
+  String get popupRecencyWindow => 'Time window for skills popup';
 
   @override
   String get minutesUnit => 'min';
 
   @override
   String get showContactsSwitch =>
-      'Show psychologist and crisis line buttons';
+      'Show buttons for therapist and crisis hotline';
 
   @override
-  String get privacyRhythmTitle => 'Privacy and rhythm';
+  String get privacyRhythmTitle => 'Notifications & backup';
 
   @override
   String get privacyRhythmSubtitle =>
-      'Keep a protected copy and make check-ins easier to remember.';
+      'Create a protected copy of your data and schedule regular check-ins.';
 
   @override
   String get exportBackup => 'Export backup';
 
   @override
-  String get restoreBackup => 'Restore';
+  String get restoreBackup => 'Restore backup';
 
   @override
   String get scheduleCheckIn => 'Schedule daily check-in';
 
   @override
-  String get privateByDesignTitle => 'Private by design';
+  String get privateByDesignTitle => 'Privacy notice';
 
   @override
   String get privateByDesignBody =>
-      'Your configuration is stored in the local Logbook database. Encryption and backup are controlled by the app foundation.';
+      'Your settings and data are stored only in the local database. No connection to external servers is made.';
 
   @override
   String get backupPasswordTitle => 'Backup password';
@@ -603,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupRestored =>
-      'Backup restored. Reopen Logbook to refresh all screens.';
+      'Backup restored. Restart Logbook to refresh entries.';
 
   @override
   String get backupRestoreFailed =>
@@ -614,7 +612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsUnavailableLinux =>
-      'Recurring notifications are unavailable on Linux desktop.';
+      'Recurring notifications are not available on this device.';
 
   @override
   String get notificationsUnavailable =>
@@ -642,7 +640,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addField => 'Add custom field';
 
   @override
-  String get fieldTitle => 'Field title';
+  String get fieldTitle => 'Field name';
 
   @override
   String get fieldType => 'Field type';
@@ -703,7 +701,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scaleStepValuesTitle => 'Meaning of scale values';
 
   @override
-  String get scaleStepValuesSubtitle => 'Describe what each number means:';
+  String get scaleStepValuesSubtitle =>
+      'Describe what each number means (Optional):';
 
   @override
   String get colorPositiveGreen => 'Green';
@@ -712,7 +711,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorDefault => 'Default';
 
   @override
-  String get colorAmber => 'Amber / Orange';
+  String get colorAmber => 'Yellow / Warning';
 
   @override
   String get colorCoral => 'Coral / Critical';
@@ -798,8 +797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfMostUnpleasantWeek => 'Most unpleasant event of the week:';
 
   @override
-  String get pdfGeneratedLocally =>
-      'Generated locally by Logbook. No data was uploaded.';
+  String get pdfGeneratedLocally => 'Generated locally by Logbook.';
 
   @override
   String get pdfTensionCurveTitle => 'Tension Curve';
@@ -809,7 +807,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pdfHourlyPointsLogged(int count) =>
-      '$count hourly ${count == 1 ? 'point' : 'points'} logged. Points at 7 or higher are flagged for deferred analysis.';
+      '$count hourly ${count == 1 ? 'point' : 'points'} logged. Points at 7 or higher are flagged for deferred crisis analysis.';
 
   @override
   String get pdfNoPointsLogged => 'No tension points logged.';

@@ -153,16 +153,16 @@ void main() {
 
       // Verify initial 3 crisis skills are visible
       expect(find.text('Starke Sinnesreize'), findsWidgets);
-      expect(find.text('Beruhigende Atmung (Paced Breathing)'), findsWidgets);
+      expect(find.text('Atemübung'), findsWidgets);
       expect(find.text('„Heißer Stuhl“ / Wallsits'), findsWidgets);
 
       // Verify initial 3 emotion skills are visible
       expect(find.text('Entgegengesetztes Handeln'), findsWidgets);
       expect(find.text('Fakten prüfen (Check the Facts)'), findsWidgets);
-      expect(find.text('Gefühlswellen reiten (Emotion Surfing)'), findsWidgets);
+      expect(find.text('Emotionssurfen'), findsWidgets);
 
       // Verify initial 3 mindfulness skills are visible
-      expect(find.text('Der Weise Geist (Wise Mind)'), findsWidgets);
+      expect(find.text('Wise Mind'), findsWidgets);
       expect(find.text('Verbundenheit spüren (Unsichtbares Band)'), findsWidgets);
       expect(find.text('Wahrnehmen ohne Worte'), findsWidgets);
     });
@@ -183,8 +183,8 @@ void main() {
       await tester.tap(find.text('Skills'));
       await tester.pumpAndSettle();
 
-      // Tap 'Beruhigende Atmung'
-      await tester.tap(find.text('Beruhigende Atmung (Paced Breathing)').first);
+      // Tap 'Atemübung'
+      await tester.tap(find.text('Atemübung').first);
       await tester.pumpAndSettle();
 
       // Guidance sheet is open
@@ -200,8 +200,8 @@ void main() {
 
       // Verify organ tabs and frostburn warning
       expect(find.text('Spüren'), findsWidgets);
-      expect(find.text('Eispack / Kälte-Tauchbad'), findsOneWidget);
-      expect(find.textContaining('Frostbrand/Erfrierungen zu vermeiden'), findsOneWidget);
+      expect(find.text('Eispack'), findsOneWidget);
+      expect(find.textContaining('Frostbrand zu vermeiden'), findsOneWidget);
     });
 
     testWidgets('plus button adds a template skill to category', (tester) async {
@@ -227,14 +227,14 @@ void main() {
       // Verify templates modal is shown
       expect(find.text('Skill hinzufügen'), findsOneWidget);
       expect(find.text('STOPP-Skill'), findsOneWidget);
-      expect(find.text('+ Eigenen Skill erstellen'), findsOneWidget);
+      expect(find.text('Eigenen Skill erstellen'), findsOneWidget);
 
-      // Add first template (Ablenkung & „Hirn-Flick-Flacks“)
+      // Add first template (Ablenkung)
       await tester.tap(find.byIcon(Icons.add_circle_outline_rounded).first);
       await tester.pumpAndSettle();
 
       // Verify added template is now in the active list
-      expect(find.text('Ablenkung & „Hirn-Flick-Flacks“'), findsOneWidget);
+      expect(find.text('Ablenkung'), findsOneWidget);
     });
 
     testWidgets('emergency skill kit displays Skillskette', (tester) async {
@@ -263,10 +263,10 @@ void main() {
       await tester.tap(find.text('OPEN_KIT'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Die nächste Minute entlasten'), findsOneWidget);
-      expect(find.textContaining('Deine 4 Notfall-Stufen der Skillskette'), findsOneWidget);
+      expect(find.text('Skillskette'), findsOneWidget);
+      expect(find.textContaining('Deine Skillskette'), findsOneWidget);
       expect(find.text('Starke Sinnesreize'), findsOneWidget);
-      expect(find.text('Beruhigende Atmung (Paced Breathing)'), findsOneWidget);
+      expect(find.text('Atemübung'), findsOneWidget);
     });
   });
 }

@@ -62,8 +62,8 @@ void main() {
       expect(en.dissociationLabel, 'Dissociative symptoms');
       expect(de.dissociationLabel, 'Dissoziative Symptome');
 
-      expect(en.tensionCurveHeader, 'TENSION CURVE');
-      expect(de.tensionCurveHeader, 'SPANNUNGSKURVE');
+      expect(en.tensionCurveHeader, 'Tension Curve');
+      expect(de.tensionCurveHeader, 'Spannungskurve');
 
       expect(en.languageSystem, 'System default');
       expect(de.languageSystem, 'Systemstandard');

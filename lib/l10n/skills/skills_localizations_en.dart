@@ -9,11 +9,11 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get chainSubtitle =>
-      'Your 4 crisis emergency stages. Tap a skill to launch the interactive guide directly:';
+      'Your skill chain. Tap a skill to open instructions.';
 
   @override
   String get chainEmergencySubtitle =>
-      'Your 4 emergency stages of the skill chain. Tap a stage to start the interactive exercise:';
+      'Your skill chain. Tap a skill to open instructions:';
 
   @override
   String get crisisCategoryTitle => 'Crisis Survival Skills';
@@ -27,21 +27,21 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get emotionCategorySubtitle =>
-      'Understand, modulate, and change emotions';
+      'Understand, care for, and change emotions';
 
   @override
   String get mindfulnessCategoryTitle => 'Mindfulness Exercises';
 
   @override
   String get mindfulnessCategorySubtitle =>
-      'Presence in the here and now, non-judgmental and effective';
+      'Increases presence, concentration, and self-awareness.';
 
   @override
   String get emptyCategory =>
       'No active skills in this category. Click [+] to add skills.';
 
   @override
-  String get customBadge => 'Custom';
+  String get customBadge => 'Custom skill';
 
   @override
   String get addSkillTooltip => 'Add skill';
@@ -57,7 +57,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get assignRecommendation =>
-      'Recommendation according to Bohus: Use slots 1–3 for distress tolerance (tension > 70%) and slot 4 for emotion regulation.';
+      'Recommendation: Use slots 1–3 for distress tolerance (tension > 70%) and slot 4 for emotion regulation.';
 
   @override
   String get slot1Rec =>
@@ -91,7 +91,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'All predefined skills of this category are already active.';
 
   @override
-  String get createCustomButton => '+ Create custom skill';
+  String get createCustomButton => 'Create custom skill';
 
   @override
   String get createCustomTitle => 'Create Custom Skill';
@@ -133,25 +133,25 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   String skillName(String id) => switch (id) {
     'sensory_stimuli' => 'Intense Sensory Stimuli',
-    'paced_breathing' => 'Paced Breathing',
+    'paced_breathing' => 'Breathing Exercise',
     'wallsits' => 'Wall Sits',
-    'distraction_math' => 'Distraction & Brain Flick-Flacks',
+    'distraction_math' => 'Distraction',
     'stop_skill' => 'STOP Skill',
     'pmr' => 'Progressive Muscle Relaxation',
-    'grounding_54321' => '5-4-3-2-1 Sensory Grounding',
-    'improve_moment' => 'IMPROVE the Moment',
+    'grounding_54321' => '5-4-3-2-1',
+    'improve_moment' => 'Improve the Moment',
     'opposite_action' => 'Opposite Action',
     'check_facts' => 'Check the Facts',
     'emotion_wave' => 'Emotion Surfing',
     'radical_acceptance' => 'Radical Acceptance',
     'willingness_smile' => 'Willing Hands & Half-Smile',
-    'turn_the_mind' => 'Turning the Mind',
-    'positive_events' => 'Accumulating Positive Emotions',
+    'turn_the_mind' => 'Choosing the New Path',
+    'positive_events' => 'Building Positive Experiences',
     'wise_mind' => 'Wise Mind',
-    'connection_tether' => 'Sense of Connection (Invisible Tether)',
-    'just_notice' => 'Just Notice (Without Words)',
-    'describe_facts' => 'Describe Without Judging',
-    'one_mindfully' => 'One-Mindfully',
+    'connection_tether' => 'Feeling Connected (Invisible Tether)',
+    'just_notice' => 'Noticing Without Words',
+    'describe_facts' => 'Describe Instead of Judge',
+    'one_mindfully' => 'One Thing at a Time',
     'bodyscan' => 'Body Scan',
     'breath_awareness' => 'Breath Awareness',
     'leaves_on_stream' => 'Leaves on a Stream',
@@ -161,118 +161,118 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   String skillDescription(String id) => switch (id) {
     'sensory_stimuli' =>
-      'Sense-organ stimuli (cold, spicy, scent, tactile, acoustic) for rapid de-escalation of high tension and dissociation.',
+      'Sensory stimuli (cold, spicy, scent, tactile, sound) to reduce high tension and dissociation.',
     'paced_breathing' =>
-      '3s inhale, 1s pause, 5s exhale, 1s pause. Prolonged exhalation activates the parasympathetic nervous system.',
+      '3s inhale, 1s pause, 5s exhale, 1s pause. Calms the autonomic nervous system.',
     'wallsits' =>
-      'Back flat against the wall, knees at 90 degrees. Intense muscle burn in thighs draws attention away from thoughts.',
+      'Back flat against the wall, knees at 90 degrees. Intense muscle sensation in thighs holds your attention.',
     'distraction_math' =>
-      'Cognitive calculation chains that demand working memory and block spiraling catastrophic thoughts.',
+      'Calculation chains that engage working memory and interrupt spiraling thoughts.',
     'stop_skill' =>
-      'S = Stop, T = Take a step back, O = Observe, P = Proceed mindfully. Prevents impulsive crisis behaviors.',
+      'S = Stop, T = Take a step back, O = Observe, P = Proceed mindfully. Prevents impulsive crisis actions.',
     'pmr' =>
-      'Targeted muscle tension (5s) followed by deep, noticeable release (15s).',
+      'Targeted tensing of muscle groups (5s) followed by conscious release (15s).',
     'grounding_54321' =>
-      'Orient in the here and now: 5 things you see, 4 feel, 3 hear, 2 smell, 1 taste.',
+      'Orientation in the here and now: 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste.',
     'improve_moment' =>
-      'Imagery, Meaning, Prayer, Relaxation, One thing in the moment, Vacation, and Encouragement.',
+      'Imagery, Meaning, Relaxation, One thing in the moment, Vacation, and Encouragement.',
     'opposite_action' =>
-      'Actively counter the dysfunctional behavioral impulse of the emotion (fear, shame, anger, sadness).',
+      'Instead of following the dysfunctional impulse (fear, shame, anger, sadness), consciously do the exact opposite.',
     'check_facts' =>
-      'Separate the factual situation from automatic interpretations, assumptions, and disaster scenarios.',
+      'Separate the actual situation from automatic interpretations and judgments.',
     'emotion_wave' =>
-      'Feel an emotion like an ocean wave in your body without fueling or fighting it until it ebbs after 90s.',
+      'Feel an emotion like a wave in your body without fueling or fighting it until it ebbs.',
     'radical_acceptance' =>
-      'Accept reality as it is in the present moment: Suffering = Pain times Non-Acceptance.',
+      'Accept reality as it is in the present moment.',
     'willingness_smile' =>
-      'Body posture anchor: Willing Hands and a half-smile soothe the brain’s alarm system.',
+      'Open hands facing upward and a half-smile.',
     'turn_the_mind' =>
-      'At the fork in the road, choose deliberately: away from automatic habits, towards dignity and values.',
+      'Consciously make the decision: away from old habits, toward functional behavior.',
     'positive_events' =>
-      'Build daily, achievable pleasant activities to strengthen your emotional cushion.',
+      'Incorporate small, manageable pleasant activities daily to build resilience.',
     'wise_mind' =>
-      'Find the center where the rational mind and emotional mind meet in harmony.',
+      'Find the center where rational mind and emotional mind meet.',
     'connection_tether' =>
-      'Visualize an inner golden tether connecting your heart to supportive, caring people as an anchor.',
+      'Visualize an inner tether to loved ones or supportive people.',
     'just_notice' =>
-      'Register sensory input without internal commentary, without words, and without evaluation.',
+      'Register sensory input without commentary, words, or judgment.',
     'describe_facts' =>
-      'State pure facts in words (“My heart is beating fast”) instead of condemning judgments.',
+      'State facts in words instead of interpreting.',
     'one_mindfully' =>
-      'Full presence and single-minded focus on exactly one activity at a time.',
+      'Full focus and presence for one action after another.',
     'bodyscan' =>
-      'Mindfully travel through your body from the soles of your feet to your head, noticing and releasing tension.',
+      'Mindful exploration of the body from the soles of your feet to your head.',
     'breath_awareness' =>
-      'Observe your natural breath and count breath cycles from 1 to 10.',
+      'Follow the natural breath flow in your body and count breaths from 1 to 20.',
     'leaves_on_stream' =>
-      'Place distressing thoughts onto falling autumn leaves and watch them gently float downstream.',
+      'Place distressing thoughts onto falling autumn leaves and let them float downstream.',
     _ => '',
   };
 
   @override
   String senseTitle(String id) => switch (id) {
-    'eispack' => 'Ice Pack / Cold Water Face Immersion',
-    'igelball' => 'Spiky Massage Ball',
-    'kaltes_wasser' => 'Cold Water on Forearms',
-    'gummiband' => 'Acupressure Ring / Rubber Band',
-    'center_shock' => 'Super Sour Candy',
-    'chillibonbon' => 'Chili Candy / Hot Sauce',
-    'zitrone' => 'Bite a Fresh Lemon',
-    'fishermans' => 'Extra Strong Mint Candy',
-    'ammoniak' => 'Ammonia Inhalant Ampoule',
-    'japanisches_oel' => 'Japanese Mint Oil',
-    'lavendel' => 'Pure Lavender Essential Oil',
-    'knackfolie' => 'Bubble Wrap Popping',
-    'signalton' => 'Chime / Bell Sound',
-    'meeresrauschen' => 'Ocean Waves & White Noise',
-    'suchbild' => '3D Stereogram / Detailed Search Puzzle',
-    'optische_muster' => 'Kaleidoscope & High-Contrast Patterns',
+    'eispack' => 'Ice pack',
+    'igelball' => 'Spiky massage ball',
+    'kaltes_wasser' => 'Cold water over forearms',
+    'gummiband' => 'Acupressure ring / rubber band',
+    'center_shock' => 'Sour candy / gum',
+    'chillibonbon' => 'Chili candy / hot sauce',
+    'zitrone' => 'Bite into a fresh lemon',
+    'fishermans' => 'Strong mint candy',
+    'ammoniak' => 'Ammonia inhalant',
+    'japanisches_oel' => 'Japanese mint oil',
+    'lavendel' => 'Lavender oil',
+    'knackfolie' => 'Bubble wrap',
+    'signalton' => 'Sharp chime / tone',
+    'meeresrauschen' => 'Nature sounds & white noise',
+    'suchbild' => 'Hidden object puzzle',
+    'optische_muster' => 'Kaleidoscope & contrast patterns',
     _ => id,
   };
 
   @override
   String senseDescription(String id) => switch (id) {
     'eispack' =>
-      'Place an ice pack over cheeks and eyes or immerse face in cold water. Triggers the mammalian dive reflex to slow heart rate.',
+      'Apply a cold pack or immerse face in cold water.',
     'igelball' =>
-      'Squeeze a spiky massage ball as hard as possible with both hands or roll firmly under the soles of your feet.',
+      'Squeeze a spiky ball with both hands as firmly as tolerable, or roll it under the soles of your feet.',
     'kaltes_wasser' =>
-      'Run ice-cold tap water over both forearms and wrists for 30 to 60 seconds.',
+      'Turn the tap to ice cold and hold both forearms and wrists under running water for 30 to 60 seconds.',
     'gummiband' =>
-      'Roll an acupressure ring firmly over fingers or gently snap a rubber band on your wrist.',
+      'Roll an acupressure ring firmly over your fingers or snap a rubber band on your wrist.',
     'center_shock' =>
-      'Chew intensely sour gum or candy. The shock sensation immediately forces sensory attention into the mouth.',
+      'Chew sour gum or sour candy.',
     'chillibonbon' =>
-      'Place a drop of hot sauce or chili candy on the tongue. The heat releases endorphins and cuts through dissociation.',
+      'Place a drop of hot sauce or chili candy on your tongue.',
     'zitrone' =>
-      'Bite into a freshly cut lemon. Intense acidity stimulates saliva and sensory alertness.',
+      'Bite into a freshly sliced lemon.',
     'fishermans' =>
-      'Slowly dissolve a strong eucalyptus or mint lozenge, feeling the cooling sensation upon inhaling.',
+      'Slowly dissolve a eucalyptus candy and feel the cooling sensation when inhaling.',
     'ammoniak' =>
-      'Snap an inhalant ampoule and cautiously sniff from 10 cm away. Strongest olfactory stimulus for acute dissociation.',
+      'Snap an inhalant ampoule and sniff cautiously. Do not apply directly to mucous membranes.',
     'japanisches_oel' =>
-      'Rub a drop of mint oil onto your palms and breathe deeply with hands cupped over your face.',
+      'Rub a drop of mint oil onto your palms and breathe in deeply with hands in front of your face.',
     'lavendel' =>
-      'Inhale aromatic lavender oil. Calms the limbic system once acute crisis tension begins to ease.',
+      'Inhale strong, herbaceous lavender oil.',
     'knackfolie' =>
-      'Firmly and rhythmically pop bubble wrap bubble by bubble. Provides acoustic and tactile feedback.',
+      'Pop bubble wrap with thumb and index finger.',
     'signalton' =>
-      'Strike a chime or bell and follow the fading vibration into complete silence.',
+      'Listen to a bell, singing bowl, or clear chime and follow the fading vibration to complete silence.',
     'meeresrauschen' =>
-      'Play ocean surf, rain, or white noise through headphones to block out overwhelming external stimuli.',
+      'Play ocean waves, thunderstorm, or white noise through headphones to block out external sensory overload.',
     'suchbild' =>
-      'Focus on a complex hidden-picture puzzle or 3D stereogram. Forces the visual cortex into active detail processing.',
+      'Focus on a hidden-object picture or 3D stereogram.',
     'optische_muster' =>
-      'Watch intricate mandalas or flowing kaleidoscope patterns and trace the symmetry.',
+      'Look at complex geometric mandalas or kaleidoscope patterns and trace the geometric symmetries.',
     _ => '',
   };
 
   @override
   String? senseSafetyWarning(String id) => switch (id) {
     'eispack' =>
-      'Important: Never apply an ice pack directly to bare skin without a cloth to prevent frostburn! Consult a physician first if you have heart conditions.',
+      'Important: Never apply a cold pack directly to bare skin without a cloth (or only with great care) to prevent frostbite!',
     'ammoniak' =>
-      'Use only while seated or in a stable standing posture. Do not touch directly to mucous membranes.',
+      'Use only while seated or standing with a secure footing. Do not apply directly to mucous membranes.',
     _ => null,
   };
 
@@ -304,16 +304,16 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Breathing rhythm: 3s Inhale – 1s Hold – 5s Exhale – 1s Pause';
 
   @override
-  String get pacedInhale => 'Inhale... (3 sec.)';
+  String get pacedInhale => 'Inhale...\n(3 sec.)';
 
   @override
-  String get pacedHold => 'Hold... (1 sec.)';
+  String get pacedHold => 'Hold...\n(1 sec.)';
 
   @override
-  String get pacedExhale => 'Slow Exhale... (5 sec.)';
+  String get pacedExhale => 'Exhale...\n(5 sec.)';
 
   @override
-  String get pacedPause => 'Pause... (1 sec.)';
+  String get pacedPause => 'Pause...\n(1 sec.)';
 
   @override
   String get pacedReady => 'Ready to\nBreathe';
@@ -326,10 +326,10 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get pacedVagusNote =>
-      'Prolonged exhalation stimulates the vagus nerve and lowers your heart rate and blood pressure.';
+      'Prolonged exhalation lowers pulse and blood pressure.';
 
   @override
-  String get wallsitsInstructionsTitle => 'Instructions according to Martin Bohus:';
+  String get wallsitsInstructionsTitle => 'Instructions:';
 
   @override
   String get wallsitsInstructions =>
@@ -342,7 +342,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String wallsitsRemaining(int sec) => '$sec seconds';
 
   @override
-  String get wallsitsGoal => '60 seconds goal';
+  String get wallsitsGoal => 'Goal: 60 seconds';
 
   @override
   String get wallsitsStart => 'Start timer (60s)';
@@ -352,7 +352,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get mathNote =>
-      'Brain flick-flacks demand working memory so heavily that catastrophic emotional thoughts find no neurological bandwidth.';
+      'Math problems engage working memory and distract from emotional catastrophic thoughts.';
 
   @override
   String mathStepTitle(int step) => 'Step $step';
@@ -376,27 +376,27 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   List<(String, String)> get stopSteps => const [
     (
       'S = Stop!',
-      'Freeze movement immediately. Put hands in pockets. Do not act on the impulse. Pause.',
+      'Pause. Put your hands in your pockets. Do not react to the impulse.',
     ),
     (
       'T = Take a step back',
-      'Step back physically and mentally. Take a deep breath. Leave the room briefly or sit down.',
+      'Take a mental step back. Take a deep breath. Leave the room briefly or sit down.',
     ),
     (
       'O = Observe',
-      'Observe objectively: What is happening inside you (thoughts, feelings, bodily signals) and around you? What are the pure facts?',
+      'Observe objectively: What is happening inside me (thoughts, feelings, bodily signals) and around me? What are the facts, and what is my interpretation?',
     ),
     (
       'P = Proceed mindfully',
-      'Ask yourself: What is effective right now in this moment? What action improves the situation rather than making it worse?',
+      'Ask yourself: What is effective right now in this moment? What action could make the situation better?',
     ),
   ];
 
   @override
-  String get pmrTenseTitle => 'Tense firmly!';
+  String get pmrTenseTitle => 'Tense!';
 
   @override
-  String get pmrReleaseTitle => 'Release completely...';
+  String get pmrReleaseTitle => 'Relax...';
 
   @override
   String get pmrReadyTitle => 'Get ready for PMR';
@@ -411,10 +411,10 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get pmrReadyDetail =>
-      '5 seconds of maximum tension, followed by 15 seconds of noticeable release.';
+      '5 seconds of maximum tension, followed by 15 seconds of relaxation.';
 
   @override
-  String get pmrStartButton => 'Start exercise (5s / 15s)';
+  String get pmrStartButton => 'Start exercise';
 
   @override
   String get groundingPrompt =>
@@ -422,11 +422,11 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   List<(String, String)> get groundingItems => const [
-    ('5 things you see', 'Look around and name 5 visible objects in the room.'),
-    ('4 things you feel', 'Notice your feet on the floor, your clothes, the chair, the cool table surface.'),
-    ('3 things you hear', 'Listen closely: clock ticking, distant traffic, your breath, the wind.'),
-    ('2 things you smell', 'Notice 2 scents: hand cream, coffee, wood, fresh air.'),
-    ('1 thing you taste', 'Notice the taste in your mouth (gum, water, or clean palate).'),
+    ('5 things you see', '5 visible objects.'),
+    ('4 things you hear', 'Cars, birds, music, voices, wind.'),
+    ('3 things you feel', 'Clothes, chair, floor, breeze.'),
+    ('2 things you smell', 'Hand cream, coffee, perfume, fresh air.'),
+    ('1 thing you taste', 'Gum, water, or saliva.'),
   ];
 
   @override
@@ -435,8 +435,8 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     ('M = Meaning', 'Find meaning in withstanding this crisis: Every crisis endured strengthens self-efficacy.'),
     ('P = Prayer', 'Connect with your inner wisdom or ask for serenity in this moment.'),
     ('R = Relaxation', 'Warm foot bath, drop shoulders away from ears, drink a warm cup of herbal tea.'),
-    ('O = One thing', 'Do only one single, tiny action in the present moment.'),
-    ('V = Vacation', 'Pull the blanket over your head for 10 minutes, turn off your phone, rest without guilt.'),
+    ('O = One thing', 'Do only one single action in the present moment.'),
+    ('V = Vacation', 'Pull the blanket over your head for 10 minutes, turn off your phone, rest without judgment.'),
     ('E = Encouragement', '“I can endure this. This minute will pass. I have survived worse.”'),
   ];
 
@@ -448,28 +448,28 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'angst': (
       'Fear / Panic',
       'Action impulse: Avoidance, flight, withdrawal.',
-      'Opposite action according to Bohus:\n• Deliberately approach the situation.\n• Stay in the situation until fear subsides.\n• Head high, shoulders back, open body posture.',
+      'Opposite action:\n• Stay in the situation until fear decreases.\n• Head up, shoulders back, open body posture.',
     ),
     'wut': (
       'Anger / Rage',
-      'Action impulse: Attack, shout, blame, slam doors.',
-      'Opposite action according to Bohus:\n• Gently step away to take space.\n• Consciously lower your voice and speak quietly.\n• Open hands (Willing Hands), relax jaw.',
+      'Action impulse: Attack, yell, blame, slam doors.',
+      'Opposite action:\n• Calmly step away to take space.\n• Consciously lower your voice and speak quietly.\n• Open your hands, relax your body.',
     ),
     'scham': (
       'Shame / Guilt',
-      'Action impulse: Hide, avoid eye contact, become invisible.',
-      'Opposite action according to Bohus:\n• Lift your gaze and hold eye contact.\n• If shame is unjustified: Do what you feel ashamed of openly.',
+      'Action impulse: Hide, avoid eye contact, make yourself invisible.',
+      'Opposite action:\n• Look up and hold eye contact.\n• If unjustified shame: Do what you feel ashamed of.',
     ),
     'trauer': (
       'Sadness / Depression',
       'Action impulse: Stay in bed, darkness, isolation.',
-      'Opposite action according to Bohus:\n• Open the curtains, turn on lights.\n• Go outside for a walk, meet someone, move your body.',
+      'Opposite action:\n• Open the curtains, turn on lights.\n• Meet with someone or go for a walk outside.',
     ),
   };
 
   @override
   List<String> get checkFactsSteps => const [
-    '1. What is the triggering event? (Only what a video camera could record, without interpretations)',
+    '1. What is the triggering event? (Only what a camera could record, without interpretations)',
     '2. What automatic thoughts and judgments do I add? (“They hate me”, “I always fail”)',
     '3. Does the intensity of my emotion fit the objective facts?',
     '4. What is the worst realistic outcome, and how can I handle it?',
@@ -477,7 +477,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get emotionWaveNote =>
-      'Neurochemically, an emotion physiologically lasts only about 60 to 90 seconds if allowed to roll through the body like a wave without fueling it with new thoughts.';
+      'Emotions only last at this intensity for about 60 to 90 seconds if allowed to roll through the body like a wave without being fueled by new thoughts.';
 
   @override
   String emotionWaveRemaining(int sec) => '$sec seconds';
@@ -486,49 +486,49 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get emotionWave90s => '90 seconds';
 
   @override
-  String get emotionWaveStart => 'Ride the wave (90s)';
+  String get emotionWaveStart => 'Ride the wave';
 
   @override
   String get emotionWaveStop => 'Stop surfing';
 
   @override
-  String get radicalAcceptanceFormulaTitle => 'Formula according to Martin Bohus:';
+  String get radicalAcceptanceFormulaTitle => 'Idea:';
 
   @override
   String get radicalAcceptanceFormula => 'Suffering = Pain × Non-Acceptance';
 
   @override
   String get radicalAcceptanceDetail =>
-      'Pain is an inevitable part of life. Suffering arises when we refuse to accept reality as it is.\n\n'
-      'Radical acceptance does not mean approval or giving up. It simply means ending the futile fight against reality so you become empowered to act effectively.';
+      'Pain is part of life. Suffering arises when we refuse to accept what cannot be changed.\n\n'
+      'Radical acceptance does not mean you approve of the situation or give up. It means ending the pointless fight against facts so you can become capable of action.';
 
   @override
-  String get willingHandsTitle => '1. Willing Hands';
+  String get willingHandsTitle => '1. Open hands';
 
   @override
   String get willingHandsDetail =>
-      'Rest your hands on your thighs, open palms facing upward, and relax your fingers. An open posture signals safety directly to the amygdala.';
+      'Rest your hands on your thighs, open palms facing upward, and relax your fingers.';
 
   @override
-  String get halfSmileTitle => '2. Half-Smile';
+  String get halfSmileTitle => '2. Slight smile';
 
   @override
   String get halfSmileDetail =>
-      'Relax your forehead, temples, and tongue. Lift the corners of your mouth by half a millimeter. This facial feedback soothes the brain’s alarm center.';
+      'Relax forehead, temples, and tongue. Lift the corners of your mouth by half a millimeter.';
 
   @override
   String get oldWayTitle => 'Old Way';
 
   @override
   String get oldWayDetail =>
-      'Self-harm, substances, isolation, blame, relapse.';
+      'Self-harm, substances, isolation, blame.';
 
   @override
   String get newWayTitle => 'New Way';
 
   @override
   String get newWayDetail =>
-      'Use skills, self-respect, preserve dignity, long-term goals.';
+      'Use skills, self-respect, long-term life goals.';
 
   @override
   String get chooseNewWayButton => 'I choose the new path';
@@ -539,16 +539,16 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get positiveEventsTitle =>
-      'Instant ideas for small pleasant moments:';
+      'Ideas for small pleasant moments:';
 
   @override
   List<String> get positiveEventsSuggestions => const [
-    'Brew a hot cup of favorite tea or cocoa and drink it very slowly.',
-    'Feel fresh air on your face during a 15-minute walk outside.',
-    'Listen to three favorite songs on headphones at full volume.',
-    'Mindfully apply fragrant hand cream and massage your hands.',
-    'Enjoy a warm bath or a hot shower with comforting soap.',
-    'Watch a funny video or cute animal clip.',
+    'Make a hot cup of tea or cocoa and drink it slowly.',
+    'Feel fresh air on your face during a walk.',
+    'Listen to three favorite songs on headphones.',
+    'Apply nice-smelling hand cream and massage your hands.',
+    'Enjoy a warm bath or a hot shower.',
+    'Watch a comfort show.',
   ];
 
   @override
@@ -556,7 +556,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Wise Mind is the inner center: The integration of Rational Mind (logic, facts) and Emotion Mind (feelings, urges).';
 
   @override
-  String get wiseMindImpulseTitle => 'Centering impulse according to Bohus:';
+  String get wiseMindImpulseTitle => 'Centering impulse:';
 
   @override
   String get wiseMindImpulse =>
@@ -575,22 +575,22 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   String get connectionTetherDetail =>
       '1. Close your eyes for a moment.\n'
-      '2. Think of someone (or a pet) who cares about you – a friend, therapist, partner, or family member.\n'
-      '3. Imagine a glowing golden cord connecting your heart directly to that person.\n'
-      '4. Feel that this bond remains intact even when you are physically apart. You are not alone.';
+      '2. Think of someone (or a pet) who cares about you: A friend, pet, partner, or family member.\n'
+      '3. Imagine a fine, glowing cord leading from your heart directly to this person.\n'
+      '4. Notice: This connection does not break just because you are physically apart. You are not alone.';
 
   @override
   String get justNoticeNote =>
-      'Register pure sensory input without putting words to it. No descriptions, no judgments.';
+      'Register pure sensory input without attaching judgments. No descriptions, no judgments.';
 
   @override
-  String get justNotice2Min => '2 Minutes Presence';
+  String get justNotice2Min => '2 minutes of presence';
 
   @override
   String justNoticeSeconds(int sec) => '$sec seconds';
 
   @override
-  String get justNoticeStart => 'Start 2-minute chime';
+  String get justNoticeStart => 'Start';
 
   @override
   String get justNoticeStop => 'Stop';
@@ -611,15 +611,15 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     ),
     (
       'Judgment (harmful)',
-      '“They are angry with me.”',
+      '“He hates me.”',
       'Fact (descriptive)',
-      '“They frowned today.”',
+      '“He frowned today.”',
     ),
   ];
 
   @override
   String get oneMindfullyNote =>
-      'Do exactly one thing with undivided attention. If your mind wanders, notice it gently and return to the present activity.';
+      'Do something with undivided attention. If your mind wanders: notice it gently and return to the present moment.';
 
   @override
   String get oneMindfully3Min => '3 Minutes Focus';
@@ -661,11 +661,11 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get bodyscanBack => 'Back';
 
   @override
-  String get bodyscanNext => 'Next zone';
+  String get bodyscanNext => 'Next area';
 
   @override
   String get breathAwarenessNote =>
-      'Observe the breath. Count after each exhalation: 1, 2, ... up to 10. If distracted, gently start again at 1.';
+      'Observe your breath. Count after each exhalation: 1, 2, ... up to 20. If distracted, start again at 1.';
 
   @override
   String get breathCountButton => 'Counted a breath';

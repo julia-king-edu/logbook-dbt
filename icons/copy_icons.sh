@@ -133,7 +133,7 @@ if [ -d "../linux" ] && [ -d "macos" ]; then
     DEST_DIR="$LINUX_ICONS/hicolor/$SIZE/apps"
     mkdir -p "$DEST_DIR"
     if [ -f "$SRC_FILE" ]; then
-      cp "$SRC_FILE" "$DEST_DIR/com.example.logbook.png"
+      cp "$SRC_FILE" "$DEST_DIR/com.jk.logbook.png"
       cp "$SRC_FILE" "$DEST_DIR/logbook.png"
     fi
   done
@@ -142,21 +142,21 @@ if [ -d "../linux" ] && [ -d "macos" ]; then
   DIR_48="$LINUX_ICONS/hicolor/48x48/apps"
   mkdir -p "$DIR_48"
   if command -v magick &>/dev/null && [ -f "macos/AppIcon64.png" ]; then
-    magick macos/AppIcon64.png -resize 48x48 "$DIR_48/com.example.logbook.png" 2>/dev/null || cp macos/AppIcon64.png "$DIR_48/com.example.logbook.png"
+    magick macos/AppIcon64.png -resize 48x48 "$DIR_48/com.jk.logbook.png" 2>/dev/null || cp macos/AppIcon64.png "$DIR_48/com.jk.logbook.png"
   elif command -v convert &>/dev/null && [ -f "macos/AppIcon64.png" ]; then
-    convert macos/AppIcon64.png -resize 48x48 "$DIR_48/com.example.logbook.png" 2>/dev/null || cp macos/AppIcon64.png "$DIR_48/com.example.logbook.png"
+    convert macos/AppIcon64.png -resize 48x48 "$DIR_48/com.jk.logbook.png" 2>/dev/null || cp macos/AppIcon64.png "$DIR_48/com.jk.logbook.png"
   elif [ -f "macos/AppIcon64.png" ]; then
-    cp macos/AppIcon64.png "$DIR_48/com.example.logbook.png"
+    cp macos/AppIcon64.png "$DIR_48/com.jk.logbook.png"
   fi
-  cp "$DIR_48/com.example.logbook.png" "$DIR_48/logbook.png" 2>/dev/null || true
+  cp "$DIR_48/com.jk.logbook.png" "$DIR_48/logbook.png" 2>/dev/null || true
 
   # Copy runner window icon (used by GTK window on X11 & Wayland fallback)
   if [ -f "macos/AppIcon256.png" ]; then
     cp macos/AppIcon256.png "$LINUX_ASSETS/app_icon.png"
-    cp macos/AppIcon256.png "$LINUX_ASSETS/com.example.logbook.png"
+    cp macos/AppIcon256.png "$LINUX_ASSETS/com.jk.logbook.png"
     cp macos/AppIcon256.png "$LINUX_ASSETS/logbook.png"
     cp macos/AppIcon256.png "$LINUX_ICONS/app_icon.png"
-    cp macos/AppIcon256.png "$LINUX_ICONS/com.example.logbook.png"
+    cp macos/AppIcon256.png "$LINUX_ICONS/com.jk.logbook.png"
     cp macos/AppIcon256.png "$LINUX_ICONS/logbook.png"
   fi
 
@@ -168,30 +168,30 @@ Name=Logbook
 GenericName=DBT Logbook
 Comment=Dialectical Behavior Therapy Logbook
 Exec=logbook %u
-Icon=com.example.logbook
+Icon=com.jk.logbook
 Terminal=false
 Categories=Utility;Healthcare;
-StartupWMClass=com.example.logbook"
+StartupWMClass=com.jk.logbook"
 
-  echo "$DESKTOP_ENTRY" > ../linux/com.example.logbook.desktop
-  echo "$DESKTOP_ENTRY" > "$LINUX_ASSETS/com.example.logbook.desktop"
+  echo "$DESKTOP_ENTRY" > ../linux/com.jk.logbook.desktop
+  echo "$DESKTOP_ENTRY" > "$LINUX_ASSETS/com.jk.logbook.desktop"
 
   # Optional local desktop integration for current user on Linux
   if [ -d "$HOME/.local/share" ]; then
     echo "-> Installing desktop entry & icons to user's ~/.local/share for Wayland & X11..."
     mkdir -p "$HOME/.local/share/applications"
-    cp ../linux/com.example.logbook.desktop "$HOME/.local/share/applications/"
+    cp ../linux/com.jk.logbook.desktop "$HOME/.local/share/applications/"
     for SIZE in "${!SIZE_MAP[@]}"; do
       USER_ICON_DIR="$HOME/.local/share/icons/hicolor/$SIZE/apps"
       mkdir -p "$USER_ICON_DIR"
-      [ -f "$LINUX_ICONS/hicolor/$SIZE/apps/com.example.logbook.png" ] && \
-        cp "$LINUX_ICONS/hicolor/$SIZE/apps/com.example.logbook.png" "$USER_ICON_DIR/"
+      [ -f "$LINUX_ICONS/hicolor/$SIZE/apps/com.jk.logbook.png" ] && \
+        cp "$LINUX_ICONS/hicolor/$SIZE/apps/com.jk.logbook.png" "$USER_ICON_DIR/"
       [ -f "$LINUX_ICONS/hicolor/$SIZE/apps/logbook.png" ] && \
         cp "$LINUX_ICONS/hicolor/$SIZE/apps/logbook.png" "$USER_ICON_DIR/"
     done
     USER_48_DIR="$HOME/.local/share/icons/hicolor/48x48/apps"
     mkdir -p "$USER_48_DIR"
-    [ -f "$DIR_48/com.example.logbook.png" ] && cp "$DIR_48/com.example.logbook.png" "$USER_48_DIR/"
+    [ -f "$DIR_48/com.jk.logbook.png" ] && cp "$DIR_48/com.jk.logbook.png" "$USER_48_DIR/"
     [ -f "$DIR_48/logbook.png" ] && cp "$DIR_48/logbook.png" "$USER_48_DIR/"
     if command -v gtk-update-icon-cache &>/dev/null; then
       gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true

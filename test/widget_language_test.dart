@@ -172,7 +172,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Weekly Events'), findsOneWidget);
+      expect(find.text('Events der Woche'), findsOneWidget);
       expect(find.text('Angenehmstes Ereignis der Woche'), findsOneWidget);
       expect(find.text('Unangenehmstes Ereignis der Woche'), findsOneWidget);
     });
@@ -202,7 +202,7 @@ void main() {
       expect(find.text('Mindfulness Exercises'), findsOneWidget);
 
       expect(find.text('Intense Sensory Stimuli'), findsWidgets);
-      expect(find.text('Paced Breathing'), findsWidgets);
+      expect(find.text('Breathing Exercise'), findsWidgets);
       expect(find.text('Opposite Action'), findsWidgets);
       expect(find.text('Wise Mind'), findsWidgets);
 
@@ -212,9 +212,8 @@ void main() {
       expect(find.text('Skills zur Gefühlsregulation'), findsNothing);
       expect(find.text('Achtsamkeitsübungen'), findsNothing);
       expect(find.text('Starke Sinnesreize'), findsNothing);
-      expect(find.text('Beruhigende Atmung (Paced Breathing)'), findsNothing);
+      expect(find.text('Atemübung'), findsNothing);
       expect(find.text('Entgegengesetztes Handeln'), findsNothing);
-      expect(find.text('Der Weise Geist (Wise Mind)'), findsNothing);
     });
 
     testWidgets('renders SkillsScreen purely in German when locale is de', (tester) async {
@@ -240,9 +239,9 @@ void main() {
       expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
 
       expect(find.text('Starke Sinnesreize'), findsWidgets);
-      expect(find.text('Beruhigende Atmung (Paced Breathing)'), findsWidgets);
+      expect(find.text('Atemübung'), findsWidgets);
       expect(find.text('Entgegengesetztes Handeln'), findsWidgets);
-      expect(find.text('Der Weise Geist (Wise Mind)'), findsWidgets);
+      expect(find.text('Wise Mind'), findsWidgets);
 
       // Verify English text is NOT shown
       expect(find.text('Skill Chain'), findsNothing);
@@ -250,7 +249,7 @@ void main() {
       expect(find.text('Emotion Regulation Skills'), findsNothing);
       expect(find.text('Mindfulness Exercises'), findsNothing);
       expect(find.text('Intense Sensory Stimuli'), findsNothing);
-      expect(find.text('Paced Breathing'), findsNothing);
+      expect(find.text('Breathing Exercise'), findsNothing);
     });
   });
 }

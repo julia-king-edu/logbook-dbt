@@ -242,7 +242,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify Weekly Events section is present
-        expect(find.text('Weekly Events'), findsOneWidget);
+        expect(find.text('Events der Woche'), findsOneWidget);
 
         // Check dropdown for pleasant entries
         expect(
