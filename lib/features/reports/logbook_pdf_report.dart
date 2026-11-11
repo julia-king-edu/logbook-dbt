@@ -205,7 +205,9 @@ class LogbookPdfReport {
                   if (log == null || log.newWaysData.isEmpty) return '-';
                   final firstSkill = config.skills.firstOrNull ?? '';
                   final item = log.newWaysData[firstSkill] as Map?;
-                  return item?['thought'] == true ? 'Ja' : 'Nein';
+                  final val = item?['thought'];
+                  if (val == null) return '-';
+                  return val == true ? 'Ja' : 'Nein';
                 },
               ),
             ]),
@@ -269,7 +271,8 @@ class LogbookPdfReport {
                 7,
                 (index) {
                   final log = dailyLogsByWeekday[index + 1];
-                  return log == null ? '-' : (log.therapyTasks ? 'Ja' : 'Nein');
+                  if (log == null || log.therapyTasks == null) return '-';
+                  return log.therapyTasks! ? 'Ja' : 'Nein';
                 },
               ),
             ]),
@@ -296,7 +299,9 @@ class LogbookPdfReport {
                   if (log == null || log.problemBehaviorsData.isEmpty) return '-';
                   final first = config.targetBehaviors.firstOrNull ?? '';
                   final item = log.problemBehaviorsData[first] as Map?;
-                  return item?['action'] == true ? 'Ja' : 'Nein';
+                  final val = item?['action'];
+                  if (val == null) return '-';
+                  return val == true ? 'Ja' : 'Nein';
                 },
               ),
             ]),
@@ -318,7 +323,8 @@ class LogbookPdfReport {
                 7,
                 (index) {
                   final log = dailyLogsByWeekday[index + 1];
-                  return log == null ? '-' : (log.menstruation ? 'Ja' : '-');
+                  if (log == null || log.menstruation == null) return '-';
+                  return log.menstruation! ? 'Ja' : 'Nein';
                 },
               ),
             ]),
@@ -509,8 +515,12 @@ class LogbookPdfReport {
 
   static String _dailyValue(
     DailyProtocolLog? log,
-    int Function(DailyProtocolLog) read,
-  ) => log == null ? '-' : '${read(log)}';
+    int? Function(DailyProtocolLog) read,
+  ) {
+    if (log == null) return '-';
+    final val = read(log);
+    return val == null ? '-' : '$val';
+  }
 
   static pw.Widget _reportHeader(
     String title,

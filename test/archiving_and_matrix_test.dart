@@ -338,7 +338,7 @@ void main() {
       expect(find.text('Hochspannungs-Schwelle'), findsOneWidget);
     });
 
-    testWidgets('DailyProtocolScreen uses Checkbox for toggles', (tester) async {
+    testWidgets('DailyProtocolScreen uses binary cross and checkmark buttons for toggles', (tester) async {
       tester.view.physicalSize = const Size(800, 2000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -356,9 +356,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Check that Checkboxes are present for toggles
-      expect(find.byType(Checkbox), findsWidgets);
-      // And no Switches are used
+      // Check that cross and checkmark buttons are present for toggles
+      expect(find.byIcon(Icons.close_rounded), findsWidgets);
+      expect(find.byIcon(Icons.check_rounded), findsWidgets);
+      // And neither Checkbox nor Switch are used
+      expect(find.byType(Checkbox), findsNothing);
       expect(find.byType(Switch), findsNothing);
     });
   });

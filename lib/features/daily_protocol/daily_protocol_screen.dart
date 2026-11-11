@@ -105,11 +105,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     _saveLog();
   }
 
-  Future<void> _updateSuicidalIdeation(double value) async {
-    final score = value.round();
+  Future<void> _updateSuicidalIdeation(int? score) async {
     _update((prev) => prev.copyWith(suicidalIdeation: score));
     if (!mounted) return;
-    if (score >= 4) {
+    if (score != null && score >= 4) {
       final l10n = AppLocalizations.of(context);
       await showCrisisSafetySheet(
         context,
@@ -375,34 +374,105 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
 
           // 2c. Suizidgedanken (0 - 6)
           if (_isItemEnabled('suicidal_ideation')) ...[
-            Text(
-              l10n.suicidalIdeationLabel,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.suicidalIdeationLabel,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+                if (currentLog.suicidalIdeation != null) ...[
+                  Text(
+                    '${currentLog.suicidalIdeation} / 6',
+                    style: TextStyle(
+                      color: _suicidalIdeationColor(
+                        currentLog.suicidalIdeation!,
+                      ),
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  InkWell(
+                    onTap: () => _updateSuicidalIdeation(null),
+                    borderRadius: BorderRadius.circular(LogbookRadii.pill),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.close,
+                        size: 16,
+                        color: LogbookColors.muted,
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    '—',
+                    style: TextStyle(
+                      color: LogbookColors.muted,
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: LogbookGaps.tiny),
             Text(
-              l10n.suicidalIdeationLevel(currentLog.suicidalIdeation),
+              currentLog.suicidalIdeation != null
+                  ? l10n.suicidalIdeationLevel(currentLog.suicidalIdeation!)
+                  : l10n.notRecorded,
               style: TextStyle(
-                color: _suicidalIdeationColor(currentLog.suicidalIdeation),
+                color: currentLog.suicidalIdeation != null
+                    ? _suicidalIdeationColor(currentLog.suicidalIdeation!)
+                    : LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: LogbookGaps.tiny),
-            Slider(
-              value: currentLog.suicidalIdeation.toDouble(),
-              min: 0,
-              max: 6,
-              divisions: 6,
-              activeColor:
-                  _suicidalIdeationColor(currentLog.suicidalIdeation),
-              thumbColor:
-                  _suicidalIdeationColor(currentLog.suicidalIdeation),
-              inactiveColor: LogbookColors.panelLight,
-              onChanged: _updateSuicidalIdeation,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final siVal = currentLog.suicidalIdeation;
+                final siColor = siVal != null
+                    ? _suicidalIdeationColor(siVal)
+                    : LogbookColors.coral;
+                return Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerDown: (event) {
+                    if (siVal == null) {
+                      final dx = (event.localPosition.dx - 24)
+                          .clamp(0.0, constraints.maxWidth - 48);
+                      final frac = dx / (constraints.maxWidth - 48);
+                      final next = (frac * 6).round();
+                      _updateSuicidalIdeation(next);
+                    }
+                  },
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 4,
+                      activeTrackColor:
+                          siVal != null ? siColor : LogbookColors.panelLight,
+                      inactiveTrackColor: LogbookColors.panelLight,
+                      thumbColor: siColor,
+                      thumbShape: siVal == null
+                          ? const _EmptyThumbShape()
+                          : const RoundSliderThumbShape(enabledThumbRadius: 10),
+                    ),
+                    child: Slider(
+                      value: (siVal ?? 0).toDouble().clamp(0, 6),
+                      min: 0,
+                      max: 6,
+                      divisions: 6,
+                      onChanged: (v) => _updateSuicidalIdeation(v.round()),
+                    ),
+                  ),
+                );
+              },
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -412,14 +482,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   style: TextStyle(
                     color: LogbookColors.muted,
                     fontSize: LogbookFontSizes.textSmall,
-                  ),
-                ),
-                Text(
-                  '${currentLog.suicidalIdeation} / 6',
-                  style: TextStyle(
-                    color: _suicidalIdeationColor(currentLog.suicidalIdeation),
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
                 Text(
@@ -512,20 +574,24 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       ],
                     ),
                     Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
-                    // 3a. dran gedacht (toggle)
-                    _toggleRow(
-                      l10n.thoughtOfIt,
-                      (currentLog.newWaysData[skill]
-                              as Map<String, dynamic>?)?['thought'] ==
-                          true,
-                      (val) {
+                    // 3a. dran gedacht (binary choice)
+                    _binaryChoiceRow(
+                      title: l10n.thoughtOfIt,
+                      value: (currentLog.newWaysData[skill]
+                              as Map<String, dynamic>?)?['thought'] as bool?,
+                      interpretation: 'positive',
+                      onChanged: (val) {
                         final map = Map<String, dynamic>.from(
                           currentLog.newWaysData,
                         );
                         final itemMap = Map<String, dynamic>.from(
                           (map[skill] as Map?) ?? {},
                         );
-                        itemMap['thought'] = val;
+                        if (val == null) {
+                          itemMap.remove('thought');
+                        } else {
+                          itemMap['thought'] = val;
+                        }
                         map[skill] = itemMap;
                         _update((p) => p.copyWith(newWaysData: map));
                       },
@@ -538,8 +604,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       value: ((currentLog.newWaysData[skill]
                                       as Map<String, dynamic>?)?['tried']
                                   as num?)
-                              ?.toInt() ??
-                          0,
+                              ?.toInt(),
                       max: 5,
                       polarity: SliderPolarity.positive,
                       onChanged: (val) {
@@ -549,7 +614,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         final itemMap = Map<String, dynamic>.from(
                           (map[skill] as Map?) ?? {},
                         );
-                        itemMap['tried'] = val;
+                        if (val == null) {
+                          itemMap.remove('tried');
+                        } else {
+                          itemMap['tried'] = val;
+                        }
                         map[skill] = itemMap;
                         _update((p) => p.copyWith(newWaysData: map));
                       },
@@ -644,8 +713,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                     value: ((currentLog.problemBehaviorsData[behavior]
                                     as Map<String, dynamic>?)?['urge']
                                 as num?)
-                            ?.toInt() ??
-                        0,
+                            ?.toInt(),
                     max: 5,
                     polarity: SliderPolarity.negative,
                     onChanged: (val) {
@@ -655,26 +723,34 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       final itemMap = Map<String, dynamic>.from(
                         (map[behavior] as Map?) ?? {},
                       );
-                      itemMap['urge'] = val;
+                      if (val == null) {
+                        itemMap.remove('urge');
+                      } else {
+                        itemMap['urge'] = val;
+                      }
                       map[behavior] = itemMap;
                       _update((p) => p.copyWith(problemBehaviorsData: map));
                     },
                   ),
                   const SizedBox(height: LogbookGaps.tiny),
-                  // 4b. Handlung (toggle)
-                  _toggleRow(
-                    l10n.actionTakenLabel,
-                    (currentLog.problemBehaviorsData[behavior]
-                            as Map<String, dynamic>?)?['action'] ==
-                        true,
-                    (val) {
+                  // 4b. Handlung (binary choice)
+                  _binaryChoiceRow(
+                    title: l10n.actionTakenLabel,
+                    value: (currentLog.problemBehaviorsData[behavior]
+                            as Map<String, dynamic>?)?['action'] as bool?,
+                    interpretation: 'negative',
+                    onChanged: (val) {
                       final map = Map<String, dynamic>.from(
                         currentLog.problemBehaviorsData,
                       );
                       final itemMap = Map<String, dynamic>.from(
                         (map[behavior] as Map?) ?? {},
                       );
-                      itemMap['action'] = val;
+                      if (val == null) {
+                        itemMap.remove('action');
+                      } else {
+                        itemMap['action'] = val;
+                      }
                       map[behavior] = itemMap;
                       _update((p) => p.copyWith(problemBehaviorsData: map));
                     },
@@ -728,12 +804,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               onChanged: (v) => _update((p) => p.copyWith(exercise: v)),
             ),
 
-          // 5c. Therapieaufgaben erledigt? (toggle)
+          // 5c. Therapieaufgaben erledigt? (binary choice)
           if (_isItemEnabled('therapy_tasks')) ...[
-            _toggleRow(
-              l10n.therapyTasksLabel,
-              currentLog.therapyTasks,
-              (val) => _update((p) => p.copyWith(therapyTasks: val)),
+            _binaryChoiceRow(
+              title: l10n.therapyTasksLabel,
+              value: currentLog.therapyTasks,
+              interpretation: 'positive',
+              onChanged: (val) =>
+                  _update((p) => p.copyWith(therapyTasks: val)),
             ),
             Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
           ],
@@ -779,12 +857,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
           ],
 
-          // 5e. Menstruation (toggle)
+          // 5e. Menstruation (binary choice)
           if (_isItemEnabled('menstruation'))
-            _toggleRow(
-              l10n.menstruationLabel,
-              currentLog.menstruation,
-              (val) => _update((p) => p.copyWith(menstruation: val)),
+            _binaryChoiceRow(
+              title: l10n.menstruationLabel,
+              value: currentLog.menstruation,
+              interpretation: 'neutral',
+              onChanged: (val) =>
+                  _update((p) => p.copyWith(menstruation: val)),
             ),
           for (final item in _customItemsForSection('dailyProtocol')) ...[
             const SizedBox(height: LogbookGaps.medium),
@@ -839,18 +919,64 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           ],
         );
       case LogItemType.scale:
-        final currentInt = (val as num?)?.toInt() ?? item.min;
-        final meaning = item.valueLabels[currentInt];
-        final color = item.colorForValue(currentInt);
+        final currentInt = (val as num?)?.toInt();
+        final meaning =
+            currentInt != null ? item.valueLabels[currentInt] : null;
+        final color = currentInt != null
+            ? item.colorForValue(currentInt)
+            : LogbookColors.aqua;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+                if (currentInt != null) ...[
+                  Text(
+                    '$currentInt / ${item.max}',
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  InkWell(
+                    onTap: () {
+                      final map =
+                          Map<String, dynamic>.from(currentLog.customValues);
+                      map.remove(item.id);
+                      _update((p) => p.copyWith(customValues: map));
+                    },
+                    borderRadius: BorderRadius.circular(LogbookRadii.pill),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Icon(
+                        Icons.close,
+                        size: 16,
+                        color: LogbookColors.muted,
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    '—',
+                    style: TextStyle(
+                      color: LogbookColors.muted,
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 2),
             if (meaning != null && meaning.isNotEmpty)
@@ -863,21 +989,51 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
               ),
             const SizedBox(height: LogbookGaps.tiny),
-            Slider(
-              value: currentInt.toDouble().clamp(
-                    item.min.toDouble(),
-                    item.max.toDouble(),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerDown: (event) {
+                    if (currentInt == null) {
+                      final dx = (event.localPosition.dx - 24)
+                          .clamp(0.0, constraints.maxWidth - 48);
+                      final frac = dx / (constraints.maxWidth - 48);
+                      final next =
+                          (item.min + frac * (item.max - item.min)).round();
+                      final map =
+                          Map<String, dynamic>.from(currentLog.customValues);
+                      map[item.id] = next;
+                      _update((p) => p.copyWith(customValues: map));
+                    }
+                  },
+                  child: SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 4,
+                      activeTrackColor: currentInt != null
+                          ? color
+                          : LogbookColors.panelLight,
+                      inactiveTrackColor: LogbookColors.panelLight,
+                      thumbColor: color,
+                      thumbShape: currentInt == null
+                          ? const _EmptyThumbShape()
+                          : const RoundSliderThumbShape(enabledThumbRadius: 10),
+                    ),
+                    child: Slider(
+                      value: (currentInt ?? item.min)
+                          .toDouble()
+                          .clamp(item.min.toDouble(), item.max.toDouble()),
+                      min: item.min.toDouble(),
+                      max: item.max.toDouble(),
+                      divisions: (item.max - item.min).clamp(1, 10),
+                      onChanged: (newVal) {
+                        final map =
+                            Map<String, dynamic>.from(currentLog.customValues);
+                        map[item.id] = newVal.round();
+                        _update((p) => p.copyWith(customValues: map));
+                      },
+                    ),
                   ),
-              min: item.min.toDouble(),
-              max: item.max.toDouble(),
-              divisions: (item.max - item.min).clamp(1, 10),
-              activeColor: color,
-              thumbColor: color,
-              inactiveColor: LogbookColors.panelLight,
-              onChanged: (newVal) {
-                final map = Map<String, dynamic>.from(currentLog.customValues);
-                map[item.id] = newVal.round();
-                _update((p) => p.copyWith(customValues: map));
+                );
               },
             ),
             Row(
@@ -888,14 +1044,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   style: TextStyle(
                     color: LogbookColors.muted,
                     fontSize: LogbookFontSizes.textTiny,
-                  ),
-                ),
-                Text(
-                  '$currentInt / ${item.max}',
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textMedium,
                   ),
                 ),
                 Text(
@@ -910,12 +1058,17 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           ],
         );
       case LogItemType.toggle:
-        return _toggleRow(
-          title,
-          val == true,
-          (b) {
+        return _binaryChoiceRow(
+          title: title,
+          value: val as bool?,
+          interpretation: item.interpretation,
+          onChanged: (b) {
             final map = Map<String, dynamic>.from(currentLog.customValues);
-            map[item.id] = b;
+            if (b == null) {
+              map.remove(item.id);
+            } else {
+              map[item.id] = b;
+            }
             _update((p) => p.copyWith(customValues: map));
           },
         );
@@ -996,59 +1149,116 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         ),
       );
 
-  Widget _toggleRow(
-    String title,
-    bool value,
-    ValueChanged<bool> onChanged,
-  ) =>
-      InkWell(
-        onTap: () => onChanged(!value),
-        borderRadius: BorderRadius.circular(LogbookRadii.small),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: LogbookPaddings.padTiny,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
-                ),
+  Widget _binaryChoiceRow({
+    required String title,
+    required bool? value,
+    required String interpretation, // 'positive', 'negative', 'neutral'
+    required ValueChanged<bool?> onChanged,
+  }) {
+    Color checkColor;
+    Color crossColor;
+    switch (interpretation) {
+      case 'negative':
+        checkColor = LogbookColors.coral;
+        crossColor = LogbookColors.positiveGreen;
+        break;
+      case 'neutral':
+        checkColor = LogbookColors.aqua;
+        crossColor = LogbookColors.aqua;
+        break;
+      case 'positive':
+      default:
+        checkColor = LogbookColors.positiveGreen;
+        crossColor = LogbookColors.coral;
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: LogbookPaddings.padTiny,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: LogbookFontSizes.textMedium,
               ),
-              Checkbox(
-                value: value,
-                activeColor: LogbookColors.aqua,
-                checkColor: LogbookColors.ink,
-                side: BorderSide(
-                  color: LogbookColors.panelLight,
-                  width: 2,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                onChanged: (v) => onChanged(v ?? false),
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _binaryButton(
+                isSelected: value == false,
+                activeColor: crossColor,
+                icon: Icons.close_rounded,
+                onTap: () => onChanged(value == false ? null : false),
+              ),
+              const SizedBox(width: LogbookGaps.small),
+              _binaryButton(
+                isSelected: value == true,
+                activeColor: checkColor,
+                icon: Icons.check_rounded,
+                onTap: () => onChanged(value == true ? null : true),
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _binaryButton({
+    required bool isSelected,
+    required Color activeColor,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: isSelected
+          ? activeColor.withValues(alpha: 0.22)
+          : LogbookColors.panel,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(LogbookRadii.small),
+        side: BorderSide(
+          color: isSelected ? activeColor : LogbookColors.panelLight,
+          width: isSelected ? 2 : 1,
         ),
-      );
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(LogbookRadii.small),
+        child: Container(
+          width: 44,
+          height: 36,
+          alignment: Alignment.center,
+          child: Icon(
+            icon,
+            size: 20,
+            color: activeColor,
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _sliderItem({
     required String title,
     required String subtitle,
-    required int value,
+    required int? value,
     int min = 0,
     required int max,
     required SliderPolarity polarity,
     Color? customColor,
-    required ValueChanged<int> onChanged,
+    required ValueChanged<int?> onChanged,
   }) {
-    final effectiveColor = customColor ?? _sliderColor(value, max, polarity);
+    final effectiveColor = value != null
+        ? (customColor ?? _sliderColor(value, max, polarity))
+        : LogbookColors.aqua;
     return Padding(
       padding: const EdgeInsets.only(bottom: LogbookPaddings.padMedium),
       child: Column(
@@ -1065,14 +1275,38 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   ),
                 ),
               ),
-              Text(
-                '$value / $max',
-                style: TextStyle(
-                  color: effectiveColor,
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textMedium,
+              if (value != null) ...[
+                Text(
+                  '$value / $max',
+                  style: TextStyle(
+                    color: effectiveColor,
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 4),
+                InkWell(
+                  onTap: () => onChanged(null),
+                  borderRadius: BorderRadius.circular(LogbookRadii.pill),
+                  child: Padding(
+                    padding: const EdgeInsets.all(2),
+                    child: Icon(
+                      Icons.close,
+                      size: 16,
+                      color: LogbookColors.muted,
+                    ),
+                  ),
+                ),
+              ] else ...[
+                Text(
+                  '—',
+                  style: TextStyle(
+                    color: LogbookColors.muted,
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 2),
@@ -1083,20 +1317,43 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               fontSize: LogbookFontSizes.textSmall,
             ),
           ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-              activeTrackColor: effectiveColor,
-              inactiveTrackColor: LogbookColors.panelLight,
-              thumbColor: effectiveColor,
-            ),
-            child: Slider(
-              value: value.toDouble().clamp(min.toDouble(), max.toDouble()),
-              min: min.toDouble(),
-              max: max.toDouble(),
-              divisions: max - min,
-              onChanged: (next) => onChanged(next.round()),
-            ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (event) {
+                  if (value == null) {
+                    final dx = (event.localPosition.dx - 24)
+                        .clamp(0.0, constraints.maxWidth - 48);
+                    final frac = dx / (constraints.maxWidth - 48);
+                    final next = (min + frac * (max - min)).round();
+                    onChanged(next);
+                  }
+                },
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 4,
+                    activeTrackColor: value != null
+                        ? effectiveColor
+                        : LogbookColors.panelLight,
+                    inactiveTrackColor: LogbookColors.panelLight,
+                    thumbColor: effectiveColor,
+                    thumbShape: value == null
+                        ? const _EmptyThumbShape()
+                        : const RoundSliderThumbShape(enabledThumbRadius: 10),
+                  ),
+                  child: Slider(
+                    value: (value ?? min)
+                        .toDouble()
+                        .clamp(min.toDouble(), max.toDouble()),
+                    min: min.toDouble(),
+                    max: max.toDouble(),
+                    divisions: max - min,
+                    onChanged: (next) => onChanged(next.round()),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -1106,58 +1363,108 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   Widget _inlineSliderItem({
     required String title,
     required String subtitle,
-    required int value,
+    required int? value,
     required int max,
     required SliderPolarity polarity,
-    required ValueChanged<int> onChanged,
-  }) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
+    required ValueChanged<int?> onChanged,
+  }) {
+    final effectiveColor = value != null
+        ? _sliderColor(value, max, polarity)
+        : LogbookColors.mint;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: LogbookFontSizes.textMedium,
                 ),
               ),
+            ),
+            if (value != null) ...[
               Text(
                 '$value / $max',
                 style: TextStyle(
-                  color: LogbookColors.mint,
+                  color: effectiveColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
+              ),
+              const SizedBox(width: 4),
+              InkWell(
+                onTap: () => onChanged(null),
+                borderRadius: BorderRadius.circular(LogbookRadii.pill),
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: Icon(
+                    Icons.close,
+                    size: 16,
+                    color: LogbookColors.muted,
+                  ),
+                ),
+              ),
+            ] else ...[
+              Text(
+                '—',
+                style: TextStyle(
+                  color: LogbookColors.muted,
                   fontWeight: FontWeight.w700,
                   fontSize: LogbookFontSizes.textMedium,
                 ),
               ),
             ],
+          ],
+        ),
+        Text(
+          subtitle,
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: LogbookFontSizes.textSmall,
           ),
-          Text(
-            subtitle,
-            style: TextStyle(
-              color: LogbookColors.muted,
-              fontSize: LogbookFontSizes.textSmall,
-            ),
-          ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 4,
-            ),
-            child: Slider(
-              value: value.toDouble().clamp(0, max.toDouble()),
-              min: 0,
-              max: max.toDouble(),
-              divisions: max,
-              activeColor: _sliderColor(value, max, polarity),
-              inactiveColor: LogbookColors.panelLight,
-              onChanged: (next) => onChanged(next.round()),
-            ),
-          ),
-        ],
-      );
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (event) {
+                if (value == null) {
+                  final dx = (event.localPosition.dx - 24)
+                      .clamp(0.0, constraints.maxWidth - 48);
+                  final frac = dx / (constraints.maxWidth - 48);
+                  final next = (frac * max).round();
+                  onChanged(next);
+                }
+              },
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  activeTrackColor: value != null
+                      ? effectiveColor
+                      : LogbookColors.panelLight,
+                  inactiveTrackColor: LogbookColors.panelLight,
+                  thumbColor: effectiveColor,
+                  thumbShape: value == null
+                      ? const _EmptyThumbShape()
+                      : const RoundSliderThumbShape(enabledThumbRadius: 10),
+                ),
+                child: Slider(
+                  value: (value ?? 0).toDouble().clamp(0, max.toDouble()),
+                  min: 0,
+                  max: max.toDouble(),
+                  divisions: max,
+                  onChanged: (next) => onChanged(next.round()),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
 
   Color _sliderColor(int value, int max, SliderPolarity polarity) {
     if (max <= 0) return LogbookColors.aqua;
@@ -1179,4 +1486,27 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
       (semanticProgress - .65) / .35,
     )!;
   }
+}
+
+class _EmptyThumbShape extends SliderComponentShape {
+  const _EmptyThumbShape();
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => Size.zero;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    TextDirection textDirection = TextDirection.ltr,
+    double value = 0.0,
+    double textScaleFactor = 1.0,
+    Size sizeWithOverflow = Size.zero,
+  }) {}
 }

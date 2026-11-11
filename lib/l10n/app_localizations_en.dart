@@ -879,4 +879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reset => 'Reset';
+
+  @override
+  String get notRecorded => 'Not recorded';
 }

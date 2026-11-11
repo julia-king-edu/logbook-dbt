@@ -846,7 +846,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notificationsSectionSubtitle =>
-      'Erhalte Erinnerungen über den Tag verteilt, um kurz einzuchecken.';
+      'Erhalte Benachrichtigungen, die dich ans Eintragen erinnern.';
 
   @override
   String get addNotification => 'Erinnerung hinzufügen';
@@ -884,4 +884,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reset => 'Zurücksetzen';
+
+  @override
+  String get notRecorded => 'Nicht erfasst';
 }

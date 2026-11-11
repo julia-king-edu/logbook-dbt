@@ -467,9 +467,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
   ) {
     if (log == null) return '';
     final val = log.customValues[item.id];
-    if (item.type == LogItemType.toggle) {
-      return val == true ? l10n.yes : l10n.no;
-    }
     if (val == null) return '';
     switch (item.type) {
       case LogItemType.scale:
@@ -506,7 +503,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.distressLabel,
-          valueForLog: (log) => log == null ? '' : '${log.distress}',
+          valueForLog: (log) =>
+              log?.distress == null ? '' : '${log!.distress}',
         ),
       );
     }
@@ -514,7 +512,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.selfCompassionLabel,
-          valueForLog: (log) => log == null ? '' : '${log.selfCompassion}',
+          valueForLog: (log) =>
+              log?.selfCompassion == null ? '' : '${log!.selfCompassion}',
         ),
       );
     }
@@ -522,7 +521,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.suicidalIdeationLabel,
-          valueForLog: (log) => log == null ? '' : '${log.suicidalIdeation}',
+          valueForLog: (log) =>
+              log?.suicidalIdeation == null ? '' : '${log!.suicidalIdeation}',
         ),
       );
     }
@@ -530,7 +530,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.dissociationLabel,
-          valueForLog: (log) => log == null ? '' : '${log.dissociation}',
+          valueForLog: (log) =>
+              log?.dissociation == null ? '' : '${log!.dissociation}',
         ),
       );
     }
@@ -538,7 +539,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.sleepQualityLabel,
-          valueForLog: (log) => log == null ? '' : '${log.sleepQuality}',
+          valueForLog: (log) =>
+              log?.sleepQuality == null ? '' : '${log!.sleepQuality}',
         ),
       );
     }
@@ -560,8 +562,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
             valueForLog: (log) {
               if (log == null) return '';
               final item = log.newWaysData[skill];
-              final isTicked = item is Map && item['thought'] == true;
-              return isTicked ? l10n.yes : l10n.no;
+              if (item is! Map || item['thought'] == null) return '';
+              return item['thought'] == true ? l10n.yes : l10n.no;
             },
           ),
         );
@@ -582,7 +584,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.skillsAppliedLabel,
-          valueForLog: (log) => log == null ? '' : '${log.skillsApplied}',
+          valueForLog: (log) =>
+              log?.skillsApplied == null ? '' : '${log!.skillsApplied}',
         ),
       );
     }
@@ -590,7 +593,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.therapyTrustLabel,
-          valueForLog: (log) => log == null ? '' : '${log.therapyTrust}',
+          valueForLog: (log) =>
+              log?.therapyTrust == null ? '' : '${log!.therapyTrust}',
         ),
       );
     }
@@ -623,8 +627,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
             valueForLog: (log) {
               if (log == null) return '';
               final item = log.problemBehaviorsData[behavior];
-              final isTicked = item is Map && item['action'] == true;
-              return isTicked ? l10n.yes : l10n.no;
+              if (item is! Map || item['action'] == null) return '';
+              return item['action'] == true ? l10n.yes : l10n.no;
             },
           ),
         );
@@ -644,7 +648,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.pleasantActivitiesLabel,
-          valueForLog: (log) => log == null ? '' : '${log.pleasantActivities}',
+          valueForLog: (log) => log?.pleasantActivities == null
+              ? ''
+              : '${log!.pleasantActivities}',
         ),
       );
     }
@@ -652,7 +658,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.exerciseLabel,
-          valueForLog: (log) => log == null ? '' : '${log.exercise}',
+          valueForLog: (log) =>
+              log?.exercise == null ? '' : '${log!.exercise}',
           colorForLog: (log) =>
               log != null && log.exercise == 6 ? LogbookColors.amber : null,
         ),
@@ -662,8 +669,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.therapyTasksLabel,
-          valueForLog: (log) =>
-              log == null ? '' : (log.therapyTasks ? l10n.yes : l10n.no),
+          valueForLog: (log) => log?.therapyTasks == null
+              ? ''
+              : (log!.therapyTasks! ? l10n.yes : l10n.no),
         ),
       );
     }
@@ -681,8 +689,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.menstruationLabel,
-          valueForLog: (log) =>
-              log == null ? '' : (log.menstruation ? l10n.yes : l10n.no),
+          valueForLog: (log) => log?.menstruation == null
+              ? ''
+              : (log!.menstruation! ? l10n.yes : l10n.no),
         ),
       );
     }

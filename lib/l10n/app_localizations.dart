@@ -326,6 +326,7 @@ abstract class AppLocalizations {
   String skillArchivedSnackbar(String name);
   String get undo;
   String get reset;
+  String get notRecorded;
 }
 
 class _AppLocalizationsDelegate

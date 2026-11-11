@@ -1986,7 +1986,10 @@ class _AddCustomItemWizardDialogState
       min: _selectedType == LogItemType.scale ? _min : 0,
       max: _selectedType == LogItemType.scale ? _max : 5,
       interpretation:
-          _selectedType == LogItemType.scale ? _interpretation : 'neutral',
+          (_selectedType == LogItemType.scale ||
+                  _selectedType == LogItemType.toggle)
+              ? _interpretation
+              : 'neutral',
       valueLabels: labels,
       valueColors: _selectedType == LogItemType.scale ? _valueColors : const {},
       unit: widget.initialItem?.unit ?? '',
@@ -2130,6 +2133,59 @@ class _AddCustomItemWizardDialogState
               }
             },
           ),
+          if (_selectedType == LogItemType.toggle) ...[
+            const SizedBox(height: LogbookGaps.medium),
+            Text(
+              widget.l10n.interpretationLabel,
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+            DropdownButton<String>(
+              value: (_interpretation == 'positive' ||
+                      _interpretation == 'negative' ||
+                      _interpretation == 'neutral')
+                  ? _interpretation
+                  : 'neutral',
+              isExpanded: true,
+              dropdownColor: LogbookColors.panel,
+              items: [
+                DropdownMenuItem(
+                  value: 'positive',
+                  child: Text(
+                    widget.l10n.interpretationPositive,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 'negative',
+                  child: Text(
+                    widget.l10n.interpretationNegative,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 'neutral',
+                  child: Text(
+                    widget.l10n.interpretationNeutral,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+              ],
+              onChanged: (val) {
+                if (val != null) {
+                  setState(() => _interpretation = val);
+                }
+              },
+            ),
+          ],
         ],
       ),
       actions: [

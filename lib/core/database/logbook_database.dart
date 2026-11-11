@@ -291,55 +291,81 @@ class LogbookDatabase extends _$LogbookDatabase {
   }
 
   DailyProtocolLog _rowToDailyLog(DailyLog row) {
+    final customMap = _decodeMap(row.customValuesJson);
+    final recordedRaw = customMap.remove('_recorded');
+    final Set<String>? recorded =
+        recordedRaw is List ? recordedRaw.cast<String>().toSet() : null;
+
+    bool wasRecorded(String key) =>
+        recorded == null ? true : recorded.contains(key);
+
     return DailyProtocolLog(
       dayKey: row.dayKey,
       pleasantEvents: _decodeText(row.pleasantEvents),
       difficultEvents: _decodeText(row.difficultEvents),
       selfEfficacyMoment: row.selfEfficacyMoment,
-      distress: row.distress,
-      selfCompassion: row.selfCompassion,
-      suicidalIdeation: row.suicidalIdeation,
-      dissociation: row.dissociation,
-      sleepQuality: row.sleepQuality,
+      distress: wasRecorded('distress') ? row.distress : null,
+      selfCompassion: wasRecorded('selfCompassion') ? row.selfCompassion : null,
+      suicidalIdeation:
+          wasRecorded('suicidalIdeation') ? row.suicidalIdeation : null,
+      dissociation: wasRecorded('dissociation') ? row.dissociation : null,
+      sleepQuality: wasRecorded('sleepQuality') ? row.sleepQuality : null,
       newWaysData: _decodeMap(row.newWaysJson),
-      skillsApplied: row.skillsApplied,
-      therapyTrust: row.therapyTrust,
+      skillsApplied: wasRecorded('skillsApplied') ? row.skillsApplied : null,
+      therapyTrust: wasRecorded('therapyTrust') ? row.therapyTrust : null,
       problemBehaviorsData: _decodeMap(row.problemBehaviorsJson),
-      pleasantActivities: row.pleasantActivities,
-      exercise: row.exerciseLevel,
-      therapyTasks: row.therapyTasksDone,
+      pleasantActivities:
+          wasRecorded('pleasantActivities') ? row.pleasantActivities : null,
+      exercise: wasRecorded('exercise') ? row.exerciseLevel : null,
+      therapyTasks: wasRecorded('therapyTasks') ? row.therapyTasksDone : null,
       fluidIntakeMl: row.fluidIntakeMl,
-      menstruation: row.menstruation,
+      menstruation: wasRecorded('menstruation') ? row.menstruation : null,
       mostPleasantWeekly: row.mostPleasantWeekly,
       mostUnpleasantWeekly: row.mostUnpleasantWeekly,
-      customValues: _decodeMap(row.customValuesJson),
+      customValues: customMap,
     );
   }
 
   Future<void> saveDailyLog(DailyProtocolLog log) async {
+    final recorded = <String>[];
+    if (log.distress != null) recorded.add('distress');
+    if (log.selfCompassion != null) recorded.add('selfCompassion');
+    if (log.suicidalIdeation != null) recorded.add('suicidalIdeation');
+    if (log.dissociation != null) recorded.add('dissociation');
+    if (log.sleepQuality != null) recorded.add('sleepQuality');
+    if (log.skillsApplied != null) recorded.add('skillsApplied');
+    if (log.therapyTrust != null) recorded.add('therapyTrust');
+    if (log.pleasantActivities != null) recorded.add('pleasantActivities');
+    if (log.exercise != null) recorded.add('exercise');
+    if (log.therapyTasks != null) recorded.add('therapyTasks');
+    if (log.menstruation != null) recorded.add('menstruation');
+
+    final customValuesToSave = Map<String, dynamic>.from(log.customValues);
+    customValuesToSave['_recorded'] = recorded;
+
     await into(dailyLogs).insertOnConflictUpdate(
       DailyLogsCompanion.insert(
         dayKey: Value(log.dayKey),
         pleasantEvents: Value(log.pleasantEvents),
         difficultEvents: Value(log.difficultEvents),
         selfEfficacyMoment: Value(log.selfEfficacyMoment),
-        distress: Value(log.distress),
-        selfCompassion: Value(log.selfCompassion),
-        suicidalIdeation: Value(log.suicidalIdeation),
-        dissociation: Value(log.dissociation),
-        sleepQuality: Value(log.sleepQuality),
+        distress: Value(log.distress ?? 0),
+        selfCompassion: Value(log.selfCompassion ?? 0),
+        suicidalIdeation: Value(log.suicidalIdeation ?? 0),
+        dissociation: Value(log.dissociation ?? 0),
+        sleepQuality: Value(log.sleepQuality ?? 0),
         newWaysJson: Value(jsonEncode(log.newWaysData)),
-        skillsApplied: Value(log.skillsApplied),
-        therapyTrust: Value(log.therapyTrust),
+        skillsApplied: Value(log.skillsApplied ?? 0),
+        therapyTrust: Value(log.therapyTrust ?? 0),
         problemBehaviorsJson: Value(jsonEncode(log.problemBehaviorsData)),
-        pleasantActivities: Value(log.pleasantActivities),
-        exerciseLevel: Value(log.exercise),
-        therapyTasksDone: Value(log.therapyTasks),
+        pleasantActivities: Value(log.pleasantActivities ?? 0),
+        exerciseLevel: Value(log.exercise ?? 0),
+        therapyTasksDone: Value(log.therapyTasks ?? false),
         fluidIntakeMl: Value(log.fluidIntakeMl),
-        menstruation: Value(log.menstruation),
+        menstruation: Value(log.menstruation ?? false),
         mostPleasantWeekly: Value(log.mostPleasantWeekly),
         mostUnpleasantWeekly: Value(log.mostUnpleasantWeekly),
-        customValuesJson: Value(jsonEncode(log.customValues)),
+        customValuesJson: Value(jsonEncode(customValuesToSave)),
       ),
     );
   }
@@ -542,24 +568,24 @@ class LogbookDatabase extends _$LogbookDatabase {
           pleasantEvents: _decodeText(log['pleasantEvents']?.toString() ?? ''),
           difficultEvents: _decodeText(log['difficultEvents']?.toString() ?? ''),
           selfEfficacyMoment: log['selfEfficacyMoment']?.toString() ?? '',
-          distress: (log['distress'] as num?)?.toInt() ?? 0,
-          selfCompassion: (log['selfCompassion'] as num?)?.toInt() ?? 0,
-          dissociation: (log['dissociation'] as num?)?.toInt() ?? 0,
-          suicidalIdeation: (log['suicidalIdeation'] as num?)?.toInt() ?? 0,
-          sleepQuality: (log['sleepQuality'] as num?)?.toInt() ?? 0,
+          distress: (log['distress'] as num?)?.toInt(),
+          selfCompassion: (log['selfCompassion'] as num?)?.toInt(),
+          dissociation: (log['dissociation'] as num?)?.toInt(),
+          suicidalIdeation: (log['suicidalIdeation'] as num?)?.toInt(),
+          sleepQuality: (log['sleepQuality'] as num?)?.toInt(),
           newWaysData: log['newWaysData'] is Map
               ? Map<String, dynamic>.from(log['newWaysData'] as Map)
               : {},
-          skillsApplied: (log['skillsApplied'] as num?)?.toInt() ?? 0,
-          therapyTrust: (log['therapyTrust'] as num?)?.toInt() ?? 0,
+          skillsApplied: (log['skillsApplied'] as num?)?.toInt(),
+          therapyTrust: (log['therapyTrust'] as num?)?.toInt(),
           problemBehaviorsData: log['problemBehaviorsData'] is Map
               ? Map<String, dynamic>.from(log['problemBehaviorsData'] as Map)
               : {},
-          pleasantActivities: (log['pleasantActivities'] as num?)?.toInt() ?? 0,
-          exercise: (log['exercise'] as num?)?.toInt() ?? 0,
-          therapyTasks: (log['therapyTasks'] as bool?) ?? false,
+          pleasantActivities: (log['pleasantActivities'] as num?)?.toInt(),
+          exercise: (log['exercise'] as num?)?.toInt(),
+          therapyTasks: log['therapyTasks'] as bool?,
           fluidIntakeMl: (log['fluidIntakeMl'] as num?)?.toInt() ?? 0,
-          menstruation: (log['menstruation'] as bool?) ?? false,
+          menstruation: log['menstruation'] as bool?,
           mostPleasantWeekly: log['mostPleasantWeekly']?.toString() ?? '',
           mostUnpleasantWeekly: log['mostUnpleasantWeekly']?.toString() ?? '',
           customValues: log['customValues'] is Map

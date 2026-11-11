@@ -4,24 +4,26 @@ class DailyProtocolLog {
     this.pleasantEvents = '',
     this.difficultEvents = '',
     this.selfEfficacyMoment = '',
-    this.distress = 0,
-    this.selfCompassion = 0,
-    this.suicidalIdeation = 0,
-    this.dissociation = 0,
-    this.sleepQuality = 0,
+    this.distress,
+    this.selfCompassion,
+    this.suicidalIdeation,
+    this.dissociation,
+    this.sleepQuality,
     this.newWaysData = const {},
-    this.skillsApplied = 0,
-    this.therapyTrust = 0,
+    this.skillsApplied,
+    this.therapyTrust,
     this.problemBehaviorsData = const {},
-    this.pleasantActivities = 0,
-    this.exercise = 0,
-    this.therapyTasks = false,
+    this.pleasantActivities,
+    this.exercise,
+    this.therapyTasks,
     this.fluidIntakeMl = 0,
-    this.menstruation = false,
+    this.menstruation,
     this.mostPleasantWeekly = '',
     this.mostUnpleasantWeekly = '',
     this.customValues = const {},
   });
+
+  static const Object _sentinel = Object();
 
   final int dayKey;
 
@@ -31,28 +33,28 @@ class DailyProtocolLog {
   final String selfEfficacyMoment;
 
   // 2. Symptome
-  final int distress;
-  final int selfCompassion;
-  final int suicidalIdeation;
-  final int dissociation;
-  final int sleepQuality;
+  final int? distress;
+  final int? selfCompassion;
+  final int? suicidalIdeation;
+  final int? dissociation;
+  final int? sleepQuality;
 
   // 3. Neue Wege
   // e.g. {'(Selbst-)Akzeptanz üben': {'thought': true, 'tried': 3}}
   final Map<String, dynamic> newWaysData;
-  final int skillsApplied;
-  final int therapyTrust;
+  final int? skillsApplied;
+  final int? therapyTrust;
 
   // 4. Problemverhalten
   // e.g. {'Schneiden': {'urge': 4, 'action': false}}
   final Map<String, dynamic> problemBehaviorsData;
 
   // 5. Tagesprotokoll
-  final int pleasantActivities;
-  final int exercise;
-  final bool therapyTasks;
+  final int? pleasantActivities;
+  final int? exercise;
+  final bool? therapyTasks;
   final int fluidIntakeMl;
-  final bool menstruation;
+  final bool? menstruation;
 
   // Sunday highlights
   final String mostPleasantWeekly;
@@ -66,20 +68,20 @@ class DailyProtocolLog {
     String? pleasantEvents,
     String? difficultEvents,
     String? selfEfficacyMoment,
-    int? distress,
-    int? selfCompassion,
-    int? suicidalIdeation,
-    int? dissociation,
-    int? sleepQuality,
+    Object? distress = _sentinel,
+    Object? selfCompassion = _sentinel,
+    Object? suicidalIdeation = _sentinel,
+    Object? dissociation = _sentinel,
+    Object? sleepQuality = _sentinel,
     Map<String, dynamic>? newWaysData,
-    int? skillsApplied,
-    int? therapyTrust,
+    Object? skillsApplied = _sentinel,
+    Object? therapyTrust = _sentinel,
     Map<String, dynamic>? problemBehaviorsData,
-    int? pleasantActivities,
-    int? exercise,
-    bool? therapyTasks,
+    Object? pleasantActivities = _sentinel,
+    Object? exercise = _sentinel,
+    Object? therapyTasks = _sentinel,
     int? fluidIntakeMl,
-    bool? menstruation,
+    Object? menstruation = _sentinel,
     String? mostPleasantWeekly,
     String? mostUnpleasantWeekly,
     Map<String, dynamic>? customValues,
@@ -89,20 +91,42 @@ class DailyProtocolLog {
       pleasantEvents: pleasantEvents ?? this.pleasantEvents,
       difficultEvents: difficultEvents ?? this.difficultEvents,
       selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,
-      distress: distress ?? this.distress,
-      selfCompassion: selfCompassion ?? this.selfCompassion,
-      suicidalIdeation: suicidalIdeation ?? this.suicidalIdeation,
-      dissociation: dissociation ?? this.dissociation,
-      sleepQuality: sleepQuality ?? this.sleepQuality,
+      distress: identical(distress, _sentinel)
+          ? this.distress
+          : distress as int?,
+      selfCompassion: identical(selfCompassion, _sentinel)
+          ? this.selfCompassion
+          : selfCompassion as int?,
+      suicidalIdeation: identical(suicidalIdeation, _sentinel)
+          ? this.suicidalIdeation
+          : suicidalIdeation as int?,
+      dissociation: identical(dissociation, _sentinel)
+          ? this.dissociation
+          : dissociation as int?,
+      sleepQuality: identical(sleepQuality, _sentinel)
+          ? this.sleepQuality
+          : sleepQuality as int?,
       newWaysData: newWaysData ?? this.newWaysData,
-      skillsApplied: skillsApplied ?? this.skillsApplied,
-      therapyTrust: therapyTrust ?? this.therapyTrust,
+      skillsApplied: identical(skillsApplied, _sentinel)
+          ? this.skillsApplied
+          : skillsApplied as int?,
+      therapyTrust: identical(therapyTrust, _sentinel)
+          ? this.therapyTrust
+          : therapyTrust as int?,
       problemBehaviorsData: problemBehaviorsData ?? this.problemBehaviorsData,
-      pleasantActivities: pleasantActivities ?? this.pleasantActivities,
-      exercise: exercise ?? this.exercise,
-      therapyTasks: therapyTasks ?? this.therapyTasks,
+      pleasantActivities: identical(pleasantActivities, _sentinel)
+          ? this.pleasantActivities
+          : pleasantActivities as int?,
+      exercise: identical(exercise, _sentinel)
+          ? this.exercise
+          : exercise as int?,
+      therapyTasks: identical(therapyTasks, _sentinel)
+          ? this.therapyTasks
+          : therapyTasks as bool?,
       fluidIntakeMl: fluidIntakeMl ?? this.fluidIntakeMl,
-      menstruation: menstruation ?? this.menstruation,
+      menstruation: identical(menstruation, _sentinel)
+          ? this.menstruation
+          : menstruation as bool?,
       mostPleasantWeekly: mostPleasantWeekly ?? this.mostPleasantWeekly,
       mostUnpleasantWeekly: mostUnpleasantWeekly ?? this.mostUnpleasantWeekly,
       customValues: customValues ?? this.customValues,
