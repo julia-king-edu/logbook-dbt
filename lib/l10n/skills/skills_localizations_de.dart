@@ -639,19 +639,31 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
       'Spüre den Kontakt der Sohlen mit dem Boden. Druck, Wärme oder Kälte wahrnehmen.',
     ),
     (
-      '2. Waden & Oberschenkel',
-      'Spüre die Muskeln der Beine. Halte keine Spannung, lass die Beine schwer werden.',
+      '2. Unterschenkel & Waden',
+      'Spüre das Gewicht der Beine, den Kontakt zur Unterlage und die Muskeln der Waden.',
     ),
     (
-      '3. Bauchraum & Atem',
-      'Spüre das sanfte Heben und Senken der Bauchdecke bei jedem Atemzug.',
+      '3. Oberschenkel & Becken',
+      'Lass die Oberschenkel schwer werden. Löse jede Anspannung im Beckenbereich.',
     ),
     (
-      '4. Brust & Herzraum',
-      'Den Brustkorb weiten, Schultern bewusst nach hinten-unten sinken lassen.',
+      '4. Bauchraum & Rücken',
+      'Spüre das sanfte Heben und Senken der Bauchdecke und die Auflagefläche des Rückens.',
     ),
     (
-      '5. Nacken, Kiefer & Gesicht',
+      '5. Brust & Herzraum',
+      'Den Brustkorb weiten, Raum für jeden Atemzug schaffen.',
+    ),
+    (
+      '6. Hände & Finger',
+      'Spüre die Handflächen und die Fingerspitzen. Wärme, Kribbeln oder Ruhe wahrnehmen.',
+    ),
+    (
+      '7. Arme & Schultern',
+      'Unterarme und Oberarme schwer werden lassen, die Schultern bewusst sinken lassen.',
+    ),
+    (
+      '8. Nacken, Kiefer & Gesicht',
       'Löse die Zähne voneinander. Lass die Zunge locker am Gaumen ruhen. Glätte die Stirn.',
     ),
   ];
@@ -678,4 +690,91 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get leavesOnStreamTitle => 'Blätter im Fluss:';
+
+  @override
+  List<String> get pmrBodyParts => const [
+    '1. Hände & Unterarme (Fäuste fest ballen)',
+    '2. Oberarme & Bizeps (anwinkeln & anspannen)',
+    '3. Gesicht & Kiefer (Zähne aufeinander, Stirn runzeln)',
+    '4. Nacken & Schultern (Schultern zu den Ohren ziehen)',
+    '5. Bauchraum (Bauchdecke fest anspannen)',
+    '6. Oberschenkel & Gesäß (fest anspannen)',
+    '7. Waden & Füße (Zehen ankrallen oder anziehen)',
+  ];
+
+  @override
+  List<String> get radicalAcceptanceStatements => const [
+    '„... und es kann sein, dass sich das nicht ändern lässt.“',
+    '„Es ist, wie es ist.“',
+    '„Ich kann die Vergangenheit nicht ungeschehen machen.“',
+    '„Die Realität ist im Moment genau so.“',
+    '„Ich kämpfe jetzt nicht gegen die Wirklichkeit an.“',
+    '„Schmerz gehört zum Leben – Leiden entsteht aus Widerstand.“',
+  ];
+
+  @override
+  String get oppositeActionTitle => 'Entgegengesetzte Handlung';
+
+  @override
+  String get actionUrgeTitle => 'Handlungsdrang';
+
+  @override
+  String get backToEmotions => 'Zurück zur Übersicht';
+
+  @override
+  String get breathTapCircleHint => 'Kreis antippen zum Weiterzählen';
+
+  @override
+  String get editCustomTitle => 'Skill bearbeiten';
+
+  @override
+  String get customSaveAction => 'Speichern';
+
+  @override
+  String customEditedSnackbar(String name) => 'Skill „$name“ gespeichert.';
+
+  @override
+  String get hidePredefinedSkillsLabel => 'Vordefinierte verbergen';
+
+  @override
+  String get showPredefinedSkillsLabel => 'Vordefinierte anzeigen';
+
+  @override
+  String mathStartBoxTitle(int val) => 'Startzahl: $val';
+
+  @override
+  String get mathStartBoxInstruction => 'Merke dir diese Startzahl.';
+
+  @override
+  String get mathStep1BoxTitle => '– 3';
+
+  @override
+  String get mathStep1BoxInstruction => '3 abziehen';
+
+  @override
+  String get mathStep2BoxTitle => '× 2';
+
+  @override
+  String get mathStep2BoxInstruction => 'Mit 2 multiplizieren';
+
+  @override
+  String get mathCycleRepeatInstruction =>
+      'Wiederhole den Kreislauf im Kopf: – 3, dann × 2, dann – 3, dann × 2 ...';
+
+  @override
+  String get mathNewStartNumberButton => 'Neue Startzahl';
+
+  @override
+  String get leavesEmptyPrompt =>
+      'Schreibe einen Gedanken oben hinein,\num ihn auf ein Blatt im Fluss zu setzen.';
+
+  @override
+  String get pmrNextGroup => 'Nächste Gruppe';
+
+  @override
+  String get pmrBodyPartsTitle => 'Muskelgruppen in Reihenfolge:';
+
+  @override
+  String get radicalAcceptanceStatementsTitle =>
+      'Beispielsätze zur radikalen Akzeptanz:';
 }

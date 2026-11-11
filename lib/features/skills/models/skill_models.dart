@@ -129,6 +129,10 @@ class SkillLibraryState {
     required this.customSkills,
     required this.skillskette,
     required this.favoriteSenseItems,
+    this.hidePredefinedSkills = false,
+    this.checkInHour = 20,
+    this.checkInMinute = 0,
+    this.checkInTimes = const ['20:00'],
   });
 
   /// IDs of active skills per category
@@ -142,6 +146,40 @@ class SkillLibraryState {
 
   /// Favorited sub-items in the sensory stimuli skill
   final List<String> favoriteSenseItems;
+
+  /// Whether pre-defined skills are hidden in the skills tab
+  final bool hidePredefinedSkills;
+
+  /// Chosen hour for primary daily check-in (0..23)
+  final int checkInHour;
+
+  /// Chosen minute for primary daily check-in (0..59)
+  final int checkInMinute;
+
+  /// List of times for daily check-in reminders (e.g. ["09:00", "20:00"])
+  final List<String> checkInTimes;
+
+  SkillLibraryState copyWith({
+    Map<SkillCategory, List<String>>? activeSkillIds,
+    List<DbtSkill>? customSkills,
+    List<String>? skillskette,
+    List<String>? favoriteSenseItems,
+    bool? hidePredefinedSkills,
+    int? checkInHour,
+    int? checkInMinute,
+    List<String>? checkInTimes,
+  }) {
+    return SkillLibraryState(
+      activeSkillIds: activeSkillIds ?? this.activeSkillIds,
+      customSkills: customSkills ?? this.customSkills,
+      skillskette: skillskette ?? this.skillskette,
+      favoriteSenseItems: favoriteSenseItems ?? this.favoriteSenseItems,
+      hidePredefinedSkills: hidePredefinedSkills ?? this.hidePredefinedSkills,
+      checkInHour: checkInHour ?? this.checkInHour,
+      checkInMinute: checkInMinute ?? this.checkInMinute,
+      checkInTimes: checkInTimes ?? this.checkInTimes,
+    );
+  }
 
   static const defaultSkillskette = [
     'sensory_stimuli',
@@ -184,6 +222,10 @@ class SkillLibraryState {
       customSkills: [],
       skillskette: List.from(defaultSkillskette),
       favoriteSenseItems: List.from(defaultFavoriteSenseItems),
+      hidePredefinedSkills: false,
+      checkInHour: 20,
+      checkInMinute: 0,
+      checkInTimes: const ['20:00'],
     );
   }
 
@@ -194,6 +236,10 @@ class SkillLibraryState {
     'customSkills': customSkills.map((s) => s.toJson()).toList(),
     'skillskette': skillskette,
     'favoriteSenseItems': favoriteSenseItems,
+    'hidePredefinedSkills': hidePredefinedSkills,
+    'checkInHour': checkInHour,
+    'checkInMinute': checkInMinute,
+    'checkInTimes': checkInTimes,
   };
 
   factory SkillLibraryState.fromJson(Map<String, dynamic> json) {
@@ -235,11 +281,31 @@ class SkillLibraryState {
           (json['favoriteSenseItems'] as List).map((e) => e.toString()).toList();
     }
 
+    List<String> times = const ['20:00'];
+    if (json['checkInTimes'] is List) {
+      times = (json['checkInTimes'] as List).map((e) => e.toString()).toList();
+    } else if (json['checkInHour'] != null) {
+      final h = (json['checkInHour'] as num).toInt();
+      final m = (json['checkInMinute'] as num?)?.toInt() ?? 0;
+      times = ['${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}'];
+    }
+
+    final resolvedHour = times.isNotEmpty
+        ? (int.tryParse(times.first.split(':').first) ?? 20)
+        : (json['checkInHour'] as num?)?.toInt() ?? 20;
+    final resolvedMinute = times.isNotEmpty && times.first.contains(':')
+        ? (int.tryParse(times.first.split(':')[1]) ?? 0)
+        : (json['checkInMinute'] as num?)?.toInt() ?? 0;
+
     return SkillLibraryState(
       activeSkillIds: activeMap,
       customSkills: customList,
       skillskette: skette,
       favoriteSenseItems: senseFavorites,
+      hidePredefinedSkills: (json['hidePredefinedSkills'] as bool?) ?? false,
+      checkInHour: resolvedHour,
+      checkInMinute: resolvedMinute,
+      checkInTimes: times,
     );
   }
 

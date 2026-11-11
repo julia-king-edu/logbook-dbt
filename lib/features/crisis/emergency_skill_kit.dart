@@ -17,6 +17,7 @@ Future<void> showEmergencySkillKit(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: LogbookColors.ink,
     showDragHandle: true,
     builder: (context) => _EmergencySkillKit(

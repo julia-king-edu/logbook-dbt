@@ -10,6 +10,7 @@ import '../../core/models/tension_point.dart';
 import '../../l10n/app_localizations.dart';
 import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/crisis_safety_sheet.dart';
+import '../crisis/emergency_skill_kit.dart';
 import '../shared/day_selector.dart';
 import 'widgets/tension_curve_painter.dart';
 
@@ -340,10 +341,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => showCrisisSafetySheet(
+                  onPressed: () => showEmergencySkillKit(
                     context,
-                    reason: l10n.groundReason,
                     showContacts: widget.config.showCrisisContacts,
+                    config: widget.config,
+                    database: widget.database,
                   ),
                   child: Text(
                     l10n.groundButton,

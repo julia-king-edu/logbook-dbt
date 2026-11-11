@@ -187,4 +187,45 @@ abstract class SkillsLocalizations {
   String get leavesOnStreamNote;
   String get leavesOnStreamHint;
   String get leavesOnStreamTitle;
+
+  // PMR Body Parts Progression
+  List<String> get pmrBodyParts;
+
+  // Radical Acceptance Coping Statements
+  List<String> get radicalAcceptanceStatements;
+
+  // Opposite Action Second Layer
+  String get oppositeActionTitle;
+  String get actionUrgeTitle;
+  String get backToEmotions;
+
+  // Breath Awareness
+  String get breathTapCircleHint;
+
+  // Custom Skill Editing & Predefined Skill Visibility
+  String get editCustomTitle;
+  String get customSaveAction;
+  String customEditedSnackbar(String name);
+  String get hidePredefinedSkillsLabel;
+  String get showPredefinedSkillsLabel;
+
+  // Math Boxes
+  String mathStartBoxTitle(int val);
+  String get mathStartBoxInstruction;
+  String get mathStep1BoxTitle;
+  String get mathStep1BoxInstruction;
+  String get mathStep2BoxTitle;
+  String get mathStep2BoxInstruction;
+  String get mathCycleRepeatInstruction;
+  String get mathNewStartNumberButton;
+
+  // Leaves on Stream
+  String get leavesEmptyPrompt;
+
+  // PMR
+  String get pmrNextGroup;
+  String get pmrBodyPartsTitle;
+
+  // Radical Acceptance
+  String get radicalAcceptanceStatementsTitle;
 }

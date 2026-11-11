@@ -303,6 +303,29 @@ abstract class AppLocalizations {
   String get pdfNoPointsLogged;
   String get pdfDeferredEvaluations;
   String get pdfDayCycle;
+
+  // Setup & Customizer additions
+  String get editItem;
+  String get hideArchived;
+  String get showArchived;
+  String get checkInTimeTitle;
+  String get selectTime;
+  String checkInScheduledAt(String time);
+
+  // Notifications & Backup sections
+  String get notificationsSectionTitle;
+  String get notificationsSectionSubtitle;
+  String get addNotification;
+  String get noNotificationsConfigured;
+  String get deleteNotificationTooltip;
+  String notificationsScheduledSummary(int count);
+  String get backupSectionTitle;
+  String get backupSectionSubtitle;
+  String get archiveSkillTooltip;
+  String get favoritedCannotBeArchivedTooltip;
+  String skillArchivedSnackbar(String name);
+  String get undo;
+  String get reset;
 }
 
 class _AppLocalizationsDelegate

@@ -636,24 +636,36 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   List<(String, String)> get bodyscanStations => const [
     (
-      '1. Soles of feet & toes',
+      '1. Soles & toes',
       'Feel the contact of your soles with the floor. Notice pressure, warmth, or coolness.',
     ),
     (
-      '2. Calves & thighs',
-      'Notice the muscles in your legs. Hold no tension, let your legs feel heavy.',
+      '2. Lower legs & calves',
+      'Feel the weight of your legs, the contact with the surface, and the muscles of your calves.',
     ),
     (
-      '3. Abdomen & breath',
-      'Notice the gentle rise and fall of your abdomen with each breath cycle.',
+      '3. Thighs & pelvis',
+      'Let your thighs become heavy. Release any tension in the pelvic area.',
     ),
     (
-      '4. Chest & heart space',
-      'Allow your chest to open, letting your shoulders drop down away from your ears.',
+      '4. Abdomen & back',
+      'Notice the gentle rising and falling of your belly and the contact points along your back.',
     ),
     (
-      '5. Neck, jaw & face',
-      'Unclench your teeth. Let your tongue rest loosely on the palate. Smooth your brow.',
+      '5. Chest & heart space',
+      'Expand your chest, making room for each breath.',
+    ),
+    (
+      '6. Hands & fingers',
+      'Feel your palms and fingertips. Notice warmth, tingling, or stillness.',
+    ),
+    (
+      '7. Arms & shoulders',
+      'Let forearms and upper arms rest heavily, consciously dropping your shoulders.',
+    ),
+    (
+      '8. Neck, jaw & face',
+      'Unclench your jaw. Rest your tongue gently against your palate. Smooth your forehead.',
     ),
   ];
 
@@ -679,4 +691,91 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get leavesOnStreamTitle => 'Leaves on the stream:';
+
+  @override
+  List<String> get pmrBodyParts => const [
+    '1. Hands & forearms (clench fists tightly)',
+    '2. Upper arms & biceps (bend and tense)',
+    '3. Face & jaw (clench jaw, wrinkle forehead)',
+    '4. Neck & shoulders (shrug shoulders toward ears)',
+    '5. Abdomen (tense abdominal wall firmly)',
+    '6. Thighs & buttocks (tense firmly)',
+    '7. Calves & feet (curl toes or pull toes upwards)',
+  ];
+
+  @override
+  List<String> get radicalAcceptanceStatements => const [
+    '"... and it may be that this cannot be changed."',
+    '"It is what it is."',
+    '"I cannot undo what has happened."',
+    '"Reality is exactly like this in this moment."',
+    '"I am not fighting against reality right now."',
+    '"Pain is a part of life – suffering comes from resistance."',
+  ];
+
+  @override
+  String get oppositeActionTitle => 'Opposite action';
+
+  @override
+  String get actionUrgeTitle => 'Action urge';
+
+  @override
+  String get backToEmotions => 'Back to overview';
+
+  @override
+  String get breathTapCircleHint => 'Tap circle to count breaths';
+
+  @override
+  String get editCustomTitle => 'Edit skill';
+
+  @override
+  String get customSaveAction => 'Save';
+
+  @override
+  String customEditedSnackbar(String name) => 'Skill "$name" saved.';
+
+  @override
+  String get hidePredefinedSkillsLabel => 'Hide pre-defined';
+
+  @override
+  String get showPredefinedSkillsLabel => 'Show pre-defined';
+
+  @override
+  String mathStartBoxTitle(int val) => 'Start number: $val';
+
+  @override
+  String get mathStartBoxInstruction => 'Keep this starting number in mind.';
+
+  @override
+  String get mathStep1BoxTitle => '– 3';
+
+  @override
+  String get mathStep1BoxInstruction => 'Subtract 3';
+
+  @override
+  String get mathStep2BoxTitle => '× 2';
+
+  @override
+  String get mathStep2BoxInstruction => 'Multiply by 2';
+
+  @override
+  String get mathCycleRepeatInstruction =>
+      'Repeat the cycle mentally: – 3, then × 2, then – 3, then × 2 ...';
+
+  @override
+  String get mathNewStartNumberButton => 'New start number';
+
+  @override
+  String get leavesEmptyPrompt =>
+      'Type a thought above\nto place it on a leaf in the stream.';
+
+  @override
+  String get pmrNextGroup => 'Next group';
+
+  @override
+  String get pmrBodyPartsTitle => 'Muscle groups in order:';
+
+  @override
+  String get radicalAcceptanceStatementsTitle =>
+      'Example statements for radical acceptance:';
 }

@@ -822,4 +822,66 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pdfDayCycle => 'Tageszyklus';
+
+  @override
+  String get editItem => 'Eintrag bearbeiten';
+
+  @override
+  String get hideArchived => 'Archivierte ausblenden';
+
+  @override
+  String get showArchived => 'Archivierte einblenden';
+
+  @override
+  String get checkInTimeTitle => 'Check-in-Uhrzeit';
+
+  @override
+  String get selectTime => 'Uhrzeit wählen';
+
+  @override
+  String checkInScheduledAt(String time) => 'Täglicher Check-in um $time geplant.';
+
+  @override
+  String get notificationsSectionTitle => 'Benachrichtigungen';
+
+  @override
+  String get notificationsSectionSubtitle =>
+      'Erhalte Erinnerungen über den Tag verteilt, um kurz einzuchecken.';
+
+  @override
+  String get addNotification => 'Erinnerung hinzufügen';
+
+  @override
+  String get noNotificationsConfigured =>
+      'Keine Benachrichtigungen eingerichtet. Tippe auf +, um eine Erinnerung hinzuzufügen.';
+
+  @override
+  String get deleteNotificationTooltip => 'Erinnerung löschen';
+
+  @override
+  String notificationsScheduledSummary(int count) =>
+      '$count ${count == 1 ? 'tägliche Erinnerung' : 'tägliche Erinnerungen'} aktiv';
+
+  @override
+  String get backupSectionTitle => 'Sicherung & Export';
+
+  @override
+  String get backupSectionSubtitle =>
+      'Erstelle ein verschlüsseltes Backup deiner Daten oder stelle ein vorhandenes wieder her.';
+
+  @override
+  String get archiveSkillTooltip => 'Skill archivieren';
+
+  @override
+  String get favoritedCannotBeArchivedTooltip =>
+      'Favorisierte Skills in der Skillskette können nicht archiviert werden.';
+
+  @override
+  String skillArchivedSnackbar(String name) => 'Skill „$name“ archiviert.';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get reset => 'Zurücksetzen';
 }

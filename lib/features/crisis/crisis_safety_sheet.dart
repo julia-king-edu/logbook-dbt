@@ -13,6 +13,7 @@ Future<void> showCrisisSafetySheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
     backgroundColor: LogbookColors.ink,

@@ -817,4 +817,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfDayCycle => 'Day cycle';
+
+  @override
+  String get editItem => 'Edit item';
+
+  @override
+  String get hideArchived => 'Hide archived';
+
+  @override
+  String get showArchived => 'Show archived';
+
+  @override
+  String get checkInTimeTitle => 'Check-in time';
+
+  @override
+  String get selectTime => 'Select time';
+
+  @override
+  String checkInScheduledAt(String time) => 'Daily check-in scheduled for $time.';
+
+  @override
+  String get notificationsSectionTitle => 'Notifications';
+
+  @override
+  String get notificationsSectionSubtitle =>
+      'Get reminders throughout the day to do a quick check-in.';
+
+  @override
+  String get addNotification => 'Add reminder';
+
+  @override
+  String get noNotificationsConfigured =>
+      'No reminders set. Tap + to add a reminder.';
+
+  @override
+  String get deleteNotificationTooltip => 'Delete reminder';
+
+  @override
+  String notificationsScheduledSummary(int count) =>
+      '$count daily ${count == 1 ? 'reminder' : 'reminders'} active';
+
+  @override
+  String get backupSectionTitle => 'Backup & Export';
+
+  @override
+  String get backupSectionSubtitle =>
+      'Create an encrypted backup of your data or restore an existing one.';
+
+  @override
+  String get archiveSkillTooltip => 'Archive skill';
+
+  @override
+  String get favoritedCannotBeArchivedTooltip =>
+      'Favorited skills in your chain cannot be archived.';
+
+  @override
+  String skillArchivedSnackbar(String name) => 'Skill "$name" archived.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get reset => 'Reset';
 }

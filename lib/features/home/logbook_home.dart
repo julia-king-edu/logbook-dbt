@@ -38,6 +38,9 @@ class _LogbookHomeState extends State<LogbookHome> {
   bool isAddingSkill = false;
   final behaviorController = TextEditingController();
   final skillController = TextEditingController();
+  bool _hideArchivedBehaviors = false;
+  bool _hideArchivedSkills = false;
+  bool _hideArchivedLayout = false;
 
   @override
   void initState() {
@@ -62,6 +65,7 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.showCrisisContacts = saved.showCrisisContacts;
       config.languageCode = saved.languageCode;
       config.themeMode = saved.themeMode;
+      config.skillsLibrary = saved.skillsLibrary;
       isLoading = false;
     });
   }
@@ -79,6 +83,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     var selectedHour = config.cycle.startHour;
     await showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       backgroundColor: LogbookColors.deepTeal,
       showDragHandle: true,
       builder: (context) => StatefulBuilder(
@@ -242,53 +247,56 @@ class _LogbookHomeState extends State<LogbookHome> {
                 ],
               ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedTab,
-        onDestinationSelected: (index) => setState(() => selectedTab = index),
-        backgroundColor: LogbookColors.deepTeal,
-        indicatorColor: LogbookColors.panelLight,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.waves_rounded),
-            selectedIcon: Icon(
-              Icons.waves_rounded,
-              color: LogbookColors.aqua,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: NavigationBar(
+          selectedIndex: selectedTab,
+          onDestinationSelected: (index) => setState(() => selectedTab = index),
+          backgroundColor: LogbookColors.deepTeal,
+          indicatorColor: LogbookColors.panelLight,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.waves_rounded),
+              selectedIcon: Icon(
+                Icons.waves_rounded,
+                color: LogbookColors.aqua,
+              ),
+              label: l10n.navLog,
             ),
-            label: l10n.navLog,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.show_chart_rounded),
-            selectedIcon: Icon(
-              Icons.show_chart_rounded,
-              color: LogbookColors.aqua,
+            NavigationDestination(
+              icon: const Icon(Icons.show_chart_rounded),
+              selectedIcon: Icon(
+                Icons.show_chart_rounded,
+                color: LogbookColors.aqua,
+              ),
+              label: l10n.navCurve,
             ),
-            label: l10n.navCurve,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.psychology_alt_outlined),
-            selectedIcon: Icon(
-              Icons.psychology_alt_rounded,
-              color: LogbookColors.aqua,
+            NavigationDestination(
+              icon: const Icon(Icons.psychology_alt_outlined),
+              selectedIcon: Icon(
+                Icons.psychology_alt_rounded,
+                color: LogbookColors.aqua,
+              ),
+              label: l10n.navSkills,
             ),
-            label: l10n.navSkills,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.analytics_outlined),
-            selectedIcon: Icon(
-              Icons.analytics_outlined,
-              color: LogbookColors.aqua,
+            NavigationDestination(
+              icon: const Icon(Icons.analytics_outlined),
+              selectedIcon: Icon(
+                Icons.analytics_outlined,
+                color: LogbookColors.aqua,
+              ),
+              label: l10n.navReview,
             ),
-            label: l10n.navReview,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.tune_rounded),
-            selectedIcon: Icon(
-              Icons.tune_rounded,
-              color: LogbookColors.aqua,
+            NavigationDestination(
+              icon: const Icon(Icons.tune_rounded),
+              selectedIcon: Icon(
+                Icons.tune_rounded,
+                color: LogbookColors.aqua,
+              ),
+              label: l10n.navSetup,
             ),
-            label: l10n.navSetup,
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => showEmergencySkillKit(
@@ -571,7 +579,9 @@ class _LogbookHomeState extends State<LogbookHome> {
       const SizedBox(height: LogbookGaps.section),
       _safetySettings(l10n),
       const SizedBox(height: LogbookGaps.section),
-      _weekFourActions(l10n),
+      _notificationsSection(l10n),
+      const SizedBox(height: LogbookGaps.section),
+      _backupSection(l10n),
       const SizedBox(height: LogbookGaps.section),
       Container(
         padding: LogbookInsets.cardTight,
@@ -675,6 +685,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: LogbookColors.ink,
       showDragHandle: true,
       builder: (context) => StatefulBuilder(
@@ -831,22 +842,47 @@ class _LogbookHomeState extends State<LogbookHome> {
           ],
         if (archivedItems.isNotEmpty) ...[
           const SizedBox(height: LogbookGaps.small),
-          Text(
-            l10n.archivedHeader,
-            style: TextStyle(
-              color: LogbookColors.muted,
-              fontSize: LogbookFontSizes.textSmall,
-              fontWeight: FontWeight.w600,
+          InkWell(
+            onTap: () {
+              setSheetState(() {
+                _hideArchivedLayout = !_hideArchivedLayout;
+              });
+            },
+            borderRadius: BorderRadius.circular(LogbookRadii.small),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Text(
+                    '${l10n.archivedHeader} (${archivedItems.length})',
+                    style: TextStyle(
+                      color: LogbookColors.muted,
+                      fontSize: LogbookFontSizes.textSmall,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    _hideArchivedLayout
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: LogbookColors.muted,
+                    size: 18,
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: LogbookGaps.tiny),
-          for (final arch in archivedItems) ...[
-            _buildArchivedCustomizerItemRow(
-              item: arch,
-              l10n: l10n,
-              setSheetState: setSheetState,
-            ),
+          if (!_hideArchivedLayout) ...[
             const SizedBox(height: LogbookGaps.tiny),
+            for (final arch in archivedItems) ...[
+              _buildArchivedCustomizerItemRow(
+                item: arch,
+                l10n: l10n,
+                setSheetState: setSheetState,
+              ),
+              const SizedBox(height: LogbookGaps.tiny),
+            ],
           ],
         ],
       ],
@@ -938,7 +974,33 @@ class _LogbookHomeState extends State<LogbookHome> {
               if (mounted) setState(() {});
             },
           ),
-          if (isCustom)
+          if (isCustom) ...[
+            IconButton(
+              icon: Icon(
+                Icons.edit_outlined,
+                color: LogbookColors.aqua,
+                size: 20,
+              ),
+              tooltip: l10n.edit,
+              onPressed: () async {
+                final updated = await showDialog<LogItemConfig>(
+                  context: context,
+                  builder: (context) => _AddCustomItemWizardDialog(
+                    section: item.section,
+                    existingItems: config.layoutItems,
+                    l10n: l10n,
+                    initialItem: item,
+                  ),
+                );
+                if (updated != null) {
+                  setSheetState(() {
+                    config.layoutItems[globalIndex] = updated;
+                  });
+                  await _saveConfig();
+                  if (mounted) setState(() {});
+                }
+              },
+            ),
             IconButton(
               icon: Icon(
                 Icons.archive_outlined,
@@ -955,6 +1017,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                 if (mounted) setState(() {});
               },
             ),
+          ],
         ],
       ),
     );
@@ -965,6 +1028,8 @@ class _LogbookHomeState extends State<LogbookHome> {
     required AppLocalizations l10n,
     required StateSetter setSheetState,
   }) {
+    final isCustom =
+        !LogItemConfig.defaultLayout().any((def) => def.id == item.id);
     final globalIndex = config.layoutItems.indexOf(item);
     return Container(
       padding: LogbookInsets.cardTight,
@@ -998,6 +1063,33 @@ class _LogbookHomeState extends State<LogbookHome> {
               ],
             ),
           ),
+          if (isCustom)
+            IconButton(
+              icon: Icon(
+                Icons.edit_outlined,
+                color: LogbookColors.aqua,
+                size: 20,
+              ),
+              tooltip: l10n.edit,
+              onPressed: () async {
+                final updated = await showDialog<LogItemConfig>(
+                  context: context,
+                  builder: (context) => _AddCustomItemWizardDialog(
+                    section: item.section,
+                    existingItems: config.layoutItems,
+                    l10n: l10n,
+                    initialItem: item,
+                  ),
+                );
+                if (updated != null) {
+                  setSheetState(() {
+                    config.layoutItems[globalIndex] = updated;
+                  });
+                  await _saveConfig();
+                  if (mounted) setState(() {});
+                }
+              },
+            ),
           IconButton(
             icon: Icon(
               Icons.unarchive_outlined,
@@ -1134,7 +1226,107 @@ class _LogbookHomeState extends State<LogbookHome> {
   String _itemTitle(LogItemConfig item, AppLocalizations l10n) =>
       item.localizedTitle(l10n);
 
-  Widget _weekFourActions(AppLocalizations l10n) => Container(
+  Widget _notificationsSection(AppLocalizations l10n) {
+    final times = config.checkInTimes;
+
+    return Container(
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.notifications_active_outlined, color: LogbookColors.aqua),
+              const SizedBox(width: LogbookGaps.small),
+              Expanded(
+                child: Text(
+                  l10n.notificationsSectionTitle,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textLarge,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: Icon(Icons.add_circle_outline_rounded, color: LogbookColors.aqua, size: 24),
+                tooltip: l10n.addNotification,
+                onPressed: () => _addCheckInNotification(l10n),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.notificationsSectionSubtitle,
+            style: TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+            ),
+          ),
+          const SizedBox(height: LogbookGaps.medium),
+          if (times.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: LogbookInsets.cardTight,
+              decoration: BoxDecoration(
+                color: LogbookColors.panel,
+                borderRadius: BorderRadius.circular(LogbookRadii.medium),
+              ),
+              child: Text(
+                l10n.noNotificationsConfigured,
+                style: TextStyle(
+                  color: LogbookColors.muted,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
+              ),
+            )
+          else ...[
+            for (int i = 0; i < times.length; i++) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: LogbookColors.panel,
+                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                  border: Border.all(color: LogbookColors.panelLight),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.access_time_rounded, color: LogbookColors.aqua, size: 20),
+                    const SizedBox(width: LogbookGaps.small),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => _editCheckInNotification(i, l10n),
+                        child: Text(
+                          times[i],
+                          style: TextStyle(
+                            color: LogbookColors.mint,
+                            fontSize: LogbookFontSizes.textMedium,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.delete_outline_rounded, color: LogbookColors.coral, size: 20),
+                      tooltip: l10n.deleteNotificationTooltip,
+                      onPressed: () => _removeCheckInNotification(i, l10n),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _backupSection(AppLocalizations l10n) => Container(
     padding: LogbookInsets.card,
     decoration: BoxDecoration(
       color: LogbookColors.deepTeal,
@@ -1144,14 +1336,30 @@ class _LogbookHomeState extends State<LogbookHome> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            Icon(Icons.backup_outlined, color: LogbookColors.aqua),
+            const SizedBox(width: LogbookGaps.small),
+            Expanded(
+              child: Text(
+                l10n.backupSectionTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textLarge,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
         Text(
-          l10n.privacyRhythmTitle,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: LogbookFontSizes.textLarge,
+          l10n.backupSectionSubtitle,
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: LogbookFontSizes.textSmall,
           ),
         ),
-        const SizedBox(height: LogbookGaps.small),
+        const SizedBox(height: LogbookGaps.medium),
         Row(
           children: [
             Expanded(
@@ -1176,22 +1384,6 @@ class _LogbookHomeState extends State<LogbookHome> {
               ),
             ),
           ],
-        ),
-        const SizedBox(height: LogbookGaps.small),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: () => _scheduleCheckIn(l10n),
-            icon: const Icon(Icons.notifications_active_outlined),
-            label: Text(
-              l10n.scheduleCheckIn,
-              style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: LogbookColors.panelLight,
-              foregroundColor: LogbookColors.mint,
-            ),
-          ),
         ),
       ],
     ),
@@ -1276,19 +1468,77 @@ class _LogbookHomeState extends State<LogbookHome> {
     }
   }
 
-  Future<void> _scheduleCheckIn(AppLocalizations l10n) async {
+  Future<void> _addCheckInNotification(AppLocalizations l10n) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 20, minute: 0),
+    );
+    if (picked != null) {
+      final timeStr =
+          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+      final list = List<String>.from(config.checkInTimes);
+      if (!list.contains(timeStr)) {
+        list.add(timeStr);
+        list.sort();
+        setState(() {
+          config.checkInTimes = list;
+        });
+        await _saveConfig();
+        await _applyScheduledCheckIns(l10n);
+      }
+    }
+  }
+
+  Future<void> _editCheckInNotification(int index, AppLocalizations l10n) async {
+    final current = config.checkInTimes[index];
+    final parts = current.split(':');
+    final initialTime = TimeOfDay(
+      hour: int.tryParse(parts[0]) ?? 20,
+      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+    );
+    if (picked != null) {
+      final timeStr =
+          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+      final list = List<String>.from(config.checkInTimes);
+      list[index] = timeStr;
+      list.sort();
+      setState(() {
+        config.checkInTimes = list;
+      });
+      await _saveConfig();
+      await _applyScheduledCheckIns(l10n);
+    }
+  }
+
+  Future<void> _removeCheckInNotification(int index, AppLocalizations l10n) async {
+    final list = List<String>.from(config.checkInTimes);
+    list.removeAt(index);
+    setState(() {
+      config.checkInTimes = list;
+    });
+    await _saveConfig();
+    await _applyScheduledCheckIns(l10n);
+  }
+
+  Future<void> _applyScheduledCheckIns(AppLocalizations l10n) async {
     try {
       await LocalCheckInService.instance.initialize();
-      final scheduled = await LocalCheckInService.instance
-          .scheduleDailyCheckIn();
+      final scheduled = await LocalCheckInService.instance.scheduleDailyCheckIns(
+        config.checkInTimes,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             scheduled
-                ? l10n.checkInScheduled
+                ? l10n.notificationsScheduledSummary(config.checkInTimes.length)
                 : l10n.notificationsUnavailableLinux,
           ),
+          duration: const Duration(seconds: 2),
         ),
       );
     } catch (_) {
@@ -1296,6 +1546,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.notificationsUnavailable),
+            duration: const Duration(seconds: 2),
           ),
         );
       }
@@ -1415,6 +1666,13 @@ class _LogbookHomeState extends State<LogbookHome> {
                     style:
                         const TextStyle(fontSize: LogbookFontSizes.textSmall),
                   ),
+                  onPressed: () => _editSetupItem(
+                    item,
+                    items,
+                    archivedList,
+                    behavior,
+                    l10n,
+                  ),
                   deleteIcon: const Icon(Icons.archive_outlined, size: 16),
                   deleteIconColor: LogbookColors.muted,
                   deleteButtonTooltipMessage: l10n.archive,
@@ -1445,45 +1703,81 @@ class _LogbookHomeState extends State<LogbookHome> {
           ),
           if (archivedList.isNotEmpty) ...[
             const SizedBox(height: LogbookGaps.small),
-            Text(
-              l10n.archivedHeader,
-              style: TextStyle(
-                color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: LogbookGaps.tiny),
-            Wrap(
-              spacing: LogbookGaps.small,
-              runSpacing: LogbookGaps.small,
-              children: [
-                for (final arch in archivedList)
-                  InputChip(
-                    label: Text(
-                      arch,
+            InkWell(
+              onTap: () {
+                setState(() {
+                  if (behavior) {
+                    _hideArchivedBehaviors = !_hideArchivedBehaviors;
+                  } else {
+                    _hideArchivedSkills = !_hideArchivedSkills;
+                  }
+                });
+              },
+              borderRadius: BorderRadius.circular(LogbookRadii.small),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Text(
+                      '${l10n.archivedHeader} (${archivedList.length})',
                       style: TextStyle(
-                        fontSize: LogbookFontSizes.textSmall,
                         color: LogbookColors.muted,
+                        fontSize: LogbookFontSizes.textSmall,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    deleteIcon:
-                        const Icon(Icons.unarchive_outlined, size: 16),
-                    deleteIconColor: LogbookColors.aqua,
-                    deleteButtonTooltipMessage: l10n.unarchive,
-                    onDeleted: () async {
-                      setState(() {
-                        archivedList.remove(arch);
-                        if (!items.contains(arch)) {
-                          items.add(arch);
-                        }
-                      });
-                      await _saveConfig();
-                    },
-                    backgroundColor: LogbookColors.panel.withValues(alpha: .5),
-                  ),
-              ],
+                    const Spacer(),
+                    Icon(
+                      (behavior ? _hideArchivedBehaviors : _hideArchivedSkills)
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: LogbookColors.muted,
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ),
             ),
+            if (!(behavior ? _hideArchivedBehaviors : _hideArchivedSkills)) ...[
+              const SizedBox(height: LogbookGaps.tiny),
+              Wrap(
+                spacing: LogbookGaps.small,
+                runSpacing: LogbookGaps.small,
+                children: [
+                  for (final arch in archivedList)
+                    InputChip(
+                      label: Text(
+                        arch,
+                        style: TextStyle(
+                          fontSize: LogbookFontSizes.textSmall,
+                          color: LogbookColors.muted,
+                        ),
+                      ),
+                      onPressed: () => _editSetupItem(
+                        arch,
+                        archivedList,
+                        items,
+                        behavior,
+                        l10n,
+                      ),
+                      deleteIcon:
+                          const Icon(Icons.unarchive_outlined, size: 16),
+                      deleteIconColor: LogbookColors.aqua,
+                      deleteButtonTooltipMessage: l10n.unarchive,
+                      onDeleted: () async {
+                        setState(() {
+                          archivedList.remove(arch);
+                          if (!items.contains(arch)) {
+                            items.add(arch);
+                          }
+                        });
+                        await _saveConfig();
+                      },
+                      backgroundColor: LogbookColors.panel.withValues(alpha: .5),
+                    ),
+                ],
+              ),
+            ],
           ],
           if ((behavior && isAddingBehavior) || (!behavior && isAddingSkill))
             Padding(
@@ -1524,6 +1818,63 @@ class _LogbookHomeState extends State<LogbookHome> {
       ),
     );
   }
+  Future<void> _editSetupItem(
+    String item,
+    List<String> currentList,
+    List<String> otherList,
+    bool behavior,
+    AppLocalizations l10n,
+  ) async {
+    final controller = TextEditingController(text: item);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: LogbookColors.panel,
+        title: Text(l10n.editItem),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            hintText: behavior ? l10n.hintBehavior : l10n.hintSkill,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            style: FilledButton.styleFrom(
+              backgroundColor: LogbookColors.aqua,
+              foregroundColor: LogbookColors.ink,
+            ),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (updated == null || updated.isEmpty || updated == item) return;
+
+    if (currentList.any((e) => e.toLowerCase() == updated.toLowerCase()) ||
+        otherList.any((e) => e.toLowerCase() == updated.toLowerCase())) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.nameCannotBeBlankOrDuplicate)),
+        );
+      }
+      return;
+    }
+
+    final idx = currentList.indexOf(item);
+    if (idx != -1) {
+      setState(() {
+        currentList[idx] = updated;
+      });
+      await _saveConfig();
+    }
+  }
 }
 
 class _AddCustomItemWizardDialog extends StatefulWidget {
@@ -1531,11 +1882,13 @@ class _AddCustomItemWizardDialog extends StatefulWidget {
     required this.section,
     required this.existingItems,
     required this.l10n,
+    this.initialItem,
   });
 
   final String section;
   final List<LogItemConfig> existingItems;
   final AppLocalizations l10n;
+  final LogItemConfig? initialItem;
 
   @override
   State<_AddCustomItemWizardDialog> createState() =>
@@ -1557,6 +1910,25 @@ class _AddCustomItemWizardDialogState
   final Map<int, String> _valueColors = {};
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.initialItem != null) {
+      final it = widget.initialItem!;
+      _titleController.text = it.customTitle ?? it.localizedTitle(widget.l10n);
+      _selectedType = it.type;
+      _min = it.min;
+      _max = it.max;
+      _interpretation = it.interpretation;
+      for (final e in it.valueLabels.entries) {
+        _meaningControllers[e.key] = TextEditingController(text: e.value);
+      }
+      for (final e in it.valueColors.entries) {
+        _valueColors[e.key] = e.value;
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _titleController.dispose();
     for (final c in _meaningControllers.values) {
@@ -1570,6 +1942,9 @@ class _AddCustomItemWizardDialogState
     if (title.isEmpty) return true;
     final lower = title.toLowerCase();
     return widget.existingItems.any((item) {
+      if (widget.initialItem != null && item.id == widget.initialItem!.id) {
+        return false;
+      }
       final t = (item.customTitle ?? item.localizedTitle(widget.l10n))
           .trim()
           .toLowerCase();
@@ -1593,7 +1968,8 @@ class _AddCustomItemWizardDialogState
     final title = _titleController.text.trim();
     if (title.isEmpty || _isTitleInvalid()) return;
 
-    final id = 'custom_${DateTime.now().millisecondsSinceEpoch}';
+    final id = widget.initialItem?.id ??
+        'custom_${DateTime.now().millisecondsSinceEpoch}';
     final labels = <int, String>{};
     for (var v = _min; v <= _max; v++) {
       final t = _meaningControllers[v]?.text.trim();
@@ -1604,7 +1980,7 @@ class _AddCustomItemWizardDialogState
 
     final item = LogItemConfig(
       id: id,
-      section: widget.section,
+      section: widget.initialItem?.section ?? widget.section,
       type: _selectedType,
       customTitle: title,
       min: _selectedType == LogItemType.scale ? _min : 0,
@@ -1613,7 +1989,9 @@ class _AddCustomItemWizardDialogState
           _selectedType == LogItemType.scale ? _interpretation : 'neutral',
       valueLabels: labels,
       valueColors: _selectedType == LogItemType.scale ? _valueColors : const {},
-      enabled: true,
+      unit: widget.initialItem?.unit ?? '',
+      enabled: widget.initialItem?.enabled ?? true,
+      archived: widget.initialItem?.archived ?? false,
     );
     Navigator.pop(context, item);
   }
@@ -1685,7 +2063,9 @@ class _AddCustomItemWizardDialogState
     return AlertDialog(
       backgroundColor: LogbookColors.panel,
       title: Text(
-        widget.l10n.addField,
+        widget.initialItem != null
+            ? widget.l10n.editItem
+            : widget.l10n.addField,
         style: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: LogbookFontSizes.textLarge,

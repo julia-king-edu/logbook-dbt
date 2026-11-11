@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import 'data/predefined_skills.dart';
 import 'models/skill_models.dart';
 import 'widgets/add_skill_sheet.dart';
+import 'widgets/custom_skill_dialog.dart';
 import 'widgets/skill_guidance_sheet.dart';
 import 'widgets/skillskette_sheet.dart';
 
@@ -228,6 +229,8 @@ class _SkillsScreenState extends State<SkillsScreen> {
       }
     }
 
+    final displaySkills = activeSkills;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -269,7 +272,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
           ],
         ),
         const SizedBox(height: LogbookGaps.small),
-        if (activeSkills.isEmpty)
+        if (displaySkills.isEmpty)
           Container(
             padding: LogbookInsets.card,
             decoration: BoxDecoration(
@@ -285,7 +288,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
             ),
           )
         else
-          for (final skill in activeSkills) ...[
+          for (final skill in displaySkills) ...[
             _buildSkillCard(skill, l10n),
             const SizedBox(height: LogbookGaps.small),
           ],
@@ -379,6 +382,18 @@ class _SkillsScreenState extends State<SkillsScreen> {
                 ],
               ),
             ),
+            if (skill.isCustom)
+              IconButton(
+                icon: Icon(Icons.edit_outlined, color: LogbookColors.aqua, size: 20),
+                tooltip: l10n.edit,
+                onPressed: () => showCustomSkillEditDialog(
+                  context,
+                  category: skill.category,
+                  libraryState: _libraryState,
+                  skillToEdit: skill,
+                  onSave: _updateLibraryState,
+                ),
+              ),
             IconButton(
               icon: Icon(
                 isFavorited ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -392,7 +407,55 @@ class _SkillsScreenState extends State<SkillsScreen> {
                 onSave: _updateLibraryState,
               ),
             ),
+            IconButton(
+              icon: Icon(
+                Icons.archive_outlined,
+                color: isFavorited
+                    ? LogbookColors.muted.withValues(alpha: .3)
+                    : LogbookColors.muted,
+                size: 20,
+              ),
+              tooltip: isFavorited
+                  ? l10n.favoritedCannotBeArchivedTooltip
+                  : l10n.archiveSkillTooltip,
+              onPressed: isFavorited ? null : () => _archiveSkill(skill, l10n),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _archiveSkill(DbtSkill skill, AppLocalizations l10n) async {
+    final activeMap = Map<SkillCategory, List<String>>.from(
+      _libraryState.activeSkillIds,
+    );
+    final list = List<String>.from(activeMap[skill.category] ?? []);
+    list.remove(skill.id);
+    activeMap[skill.category] = list;
+
+    final updated = _libraryState.copyWith(activeSkillIds: activeMap);
+    await _updateLibraryState(updated);
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.skillArchivedSnackbar(skill.localizedName(l10n))),
+        action: SnackBarAction(
+          label: l10n.undo,
+          onPressed: () async {
+            final restoreMap = Map<SkillCategory, List<String>>.from(
+              _libraryState.activeSkillIds,
+            );
+            final rList = List<String>.from(restoreMap[skill.category] ?? []);
+            if (!rList.contains(skill.id)) {
+              rList.add(skill.id);
+              restoreMap[skill.category] = rList;
+              await _updateLibraryState(
+                _libraryState.copyWith(activeSkillIds: restoreMap),
+              );
+            }
+          },
         ),
       ),
     );
