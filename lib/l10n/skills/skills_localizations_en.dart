@@ -290,9 +290,6 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get timerStartLabel => 'Start timer';
 
   @override
-  String get timerStopLabel => 'Stop timer';
-
-  @override
   String categoryBadge(SkillCategory category) => switch (category) {
     SkillCategory.crisis => 'Crisis Survival (Tension > 70%)',
     SkillCategory.emotion => 'Emotion Regulation',
@@ -353,24 +350,6 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   String get mathNote =>
       'Math problems engage working memory and distract from emotional catastrophic thoughts.';
-
-  @override
-  String mathStepTitle(int step) => 'Step $step';
-
-  @override
-  String mathStart(int val) => 'Start at $val';
-
-  @override
-  String mathSubtract3(int val) => 'Subtract 3! ( = $val)';
-
-  @override
-  String mathMultiply2(int val) => 'Double the number! ( = $val)';
-
-  @override
-  String mathCurrent(int val) => 'Current value: $val';
-
-  @override
-  String get mathNextStep => 'Next calculation step';
 
   @override
   List<(String, String)> get stopSteps => const [
@@ -531,13 +510,6 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Use skills, self-respect, long-term life goals.';
 
   @override
-  String get chooseNewWayButton => 'I choose the new path';
-
-  @override
-  String get choseNewWaySnackbar =>
-      'Decision made: You are choosing the new path!';
-
-  @override
   String get positiveEventsTitle =>
       'Ideas for small pleasant moments:';
 
@@ -680,17 +652,11 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Observe your breath. Count after each exhalation: 1, 2, ... up to 20. If distracted, start again at 1.';
 
   @override
-  String get breathCountButton => 'Counted a breath';
-
-  @override
   String get leavesOnStreamNote =>
       'Imagine a gently flowing woodland stream. Whenever a thought appears, place it on a falling leaf and watch it float downstream.';
 
   @override
   String get leavesOnStreamHint => 'Enter a distressing thought...';
-
-  @override
-  String get leavesOnStreamTitle => 'Leaves on the stream:';
 
   @override
   List<String> get pmrBodyParts => const [
@@ -733,12 +699,6 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String customEditedSnackbar(String name) => 'Skill "$name" saved.';
-
-  @override
-  String get hidePredefinedSkillsLabel => 'Hide pre-defined';
-
-  @override
-  String get showPredefinedSkillsLabel => 'Show pre-defined';
 
   @override
   String mathStartBoxTitle(int val) => 'Start number: $val';

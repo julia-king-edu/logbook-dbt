@@ -66,10 +66,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String pointsCount(int count) => '$count ${count == 1 ? 'Punkt' : 'Punkte'}';
 
   @override
-  String skillsCount(int count) =>
-      '$count ${count == 1 ? 'Skill' : 'Skills'} bereit, wenn du sie brauchst.';
-
-  @override
   String formatWeekday(int weekday) {
     const weekdays = [
       'Montag',
@@ -84,7 +80,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String formatMonth(int month) {
+  String formatShortDate(DateTime date) {
+    const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
     const months = [
       'Jan',
       'Feb',
@@ -99,29 +96,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nov',
       'Dez',
     ];
-    return months[(month - 1) % 12];
+    return '${weekdays[date.weekday - 1]}, ${months[(date.month - 1) % 12]} ${date.day}';
   }
-
-  @override
-  String formatShortDate(DateTime date) {
-    const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-    return '${weekdays[date.weekday - 1]}, ${formatMonth(date.month)} ${date.day}';
-  }
-
-  @override
-  String formatFullDate(DateTime date) {
-    return '${formatWeekday(date.weekday)}, ${formatMonth(date.month)} ${date.day}';
-  }
-
-  @override
-  String get dailyLogHeader => 'Tagesprotokoll';
-
-  @override
-  String get dailyLogTitle => 'Wochenprotokoll';
-
-  @override
-  String get dailyLogSubtitle =>
-      'Tägliche Wochenprotokoll-Einträge. Halb ausfüllen ist auch möglich.';
 
   // 1. Reflection
   @override
@@ -273,13 +249,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get weeklyEventsSection => 'Events der Woche';
 
   @override
-  String get sundayWeeklyHighlights => 'Events der Woche (Sonntag)';
-
-  @override
-  String get sundayWeeklyHighlightsSubtitle =>
-      'Wähle das angenehmste und unangenehmste Ereignis der Woche aus oder gebe Ereignisse ein.';
-
-  @override
   String get mostPleasantWeekLabel => 'Angenehmstes Ereignis der Woche';
 
   @override
@@ -291,19 +260,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get customEntryOption => 'Eigener Freitext...';
 
-  @override
-  String get noEntriesThisWeek => 'Keine vorherigen Einträge in dieser Woche';
-
   // Tension Curve
   @override
   String get tensionCurveHeader => 'Spannungskurve';
-
-  @override
-  String get tensionCurveTitle => 'Die Form wird zwischen deinen Punkten generiert.';
-
-  @override
-  String tensionCurveSubtitle(String start, String end) =>
-      '$start bis $end  •  Tippe auf das Raster, um einen Punkt zu setzen';
 
   @override
   String get tensionLabel => 'Spannung';
@@ -314,10 +273,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get groundButton => 'Skillkit öffnen';
-
-  @override
-  String get groundReason =>
-      'Du hast einen Hochspannungswert markiert. Wende einen Skill an, bevor du analysierst.';
 
   @override
   String tensionCrisisRecorded(int tension, String time) =>
@@ -331,29 +286,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hochspannung um $time ($tension/10). Die Analyse erscheint auch auf deiner exportierten PDF.';
 
   @override
-  String get exportLocalPdfReport => 'Lokalen PDF-Bericht exportieren';
-
-  @override
-  String reportSaved(String path) => 'Bericht gespeichert unter $path';
-
-  @override
   String get loggedTension => 'Erfasste Spannung';
 
   @override
   String get groundingThreshold => 'Hochspannungs-Schwelle';
 
   @override
-  String get reviewHeader => 'Rückblick';
-
-  @override
-  String get reviewTitle => 'Übersicht über die Woche.';
-
-  @override
   String get exportVectorPdfTooltip => 'Wochenprotokoll- und Spannungskurven als PDF exportieren';
-
-  @override
-  String get reviewSubtitle =>
-      'Hilfreich für Therapiegespräche.';
 
   @override
   String get weeklyMatrixSection => 'Wochentabelle';
@@ -366,13 +305,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get previousWeekLabel => 'Vorherige Woche';
-
-  @override
-  String get offlineExportSection => 'Offline-Export';
-
-  @override
-  String get offlineExportSubtitle =>
-      'Exportiere das Wochenprotokoll und die 7 Tageskurven als PDF.';
 
   @override
   String reviewPdfSaved(String path) => 'PDF gespeichert unter $path';
@@ -396,10 +328,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get emergencyKitTitle => 'Skillskette';
-
-  @override
-  String get emergencyKitSubtitle =>
-      'Deine ausgewählten Skills für akute Krisen.';
 
   @override
   String get skillTemperatureTitle => 'Kälte';
@@ -483,20 +411,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nextDayTooltip => 'Nächster Tag';
 
   @override
-  String get setupHeader => 'Einstellungen';
-
-  @override
-  String get setupTitle => 'Dein persönlicher Raum.';
-
-  @override
-  String get setupSubtitle =>
-      'Hier kannst du Module für dein tägliches Protokoll auswählen. Halte sie kurz, damit du sie auch an schwierigen Tagen nutzen kannst.';
-
-  @override
   String get languageSection => 'Sprache';
-
-  @override
-  String get languageSubtitle => 'Anzeigesprache der App';
 
   @override
   String get languageSystem => 'Systemstandard';
@@ -554,10 +469,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get crisisSafetySection => 'Krisensicherheit';
 
   @override
-  String get crisisSafetySubtitle =>
-      'Sicherheits-Popup nur bei kürzlich erfasstem Hochspannungspunkt anzeigen.';
-
-  @override
   String get popupRecencyWindow => 'Zeitfenster für Skills-Popup';
 
   @override
@@ -568,20 +479,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Buttons für Psycholog*in und Krisentelefon anzeigen';
 
   @override
-  String get privacyRhythmTitle => 'Benachrichtigungen & Backup';
-
-  @override
-  String get privacyRhythmSubtitle =>
-      'Erstelle eine geschützte Kopie deiner Daten und plane regelmäßige Check-ins.';
-
-  @override
   String get exportBackup => 'Backup exportieren';
 
   @override
   String get restoreBackup => 'Backup wiederherstellen';
-
-  @override
-  String get scheduleCheckIn => 'Täglichen Check-in planen';
 
   @override
   String get privateByDesignTitle => 'Datenschutzhinweis';
@@ -613,9 +514,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Backup konnte nicht wiederhergestellt werden. Bitte prüfe Passwort und Datei.';
 
   @override
-  String get checkInScheduled => 'Täglicher Check-in geplant.';
-
-  @override
   String get notificationsUnavailableLinux =>
       'Wiederkehrende Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
 
@@ -626,10 +524,6 @@ class AppLocalizationsDe extends AppLocalizations {
   // Layout customization in setup
   @override
   String get layoutCustomizationTitle => 'Protokoll-Aufbau & Felder';
-
-  @override
-  String get layoutCustomizationSubtitle =>
-      'Passe sichtbare Bereiche und Felder an oder füge eigene hinzu.';
 
   @override
   String get customizeLayoutButton => 'Felder anpassen';
@@ -649,9 +543,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fieldType => 'Feldtyp';
-
-  @override
-  String get fieldSection => 'Bereich';
 
   @override
   String get typeText => 'Freitext';
@@ -747,54 +638,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfSelfEfficacyMoment => 'Selbstwirksamer Moment';
 
   @override
-  String get pdfDistress => 'Not / Elend (0 - 5)';
-
-  @override
-  String get pdfSelfCompassion => 'Selbstmitgefühl (0 - 5)';
-
-  @override
-  String get pdfSuicidalIdeation => 'Suizidgedanken (0 - 6)';
-
-  @override
-  String get pdfDissociation => 'Dissoziative Symptome (0 - 5)';
-
-  @override
-  String get pdfSleepQuality => 'Erholsamkeit des Schlafs (0 - 5)';
-
-  @override
-  String get pdfNewWaysThought => 'Neue Wege: dran gedacht?';
-
-  @override
-  String get pdfNewWaysTried => 'Neue Wege: ausprobiert? (0 - 5)';
-
-  @override
-  String get pdfSkillsApplied => 'Skills angewendet? (0 - 5)';
-
-  @override
-  String get pdfTherapyTrust => 'Vertrauen in die Therapie (0 - 5)';
-
-  @override
-  String get pdfPleasantActivities => 'Angenehme Aktivitäten (0 - 5)';
-
-  @override
-  String get pdfExercise => 'Sport gemacht? (0 - 6)';
-
-  @override
-  String get pdfTherapyTasks => 'Therapieaufgaben erledigt?';
-
-  @override
-  String get pdfProblemBehaviorUrge => 'Problemverhalten: Drang (0 - 5)';
-
-  @override
-  String get pdfProblemBehaviorAction => 'Problemverhalten: Handlung';
-
-  @override
-  String get pdfHydration => 'Trinkmenge (ml)';
-
-  @override
-  String get pdfMenstruation => 'Menstruation';
-
-  @override
   String get pdfMostPleasantWeek => 'Angenehmstes Ereignis der Woche:';
 
   @override
@@ -818,28 +661,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfNoPointsLogged => 'Keine Spannungspunkte erfasst.';
 
   @override
-  String get pdfDeferredEvaluations => 'Spätere Krisenanalysen';
-
-  @override
   String get pdfDayCycle => 'Tageszyklus';
 
   @override
   String get editItem => 'Eintrag bearbeiten';
-
-  @override
-  String get hideArchived => 'Archivierte ausblenden';
-
-  @override
-  String get showArchived => 'Archivierte einblenden';
-
-  @override
-  String get checkInTimeTitle => 'Check-in-Uhrzeit';
-
-  @override
-  String get selectTime => 'Uhrzeit wählen';
-
-  @override
-  String checkInScheduledAt(String time) => 'Täglicher Check-in um $time geplant.';
 
   @override
   String get notificationsSectionTitle => 'Benachrichtigungen';
@@ -890,9 +715,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jumpToToday => 'Heute';
-
-  @override
-  String get jumpToCurrentWeek => 'Aktuelle Woche';
 
   @override
   String get nowButton => 'Jetzt';

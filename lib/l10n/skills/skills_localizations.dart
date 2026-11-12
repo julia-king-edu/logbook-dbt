@@ -57,7 +57,6 @@ abstract class SkillsLocalizations {
   String? senseSafetyWarning(String id);
   String senseFilterLabel(String senseKey);
   String get timerStartLabel;
-  String get timerStopLabel;
 
   // Interactive Guidance
   String categoryBadge(SkillCategory category);
@@ -83,12 +82,6 @@ abstract class SkillsLocalizations {
 
   // Math
   String get mathNote;
-  String mathStepTitle(int step);
-  String mathStart(int val);
-  String mathSubtract3(int val);
-  String mathMultiply2(int val);
-  String mathCurrent(int val);
-  String get mathNextStep;
 
   // STOP
   List<(String, String)> get stopSteps;
@@ -139,8 +132,6 @@ abstract class SkillsLocalizations {
   String get oldWayDetail;
   String get newWayTitle;
   String get newWayDetail;
-  String get chooseNewWayButton;
-  String get choseNewWaySnackbar;
 
   // Positive Events
   String get positiveEventsTitle;
@@ -181,12 +172,10 @@ abstract class SkillsLocalizations {
 
   // Breath Awareness
   String get breathAwarenessNote;
-  String get breathCountButton;
 
   // Leaves on Stream
   String get leavesOnStreamNote;
   String get leavesOnStreamHint;
-  String get leavesOnStreamTitle;
 
   // PMR Body Parts Progression
   List<String> get pmrBodyParts;
@@ -206,8 +195,6 @@ abstract class SkillsLocalizations {
   String get editCustomTitle;
   String get customSaveAction;
   String customEditedSnackbar(String name);
-  String get hidePredefinedSkillsLabel;
-  String get showPredefinedSkillsLabel;
 
   // Math Boxes
   String mathStartBoxTitle(int val);

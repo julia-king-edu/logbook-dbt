@@ -246,6 +246,31 @@ Tension (1-10)
 └───────────────────┴─────────────────────────────────────────────┘
 ```
 
+## Folder Structure
+
+```text
+lib/
+├── main.dart                     # App entrypoint
+├── app/                          # App shell & theme tokens (dark/light/Material You)
+├── core/
+│   ├── database/                 # Drift SQLite/SQLCipher schema & persistence
+│   ├── models/                   # DailyProtocolLog, TensionPoint, CrisisAnalysis, LogbookConfig
+│   └── utils/                    # Shared helpers (e.g. YYYYMMDD date_key conversions)
+├── features/
+│   ├── backup/                   # Encrypted .logbook backup export/import
+│   ├── chain_analysis/           # Deferred 5-step high-tension chain analysis sheet
+│   ├── crisis/                   # Crisis safety sheet & emergency skill kit
+│   ├── daily_protocol/           # Daily log tab (sliders, toggles, custom items)
+│   ├── home/                     # Tabbed shell & settings modal
+│   ├── notifications/            # Local daily check-in reminder scheduling
+│   ├── reports/                  # Vector A4 PDF report generator
+│   ├── review/                   # Weekly review matrix, pattern averages & PDF export
+│   ├── shared/                   # Reusable widgets (DaySelector)
+│   ├── skills/                   # Skills library, Skillskette & interactive exercises
+│   └── tension_curve/            # 24h tension curve plot & CustomPainter
+└── l10n/                         # German & English localizations (app + split skills/)
+```
+
 ## Development Roadmap (4 Weeks)
 
 - **Week 1:** Drift + SQLCipher setup, custom config models, day-cycle offsets.

@@ -12,6 +12,7 @@ import '../../core/models/daily_log.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
 
@@ -22,6 +23,8 @@ class HourlyTensionAverage {
   final double tension;
 }
 
+/// Weekly review tab showing highlights, the 7-day protocol matrix, averaged
+/// tension pattern comparison, and vector PDF export.
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({
     super.key,
@@ -172,8 +175,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Future<void> exportReview() async {
     final sundayDate = selectedMonday.add(const Duration(days: 6));
-    final sundayKey =
-        sundayDate.year * 10000 + sundayDate.month * 100 + sundayDate.day;
+    final sundayKey = dayKeyFromDate(sundayDate);
     await _saveWeeklyEvents(sundayKey);
 
     if (!mounted) return;
@@ -185,11 +187,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final weekEndExclusive = selectedMonday.add(const Duration(days: 7));
     final analysesByWeekday = <int, List<CrisisAnalysis>>{};
     for (final analysis in analyses) {
-      final date = DateTime(
-        analysis.dayKey ~/ 10000,
-        (analysis.dayKey % 10000) ~/ 100,
-        analysis.dayKey % 100,
-      );
+      final date = dateFromDayKey(analysis.dayKey);
       if (!date.isBefore(selectedMonday) && date.isBefore(weekEndExclusive)) {
         analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
       }
@@ -202,7 +200,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final pointsByWeekday = <int, List<TensionPoint>>{};
     for (var i = 0; i < 7; i++) {
       final dayDate = selectedMonday.add(Duration(days: i));
-      final k = dayDate.year * 10000 + dayDate.month * 100 + dayDate.day;
+      final k = dayKeyFromDate(dayDate);
       if (dailyLogs[k] != null) {
         dailyByWeekday[i + 1] = dailyLogs[k]!;
       }
@@ -285,8 +283,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     AppLocalizations l10n,
   ) {
     final sundayDate = selectedMonday.add(const Duration(days: 6));
-    final sundayKey =
-        sundayDate.year * 10000 + sundayDate.month * 100 + sundayDate.day;
+    final sundayKey = dayKeyFromDate(sundayDate);
 
     if (_lastLoadedSundayKey != sundayKey) {
       _lastLoadedSundayKey = sundayKey;
@@ -301,7 +298,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final difficultList = <String>[];
     for (var i = 0; i < 7; i++) {
       final date = selectedMonday.add(Duration(days: i));
-      final k = date.year * 10000 + date.month * 100 + date.day;
+      final k = dayKeyFromDate(date);
       final dayLog = logs[k];
       if (dayLog != null) {
         final p = dayLog.pleasantEvents.trim();
@@ -873,9 +870,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 7,
                 (index) {
                   final dayDate = monday.add(Duration(days: index));
-                  final k = dayDate.year * 10000 +
-                      dayDate.month * 100 +
-                      dayDate.day;
+                  final k = dayKeyFromDate(dayDate);
                   final log = logs[k];
                   final val = row.valueForLog(log);
                   final color = row.colorForLog?.call(log);
@@ -990,14 +985,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
     for (var i = 0; i < 7; i++) {
       final curDate = curMonday.add(Duration(days: i));
-      final curK =
-          curDate.year * 10000 + curDate.month * 100 + curDate.day;
-      currentWeekDays.add(allTension[curK] ?? const []);
+      currentWeekDays.add(allTension[dayKeyFromDate(curDate)] ?? const []);
 
       final prevDate = prevMonday.add(Duration(days: i));
-      final prevK =
-          prevDate.year * 10000 + prevDate.month * 100 + prevDate.day;
-      prevWeekDays.add(allTension[prevK] ?? const []);
+      prevWeekDays.add(allTension[dayKeyFromDate(prevDate)] ?? const []);
     }
 
     final currentAverages =

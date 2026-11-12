@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+/// Manages local daily check-in reminder notifications across Android, iOS,
+/// and macOS using the device's local timezone.
 class LocalCheckInService {
   LocalCheckInService._();
 

@@ -7,6 +7,7 @@ import '../../core/database/logbook_database.dart';
 import '../../core/models/crisis_analysis.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/crisis_safety_sheet.dart';
@@ -14,6 +15,8 @@ import '../crisis/emergency_skill_kit.dart';
 import '../shared/day_selector.dart';
 import 'widgets/tension_curve_painter.dart';
 
+/// Interactive 24-hour tension curve (*Spannungskurve*) screen with two-step
+/// tap placement, drag crosshair preview, and deferred chain analysis prompts.
 class TensionCurveScreen extends StatefulWidget {
   const TensionCurveScreen({
     super.key,
@@ -217,9 +220,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     return '${actualHour.toString().padLeft(2, '0')}:00';
   }
 
-  int get _dayKey {
-    return widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
-  }
+  int get _dayKey => dayKeyFromDate(widget.date);
 
   String _crisisKey(TensionPoint point) => '$_dayKey-${point.hour}';
 

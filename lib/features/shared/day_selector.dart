@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/logbook_theme.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Date navigation bar for selecting past or current days (no future dates).
 class DaySelector extends StatelessWidget {
   const DaySelector({super.key, required this.date, required this.onChanged});
 

@@ -289,9 +289,6 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String get timerStartLabel => 'Timer starten';
 
   @override
-  String get timerStopLabel => 'Timer stoppen';
-
-  @override
   String categoryBadge(SkillCategory category) => switch (category) {
     SkillCategory.crisis => 'Krisenbewältigung (Spannung > 70%)',
     SkillCategory.emotion => 'Gefühlsregulation',
@@ -352,24 +349,6 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   @override
   String get mathNote =>
       'Rechenaufgaben fordern das Arbeitsgedächtnis und lenken von emotionale Katastrophengedanken ab.';
-
-  @override
-  String mathStepTitle(int step) => 'Schritt $step';
-
-  @override
-  String mathStart(int val) => 'Starte bei $val';
-
-  @override
-  String mathSubtract3(int val) => 'Ziehe 3 ab! ( = $val)';
-
-  @override
-  String mathMultiply2(int val) => 'Verdopple die Zahl! ( = $val)';
-
-  @override
-  String mathCurrent(int val) => 'Aktueller Wert: $val';
-
-  @override
-  String get mathNextStep => 'Nächster Rechenschritt';
 
   @override
   List<(String, String)> get stopSteps => const [
@@ -530,13 +509,6 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
       'Skills anwenden, Selbstachtung, langfristige Lebensziele.';
 
   @override
-  String get chooseNewWayButton => 'Ich wähle den neuen Weg';
-
-  @override
-  String get choseNewWaySnackbar =>
-      'Entschluss gefasst: Du gehst den neuen Weg!';
-
-  @override
   String get positiveEventsTitle =>
       'Ideen für kleine angenehme Momente:';
 
@@ -679,17 +651,11 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
       'Beobachte den Atem. Zähle nach jeder Ausatmung: 1, 2, ... bis 20. Wenn du abgelenkt wirst, beginne wieder bei 1.';
 
   @override
-  String get breathCountButton => 'Atemzug gezählt';
-
-  @override
   String get leavesOnStreamNote =>
       'Stelle dir einen ruhig dahinfließenden Bach im Wald vor. Wann immer ein Gedanke auftaucht, setze ihn auf ein herabfallendes Blatt und schaue zu, wie er flussabwärts treibt.';
 
   @override
   String get leavesOnStreamHint => 'Belastenden Gedanken eingeben...';
-
-  @override
-  String get leavesOnStreamTitle => 'Blätter im Fluss:';
 
   @override
   List<String> get pmrBodyParts => const [
@@ -732,12 +698,6 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String customEditedSnackbar(String name) => 'Skill „$name“ gespeichert.';
-
-  @override
-  String get hidePredefinedSkillsLabel => 'Vordefinierte verbergen';
-
-  @override
-  String get showPredefinedSkillsLabel => 'Vordefinierte anzeigen';
 
   @override
   String mathStartBoxTitle(int val) => 'Startzahl: $val';

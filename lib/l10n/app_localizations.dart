@@ -56,16 +56,10 @@ abstract class AppLocalizations {
 
   // Formatting & Units
   String pointsCount(int count);
-  String skillsCount(int count);
   String formatWeekday(int weekday);
-  String formatMonth(int month);
   String formatShortDate(DateTime date);
-  String formatFullDate(DateTime date);
 
   // Daily Protocol Headers & Subtitles
-  String get dailyLogHeader;
-  String get dailyLogTitle;
-  String get dailyLogSubtitle;
 
   // 1. What happened?
   String get whatHappenedHeader;
@@ -119,41 +113,28 @@ abstract class AppLocalizations {
 
   // Weekly Events / Highlights
   String get weeklyEventsSection;
-  String get sundayWeeklyHighlights;
-  String get sundayWeeklyHighlightsSubtitle;
   String get mostPleasantWeekLabel;
   String get mostUnpleasantWeekLabel;
   String get selectFromWeek;
   String get customEntryOption;
-  String get noEntriesThisWeek;
 
   // Tension Curve
   String get tensionCurveHeader;
-  String get tensionCurveTitle;
-  String tensionCurveSubtitle(String start, String end);
   String get tensionLabel;
   String get highTensionBanner;
   String get groundButton;
-  String get groundReason;
   String tensionCrisisRecorded(int tension, String time);
   String analyzeCrisisPoint(String time);
   String deferredAnalysisTrigger(String time, int tension);
-  String get exportLocalPdfReport;
-  String reportSaved(String path);
   String get loggedTension;
   String get groundingThreshold;
 
   // Review
-  String get reviewHeader;
-  String get reviewTitle;
   String get exportVectorPdfTooltip;
-  String get reviewSubtitle;
   String get weeklyMatrixSection;
   String get tensionPatternsSection;
   String get currentWeekLabel;
   String get previousWeekLabel;
-  String get offlineExportSection;
-  String get offlineExportSubtitle;
   String reviewPdfSaved(String path);
   String get matrixMetric;
   List<String> get matrixWeekdays;
@@ -161,7 +142,6 @@ abstract class AppLocalizations {
   // Crisis Safety & Emergency Kit
   String get crisisSafetyTitle;
   String get emergencyKitTitle;
-  String get emergencyKitSubtitle;
   String get skillTemperatureTitle;
   String get skillTemperatureDetail;
   String get skillBreathingTitle;
@@ -192,11 +172,7 @@ abstract class AppLocalizations {
   String get nextDayTooltip;
 
   // Setup / Settings
-  String get setupHeader;
-  String get setupTitle;
-  String get setupSubtitle;
   String get languageSection;
-  String get languageSubtitle;
   String get languageSystem;
   String get languageEn;
   String get languageDe;
@@ -215,15 +191,11 @@ abstract class AppLocalizations {
   String get hintBehavior;
   String get hintSkill;
   String get crisisSafetySection;
-  String get crisisSafetySubtitle;
   String get popupRecencyWindow;
   String get minutesUnit;
   String get showContactsSwitch;
-  String get privacyRhythmTitle;
-  String get privacyRhythmSubtitle;
   String get exportBackup;
   String get restoreBackup;
-  String get scheduleCheckIn;
   String get privateByDesignTitle;
   String get privateByDesignBody;
   String get backupPasswordTitle;
@@ -232,20 +204,17 @@ abstract class AppLocalizations {
   String backupFailed(String error);
   String get backupRestored;
   String get backupRestoreFailed;
-  String get checkInScheduled;
   String get notificationsUnavailableLinux;
   String get notificationsUnavailable;
 
   // Layout customization in setup
   String get layoutCustomizationTitle;
-  String get layoutCustomizationSubtitle;
   String get customizeLayoutButton;
   String get resetLayoutButton;
   String get resetLayoutConfirm;
   String get addField;
   String get fieldTitle;
   String get fieldType;
-  String get fieldSection;
   String get typeText;
   String get typeScale;
   String get typeToggle;
@@ -278,22 +247,6 @@ abstract class AppLocalizations {
   String get pdfPleasantEvents;
   String get pdfUnpleasantEvents;
   String get pdfSelfEfficacyMoment;
-  String get pdfDistress;
-  String get pdfSelfCompassion;
-  String get pdfSuicidalIdeation;
-  String get pdfDissociation;
-  String get pdfSleepQuality;
-  String get pdfNewWaysThought;
-  String get pdfNewWaysTried;
-  String get pdfSkillsApplied;
-  String get pdfTherapyTrust;
-  String get pdfPleasantActivities;
-  String get pdfExercise;
-  String get pdfTherapyTasks;
-  String get pdfProblemBehaviorUrge;
-  String get pdfProblemBehaviorAction;
-  String get pdfHydration;
-  String get pdfMenstruation;
   String get pdfMostPleasantWeek;
   String get pdfMostUnpleasantWeek;
   String get pdfGeneratedLocally;
@@ -301,16 +254,10 @@ abstract class AppLocalizations {
   String get pdfTensionScaleLabel;
   String pdfHourlyPointsLogged(int count);
   String get pdfNoPointsLogged;
-  String get pdfDeferredEvaluations;
   String get pdfDayCycle;
 
   // Setup & Customizer additions
   String get editItem;
-  String get hideArchived;
-  String get showArchived;
-  String get checkInTimeTitle;
-  String get selectTime;
-  String checkInScheduledAt(String time);
 
   // Notifications & Backup sections
   String get notificationsSectionTitle;
@@ -328,7 +275,6 @@ abstract class AppLocalizations {
   String get reset;
   String get notRecorded;
   String get jumpToToday;
-  String get jumpToCurrentWeek;
   String get nowButton;
   String editCrisisAnalysis(String hourLabel);
   String get searchSkillsHint;

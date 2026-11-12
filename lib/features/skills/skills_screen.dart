@@ -11,6 +11,8 @@ import 'widgets/custom_skill_dialog.dart';
 import 'widgets/skill_guidance_sheet.dart';
 import 'widgets/skillskette_sheet.dart';
 
+/// Skills library tab featuring the 4-slot Skillskette, search/favorites
+/// filtering, guided chain execution, and interactive skill exercises.
 class SkillsScreen extends StatefulWidget {
   const SkillsScreen({
     super.key,

@@ -8,10 +8,13 @@ import '../../core/models/daily_log.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/slider_polarity.dart';
+import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../crisis/crisis_safety_sheet.dart';
 import '../shared/day_selector.dart';
 
+/// Daily DBT protocol (*Wochenprotokoll*) form with collapsible progress-badged
+/// sections, custom metrics, and suicidal-ideation safety triggers.
 class DailyProtocolScreen extends StatefulWidget {
   const DailyProtocolScreen({
     super.key,
@@ -42,8 +45,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
 
   Timer? _debounceSave;
 
-  int get dayKey =>
-      widget.date.year * 10000 + widget.date.month * 100 + widget.date.day;
+  int get dayKey => dayKeyFromDate(widget.date);
 
   @override
   void initState() {
