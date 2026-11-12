@@ -11,29 +11,72 @@ class LocalCheckInService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _tzInitialized = false;
+  bool _initialized = false;
+
+  void _ensureTimeZoneInitialized() {
+    if (_tzInitialized) return;
+    try {
+      tz.initializeTimeZones();
+      final now = DateTime.now();
+      final targetOffset = now.timeZoneOffset;
+      final tzName = now.timeZoneName;
+
+      tz.Location? fallbackMatch;
+      tz.Location? exactAbbrevMatch;
+      for (final loc in tz.timeZoneDatabase.locations.values) {
+        final current = loc.currentTimeZone;
+        if (current.offset == targetOffset) {
+          fallbackMatch ??= loc;
+          if (current.abbreviation == tzName) {
+            exactAbbrevMatch = loc;
+            break;
+          }
+        }
+      }
+      final chosen = exactAbbrevMatch ?? fallbackMatch;
+      if (chosen != null) {
+        tz.setLocalLocation(chosen);
+      }
+      _tzInitialized = true;
+    } catch (_) {}
+  }
 
   Future<void> initialize() async {
-    if (!_tzInitialized) {
-      try {
-        tz.initializeTimeZones();
-        _tzInitialized = true;
-      } catch (_) {}
+    _ensureTimeZoneInitialized();
+    if (!_initialized) {
+      const settings = InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+        linux: LinuxInitializationSettings(defaultActionName: 'Open Logbook'),
+      );
+      await _plugin.initialize(settings: settings);
+      _initialized = true;
     }
-    const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      iOS: DarwinInitializationSettings(),
-      linux: LinuxInitializationSettings(defaultActionName: 'Open Logbook'),
-    );
-    await _plugin.initialize(settings: settings);
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
+    if (Platform.isAndroid) {
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await androidImpl?.requestNotificationsPermission();
+    }
   }
 
   Future<bool> scheduleDailyCheckIns(List<String> timeStrings) async {
     if (Platform.isLinux) return false;
+    await initialize();
+
+    AndroidScheduleMode scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+    if (Platform.isAndroid) {
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      final canExact = await androidImpl?.canScheduleExactNotifications();
+      if (canExact == true) {
+        scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    }
+
     const details = NotificationDetails(
       android: AndroidNotificationDetails(
         'logbook_check_ins',
@@ -53,10 +96,7 @@ class LocalCheckInService {
     }
 
     try {
-      if (!_tzInitialized) {
-        tz.initializeTimeZones();
-        _tzInitialized = true;
-      }
+      _ensureTimeZoneInitialized();
       for (int i = 0; i < timeStrings.length; i++) {
         final parts = timeStrings[i].split(':');
         final hour = parts.isNotEmpty ? (int.tryParse(parts[0]) ?? 20) : 20;
@@ -71,7 +111,7 @@ class LocalCheckInService {
           hour,
           minute,
         );
-        if (scheduledDate.isBefore(now)) {
+        if (!scheduledDate.isAfter(now)) {
           scheduledDate = scheduledDate.add(const Duration(days: 1));
         }
         await _plugin.zonedSchedule(
@@ -80,7 +120,7 @@ class LocalCheckInService {
           body: 'Logbook is ready when you are. A few taps are enough.',
           scheduledDate: scheduledDate,
           notificationDetails: details,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: scheduleMode,
           matchDateTimeComponents: DateTimeComponents.time,
         );
       }
@@ -92,7 +132,7 @@ class LocalCheckInService {
           body: 'Logbook is ready when you are. A few taps are enough.',
           repeatInterval: RepeatInterval.daily,
           notificationDetails: details,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: scheduleMode,
         );
       }
     }

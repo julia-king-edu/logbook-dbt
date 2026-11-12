@@ -59,6 +59,12 @@ class _LogbookAppState extends State<LogbookApp> {
   Future<void> _loadInitialSettings() async {
     final db = await database;
     final config = await db.loadConfig();
+    if (config.checkInTimes.isNotEmpty) {
+      try {
+        await LocalCheckInService.instance
+            .scheduleDailyCheckIns(config.checkInTimes);
+      } catch (_) {}
+    }
     if (mounted) {
       setState(() {
         _languageCode = config.languageCode;

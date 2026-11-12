@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
+import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ class LogbookPdfReport {
     required Map<int, List<TensionPoint>> pointsByWeekday,
     required Map<int, List<CrisisAnalysis>> analysesByWeekday,
     required Map<int, DailyProtocolLog> dailyLogsByWeekday,
+    DateTime? weekMonday,
     AppLocalizations? l10n,
   }) async {
     final reportL10n = l10n ??
@@ -29,21 +31,24 @@ class LogbookPdfReport {
     final teal = PdfColor.fromHex('#0B3037');
     final aqua = PdfColor.fromHex('#2A9D8F');
     final muted = PdfColor.fromHex('#607D7D');
+    final headerBg = PdfColor.fromHex('#E8EFEF');
     final today = DateTime.now();
-    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final monday =
+        weekMonday ?? today.subtract(Duration(days: today.weekday - 1));
     final weekdays = reportL10n.matrixWeekdays;
 
     document.addPage(
-      pw.Page(
+      pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape,
-        margin: const pw.EdgeInsets.all(28),
-        build: (context) => _weeklyMatrixPage(
+        margin: const pw.EdgeInsets.all(22),
+        build: (context) => _weeklyMatrixContent(
           config: config,
           monday: monday,
           weekdays: weekdays,
           dailyLogsByWeekday: dailyLogsByWeekday,
           teal: teal,
           muted: muted,
+          headerBg: headerBg,
           l10n: reportL10n,
         ),
       ),
@@ -54,7 +59,7 @@ class LogbookPdfReport {
       document.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.all(28),
+          margin: const pw.EdgeInsets.all(24),
           build: (context) => _dailyCurvePage(
             config: config,
             date: date,
@@ -64,6 +69,7 @@ class LogbookPdfReport {
             teal: teal,
             aqua: aqua,
             muted: muted,
+            headerBg: headerBg,
             l10n: reportL10n,
           ),
         ),
@@ -76,284 +82,596 @@ class LogbookPdfReport {
     return file;
   }
 
-  static pw.Widget _weeklyMatrixPage({
+  static bool _isItemActive(LogbookConfig config, String id) {
+    final item = config.layoutItems.where((e) => e.id == id).firstOrNull;
+    return item == null || (!item.archived && item.enabled);
+  }
+
+  static List<LogItemConfig> _activeCustomItemsForSection(
+    LogbookConfig config,
+    String section, {
+    required bool textOnly,
+  }) {
+    return config.layoutItems
+        .where(
+          (e) =>
+              !e.archived &&
+              e.enabled &&
+              e.section == section &&
+              (textOnly
+                  ? e.type == LogItemType.text
+                  : e.type != LogItemType.text) &&
+              !LogItemConfig.defaultLayout().any((def) => def.id == e.id),
+        )
+        .toList();
+  }
+
+  static String _formatCustomItemValue(
+    LogItemConfig item,
+    DailyProtocolLog? log,
+    AppLocalizations l10n,
+  ) {
+    if (log == null) return '';
+    final val = log.customValues[item.id];
+    if (val == null) return '';
+    switch (item.type) {
+      case LogItemType.scale:
+        return '$val';
+      case LogItemType.toggle:
+        return val == true ? l10n.yes : l10n.no;
+      case LogItemType.number:
+        final unitStr = item.unit.isNotEmpty ? ' ${item.unit}' : '';
+        return '$val$unitStr';
+      case LogItemType.text:
+        return val.toString();
+      case LogItemType.entityGroup:
+        return '';
+    }
+  }
+
+  static List<pw.Widget> _weeklyMatrixContent({
     required LogbookConfig config,
     required DateTime monday,
     required List<String> weekdays,
     required Map<int, DailyProtocolLog> dailyLogsByWeekday,
     required PdfColor teal,
     required PdfColor muted,
+    required PdfColor headerBg,
     required AppLocalizations l10n,
   }) {
-    final headers = List.generate(
+    final fullHeaders = List.generate(
       7,
       (index) =>
-          '${weekdays[index]}\n${monday.add(Duration(days: index)).day.toString().padLeft(2, '0')}.${monday.add(Duration(days: index)).month.toString().padLeft(2, '0')}',
+          '${l10n.formatWeekday(index + 1)} ${monday.add(Duration(days: index)).day.toString().padLeft(2, '0')}.${monday.add(Duration(days: index)).month.toString().padLeft(2, '0')}',
     );
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        _reportHeader(
-          l10n.pdfWeeklyProtocolTitle,
-          l10n.pdfWeekOf(monday.day, monday.month, monday.year),
-          config,
-          teal,
-          muted,
-          l10n,
+
+    final table1Rows = <pw.TableRow>[
+      _table1Row(
+        ['', ...fullHeaders],
+        header: true,
+        teal: teal,
+        headerBg: headerBg,
+      ),
+    ];
+
+    if (_isItemActive(config, 'pleasant_events')) {
+      table1Rows.add(
+        _table1Row([
+          l10n.pdfPleasantEvents,
+          ...List.generate(
+            7,
+            (i) => dailyLogsByWeekday[i + 1]?.pleasantEvents ?? '',
+          ),
+        ]),
+      );
+    }
+    if (_isItemActive(config, 'difficult_events')) {
+      table1Rows.add(
+        _table1Row([
+          l10n.pdfUnpleasantEvents,
+          ...List.generate(
+            7,
+            (i) => dailyLogsByWeekday[i + 1]?.difficultEvents ?? '',
+          ),
+        ]),
+      );
+    }
+    if (_isItemActive(config, 'self_efficacy')) {
+      table1Rows.add(
+        _table1Row([
+          l10n.pdfSelfEfficacyMoment,
+          ...List.generate(
+            7,
+            (i) => dailyLogsByWeekday[i + 1]?.selfEfficacyMoment ?? '',
+          ),
+        ]),
+      );
+    }
+    for (final section in [
+      'whatHappened',
+      'symptoms',
+      'newWays',
+      'problemBehavior',
+      'dailyProtocol',
+    ]) {
+      for (final custom in _activeCustomItemsForSection(
+        config,
+        section,
+        textOnly: true,
+      )) {
+        table1Rows.add(
+          _table1Row([
+            custom.localizedTitle(l10n),
+            ...List.generate(
+              7,
+              (i) => _formatCustomItemValue(
+                custom,
+                dailyLogsByWeekday[i + 1],
+                l10n,
+              ),
+            ),
+          ]),
+        );
+      }
+    }
+
+    final table2Widths = <int, pw.TableColumnWidth>{
+      0: const pw.FlexColumnWidth(2.6),
+      1: const pw.FlexColumnWidth(3.6),
+      for (var i = 2; i <= 8; i++) i: const pw.FlexColumnWidth(0.55),
+    };
+
+    final symptomRows = <pw.TableRow>[];
+    if (_isItemActive(config, 'distress')) {
+      symptomRows.add(
+        _table2Row(
+          '',
+          '${l10n.distressLabel} (${l10n.distressScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.distress),
+          ),
         ),
-        pw.SizedBox(height: 22),
+      );
+    }
+    if (_isItemActive(config, 'self_compassion')) {
+      symptomRows.add(
+        _table2Row(
+          '',
+          '${l10n.selfCompassionLabel} (${l10n.selfCompassionScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(
+              dailyLogsByWeekday[i + 1],
+              (l) => l.selfCompassion,
+            ),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'suicidal_ideation')) {
+      final suicidalMaxLabel = l10n.yes.toLowerCase() == 'ja'
+          ? '6 = aktive Handlung'
+          : '6 = concrete action';
+      symptomRows.add(
+        _table2Row(
+          '',
+          '${l10n.suicidalIdeationLabel} (${l10n.suicidalIdeationLevel(0)} - $suicidalMaxLabel)\u00B9',
+          List.generate(
+            7,
+            (i) => _dailyValue(
+              dailyLogsByWeekday[i + 1],
+              (l) => l.suicidalIdeation,
+            ),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'dissociation')) {
+      symptomRows.add(
+        _table2Row(
+          '',
+          '${l10n.dissociationLabel} (${l10n.dissociationScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.dissociation),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'sleep_quality')) {
+      symptomRows.add(
+        _table2Row(
+          '',
+          '${l10n.sleepQualityLabel} (${l10n.sleepQualityScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.sleepQuality),
+          ),
+        ),
+      );
+    }
+    for (final custom in _activeCustomItemsForSection(
+      config,
+      'symptoms',
+      textOnly: false,
+    )) {
+      symptomRows.add(
+        _table2Row(
+          '',
+          custom.localizedTitle(l10n),
+          List.generate(
+            7,
+            (i) => _formatCustomItemValue(
+              custom,
+              dailyLogsByWeekday[i + 1],
+              l10n,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final newWaysRows = <pw.TableRow>[];
+    if (_isItemActive(config, 'new_ways_group')) {
+      final newWaysPrefix = _stripNumberPrefix(l10n.newWaysHeader);
+      for (final skill in config.skills) {
+        newWaysRows.add(
+          _table2Row(
+            '$newWaysPrefix: $skill',
+            l10n.thoughtOfIt,
+            List.generate(7, (i) {
+              final log = dailyLogsByWeekday[i + 1];
+              if (log == null) return '';
+              final item = log.newWaysData[skill];
+              if (item is! Map || item['thought'] == null) return '';
+              return item['thought'] == true ? l10n.yes : l10n.no;
+            }),
+          ),
+        );
+        newWaysRows.add(
+          _table2Row(
+            '',
+            '${l10n.triedIt} (${l10n.triedItScale})',
+            List.generate(7, (i) {
+              final log = dailyLogsByWeekday[i + 1];
+              if (log == null) return '';
+              final item = log.newWaysData[skill];
+              if (item is! Map || item['tried'] == null) return '';
+              return '${item['tried']}';
+            }),
+          ),
+        );
+      }
+    }
+    if (_isItemActive(config, 'skills_applied')) {
+      newWaysRows.add(
+        _table2Row(
+          '',
+          '${l10n.skillsAppliedLabel} (${l10n.skillsAppliedScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(
+              dailyLogsByWeekday[i + 1],
+              (l) => l.skillsApplied,
+            ),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'therapy_trust')) {
+      newWaysRows.add(
+        _table2Row(
+          '',
+          '${l10n.therapyTrustLabel} (${l10n.therapyTrustScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(
+              dailyLogsByWeekday[i + 1],
+              (l) => l.therapyTrust,
+            ),
+          ),
+        ),
+      );
+    }
+    for (final custom in _activeCustomItemsForSection(
+      config,
+      'newWays',
+      textOnly: false,
+    )) {
+      newWaysRows.add(
+        _table2Row(
+          '',
+          custom.localizedTitle(l10n),
+          List.generate(
+            7,
+            (i) => _formatCustomItemValue(
+              custom,
+              dailyLogsByWeekday[i + 1],
+              l10n,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final problemRows = <pw.TableRow>[];
+    if (_isItemActive(config, 'problem_behaviors_group')) {
+      final problemPrefix = _stripNumberPrefix(l10n.problemBehaviorHeader);
+      for (final behavior in config.targetBehaviors) {
+        problemRows.add(
+          _table2Row(
+            '$problemPrefix: $behavior',
+            '${l10n.urgeLabel} (${l10n.urgeScale})',
+            List.generate(7, (i) {
+              final log = dailyLogsByWeekday[i + 1];
+              if (log == null) return '';
+              final item = log.problemBehaviorsData[behavior];
+              if (item is! Map || item['urge'] == null) return '';
+              return '${item['urge']}';
+            }),
+          ),
+        );
+        problemRows.add(
+          _table2Row(
+            '',
+            l10n.actionTakenLabel,
+            List.generate(7, (i) {
+              final log = dailyLogsByWeekday[i + 1];
+              if (log == null) return '';
+              final item = log.problemBehaviorsData[behavior];
+              if (item is! Map || item['action'] == null) return '';
+              return item['action'] == true ? l10n.yes : l10n.no;
+            }),
+          ),
+        );
+      }
+    }
+    for (final custom in _activeCustomItemsForSection(
+      config,
+      'problemBehavior',
+      textOnly: false,
+    )) {
+      problemRows.add(
+        _table2Row(
+          '',
+          custom.localizedTitle(l10n),
+          List.generate(
+            7,
+            (i) => _formatCustomItemValue(
+              custom,
+              dailyLogsByWeekday[i + 1],
+              l10n,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final dailyRows = <pw.TableRow>[];
+    for (final custom in _activeCustomItemsForSection(
+      config,
+      'whatHappened',
+      textOnly: false,
+    )) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          custom.localizedTitle(l10n),
+          List.generate(
+            7,
+            (i) => _formatCustomItemValue(
+              custom,
+              dailyLogsByWeekday[i + 1],
+              l10n,
+            ),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'pleasant_activities')) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          '${l10n.pleasantActivitiesLabel} (${l10n.pleasantActivitiesScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(
+              dailyLogsByWeekday[i + 1],
+              (l) => l.pleasantActivities,
+            ),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'exercise')) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          '${l10n.exerciseLabel} (${l10n.exerciseScale})',
+          List.generate(
+            7,
+            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.exercise),
+          ),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'therapy_tasks')) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          l10n.therapyTasksLabel,
+          List.generate(7, (i) {
+            final log = dailyLogsByWeekday[i + 1];
+            if (log == null || log.therapyTasks == null) return '';
+            return log.therapyTasks! ? l10n.yes : l10n.no;
+          }),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'fluid_intake')) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          l10n.fluidIntakeLabel,
+          List.generate(7, (i) {
+            final log = dailyLogsByWeekday[i + 1];
+            return log == null || log.fluidIntakeMl <= 0
+                ? ''
+                : '${log.fluidIntakeMl} ml';
+          }),
+        ),
+      );
+    }
+    if (_isItemActive(config, 'menstruation')) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          l10n.menstruationLabel,
+          List.generate(7, (i) {
+            final log = dailyLogsByWeekday[i + 1];
+            if (log == null || log.menstruation == null) return '';
+            return log.menstruation! ? l10n.yes : l10n.no;
+          }),
+        ),
+      );
+    }
+    for (final custom in _activeCustomItemsForSection(
+      config,
+      'dailyProtocol',
+      textOnly: false,
+    )) {
+      dailyRows.add(
+        _table2Row(
+          '',
+          custom.localizedTitle(l10n),
+          List.generate(
+            7,
+            (i) => _formatCustomItemValue(
+              custom,
+              dailyLogsByWeekday[i + 1],
+              l10n,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
+
+    return [
+      _reportHeader(
+        l10n.pdfWeeklyProtocolTitle,
+        l10n.pdfWeekOf(monday.day, monday.month, monday.year),
+        config,
+        teal,
+        muted,
+        l10n,
+      ),
+      pw.SizedBox(height: 8),
+      // Table 1: Free text events + Sunday highlights
+      pw.Table(
+        border: tableBorder,
+        columnWidths: {
+          0: const pw.FlexColumnWidth(1.5),
+          for (var i = 1; i <= 7; i++) i: const pw.FlexColumnWidth(1),
+        },
+        children: table1Rows,
+      ),
+      pw.Table(
+        border: pw.TableBorder(
+          left: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+          right: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+          bottom: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+          verticalInside: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+        ),
+        columnWidths: const {
+          0: pw.FlexColumnWidth(1),
+          1: pw.FlexColumnWidth(1),
+        },
+        children: [
+          pw.TableRow(
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 5,
+                  vertical: 4,
+                ),
+                child: pw.Text(
+                  '${l10n.pdfMostPleasantWeek} ${dailyLogsByWeekday[7]?.mostPleasantWeekly ?? ''}',
+                  style: const pw.TextStyle(fontSize: 6.5),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 5,
+                  vertical: 4,
+                ),
+                child: pw.Text(
+                  '${l10n.pdfMostUnpleasantWeek} ${dailyLogsByWeekday[7]?.mostUnpleasantWeekly ?? ''}',
+                  style: const pw.TextStyle(fontSize: 6.5),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      pw.SizedBox(height: 8),
+      // Table 2 Header
+      pw.Table(
+        border: tableBorder,
+        columnWidths: table2Widths,
+        children: [
+          _table2HeaderRow(weekdays, teal, headerBg),
+        ],
+      ),
+      if (symptomRows.isNotEmpty) ...[
+        pw.SizedBox(height: 4),
         pw.Table(
-          border: pw.TableBorder.all(color: PdfColors.grey500),
-          columnWidths: {
-            0: const pw.FlexColumnWidth(2.8),
-            for (var index = 1; index <= 7; index++)
-              index: const pw.FlexColumnWidth(1),
-          },
-          children: [
-            _row([l10n.matrixMetric, ...headers], header: true, teal: teal),
-            _row([
-              l10n.pdfPleasantEvents,
-              ...List.generate(
-                7,
-                (index) =>
-                    dailyLogsByWeekday[index + 1]?.pleasantEvents.isNotEmpty ==
-                            true
-                        ? dailyLogsByWeekday[index + 1]!.pleasantEvents
-                        : '-',
-              ),
-            ]),
-            _row([
-              l10n.pdfUnpleasantEvents,
-              ...List.generate(
-                7,
-                (index) =>
-                    dailyLogsByWeekday[index + 1]?.difficultEvents.isNotEmpty ==
-                            true
-                        ? dailyLogsByWeekday[index + 1]!.difficultEvents
-                        : '-',
-              ),
-            ]),
-            _row([
-              l10n.pdfSelfEfficacyMoment,
-              ...List.generate(
-                7,
-                (index) =>
-                    dailyLogsByWeekday[index + 1]
-                                ?.selfEfficacyMoment
-                                .isNotEmpty ==
-                            true
-                        ? dailyLogsByWeekday[index + 1]!.selfEfficacyMoment
-                        : '-',
-              ),
-            ]),
-            _row([
-              l10n.pdfDistress,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.distress,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfSelfCompassion,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.selfCompassion,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfSuicidalIdeation,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.suicidalIdeation,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfDissociation,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.dissociation,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfSleepQuality,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.sleepQuality,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfNewWaysThought,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  if (log == null || log.newWaysData.isEmpty) return '-';
-                  final firstSkill = config.skills.firstOrNull ?? '';
-                  final item = log.newWaysData[firstSkill] as Map?;
-                  final val = item?['thought'];
-                  if (val == null) return '-';
-                  return val == true ? 'Ja' : 'Nein';
-                },
-              ),
-            ]),
-            _row([
-              l10n.pdfNewWaysTried,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  if (log == null || log.newWaysData.isEmpty) return '-';
-                  final firstSkill = config.skills.firstOrNull ?? '';
-                  final item = log.newWaysData[firstSkill] as Map?;
-                  final tried = item?['tried'];
-                  return tried != null ? '$tried' : '-';
-                },
-              ),
-            ]),
-            _row([
-              l10n.pdfSkillsApplied,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.skillsApplied,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfTherapyTrust,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.therapyTrust,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfPleasantActivities,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.pleasantActivities,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfExercise,
-              ...List.generate(
-                7,
-                (index) => _dailyValue(
-                  dailyLogsByWeekday[index + 1],
-                  (log) => log.exercise,
-                ),
-              ),
-            ]),
-            _row([
-              l10n.pdfTherapyTasks,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  if (log == null || log.therapyTasks == null) return '-';
-                  return log.therapyTasks! ? 'Ja' : 'Nein';
-                },
-              ),
-            ]),
-            _row([
-              l10n.pdfProblemBehaviorUrge,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  if (log == null || log.problemBehaviorsData.isEmpty) return '-';
-                  final first = config.targetBehaviors.firstOrNull ?? '';
-                  final item = log.problemBehaviorsData[first] as Map?;
-                  final urge = item?['urge'];
-                  return urge != null ? '$urge' : '-';
-                },
-              ),
-            ]),
-            _row([
-              l10n.pdfProblemBehaviorAction,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  if (log == null || log.problemBehaviorsData.isEmpty) return '-';
-                  final first = config.targetBehaviors.firstOrNull ?? '';
-                  final item = log.problemBehaviorsData[first] as Map?;
-                  final val = item?['action'];
-                  if (val == null) return '-';
-                  return val == true ? 'Ja' : 'Nein';
-                },
-              ),
-            ]),
-            _row([
-              l10n.pdfHydration,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  return log == null || log.fluidIntakeMl <= 0
-                      ? '-'
-                      : '${log.fluidIntakeMl} ml';
-                },
-              ),
-            ]),
-            _row([
-              l10n.pdfMenstruation,
-              ...List.generate(
-                7,
-                (index) {
-                  final log = dailyLogsByWeekday[index + 1];
-                  if (log == null || log.menstruation == null) return '-';
-                  return log.menstruation! ? 'Ja' : 'Nein';
-                },
-              ),
-            ]),
-          ],
-        ),
-        pw.SizedBox(height: 18),
-        pw.Row(
-          children: [
-            pw.Expanded(
-              child: pw.Text(
-                '${l10n.pdfMostPleasantWeek} ${dailyLogsByWeekday[7]?.mostPleasantWeekly.isNotEmpty == true ? dailyLogsByWeekday[7]!.mostPleasantWeekly : '________________________________'}',
-                style: pw.TextStyle(fontSize: 10, color: muted),
-              ),
-            ),
-            pw.Expanded(
-              child: pw.Text(
-                '${l10n.pdfMostUnpleasantWeek} ${dailyLogsByWeekday[7]?.mostUnpleasantWeekly.isNotEmpty == true ? dailyLogsByWeekday[7]!.mostUnpleasantWeekly : '________________________________'}',
-                style: pw.TextStyle(fontSize: 10, color: muted),
-              ),
-            ),
-          ],
-        ),
-        pw.Spacer(),
-        pw.Text(
-          l10n.pdfGeneratedLocally,
-          style: pw.TextStyle(color: muted, fontSize: 9),
+          border: tableBorder,
+          columnWidths: table2Widths,
+          children: symptomRows,
         ),
       ],
-    );
+      if (newWaysRows.isNotEmpty) ...[
+        pw.SizedBox(height: 4),
+        pw.Table(
+          border: tableBorder,
+          columnWidths: table2Widths,
+          children: newWaysRows,
+        ),
+      ],
+      if (problemRows.isNotEmpty) ...[
+        pw.SizedBox(height: 4),
+        pw.Table(
+          border: tableBorder,
+          columnWidths: table2Widths,
+          children: problemRows,
+        ),
+      ],
+      if (dailyRows.isNotEmpty) ...[
+        pw.SizedBox(height: 4),
+        pw.Table(
+          border: tableBorder,
+          columnWidths: table2Widths,
+          children: dailyRows,
+        ),
+      ],
+      if (_isItemActive(config, 'suicidal_ideation')) ...[
+        pw.SizedBox(height: 6),
+        pw.Container(width: 240, height: 0.6, color: PdfColors.grey600),
+        pw.SizedBox(height: 3),
+        pw.Text(
+          '\u00B9 ${List.generate(7, (i) => _pdfSafe(l10n.suicidalIdeationLevel(i))).join(', ')}',
+          style: pw.TextStyle(color: muted, fontSize: 6.2),
+        ),
+      ],
+      pw.SizedBox(height: 6),
+      pw.Text(
+        l10n.pdfGeneratedLocally,
+        style: pw.TextStyle(color: muted, fontSize: 7.5),
+      ),
+    ];
   }
 
   static pw.Widget _dailyCurvePage({
@@ -365,6 +683,7 @@ class LogbookPdfReport {
     required PdfColor teal,
     required PdfColor aqua,
     required PdfColor muted,
+    required PdfColor headerBg,
     required AppLocalizations l10n,
   }) {
     return pw.Column(
@@ -378,137 +697,336 @@ class LogbookPdfReport {
           muted,
           l10n,
         ),
-        pw.SizedBox(height: 20),
-        pw.Text(
-          l10n.pdfTensionScaleLabel,
-          style: pw.TextStyle(
-            fontSize: 13,
-            fontWeight: pw.FontWeight.bold,
-            color: teal,
-          ),
-        ),
-        pw.SizedBox(height: 8),
-        pw.Container(
-          height: 370,
-          padding: const pw.EdgeInsets.fromLTRB(8, 18, 18, 26),
-          decoration: pw.BoxDecoration(
-            border: pw.Border.all(color: PdfColors.grey500),
-          ),
-          child: pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        pw.SizedBox(height: 10),
+        pw.Expanded(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.SizedBox(
-                width: 24,
+              // Top 2/3: Tension Curve Plot
+              pw.Expanded(
+                flex: 2,
                 child: pw.Column(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    10,
-                    (index) => pw.Text(
-                      '${10 - index}',
-                      style: pw.TextStyle(fontSize: 8, color: muted),
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Row(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: [
+                        pw.Text(
+                          l10n.pdfTensionScaleLabel,
+                          style: pw.TextStyle(
+                            fontSize: 11,
+                            fontWeight: pw.FontWeight.bold,
+                            color: teal,
+                          ),
+                        ),
+                        pw.Text(
+                          points.isEmpty
+                              ? l10n.pdfNoPointsLogged
+                              : l10n.pdfHourlyPointsLogged(points.length),
+                          style: pw.TextStyle(fontSize: 8.5, color: muted),
+                        ),
+                      ],
                     ),
-                  ),
+                    pw.SizedBox(height: 4),
+                    pw.Expanded(
+                      child: pw.Container(
+                        padding: const pw.EdgeInsets.fromLTRB(8, 10, 14, 6),
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(
+                            color: PdfColors.grey500,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: pw.Column(
+                          children: [
+                            pw.Expanded(
+                              child: pw.Row(
+                                crossAxisAlignment:
+                                    pw.CrossAxisAlignment.stretch,
+                                children: [
+                                  pw.SizedBox(
+                                    width: 20,
+                                    child: pw.Column(
+                                      mainAxisAlignment:
+                                          pw.MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          pw.CrossAxisAlignment.end,
+                                      children: List.generate(
+                                        10,
+                                        (index) => pw.Text(
+                                          '${10 - index}',
+                                          style: pw.TextStyle(
+                                            fontSize: 7.5,
+                                            color: muted,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  pw.SizedBox(width: 6),
+                                  pw.Expanded(
+                                    child: pw.Padding(
+                                      padding: const pw.EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
+                                      child: pw.CustomPaint(
+                                        size: const PdfPoint(
+                                          double.infinity,
+                                          double.infinity,
+                                        ),
+                                        painter: _CurvePainter(
+                                          points: points,
+                                          aqua: aqua,
+                                        ).paint,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            pw.SizedBox(height: 4),
+                            // Timestamps directly below the grid inside the box
+                            pw.Row(
+                              children: [
+                                pw.SizedBox(width: 26),
+                                pw.Expanded(
+                                  child: pw.SizedBox(
+                                    height: 11,
+                                    child: pw.LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final gridWidth =
+                                            constraints?.maxWidth ?? 700;
+                                        return pw.Stack(
+                                          children: List.generate(13, (index) {
+                                            final hour =
+                                                (config.cycle.startHour +
+                                                    index * 2) %
+                                                24;
+                                            final label =
+                                                '${hour.toString().padLeft(2, '0')}:00';
+                                            final x = gridWidth * index / 12;
+                                            if (index == 0) {
+                                              return pw.Positioned(
+                                                left: 0,
+                                                top: 0,
+                                                child: pw.Text(
+                                                  label,
+                                                  style: pw.TextStyle(
+                                                    fontSize: 7.5,
+                                                    color: muted,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                            if (index == 12) {
+                                              return pw.Positioned(
+                                                right: 0,
+                                                top: 0,
+                                                child: pw.Text(
+                                                  label,
+                                                  style: pw.TextStyle(
+                                                    fontSize: 7.5,
+                                                    color: muted,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                            return pw.Positioned(
+                                              left: x - 14,
+                                              top: 0,
+                                              child: pw.SizedBox(
+                                                width: 28,
+                                                child: pw.Center(
+                                                  child: pw.Text(
+                                                    label,
+                                                    style: pw.TextStyle(
+                                                      fontSize: 7.5,
+                                                      color: muted,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              pw.SizedBox(width: 8),
+              pw.SizedBox(height: 10),
+              // Bottom 1/3: 5 High Tension Analysis Boxes
               pw.Expanded(
-                child: pw.CustomPaint(
-                  size: const PdfPoint(728, 320),
-                  painter: _CurvePainter(points: points, aqua: aqua).paint,
+                flex: 1,
+                child: _analysisBoxes(
+                  config: config,
+                  analyses: analyses,
+                  teal: teal,
+                  muted: muted,
+                  headerBg: headerBg,
+                  l10n: l10n,
                 ),
               ),
             ],
           ),
         ),
-        pw.SizedBox(height: 10),
-        pw.Row(
-          children: [
-            pw.SizedBox(width: 40),
-            pw.Expanded(
-              child: pw.Row(
-                children: List.generate(13, (index) {
-                  final hour = (config.cycle.startHour + index * 2) % 24;
-                  return pw.Expanded(
-                    child: pw.Text(
-                      '${hour.toString().padLeft(2, '0')}:00',
-                      textAlign: index == 0
-                          ? pw.TextAlign.left
-                          : index == 12
-                          ? pw.TextAlign.right
-                          : pw.TextAlign.center,
-                      style: pw.TextStyle(fontSize: 8, color: muted),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ],
-        ),
-        pw.SizedBox(height: 16),
-        pw.Text(
-          points.isEmpty
-              ? l10n.pdfNoPointsLogged
-              : l10n.pdfHourlyPointsLogged(points.length),
-          style: pw.TextStyle(fontSize: 10, color: muted),
-        ),
-        if (analyses.isNotEmpty) ...[
-          pw.SizedBox(height: 18),
-          pw.Text(
-            l10n.pdfDeferredEvaluations,
-            style: pw.TextStyle(
-              fontSize: 13,
-              fontWeight: pw.FontWeight.bold,
-              color: teal,
-            ),
-          ),
-          pw.SizedBox(height: 8),
-          ...analyses.map(
-            (analysis) => pw.Container(
-              margin: const pw.EdgeInsets.only(bottom: 8),
-              padding: const pw.EdgeInsets.all(8),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.grey400),
-              ),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    '${_hourLabel(config, analysis.hour)} - ${analysis.tension}/10',
-                    style: pw.TextStyle(
-                      fontWeight: pw.FontWeight.bold,
-                      color: teal,
-                      fontSize: 10,
-                    ),
-                  ),
-                  pw.SizedBox(height: 4),
-                  pw.Text(
-                    '${l10n.stepSituationTitle}: ${analysis.situation}',
-                    style: const pw.TextStyle(fontSize: 8),
-                  ),
-                  pw.Text(
-                    '${l10n.stepThoughtsTitle}: ${analysis.thoughts}',
-                    style: const pw.TextStyle(fontSize: 8),
-                  ),
-                  pw.Text(
-                    '${l10n.stepFeelingsTitle}: ${analysis.feelings}',
-                    style: const pw.TextStyle(fontSize: 8),
-                  ),
-                  pw.Text(
-                    '${l10n.stepBehaviorTitle}: ${analysis.behavior}',
-                    style: const pw.TextStyle(fontSize: 8),
-                  ),
-                  pw.Text(
-                    '${l10n.stepConsequencesTitle}: ${analysis.consequences}',
-                    style: const pw.TextStyle(fontSize: 8),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
+
+  static pw.Widget _analysisBoxes({
+    required LogbookConfig config,
+    required List<CrisisAnalysis> analyses,
+    required PdfColor teal,
+    required PdfColor muted,
+    required PdfColor headerBg,
+    required AppLocalizations l10n,
+  }) {
+    final columns = [
+      (l10n.stepSituationTitle, l10n.stepSituationQuestion),
+      (l10n.stepThoughtsTitle, l10n.stepThoughtsQuestion),
+      (l10n.stepFeelingsTitle, l10n.stepFeelingsQuestion),
+      (l10n.stepBehaviorTitle, l10n.stepBehaviorQuestion),
+      (l10n.stepConsequencesTitle, l10n.stepConsequencesQuestion),
+    ];
+
+    String formatCell(
+      CrisisAnalysis analysis,
+      String Function(CrisisAnalysis) getter,
+    ) {
+      final text = _pdfSafe(getter(analysis).trim());
+      final timePrefix = _hourLabel(config, analysis.hour);
+      return text.isEmpty ? timePrefix : '$timePrefix $text';
+    }
+
+    final borderSide = pw.BorderSide(color: PdfColors.grey500, width: 0.8);
+    final rowDivider = pw.BorderSide(color: PdfColors.grey400, width: 0.6);
+
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey500, width: 0.8),
+      ),
+      child: pw.Column(
+        children: [
+          // Header row
+          pw.Container(
+            decoration: pw.BoxDecoration(
+              color: headerBg,
+              border: pw.Border(bottom: borderSide),
+            ),
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: List.generate(5, (i) {
+                return pw.Expanded(
+                  child: pw.Container(
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 4,
+                    ),
+                    decoration: i < 4
+                        ? pw.BoxDecoration(border: pw.Border(right: borderSide))
+                        : null,
+                    child: pw.Column(
+                      children: [
+                        pw.Text(
+                          _pdfSafe(columns[i].$1),
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: 8.5,
+                            fontWeight: pw.FontWeight.bold,
+                            color: teal,
+                          ),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          _pdfSafe(columns[i].$2),
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(fontSize: 6.2, color: muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+          // Body boxes filling remaining 1/3 height, with dividing lines between analyses
+          pw.Expanded(
+            child: analyses.isEmpty
+                ? pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                    children: List.generate(5, (i) {
+                      return pw.Expanded(
+                        child: pw.Container(
+                          padding: const pw.EdgeInsets.all(5),
+                          decoration: i < 4
+                              ? pw.BoxDecoration(
+                                  border: pw.Border(right: borderSide),
+                                )
+                              : null,
+                        ),
+                      );
+                    }),
+                  )
+                : pw.Column(
+                    children: List.generate(analyses.length, (idx) {
+                      final analysis = analyses[idx];
+                      final cellTexts = [
+                        formatCell(analysis, (a) => a.situation),
+                        formatCell(analysis, (a) => a.thoughts),
+                        formatCell(analysis, (a) => a.feelings),
+                        formatCell(analysis, (a) => a.behavior),
+                        formatCell(analysis, (a) => a.consequences),
+                      ];
+                      return pw.Expanded(
+                        child: pw.Container(
+                          decoration: idx < analyses.length - 1
+                              ? pw.BoxDecoration(
+                                  border: pw.Border(bottom: rowDivider),
+                                )
+                              : null,
+                          child: pw.Row(
+                            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                            children: List.generate(5, (i) {
+                              return pw.Expanded(
+                                child: pw.Container(
+                                  padding: const pw.EdgeInsets.all(5),
+                                  decoration: i < 4
+                                      ? pw.BoxDecoration(
+                                          border: pw.Border(right: borderSide),
+                                        )
+                                      : null,
+                                  child: pw.Text(
+                                    cellTexts[i],
+                                    style: const pw.TextStyle(fontSize: 7.2),
+                                  ),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _pdfSafe(String text) =>
+      text.replaceAll('\u2013', '-').replaceAll('\u2014', '-');
+
+  static String _stripNumberPrefix(String text) =>
+      text.replaceFirst(RegExp(r'^\d+\.\s*'), '');
 
   static String _hourLabel(LogbookConfig config, int slot) =>
       '${((config.cycle.startHour + slot) % 24).toString().padLeft(2, '0')}:00';
@@ -517,9 +1035,9 @@ class LogbookPdfReport {
     DailyProtocolLog? log,
     int? Function(DailyProtocolLog) read,
   ) {
-    if (log == null) return '-';
+    if (log == null) return '';
     final val = read(log);
-    return val == null ? '-' : '$val';
+    return val == null ? '' : '$val';
   }
 
   static pw.Widget _reportHeader(
@@ -530,9 +1048,9 @@ class LogbookPdfReport {
     PdfColor muted,
     AppLocalizations l10n,
   ) => pw.Container(
-    padding: const pw.EdgeInsets.only(bottom: 12),
+    padding: const pw.EdgeInsets.only(bottom: 8),
     decoration: pw.BoxDecoration(
-      border: pw.Border(bottom: pw.BorderSide(color: teal, width: 2)),
+      border: pw.Border(bottom: pw.BorderSide(color: teal, width: 1.5)),
     ),
     child: pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -543,44 +1061,118 @@ class LogbookPdfReport {
             pw.Text(
               title,
               style: pw.TextStyle(
-                fontSize: 22,
+                fontSize: 18,
                 fontWeight: pw.FontWeight.bold,
                 color: teal,
               ),
             ),
-            pw.SizedBox(height: 3),
-            pw.Text(subtitle, style: pw.TextStyle(color: muted, fontSize: 10)),
+            pw.SizedBox(height: 2),
+            pw.Text(subtitle, style: pw.TextStyle(color: muted, fontSize: 9)),
           ],
         ),
         pw.Text(
           '${l10n.pdfDayCycle}\n${config.cycle.startLabel} - ${config.cycle.endLabel}',
           textAlign: pw.TextAlign.right,
-          style: pw.TextStyle(color: muted, fontSize: 9),
+          style: pw.TextStyle(color: muted, fontSize: 8.5),
         ),
       ],
     ),
   );
 
-  static pw.TableRow _row(
+  static pw.TableRow _table1Row(
     List<String> values, {
     bool header = false,
     PdfColor? teal,
+    PdfColor? headerBg,
   }) => pw.TableRow(
-    children: values
-        .map(
-          (value) => pw.Padding(
-            padding: const pw.EdgeInsets.all(5),
-            child: pw.Text(
-              value,
-              style: pw.TextStyle(
-                fontSize: header ? 8 : 7.5,
-                fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
-                color: header ? teal : PdfColors.black,
-              ),
+    decoration: header && headerBg != null
+        ? pw.BoxDecoration(color: headerBg)
+        : null,
+    children: List.generate(values.length, (i) {
+      final isLabel = i == 0;
+      return pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        child: pw.Text(
+          _pdfSafe(values[i]),
+          textAlign: header && !isLabel
+              ? pw.TextAlign.center
+              : pw.TextAlign.left,
+          style: pw.TextStyle(
+            fontSize: header ? 7 : 6.5,
+            fontWeight: header || isLabel
+                ? pw.FontWeight.bold
+                : pw.FontWeight.normal,
+            color: header ? teal : PdfColors.black,
+          ),
+        ),
+      );
+    }),
+  );
+
+  static pw.TableRow _table2HeaderRow(
+    List<String> weekdays,
+    PdfColor teal,
+    PdfColor headerBg,
+  ) => pw.TableRow(
+    decoration: pw.BoxDecoration(color: headerBg),
+    children: [
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        child: pw.Text('', style: const pw.TextStyle(fontSize: 7)),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+        child: pw.Text('', style: const pw.TextStyle(fontSize: 7)),
+      ),
+      ...weekdays.map(
+        (day) => pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+          child: pw.Text(
+            day,
+            textAlign: pw.TextAlign.center,
+            style: pw.TextStyle(
+              fontSize: 7,
+              fontWeight: pw.FontWeight.bold,
+              color: teal,
             ),
           ),
-        )
-        .toList(),
+        ),
+      ),
+    ],
+  );
+
+  static pw.TableRow _table2Row(
+    String groupTitle,
+    String metricLabel,
+    List<String> dayValues,
+  ) => pw.TableRow(
+    children: [
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
+        child: pw.Text(
+          _pdfSafe(groupTitle),
+          style: pw.TextStyle(fontSize: 6.5, fontWeight: pw.FontWeight.bold),
+        ),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
+        child: pw.Text(
+          _pdfSafe(metricLabel),
+          textAlign: pw.TextAlign.right,
+          style: const pw.TextStyle(fontSize: 6.5),
+        ),
+      ),
+      ...dayValues.map(
+        (val) => pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
+          child: pw.Text(
+            val,
+            textAlign: pw.TextAlign.center,
+            style: const pw.TextStyle(fontSize: 6.5),
+          ),
+        ),
+      ),
+    ],
   );
 }
 
@@ -596,7 +1188,7 @@ class _CurvePainter {
     final grid = PdfColor.fromHex('#D8E3E1');
     final threshold = grid;
     for (var index = 1; index <= 10; index++) {
-      final y = height - height * (index - 1) / 9;
+      final y = height * (index - 1) / 9;
       canvas.setStrokeColor(grid);
       canvas.setLineWidth(index == 1 ? 1 : .35);
       canvas.drawLine(0, y, width, y);
@@ -632,10 +1224,10 @@ class _CurvePainter {
     canvas.setFillColor(aqua);
     for (final point in ordered) {
       canvas.drawEllipse(
-        point.hour / 24 * width - 3,
-        (point.tension - 1) / 9 * height - 3,
-        6,
-        6,
+        point.hour / 24 * width,
+        (point.tension - 1) / 9 * height,
+        3.5,
+        3.5,
       );
       canvas.fillPath();
     }

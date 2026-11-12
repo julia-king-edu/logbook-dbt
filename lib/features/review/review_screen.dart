@@ -13,6 +13,13 @@ import '../../core/models/tension_point.dart';
 import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
 
+class HourlyTensionAverage {
+  const HourlyTensionAverage({required this.hour, required this.tension});
+
+  final int hour;
+  final double tension;
+}
+
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({
     super.key,
@@ -24,6 +31,75 @@ class ReviewScreen extends StatefulWidget {
   final LogbookConfig config;
   final LogbookDatabase database;
   final DateTime? initialWeek;
+
+  /// Computes the average tension for each displayed hour (0..24) across a week.
+  ///
+  /// For each day, if a value exists at `hour`, that value is used directly;
+  /// otherwise, linear interpolation is performed between the nearest logged
+  /// point before `hour` and the nearest logged point after `hour`. Days that
+  /// cannot provide an exact or interpolated value for `hour` are excluded.
+  static List<HourlyTensionAverage> computeWeeklyHourlyAverages(
+    List<List<TensionPoint>> weekDays,
+  ) {
+    final sortedDays = weekDays.map((dayPoints) {
+      final byHour = <int, List<int>>{};
+      for (final point in dayPoints) {
+        byHour.putIfAbsent(point.hour, () => []).add(point.tension);
+      }
+      final entries = byHour.entries
+          .map(
+            (e) => MapEntry(
+              e.key,
+              e.value.reduce((a, b) => a + b) / e.value.length,
+            ),
+          )
+          .toList()
+        ..sort((a, b) => a.key.compareTo(b.key));
+      return entries;
+    }).toList();
+
+    final averages = <HourlyTensionAverage>[];
+    for (var hour = 0; hour <= 24; hour++) {
+      var sum = 0.0;
+      var count = 0;
+
+      for (final dayEntries in sortedDays) {
+        if (dayEntries.isEmpty) continue;
+
+        double? dayValue;
+        MapEntry<int, double>? before;
+        MapEntry<int, double>? after;
+
+        for (final entry in dayEntries) {
+          if (entry.key == hour) {
+            dayValue = entry.value;
+            break;
+          }
+          if (entry.key < hour) {
+            before = entry;
+          } else {
+            after = entry;
+            break;
+          }
+        }
+
+        if (dayValue == null && before != null && after != null) {
+          final t = (hour - before.key) / (after.key - before.key);
+          dayValue = before.value + t * (after.value - before.value);
+        }
+
+        if (dayValue != null) {
+          sum += dayValue;
+          count++;
+        }
+      }
+
+      if (count > 0) {
+        averages.add(HourlyTensionAverage(hour: hour, tension: sum / count));
+      }
+    }
+    return averages;
+  }
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
@@ -104,6 +180,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final analyses = await widget.database.loadCrisisAnalyses();
     final allTension = await widget.database.loadAllTensionPoints();
 
+    final weekEndExclusive = selectedMonday.add(const Duration(days: 7));
     final analysesByWeekday = <int, List<CrisisAnalysis>>{};
     for (final analysis in analyses) {
       final date = DateTime(
@@ -111,7 +188,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         (analysis.dayKey % 10000) ~/ 100,
         analysis.dayKey % 100,
       );
-      analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
+      if (!date.isBefore(selectedMonday) && date.isBefore(weekEndExclusive)) {
+        analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
+      }
+    }
+    for (final list in analysesByWeekday.values) {
+      list.sort((a, b) => a.hour.compareTo(b.hour));
     }
 
     final dailyByWeekday = <int, DailyProtocolLog>{};
@@ -130,6 +212,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       pointsByWeekday: pointsByWeekday,
       analysesByWeekday: analysesByWeekday,
       dailyLogsByWeekday: dailyByWeekday,
+      weekMonday: selectedMonday,
       l10n: l10n,
     );
     if (!mounted) return;
@@ -792,8 +875,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     Map<int, List<TensionPoint>> allTension,
     AppLocalizations l10n,
   ) {
-    final currentWeekPoints = <TensionPoint>[];
-    final prevWeekPoints = <TensionPoint>[];
+    final currentWeekDays = <List<TensionPoint>>[];
+    final prevWeekDays = <List<TensionPoint>>[];
 
     final curMonday = selectedMonday;
     final prevMonday = curMonday.subtract(const Duration(days: 7));
@@ -802,13 +885,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
       final curDate = curMonday.add(Duration(days: i));
       final curK =
           curDate.year * 10000 + curDate.month * 100 + curDate.day;
-      currentWeekPoints.addAll(allTension[curK] ?? []);
+      currentWeekDays.add(allTension[curK] ?? const []);
 
       final prevDate = prevMonday.add(Duration(days: i));
       final prevK =
           prevDate.year * 10000 + prevDate.month * 100 + prevDate.day;
-      prevWeekPoints.addAll(allTension[prevK] ?? []);
+      prevWeekDays.add(allTension[prevK] ?? const []);
     }
+
+    final currentAverages =
+        ReviewScreen.computeWeeklyHourlyAverages(currentWeekDays);
+    final prevAverages =
+        ReviewScreen.computeWeeklyHourlyAverages(prevWeekDays);
 
     return Column(
       children: [
@@ -864,8 +952,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
                           ),
                           child: CustomPaint(
                             painter: _PatternPainter(
-                              currentPoints: currentWeekPoints,
-                              previousPoints: prevWeekPoints,
+                              currentAverages: currentAverages,
+                              previousAverages: prevAverages,
                             ),
                             child: const SizedBox.expand(),
                           ),
@@ -962,12 +1050,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
 class _PatternPainter extends CustomPainter {
   const _PatternPainter({
-    required this.currentPoints,
-    required this.previousPoints,
+    required this.currentAverages,
+    required this.previousAverages,
   });
 
-  final List<TensionPoint> currentPoints;
-  final List<TensionPoint> previousPoints;
+  final List<HourlyTensionAverage> currentAverages;
+  final List<HourlyTensionAverage> previousAverages;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1006,28 +1094,29 @@ class _PatternPainter extends CustomPainter {
       thresholdPaint,
     );
 
-    // Draw previous week curve (translucent)
-    if (previousPoints.isNotEmpty) {
+    // Draw previous week average curve (translucent)
+    if (previousAverages.isNotEmpty) {
       final prevPaint = Paint()
         ..color = LogbookColors.aqua.withValues(alpha: .3)
         ..strokeWidth = 2
-        ..style = PaintingStyle.stroke;
-      _drawPointsCurve(canvas, size, previousPoints, prevPaint);
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+      _drawAveragesCurve(canvas, size, previousAverages, prevPaint);
     }
 
-    // Draw current week curve (solid) + dots
-    if (currentPoints.isNotEmpty) {
+    // Draw current week average curve (solid) + dots
+    if (currentAverages.isNotEmpty) {
       final curPaint = Paint()
         ..color = LogbookColors.aqua
         ..strokeWidth = 2.5
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
-      _drawPointsCurve(canvas, size, currentPoints, curPaint);
+      _drawAveragesCurve(canvas, size, currentAverages, curPaint);
 
       final dotPaint = Paint()..color = LogbookColors.mint;
       final alertPaint = Paint()
         ..color = LogbookColors.coral.withValues(alpha: .2);
-      for (final point in currentPoints) {
+      for (final point in currentAverages) {
         final position = Offset(
           _xForHour(point.hour, size.width),
           _yForTension(point.tension, size.height),
@@ -1050,10 +1139,10 @@ class _PatternPainter extends CustomPainter {
     }
   }
 
-  void _drawPointsCurve(
+  void _drawAveragesCurve(
     Canvas canvas,
     Size size,
-    List<TensionPoint> pts,
+    List<HourlyTensionAverage> pts,
     Paint linePaint,
   ) {
     final sorted = [...pts]..sort((a, b) => a.hour.compareTo(b.hour));
