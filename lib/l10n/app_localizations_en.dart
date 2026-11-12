@@ -882,4 +882,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notRecorded => 'Not recorded';
+
+  @override
+  String get jumpToToday => 'Today';
+
+  @override
+  String get jumpToCurrentWeek => 'This week';
+
+  @override
+  String get nowButton => 'Now';
+
+  @override
+  String editCrisisAnalysis(String hourLabel) => 'Edit analysis ($hourLabel)';
+
+  @override
+  String get searchSkillsHint => 'Search skills...';
+
+  @override
+  String get favoritesFilterLabel => 'Favorites';
+
+  @override
+  String get noMatchingSkills => 'No matching skills found.';
+
+  @override
+  String get startSkillChain => 'Start chain';
+
+  @override
+  String skillChainStepOf(int step, int total) => 'Step $step of $total';
+
+  @override
+  String get openSkillGuide => 'Open guide';
+
+  @override
+  String get previousStep => 'Previous';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get openPdfAction => 'Open';
+
+  @override
+  String get copyPathAction => 'Copy path';
 }

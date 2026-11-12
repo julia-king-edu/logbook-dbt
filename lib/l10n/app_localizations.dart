@@ -327,6 +327,20 @@ abstract class AppLocalizations {
   String get undo;
   String get reset;
   String get notRecorded;
+  String get jumpToToday;
+  String get jumpToCurrentWeek;
+  String get nowButton;
+  String editCrisisAnalysis(String hourLabel);
+  String get searchSkillsHint;
+  String get favoritesFilterLabel;
+  String get noMatchingSkills;
+  String get startSkillChain;
+  String skillChainStepOf(int step, int total);
+  String get openSkillGuide;
+  String get previousStep;
+  String get done;
+  String get openPdfAction;
+  String get copyPathAction;
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
@@ -216,9 +218,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
       l10n: l10n,
     );
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.reviewPdfSaved(file.path))));
+    final isDesktop =
+        Platform.isLinux || Platform.isMacOS || Platform.isWindows;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.reviewPdfSaved(file.path)),
+        action: SnackBarAction(
+          label: isDesktop ? l10n.openPdfAction : l10n.copyPathAction,
+          onPressed: () async {
+            if (Platform.isLinux) {
+              await Process.run('xdg-open', [file.path]);
+            } else if (Platform.isMacOS) {
+              await Process.run('open', [file.path]);
+            } else if (Platform.isWindows) {
+              await Process.run('cmd', ['/c', 'start', '', file.path]);
+            } else {
+              await Clipboard.setData(ClipboardData(text: file.path));
+            }
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -474,14 +494,66 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ),
             ),
           ),
-          IconButton(
-            icon: Icon(
-              Icons.chevron_right_rounded,
-              color: LogbookColors.mint,
-            ),
-            onPressed: () => setState(() {
-              selectedWeek = selectedWeek.add(const Duration(days: 7));
-            }),
+          Builder(
+            builder: (context) {
+              final now = DateTime.now();
+              final today = DateTime(now.year, now.month, now.day);
+              final currentMonday =
+                  today.subtract(Duration(days: today.weekday - 1));
+              final canAdvance = selectedMonday.isBefore(currentMonday);
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (canAdvance)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          backgroundColor:
+                              LogbookColors.aqua.withValues(alpha: .15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(LogbookRadii.small),
+                          ),
+                        ),
+                        onPressed: () => setState(() {
+                          selectedWeek = today;
+                        }),
+                        child: Text(
+                          l10n.jumpToToday,
+                          style: TextStyle(
+                            color: LogbookColors.aqua,
+                            fontSize: LogbookFontSizes.textSmall,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  IconButton(
+                    icon: Icon(
+                      Icons.chevron_right_rounded,
+                      color: canAdvance
+                          ? LogbookColors.mint
+                          : LogbookColors.muted.withValues(alpha: .4),
+                    ),
+                    onPressed: canAdvance
+                        ? () => setState(() {
+                              final next =
+                                  selectedWeek.add(const Duration(days: 7));
+                              selectedWeek =
+                                  next.isAfter(today) ? today : next;
+                            })
+                        : null,
+                  ),
+                ],
+              );
+            },
           ),
           IconButton(
             tooltip: l10n.exportVectorPdfTooltip,
@@ -787,12 +859,91 @@ class _ReviewScreenState extends State<ReviewScreen> {
       );
     }
 
+    final dataRows = rows
+        .map(
+          (row) => DataRow(
+            cells: [
+              DataCell(
+                Text(
+                  row.title,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                ),
+              ),
+              ...List.generate(
+                7,
+                (index) {
+                  final dayDate = monday.add(Duration(days: index));
+                  final k = dayDate.year * 10000 +
+                      dayDate.month * 100 +
+                      dayDate.day;
+                  final log = logs[k];
+                  final val = row.valueForLog(log);
+                  final color = row.colorForLog?.call(log);
+                  return DataCell(
+                    Center(
+                      child: Text(
+                        val,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: LogbookFontSizes.textSmall,
+                          color: color ??
+                              (LogbookColors.brightness == Brightness.dark
+                                  ? Colors.white
+                                  : Colors.black87),
+                          fontWeight: color != null
+                              ? FontWeight.w700
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        )
+        .toList();
+
+    if (rows.length > 8) {
+      dataRows.add(
+        DataRow(
+          color: WidgetStatePropertyAll(LogbookColors.panelLight),
+          cells: [
+            DataCell(
+              Text(
+                l10n.matrixMetric,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
+              ),
+            ),
+            ...List.generate(7, (index) {
+              final dayDate = monday.add(Duration(days: index));
+              return DataCell(
+                Center(
+                  child: Text(
+                    '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textTiny,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
+      );
+    }
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
         columnSpacing: 14,
         dataRowMinHeight: 30,
-        dataRowMaxHeight: 36,
+        dataRowMaxHeight: 38,
         headingRowHeight: 38,
         headingRowColor: WidgetStatePropertyAll(LogbookColors.panelLight),
         columns: [
@@ -822,51 +973,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             );
           }),
         ],
-        rows: rows
-            .map(
-              (row) => DataRow(
-                cells: [
-                  DataCell(
-                    Text(
-                      row.title,
-                      style:
-                          const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                    ),
-                  ),
-                  ...List.generate(
-                    7,
-                    (index) {
-                      final dayDate = monday.add(Duration(days: index));
-                      final k = dayDate.year * 10000 +
-                          dayDate.month * 100 +
-                          dayDate.day;
-                      final log = logs[k];
-                      final val = row.valueForLog(log);
-                      final color = row.colorForLog?.call(log);
-                      return DataCell(
-                        Center(
-                          child: Text(
-                            val,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: LogbookFontSizes.textSmall,
-                              color: color ??
-                                  (LogbookColors.brightness == Brightness.dark
-                                      ? Colors.white
-                                      : Colors.black87),
-                              fontWeight: color != null
-                                  ? FontWeight.w700
-                                  : FontWeight.normal,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            )
-            .toList(),
+        rows: dataRows,
       ),
     );
   }

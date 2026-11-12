@@ -4,9 +4,17 @@ import '../../../app/theme/logbook_theme.dart';
 import '../../../core/models/tension_point.dart';
 
 class TensionCurvePainter extends CustomPainter {
-  const TensionCurvePainter({required this.points});
+  const TensionCurvePainter({
+    required this.points,
+    this.selectedHour,
+    this.previewHour,
+    this.previewTension,
+  });
 
   final List<TensionPoint> points;
+  final int? selectedHour;
+  final int? previewHour;
+  final int? previewTension;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -36,6 +44,28 @@ class TensionCurvePainter extends CustomPainter {
       final x = size.width * index / 24;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
+
+    if (selectedHour != null) {
+      final sx = _xForHour(selectedHour!, size.width);
+      final colWidth = size.width / 24;
+      canvas.drawRect(
+        Rect.fromLTWH(
+          (sx - colWidth / 2).clamp(0, size.width),
+          0,
+          colWidth,
+          size.height,
+        ),
+        Paint()..color = LogbookColors.aqua.withValues(alpha: .08),
+      );
+      canvas.drawLine(
+        Offset(sx, 0),
+        Offset(sx, size.height),
+        Paint()
+          ..color = LogbookColors.aqua.withValues(alpha: .45)
+          ..strokeWidth = 1.5,
+      );
+    }
+
     final thresholdY = _yForTension(7, size.height);
     canvas.drawLine(
       Offset(0, thresholdY),
@@ -43,28 +73,60 @@ class TensionCurvePainter extends CustomPainter {
       thresholdPaint,
     );
 
-    if (points.isEmpty) return;
-    final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
-    final curve = _curvePath(ordered, size);
-    final area = Path.from(curve)
-      ..lineTo(_xForHour(ordered.last.hour, size.width), size.height)
-      ..lineTo(_xForHour(ordered.first.hour, size.width), size.height)
-      ..close();
-    canvas.drawPath(area, areaPaint);
-    canvas.drawPath(curve, linePaint);
+    if (points.isNotEmpty) {
+      final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
+      final curve = _curvePath(ordered, size);
+      final area = Path.from(curve)
+        ..lineTo(_xForHour(ordered.last.hour, size.width), size.height)
+        ..lineTo(_xForHour(ordered.first.hour, size.width), size.height)
+        ..close();
+      canvas.drawPath(area, areaPaint);
+      canvas.drawPath(curve, linePaint);
 
-    for (final point in ordered) {
-      final position = Offset(
-        _xForHour(point.hour, size.width),
-        _yForTension(point.tension, size.height),
-      );
-      if (point.tension >= 7) canvas.drawCircle(position, 12, alertPaint);
-      canvas.drawCircle(position, 5, dotPaint);
+      for (final point in ordered) {
+        final position = Offset(
+          _xForHour(point.hour, size.width),
+          _yForTension(point.tension, size.height),
+        );
+        if (point.tension >= 7) canvas.drawCircle(position, 12, alertPaint);
+        canvas.drawCircle(position, 5, dotPaint);
+        canvas.drawCircle(
+          position,
+          5,
+          Paint()
+            ..color =
+                point.tension >= 7 ? LogbookColors.coral : LogbookColors.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
+    }
+
+    if (previewHour != null && previewTension != null) {
+      final px = _xForHour(previewHour!, size.width);
+      final py = _yForTension(previewTension!, size.height);
+      final isHigh = previewTension! >= 7;
+      final previewColor = isHigh ? LogbookColors.coral : LogbookColors.mint;
+      final crosshairPaint = Paint()
+        ..color = previewColor.withValues(alpha: .6)
+        ..strokeWidth = 1.5;
+      canvas.drawLine(Offset(px, 0), Offset(px, size.height), crosshairPaint);
+      canvas.drawLine(Offset(0, py), Offset(size.width, py), crosshairPaint);
       canvas.drawCircle(
-        position,
-        5,
+        Offset(px, py),
+        12,
+        Paint()..color = previewColor.withValues(alpha: .22),
+      );
+      canvas.drawCircle(
+        Offset(px, py),
+        6,
+        Paint()..color = previewColor,
+      );
+      canvas.drawCircle(
+        Offset(px, py),
+        6,
         Paint()
-          ..color = point.tension >= 7 ? LogbookColors.coral : LogbookColors.ink
+          ..color = LogbookColors.ink
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );

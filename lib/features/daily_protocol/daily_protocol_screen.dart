@@ -233,6 +233,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return _sectionCard(
       title: l10n.whatHappenedHeader,
       icon: Icons.event_note_outlined,
+      badge: _sectionBadge('whatHappened'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -347,6 +348,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return _sectionCard(
       title: l10n.symptomsHeader,
       icon: Icons.monitor_heart_outlined,
+      badge: _sectionBadge('symptoms'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -537,6 +539,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return _sectionCard(
       title: l10n.newWaysHeader,
       icon: Icons.auto_awesome_outlined,
+      badge: _sectionBadge('newWays'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -671,6 +674,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return _sectionCard(
       title: l10n.problemBehaviorHeader,
       icon: Icons.shield_outlined,
+      badge: _sectionBadge('problemBehavior'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -775,6 +779,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return _sectionCard(
       title: l10n.dailyProtocolSectionHeader,
       icon: Icons.checklist_rounded,
+      badge: _sectionBadge('dailyProtocol'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -852,6 +857,38 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                     },
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: LogbookGaps.small),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final delta in [-250, 250, 500])
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: LogbookColors.panel,
+                    side: BorderSide(color: LogbookColors.panelLight),
+                    label: Text(
+                      '${delta > 0 ? '+' : ''}$delta ${l10n.fluidIntakeUnit}',
+                      style: TextStyle(
+                        color: delta > 0
+                            ? LogbookColors.aqua
+                            : LogbookColors.muted,
+                        fontSize: LogbookFontSizes.textSmall,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: () {
+                      final next =
+                          (currentLog.fluidIntakeMl + delta).clamp(0, 20000);
+                      setState(() {
+                        currentLog = currentLog.copyWith(fluidIntakeMl: next);
+                        fluidController.text = next > 0 ? '$next' : '';
+                      });
+                      widget.database.saveDailyLog(currentLog);
+                    },
+                  ),
               ],
             ),
             Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
@@ -1119,10 +1156,116 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // ==========================================
   // HELPER WIDGETS
   // ==========================================
+  String? _sectionBadge(String section) {
+    var filled = 0;
+    var total = 0;
+
+    void countItem(bool enabled, bool hasValue) {
+      if (!enabled) return;
+      total++;
+      if (hasValue) filled++;
+    }
+
+    switch (section) {
+      case 'whatHappened':
+        countItem(
+          _isItemEnabled('pleasant_events'),
+          currentLog.pleasantEvents.trim().isNotEmpty,
+        );
+        countItem(
+          _isItemEnabled('difficult_events'),
+          currentLog.difficultEvents.trim().isNotEmpty,
+        );
+        countItem(
+          _isItemEnabled('self_efficacy'),
+          currentLog.selfEfficacyMoment.trim().isNotEmpty,
+        );
+        break;
+      case 'symptoms':
+        countItem(_isItemEnabled('distress'), currentLog.distress != null);
+        countItem(
+          _isItemEnabled('self_compassion'),
+          currentLog.selfCompassion != null,
+        );
+        countItem(
+          _isItemEnabled('suicidal_ideation'),
+          currentLog.suicidalIdeation != null,
+        );
+        countItem(
+          _isItemEnabled('dissociation'),
+          currentLog.dissociation != null,
+        );
+        countItem(
+          _isItemEnabled('sleep_quality'),
+          currentLog.sleepQuality != null,
+        );
+        break;
+      case 'newWays':
+        if (_isItemEnabled('new_ways_group')) {
+          for (final skill in displayedSkills) {
+            final entry = currentLog.newWaysData[skill];
+            final hasAny = entry is Map &&
+                (entry['thought'] != null || entry['tried'] != null);
+            countItem(true, hasAny);
+          }
+        }
+        countItem(
+          _isItemEnabled('skills_applied'),
+          currentLog.skillsApplied != null,
+        );
+        countItem(
+          _isItemEnabled('therapy_trust'),
+          currentLog.therapyTrust != null,
+        );
+        break;
+      case 'problemBehavior':
+        if (_isItemEnabled('problem_behaviors_group')) {
+          for (final behavior in displayedTargetBehaviors) {
+            final entry = currentLog.problemBehaviorsData[behavior];
+            final hasAny = entry is Map &&
+                (entry['urge'] != null || entry['action'] != null);
+            countItem(true, hasAny);
+          }
+        }
+        break;
+      case 'dailyProtocol':
+        countItem(
+          _isItemEnabled('pleasant_activities'),
+          currentLog.pleasantActivities != null,
+        );
+        countItem(_isItemEnabled('exercise'), currentLog.exercise != null);
+        countItem(
+          _isItemEnabled('therapy_tasks'),
+          currentLog.therapyTasks != null,
+        );
+        countItem(
+          _isItemEnabled('fluid_intake'),
+          currentLog.fluidIntakeMl > 0,
+        );
+        countItem(
+          _isItemEnabled('menstruation'),
+          currentLog.menstruation != null,
+        );
+        break;
+    }
+
+    for (final custom in _customItemsForSection(section)) {
+      final val = currentLog.customValues[custom.id];
+      final hasVal = val != null &&
+          (val is! String || val.trim().isNotEmpty) &&
+          (custom.type != LogItemType.number || (val is num && val > 0));
+      countItem(true, hasVal);
+    }
+
+    if (total == 0) return null;
+    return '$filled/$total';
+  }
+
   Widget _sectionCard({
     required String title,
     required IconData icon,
     required Widget child,
+    String? badge,
   }) =>
       Material(
         color: LogbookColors.deepTeal,
@@ -1138,12 +1281,36 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           tilePadding: LogbookInsets.sectionHeader,
           childrenPadding: LogbookInsets.sectionBody,
           leading: Icon(icon, color: LogbookColors.aqua),
-          title: Text(
-            title,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textLarge,
-            ),
+          title: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textLarge,
+                  ),
+                ),
+              ),
+              if (badge != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: LogbookColors.panel,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: LogbookColors.panelLight),
+                  ),
+                  child: Text(
+                    badge,
+                    style: TextStyle(
+                      color: LogbookColors.muted,
+                      fontSize: LogbookFontSizes.textTiny,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
           ),
           children: [child],
         ),

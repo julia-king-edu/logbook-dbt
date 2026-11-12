@@ -40,10 +40,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   final Set<int> safetyShownHours = {};
   final ScrollController _curveScrollController = ScrollController();
   bool _didInitialCenter = false;
+  late int _selectedHour;
+  int? _previewHour;
+  int? _previewTension;
 
   @override
   void initState() {
     super.initState();
+    _selectedHour =
+        (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
     _loadData();
     WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
   }
@@ -94,18 +99,22 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     }
   }
 
-  void addPoint(Offset localPosition, Size size) {
-    final hour = (localPosition.dx / size.width * 24).round().clamp(0, 23);
-    final tension = (10 - localPosition.dy / size.height * 10).round().clamp(
-      1,
-      10,
-    );
+  int _hourFromOffset(Offset localPosition, Size size) =>
+      (localPosition.dx / size.width * 24).round().clamp(0, 23);
+
+  int _tensionFromOffset(Offset localPosition, Size size) =>
+      (10 - localPosition.dy / size.height * 9).round().clamp(1, 10);
+
+  void _setPointForHour(int hour, int tension) {
     final point = TensionPoint(
       hour: hour,
       tension: tension,
       loggedAt: DateTime.now(),
     );
     setState(() {
+      _selectedHour = hour;
+      _previewHour = null;
+      _previewTension = null;
       points.removeWhere((existing) => existing.hour == hour);
       points.add(point);
     });
@@ -123,6 +132,59 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         }
       });
     }
+  }
+
+  void _deletePointForHour(int hour) {
+    final removed = points.where((point) => point.hour == hour).toList();
+    if (removed.isEmpty) return;
+    setState(() => points.removeWhere((point) => point.hour == hour));
+    widget.database.deleteTensionPoint(_dayKey, hour);
+  }
+
+  int get _currentCycleHour =>
+      (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
+
+  bool get _isViewingToday {
+    final now = DateTime.now();
+    return widget.date.year == now.year &&
+        widget.date.month == now.month &&
+        widget.date.day == now.day;
+  }
+
+  void _selectHour(int hour, double chartWidth) {
+    final next = hour.clamp(0, 23);
+    setState(() => _selectedHour = next);
+    if (_curveScrollController.hasClients) {
+      final pos = _curveScrollController.position;
+      final targetX = chartWidth * next / 24;
+      final viewport = pos.viewportDimension;
+      final minVisible = pos.pixels + 28;
+      final maxVisible = pos.pixels + viewport - 28;
+      if (targetX < minVisible) {
+        _curveScrollController.animateTo(
+          (targetX - viewport * 0.25).clamp(0.0, pos.maxScrollExtent),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+        );
+      } else if (targetX > maxVisible) {
+        _curveScrollController.animateTo(
+          (targetX - viewport * 0.75).clamp(0.0, pos.maxScrollExtent),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+        );
+      }
+    }
+  }
+
+  void _stepSelectedHour(int delta, double chartWidth) {
+    if ((_selectedHour + delta).clamp(0, 23) == _selectedHour) return;
+    _selectHour(_selectedHour + delta, chartWidth);
+  }
+
+  void addPoint(Offset localPosition, Size size) {
+    final hour = _hourFromOffset(localPosition, size);
+    final tension = _tensionFromOffset(localPosition, size);
+    _setPointForHour(hour, tension);
   }
 
   bool _isRecentCrisisPoint(TensionPoint point) {
@@ -221,88 +283,271 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                     );
                   }
 
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  return Column(
                     children: [
-                      SizedBox(
-                        width: 24,
-                        height: 260,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: List.generate(
-                            10,
-                            (index) => Text(
-                              '${10 - index}',
-                              style: TextStyle(
-                                color: LogbookColors.muted,
-                                fontSize: LogbookFontSizes.textTiny,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: LogbookGaps.small),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          controller: _curveScrollController,
-                          scrollDirection: Axis.horizontal,
-                          child: Column(
-                            children: [
-                              SizedBox(
-                                width: chartWidth,
-                                height: 260,
-                                child: GestureDetector(
-                                  onTapDown: (details) => addPoint(
-                                    details.localPosition,
-                                    Size(chartWidth, 260),
-                                  ),
-                                  onLongPressStart: (details) => deletePoint(
-                                    details.localPosition,
-                                    Size(chartWidth, 260),
-                                  ),
-                                  child: CustomPaint(
-                                    painter: TensionCurvePainter(
-                                      points: points,
-                                    ),
-                                    child: const SizedBox.expand(),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            height: 260,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: List.generate(
+                                10,
+                                (index) => Text(
+                                  '${10 - index}',
+                                  style: TextStyle(
+                                    color: LogbookColors.muted,
+                                    fontSize: LogbookFontSizes.textTiny,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: LogbookGaps.small),
-                              SizedBox(
-                                width: chartWidth,
-                                height: 42,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: List.generate(
-                                    13,
-                                    (index) => Positioned(
-                                      left: index * hourWidth * 2 - hourWidth,
-                                      width: hourWidth * 2,
-                                      top: 0,
-                                      child: Transform.translate(
-                                        offset: const Offset(-8, 0),
-                                        child: Transform.rotate(
-                                          angle: -math.pi / 4,
-                                          alignment: Alignment.topCenter,
-                                          child: Text(
-                                            _hourLabel(index * 2),
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: LogbookColors.muted,
-                                              fontSize: LogbookFontSizes.textTiny,
+                            ),
+                          ),
+                          const SizedBox(width: LogbookGaps.small),
+                          Expanded(
+                            child: SingleChildScrollView(
+                              controller: _curveScrollController,
+                              scrollDirection: Axis.horizontal,
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    width: chartWidth,
+                                    height: 260,
+                                    child: Stack(
+                                      children: [
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTapDown: (details) {
+                                            final size = Size(chartWidth, 260);
+                                            final tappedHour = _hourFromOffset(
+                                              details.localPosition,
+                                              size,
+                                            );
+                                            setState(() {
+                                              if (tappedHour == _selectedHour) {
+                                                _previewHour = tappedHour;
+                                                _previewTension =
+                                                    _tensionFromOffset(
+                                                  details.localPosition,
+                                                  size,
+                                                );
+                                              } else {
+                                                _previewHour = null;
+                                                _previewTension = null;
+                                              }
+                                            });
+                                          },
+                                          onTapUp: (details) {
+                                            final size = Size(chartWidth, 260);
+                                            final tappedHour = _hourFromOffset(
+                                              details.localPosition,
+                                              size,
+                                            );
+                                            if (tappedHour == _selectedHour) {
+                                              addPoint(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                            } else {
+                                              setState(() {
+                                                _selectedHour = tappedHour;
+                                                _previewHour = null;
+                                                _previewTension = null;
+                                              });
+                                            }
+                                          },
+                                          onTapCancel: () {
+                                            setState(() {
+                                              _previewHour = null;
+                                              _previewTension = null;
+                                            });
+                                          },
+                                          onVerticalDragStart: (details) {
+                                            final size = Size(chartWidth, 260);
+                                            setState(() {
+                                              _previewHour = _hourFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                              _previewTension =
+                                                  _tensionFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                            });
+                                          },
+                                          onVerticalDragUpdate: (details) {
+                                            final size = Size(chartWidth, 260);
+                                            setState(() {
+                                              _previewTension =
+                                                  _tensionFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                            });
+                                          },
+                                          onVerticalDragEnd: (_) {
+                                            if (_previewHour != null &&
+                                                _previewTension != null) {
+                                              _setPointForHour(
+                                                _previewHour!,
+                                                _previewTension!,
+                                              );
+                                            }
+                                          },
+                                          onVerticalDragCancel: () {
+                                            setState(() {
+                                              _previewHour = null;
+                                              _previewTension = null;
+                                            });
+                                          },
+                                          onLongPressStart: (details) {
+                                            final size = Size(chartWidth, 260);
+                                            setState(() {
+                                              _previewHour = _hourFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                              _previewTension =
+                                                  _tensionFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                            });
+                                          },
+                                          onLongPressMoveUpdate: (details) {
+                                            final size = Size(chartWidth, 260);
+                                            setState(() {
+                                              _previewHour = _hourFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                              _previewTension =
+                                                  _tensionFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                            });
+                                          },
+                                          onLongPressEnd: (_) {
+                                            if (_previewHour != null &&
+                                                _previewTension != null) {
+                                              _setPointForHour(
+                                                _previewHour!,
+                                                _previewTension!,
+                                              );
+                                            }
+                                          },
+                                          child: CustomPaint(
+                                            painter: TensionCurvePainter(
+                                              points: points,
+                                              selectedHour: _selectedHour,
+                                              previewHour: _previewHour,
+                                              previewTension: _previewTension,
+                                            ),
+                                            child: const SizedBox.expand(),
+                                          ),
+                                        ),
+                                        if (_previewHour != null &&
+                                            _previewTension != null)
+                                          Positioned(
+                                            left: (chartWidth *
+                                                        _previewHour! /
+                                                        24 -
+                                                    42)
+                                                .clamp(4.0, chartWidth - 88.0),
+                                            top: 8,
+                                            child: IgnorePointer(
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 4,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: LogbookColors.ink
+                                                      .withValues(alpha: .92),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                    color: _previewTension! >= 7
+                                                        ? LogbookColors.coral
+                                                        : LogbookColors.aqua,
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  '${_hourLabel(_previewHour!)} · $_previewTension/10',
+                                                  style: TextStyle(
+                                                    color: _previewTension! >= 7
+                                                        ? LogbookColors.coral
+                                                        : LogbookColors.mint,
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: LogbookFontSizes
+                                                        .textTiny,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: LogbookGaps.small),
+                                  SizedBox(
+                                    width: chartWidth,
+                                    height: 42,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: List.generate(
+                                        13,
+                                        (index) => Positioned(
+                                          left:
+                                              index * hourWidth * 2 - hourWidth,
+                                          width: hourWidth * 2,
+                                          top: 0,
+                                          child: Transform.translate(
+                                            offset: const Offset(-8, 0),
+                                            child: Transform.rotate(
+                                              angle: -math.pi / 4,
+                                              alignment: Alignment.topCenter,
+                                              child: GestureDetector(
+                                                onTap: () => _selectHour(
+                                                  index * 2,
+                                                  chartWidth,
+                                                ),
+                                                child: Text(
+                                                  _hourLabel(index * 2),
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: _selectedHour ==
+                                                            index * 2
+                                                        ? LogbookColors.aqua
+                                                        : LogbookColors.muted,
+                                                    fontWeight: _selectedHour ==
+                                                            index * 2
+                                                        ? FontWeight.w700
+                                                        : FontWeight.normal,
+                                                    fontSize: LogbookFontSizes
+                                                        .textTiny,
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
+                      const SizedBox(height: LogbookGaps.small),
+                      _selectedHourControlBar(chartWidth),
                     ],
                   );
                 },
@@ -388,9 +633,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                         );
                         _loadData();
                       },
-                      icon: const Icon(Icons.history_edu_rounded),
+                      icon: Icon(
+                        hasAnswers
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.history_edu_rounded,
+                        color: hasAnswers ? LogbookColors.aqua : null,
+                      ),
                       label: Text(
-                        l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
+                        hasAnswers
+                            ? l10n.editCrisisAnalysis(_hourLabel(point.hour))
+                            : l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
                         style: const TextStyle(
                           fontSize: LogbookFontSizes.textMedium,
                         ),
@@ -398,7 +650,24 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                     ),
                     if (hasAnswers) ...[
                       const SizedBox(height: LogbookGaps.tiny),
-                      Container(
+                      InkWell(
+                        borderRadius: BorderRadius.circular(LogbookRadii.card),
+                        onTap: () async {
+                          await showDeferredChainAnalysisSheet(
+                            context,
+                            database: widget.database,
+                            crisisKey: _crisisKey(point),
+                            dayKey: _dayKey,
+                            hour: point.hour,
+                            tension: point.tension,
+                            trigger: l10n.deferredAnalysisTrigger(
+                              _hourLabel(point.hour),
+                              point.tension,
+                            ),
+                          );
+                          _loadData();
+                        },
+                        child: Container(
                         padding: LogbookInsets.cardTight,
                         decoration: BoxDecoration(
                           color: LogbookColors.panel,
@@ -438,6 +707,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                           ],
                         ),
                       ),
+                      ),
                     ],
                   ],
                 ),
@@ -446,6 +716,141 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _selectedHourControlBar(double chartWidth) {
+    final currentPoint =
+        points.where((p) => p.hour == _selectedHour).firstOrNull;
+    final currentTension = currentPoint?.tension;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: LogbookColors.panel,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                onPressed: _selectedHour > 0
+                    ? () => _stepSelectedHour(-1, chartWidth)
+                    : null,
+                icon: const Icon(Icons.chevron_left_rounded),
+              ),
+              Text(
+                _hourLabel(_selectedHour),
+                style: TextStyle(
+                  color: LogbookColors.mint,
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                onPressed: _selectedHour < 23
+                    ? () => _stepSelectedHour(1, chartWidth)
+                    : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+              if (_isViewingToday && _selectedHour != _currentCycleHour)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    backgroundColor: LogbookColors.aqua.withValues(alpha: .15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(LogbookRadii.small),
+                    ),
+                  ),
+                  onPressed: () => _selectHour(_currentCycleHour, chartWidth),
+                  child: Text(
+                    AppLocalizations.of(context).nowButton,
+                    style: TextStyle(
+                      color: LogbookColors.aqua,
+                      fontSize: LogbookFontSizes.textTiny,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              const Spacer(),
+              if (currentTension != null)
+                Text(
+                  '$currentTension/10',
+                  style: TextStyle(
+                    color: currentTension >= 7
+                        ? LogbookColors.coral
+                        : LogbookColors.aqua,
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
+                ),
+              if (currentTension != null)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => _deletePointForHour(_selectedHour),
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: LogbookColors.muted,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: List.generate(10, (index) {
+              final level = index + 1;
+              final isSelected = currentTension == level;
+              final accent =
+                  level >= 7 ? LogbookColors.coral : LogbookColors.aqua;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      if (isSelected) {
+                        _deletePointForHour(_selectedHour);
+                      } else {
+                        _setPointForHour(_selectedHour, level);
+                      }
+                    },
+                    child: Container(
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? accent.withValues(alpha: .22)
+                            : LogbookColors.ink,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isSelected ? accent : LogbookColors.panelLight,
+                        ),
+                      ),
+                      child: Text(
+                        '$level',
+                        style: TextStyle(
+                          color: isSelected ? accent : LogbookColors.mint,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontSize: LogbookFontSizes.textSmall,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 
