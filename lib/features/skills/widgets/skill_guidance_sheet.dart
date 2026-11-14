@@ -77,6 +77,8 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
 
   // Sensory stimuli tab
   String _selectedSense = 'alle';
+  bool _showAllSensoryItems = false;
+  late SkillLibraryState _libraryState;
 
   // Grounding 5-4-3-2-1 check state
   final Set<String> _checkedGrounding = {};
@@ -104,6 +106,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   @override
   void initState() {
     super.initState();
+    _libraryState = widget.libraryState;
     if (widget.skill.id == 'paced_breathing') {
       _breathingController = AnimationController(
         vsync: this,
@@ -326,7 +329,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
                 await showCustomSkillEditDialog(
                   context,
                   category: widget.skill.category,
-                  libraryState: widget.libraryState,
+                  libraryState: _libraryState,
                   skillToEdit: widget.skill,
                   onSave: widget.onSave,
                 );
@@ -342,24 +345,24 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
             OutlinedButton.icon(
               onPressed: () async {
                 final newActive = Map<SkillCategory, List<String>>.from(
-                  widget.libraryState.activeSkillIds,
+                  _libraryState.activeSkillIds,
                 );
                 final list = List<String>.from(newActive[widget.skill.category] ?? []);
                 list.remove(widget.skill.id);
                 newActive[widget.skill.category] = list;
 
                 final newCustoms = List<DbtSkill>.from(
-                  widget.libraryState.customSkills,
+                  _libraryState.customSkills,
                 )..removeWhere((s) => s.id == widget.skill.id);
 
-                final newChain = List<String>.from(widget.libraryState.skillskette);
+                final newChain = List<String>.from(_libraryState.skillskette);
                 for (int i = 0; i < newChain.length; i++) {
                   if (newChain[i] == widget.skill.id) {
                     newChain[i] = '';
                   }
                 }
 
-                final updated = widget.libraryState.copyWith(
+                final updated = _libraryState.copyWith(
                   activeSkillIds: newActive,
                   customSkills: newCustoms,
                   skillskette: newChain,
@@ -394,7 +397,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // ---------------------------------------------------------------------------
   Widget _buildSensoryStimuliContent(AppLocalizations l10n) {
     final allItems = PredefinedSkills.sensoryStimuliItems;
-    final favoriteIds = widget.libraryState.favoriteSenseItems;
+    final favoriteIds = _libraryState.favoriteSenseItems;
 
     // Filter by tab
     final filtered = _selectedSense == 'alle'
@@ -410,6 +413,11 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
         if (!aFav && bFav) return 1;
         return 0;
       });
+
+    final displayed = _showAllSensoryItems
+        ? sorted
+        : sorted.where((i) => favoriteIds.contains(i.id)).toList();
+    final hasHiddenItems = filtered.length > displayed.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,10 +436,47 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
           ),
         ),
         const SizedBox(height: LogbookGaps.medium),
-        for (final item in sorted) ...[
-          _buildSenseItemCard(item, favoriteIds.contains(item.id), l10n),
-          const SizedBox(height: LogbookGaps.small),
-        ],
+        if (displayed.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: LogbookGaps.medium),
+            child: Text(
+              l10n.skills.sensoryNoFavorites,
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+          )
+        else
+          for (final item in displayed) ...[
+            _buildSenseItemCard(item, favoriteIds.contains(item.id), l10n),
+            const SizedBox(height: LogbookGaps.small),
+          ],
+        if (hasHiddenItems || _showAllSensoryItems)
+          Padding(
+            padding: const EdgeInsets.only(top: LogbookGaps.tiny),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => setState(
+                  () => _showAllSensoryItems = !_showAllSensoryItems,
+                ),
+                icon: Icon(
+                  _showAllSensoryItems
+                      ? Icons.star_rounded
+                      : Icons.unfold_more_rounded,
+                  size: 18,
+                  color: LogbookColors.aqua,
+                ),
+                label: Text(
+                  _showAllSensoryItems
+                      ? l10n.skills.sensoryShowFavoritesOnly
+                      : l10n.skills.sensoryShowAll(filtered.length),
+                  style: TextStyle(color: LogbookColors.aqua),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -517,21 +562,20 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
                 ),
                 onPressed: () async {
                   final newFavs = List<String>.from(
-                    widget.libraryState.favoriteSenseItems,
+                    _libraryState.favoriteSenseItems,
                   );
                   if (isFavorite) {
                     newFavs.remove(item.id);
                   } else {
                     newFavs.add(item.id);
                   }
-                  final updated = SkillLibraryState(
-                    activeSkillIds: widget.libraryState.activeSkillIds,
-                    customSkills: widget.libraryState.customSkills,
-                    skillskette: widget.libraryState.skillskette,
+                  final updated = _libraryState.copyWith(
                     favoriteSenseItems: newFavs,
                   );
+                  setState(() {
+                    _libraryState = updated;
+                  });
                   await widget.onSave(updated);
-                  setState(() {});
                 },
               ),
             ],

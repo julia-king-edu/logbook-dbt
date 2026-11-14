@@ -116,6 +116,8 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         context,
         reason: l10n.suicidalIdeationWarning(score),
         showContacts: widget.config.showCrisisContacts,
+        trustedContactNumber: widget.config.trustedContactNumber,
+        crisisHotlineNumber: widget.config.crisisHotlineNumber,
       );
     }
   }

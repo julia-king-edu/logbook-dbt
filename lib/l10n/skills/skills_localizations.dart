@@ -215,4 +215,9 @@ abstract class SkillsLocalizations {
 
   // Radical Acceptance
   String get radicalAcceptanceStatementsTitle;
+
+  // Sensory Stimuli filtering
+  String sensoryShowAll(int count);
+  String get sensoryShowFavoritesOnly;
+  String get sensoryNoFavorites;
 }

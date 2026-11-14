@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlcipher_flutter_libs/sqlcipher_flutter_libs.dart';
 
@@ -29,6 +31,10 @@ class LogbookSettings extends Table {
       integer().withDefault(const Constant(90))();
   BoolColumn get showCrisisContacts =>
       boolean().withDefault(const Constant(true))();
+  TextColumn get trustedContactNumber =>
+      text().withDefault(const Constant(''))();
+  TextColumn get crisisHotlineNumber =>
+      text().withDefault(const Constant(''))();
   TextColumn get languageCode => text().nullable()();
   TextColumn get themeMode => text().withDefault(const Constant('dark'))();
   TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
@@ -103,7 +109,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -149,6 +155,24 @@ class LogbookDatabase extends _$LogbookDatabase {
       if (from < 8) {
         await m.addColumn(logbookSettings, logbookSettings.skillsLibraryJson);
       }
+      if (from < 9) {
+        await m.addColumn(
+          logbookSettings,
+          logbookSettings.trustedContactNumber,
+        );
+        await m.addColumn(
+          logbookSettings,
+          logbookSettings.crisisHotlineNumber,
+        );
+      }
+    },
+    beforeOpen: (details) async {
+      final tableCheck = await customSelect(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='logbook_settings'",
+      ).get();
+      if (tableCheck.isEmpty) {
+        await createMigrator().createAll();
+      }
     },
   );
 
@@ -179,6 +203,8 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..sleepHours = row.sleepHours
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
           ..showCrisisContacts = row.showCrisisContacts
+          ..trustedContactNumber = row.trustedContactNumber
+          ..crisisHotlineNumber = row.crisisHotlineNumber
           ..languageCode = row.languageCode
           ..themeMode = row.themeMode
           ..skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson);
@@ -212,6 +238,8 @@ class LogbookDatabase extends _$LogbookDatabase {
         sleepHours: Value(config.sleepHours),
         crisisPopupWindowMinutes: Value(config.crisisPopupWindowMinutes),
         showCrisisContacts: Value(config.showCrisisContacts),
+        trustedContactNumber: Value(config.trustedContactNumber),
+        crisisHotlineNumber: Value(config.crisisHotlineNumber),
         languageCode: Value(config.languageCode),
         themeMode: Value(config.themeMode),
         logLayoutJson: Value(
@@ -441,6 +469,8 @@ class LogbookDatabase extends _$LogbookDatabase {
         'sleepHours': config.sleepHours,
         'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
         'showCrisisContacts': config.showCrisisContacts,
+        'trustedContactNumber': config.trustedContactNumber,
+        'crisisHotlineNumber': config.crisisHotlineNumber,
         'languageCode': config.languageCode,
         'themeMode': config.themeMode,
         'skillsLibrary': config.skillsLibrary.toJson(),
@@ -539,6 +569,10 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..crisisPopupWindowMinutes =
               rawConfig['crisisPopupWindowMinutes'] as int
           ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool
+          ..trustedContactNumber =
+              (rawConfig['trustedContactNumber'] as String?) ?? ''
+          ..crisisHotlineNumber =
+              (rawConfig['crisisHotlineNumber'] as String?) ?? ''
           ..languageCode = rawConfig['languageCode'] as String?
           ..themeMode = (rawConfig['themeMode'] as String?) ?? 'dark';
 
@@ -704,6 +738,53 @@ class LogbookDatabase extends _$LogbookDatabase {
   }
 }
 
+const _dbKeyStorageKey = 'logbook_sqlcipher_db_key_v1';
+const _legacyDefaultDbKey = 'logbook-week1-development-key';
+
+String _generateHexKey() {
+  final random = Random.secure();
+  final bytes = List<int>.generate(32, (_) => random.nextInt(256));
+  return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+}
+
+Future<String> _resolveDatabaseKey(File databaseFile) async {
+  const overrideKey = String.fromEnvironment('LOGBOOK_DB_KEY');
+  if (overrideKey.isNotEmpty) {
+    return overrideKey;
+  }
+
+  const storage = FlutterSecureStorage();
+
+  final existingKey = await storage.read(key: _dbKeyStorageKey);
+  if (existingKey != null && existingKey.isNotEmpty) {
+    return existingKey;
+  }
+
+  final newKey = _generateHexKey();
+  if (databaseFile.existsSync() && databaseFile.lengthSync() > 0) {
+    // Migrate legacy development-key database in-place to the OS-managed key.
+    final migrationDb = LogbookDatabase(
+      NativeDatabase(
+        databaseFile,
+        setup: (database) {
+          database.execute("PRAGMA key = '$_legacyDefaultDbKey'");
+          database.execute("PRAGMA rekey = '$newKey'");
+        },
+      ),
+    );
+    try {
+      await migrationDb.customSelect('SELECT count(*) FROM sqlite_master').get();
+    } catch (_) {
+      // Ignore if the existing file cannot be opened with the legacy key.
+    } finally {
+      await migrationDb.close();
+    }
+  }
+
+  await storage.write(key: _dbKeyStorageKey, value: newKey);
+  return newKey;
+}
+
 Future<LogbookDatabase> openLogbookDatabase() async {
   if (Platform.isAndroid) {
     await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
@@ -711,10 +792,7 @@ Future<LogbookDatabase> openLogbookDatabase() async {
 
   final directory = await getApplicationDocumentsDirectory();
   final databaseFile = File('${directory.path}/logbook.sqlite');
-  const databaseKey = String.fromEnvironment(
-    'LOGBOOK_DB_KEY',
-    defaultValue: 'logbook-week1-development-key',
-  );
+  final databaseKey = await _resolveDatabaseKey(databaseFile);
 
   return LogbookDatabase(
     NativeDatabase(

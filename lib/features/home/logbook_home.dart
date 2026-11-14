@@ -63,6 +63,8 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.sleepHours = saved.sleepHours;
       config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;
       config.showCrisisContacts = saved.showCrisisContacts;
+      config.trustedContactNumber = saved.trustedContactNumber;
+      config.crisisHotlineNumber = saved.crisisHotlineNumber;
       config.languageCode = saved.languageCode;
       config.themeMode = saved.themeMode;
       config.skillsLibrary = saved.skillsLibrary;
@@ -1624,9 +1626,137 @@ class _LogbookHomeState extends State<LogbookHome> {
             ),
           ],
         ),
+        if (config.showCrisisContacts) ...[
+          Divider(color: LogbookColors.panelLight, height: LogbookGaps.large),
+          _contactNumberRow(
+            icon: Icons.person_outline_rounded,
+            label: l10n.trustedContactNumberLabel,
+            valueText: config.trustedContactNumber.trim().isNotEmpty
+                ? config.trustedContactNumber.trim()
+                : l10n.notSetLabel,
+            onTap: () => _editContactNumber(
+              l10n: l10n,
+              title: l10n.trustedContactNumberLabel,
+              initialValue: config.trustedContactNumber,
+              hintText: l10n.phoneNumberHint,
+              onSaved: (value) {
+                config.trustedContactNumber = value;
+              },
+            ),
+          ),
+          Divider(color: LogbookColors.panelLight, height: LogbookGaps.large),
+          _contactNumberRow(
+            icon: Icons.support_agent_rounded,
+            label: l10n.crisisHotlineNumberLabel,
+            valueText: config.crisisHotlineNumber.trim().isNotEmpty
+                ? config.crisisHotlineNumber.trim()
+                : l10n.defaultNumberHint(
+                    LogbookConfig.defaultCrisisHotlineForLanguage(
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                  ),
+            onTap: () => _editContactNumber(
+              l10n: l10n,
+              title: l10n.crisisHotlineNumberLabel,
+              initialValue: config.crisisHotlineNumber,
+              hintText: l10n.defaultNumberHint(
+                LogbookConfig.defaultCrisisHotlineForLanguage(
+                  Localizations.localeOf(context).languageCode,
+                ),
+              ),
+              onSaved: (value) {
+                config.crisisHotlineNumber = value;
+              },
+            ),
+          ),
+        ],
       ],
     ),
   );
+
+  Widget _contactNumberRow({
+    required IconData icon,
+    required String label,
+    required String valueText,
+    required VoidCallback onTap,
+  }) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(LogbookRadii.medium),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Icon(icon, color: LogbookColors.aqua),
+          const SizedBox(width: LogbookGaps.small),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  valueText,
+                  style: TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.edit_outlined, color: LogbookColors.muted, size: 18),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _editContactNumber({
+    required AppLocalizations l10n,
+    required String title,
+    required String initialValue,
+    required String hintText,
+    required void Function(String value) onSaved,
+  }) async {
+    final controller = TextEditingController(text: initialValue);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: LogbookColors.deepTeal,
+        title: Text(title),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.phone,
+          autofocus: true,
+          decoration: InputDecoration(
+            hintText: hintText,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          if (initialValue.trim().isNotEmpty)
+            TextButton(
+              onPressed: () => Navigator.pop(context, ''),
+              child: Text(l10n.clearAction),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null) return;
+    setState(() => onSaved(result));
+    await _saveConfig();
+  }
 
   Widget _setupGroup(
     String title,

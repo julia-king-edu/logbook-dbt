@@ -105,6 +105,30 @@ class $LogbookSettingsTable extends LogbookSettings
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _trustedContactNumberMeta =
+      const VerificationMeta('trustedContactNumber');
+  @override
+  late final GeneratedColumn<String> trustedContactNumber =
+      GeneratedColumn<String>(
+        'trusted_contact_number',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _crisisHotlineNumberMeta =
+      const VerificationMeta('crisisHotlineNumber');
+  @override
+  late final GeneratedColumn<String> crisisHotlineNumber =
+      GeneratedColumn<String>(
+        'crisis_hotline_number',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
   static const VerificationMeta _languageCodeMeta = const VerificationMeta(
     'languageCode',
   );
@@ -163,6 +187,8 @@ class $LogbookSettingsTable extends LogbookSettings
     sleepHours,
     crisisPopupWindowMinutes,
     showCrisisContacts,
+    trustedContactNumber,
+    crisisHotlineNumber,
     languageCode,
     themeMode,
     logLayoutJson,
@@ -240,6 +266,24 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('trusted_contact_number')) {
+      context.handle(
+        _trustedContactNumberMeta,
+        trustedContactNumber.isAcceptableOrUnknown(
+          data['trusted_contact_number']!,
+          _trustedContactNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('crisis_hotline_number')) {
+      context.handle(
+        _crisisHotlineNumberMeta,
+        crisisHotlineNumber.isAcceptableOrUnknown(
+          data['crisis_hotline_number']!,
+          _crisisHotlineNumberMeta,
+        ),
+      );
+    }
     if (data.containsKey('language_code')) {
       context.handle(
         _languageCodeMeta,
@@ -314,6 +358,14 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.bool,
         data['${effectivePrefix}show_crisis_contacts'],
       )!,
+      trustedContactNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trusted_contact_number'],
+      )!,
+      crisisHotlineNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crisis_hotline_number'],
+      )!,
       languageCode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}language_code'],
@@ -348,6 +400,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final int sleepHours;
   final int crisisPopupWindowMinutes;
   final bool showCrisisContacts;
+  final String trustedContactNumber;
+  final String crisisHotlineNumber;
   final String? languageCode;
   final String themeMode;
   final String logLayoutJson;
@@ -361,6 +415,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.sleepHours,
     required this.crisisPopupWindowMinutes,
     required this.showCrisisContacts,
+    required this.trustedContactNumber,
+    required this.crisisHotlineNumber,
     this.languageCode,
     required this.themeMode,
     required this.logLayoutJson,
@@ -379,6 +435,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       crisisPopupWindowMinutes,
     );
     map['show_crisis_contacts'] = Variable<bool>(showCrisisContacts);
+    map['trusted_contact_number'] = Variable<String>(trustedContactNumber);
+    map['crisis_hotline_number'] = Variable<String>(crisisHotlineNumber);
     if (!nullToAbsent || languageCode != null) {
       map['language_code'] = Variable<String>(languageCode);
     }
@@ -398,6 +456,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       sleepHours: Value(sleepHours),
       crisisPopupWindowMinutes: Value(crisisPopupWindowMinutes),
       showCrisisContacts: Value(showCrisisContacts),
+      trustedContactNumber: Value(trustedContactNumber),
+      crisisHotlineNumber: Value(crisisHotlineNumber),
       languageCode: languageCode == null && nullToAbsent
           ? const Value.absent()
           : Value(languageCode),
@@ -423,6 +483,12 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
         json['crisisPopupWindowMinutes'],
       ),
       showCrisisContacts: serializer.fromJson<bool>(json['showCrisisContacts']),
+      trustedContactNumber: serializer.fromJson<String>(
+        json['trustedContactNumber'],
+      ),
+      crisisHotlineNumber: serializer.fromJson<String>(
+        json['crisisHotlineNumber'],
+      ),
       languageCode: serializer.fromJson<String?>(json['languageCode']),
       themeMode: serializer.fromJson<String>(json['themeMode']),
       logLayoutJson: serializer.fromJson<String>(json['logLayoutJson']),
@@ -443,6 +509,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
         crisisPopupWindowMinutes,
       ),
       'showCrisisContacts': serializer.toJson<bool>(showCrisisContacts),
+      'trustedContactNumber': serializer.toJson<String>(trustedContactNumber),
+      'crisisHotlineNumber': serializer.toJson<String>(crisisHotlineNumber),
       'languageCode': serializer.toJson<String?>(languageCode),
       'themeMode': serializer.toJson<String>(themeMode),
       'logLayoutJson': serializer.toJson<String>(logLayoutJson),
@@ -459,6 +527,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     int? sleepHours,
     int? crisisPopupWindowMinutes,
     bool? showCrisisContacts,
+    String? trustedContactNumber,
+    String? crisisHotlineNumber,
     Value<String?> languageCode = const Value.absent(),
     String? themeMode,
     String? logLayoutJson,
@@ -473,6 +543,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     crisisPopupWindowMinutes:
         crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
     showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
+    trustedContactNumber: trustedContactNumber ?? this.trustedContactNumber,
+    crisisHotlineNumber: crisisHotlineNumber ?? this.crisisHotlineNumber,
     languageCode: languageCode.present ? languageCode.value : this.languageCode,
     themeMode: themeMode ?? this.themeMode,
     logLayoutJson: logLayoutJson ?? this.logLayoutJson,
@@ -500,6 +572,12 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       showCrisisContacts: data.showCrisisContacts.present
           ? data.showCrisisContacts.value
           : this.showCrisisContacts,
+      trustedContactNumber: data.trustedContactNumber.present
+          ? data.trustedContactNumber.value
+          : this.trustedContactNumber,
+      crisisHotlineNumber: data.crisisHotlineNumber.present
+          ? data.crisisHotlineNumber.value
+          : this.crisisHotlineNumber,
       languageCode: data.languageCode.present
           ? data.languageCode.value
           : this.languageCode,
@@ -524,6 +602,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('sleepHours: $sleepHours, ')
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
           ..write('showCrisisContacts: $showCrisisContacts, ')
+          ..write('trustedContactNumber: $trustedContactNumber, ')
+          ..write('crisisHotlineNumber: $crisisHotlineNumber, ')
           ..write('languageCode: $languageCode, ')
           ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson, ')
@@ -542,6 +622,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     sleepHours,
     crisisPopupWindowMinutes,
     showCrisisContacts,
+    trustedContactNumber,
+    crisisHotlineNumber,
     languageCode,
     themeMode,
     logLayoutJson,
@@ -559,6 +641,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.sleepHours == this.sleepHours &&
           other.crisisPopupWindowMinutes == this.crisisPopupWindowMinutes &&
           other.showCrisisContacts == this.showCrisisContacts &&
+          other.trustedContactNumber == this.trustedContactNumber &&
+          other.crisisHotlineNumber == this.crisisHotlineNumber &&
           other.languageCode == this.languageCode &&
           other.themeMode == this.themeMode &&
           other.logLayoutJson == this.logLayoutJson &&
@@ -574,6 +658,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<int> sleepHours;
   final Value<int> crisisPopupWindowMinutes;
   final Value<bool> showCrisisContacts;
+  final Value<String> trustedContactNumber;
+  final Value<String> crisisHotlineNumber;
   final Value<String?> languageCode;
   final Value<String> themeMode;
   final Value<String> logLayoutJson;
@@ -587,6 +673,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.sleepHours = const Value.absent(),
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
+    this.trustedContactNumber = const Value.absent(),
+    this.crisisHotlineNumber = const Value.absent(),
     this.languageCode = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
@@ -601,6 +689,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.sleepHours = const Value.absent(),
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
+    this.trustedContactNumber = const Value.absent(),
+    this.crisisHotlineNumber = const Value.absent(),
     this.languageCode = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
@@ -615,6 +705,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<int>? sleepHours,
     Expression<int>? crisisPopupWindowMinutes,
     Expression<bool>? showCrisisContacts,
+    Expression<String>? trustedContactNumber,
+    Expression<String>? crisisHotlineNumber,
     Expression<String>? languageCode,
     Expression<String>? themeMode,
     Expression<String>? logLayoutJson,
@@ -631,6 +723,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
         'crisis_popup_window_minutes': crisisPopupWindowMinutes,
       if (showCrisisContacts != null)
         'show_crisis_contacts': showCrisisContacts,
+      if (trustedContactNumber != null)
+        'trusted_contact_number': trustedContactNumber,
+      if (crisisHotlineNumber != null)
+        'crisis_hotline_number': crisisHotlineNumber,
       if (languageCode != null) 'language_code': languageCode,
       if (themeMode != null) 'theme_mode': themeMode,
       if (logLayoutJson != null) 'log_layout_json': logLayoutJson,
@@ -647,6 +743,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<int>? sleepHours,
     Value<int>? crisisPopupWindowMinutes,
     Value<bool>? showCrisisContacts,
+    Value<String>? trustedContactNumber,
+    Value<String>? crisisHotlineNumber,
     Value<String?>? languageCode,
     Value<String>? themeMode,
     Value<String>? logLayoutJson,
@@ -662,6 +760,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       crisisPopupWindowMinutes:
           crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
       showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
+      trustedContactNumber: trustedContactNumber ?? this.trustedContactNumber,
+      crisisHotlineNumber: crisisHotlineNumber ?? this.crisisHotlineNumber,
       languageCode: languageCode ?? this.languageCode,
       themeMode: themeMode ?? this.themeMode,
       logLayoutJson: logLayoutJson ?? this.logLayoutJson,
@@ -698,6 +798,16 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (showCrisisContacts.present) {
       map['show_crisis_contacts'] = Variable<bool>(showCrisisContacts.value);
     }
+    if (trustedContactNumber.present) {
+      map['trusted_contact_number'] = Variable<String>(
+        trustedContactNumber.value,
+      );
+    }
+    if (crisisHotlineNumber.present) {
+      map['crisis_hotline_number'] = Variable<String>(
+        crisisHotlineNumber.value,
+      );
+    }
     if (languageCode.present) {
       map['language_code'] = Variable<String>(languageCode.value);
     }
@@ -724,6 +834,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('sleepHours: $sleepHours, ')
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
           ..write('showCrisisContacts: $showCrisisContacts, ')
+          ..write('trustedContactNumber: $trustedContactNumber, ')
+          ..write('crisisHotlineNumber: $crisisHotlineNumber, ')
           ..write('languageCode: $languageCode, ')
           ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson, ')
@@ -2838,6 +2950,8 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<int> sleepHours,
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
+      Value<String> trustedContactNumber,
+      Value<String> crisisHotlineNumber,
       Value<String?> languageCode,
       Value<String> themeMode,
       Value<String> logLayoutJson,
@@ -2853,6 +2967,8 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<int> sleepHours,
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
+      Value<String> trustedContactNumber,
+      Value<String> crisisHotlineNumber,
       Value<String?> languageCode,
       Value<String> themeMode,
       Value<String> logLayoutJson,
@@ -2905,6 +3021,16 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<bool> get showCrisisContacts => $composableBuilder(
     column: $table.showCrisisContacts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trustedContactNumber => $composableBuilder(
+    column: $table.trustedContactNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get crisisHotlineNumber => $composableBuilder(
+    column: $table.crisisHotlineNumber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2978,6 +3104,16 @@ class $$LogbookSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get trustedContactNumber => $composableBuilder(
+    column: $table.trustedContactNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get crisisHotlineNumber => $composableBuilder(
+    column: $table.crisisHotlineNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get languageCode => $composableBuilder(
     column: $table.languageCode,
     builder: (column) => ColumnOrderings(column),
@@ -3041,6 +3177,16 @@ class $$LogbookSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get showCrisisContacts => $composableBuilder(
     column: $table.showCrisisContacts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trustedContactNumber => $composableBuilder(
+    column: $table.trustedContactNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get crisisHotlineNumber => $composableBuilder(
+    column: $table.crisisHotlineNumber,
     builder: (column) => column,
   );
 
@@ -3108,6 +3254,8 @@ class $$LogbookSettingsTableTableManager
                 Value<int> sleepHours = const Value.absent(),
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
+                Value<String> trustedContactNumber = const Value.absent(),
+                Value<String> crisisHotlineNumber = const Value.absent(),
                 Value<String?> languageCode = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
@@ -3121,6 +3269,8 @@ class $$LogbookSettingsTableTableManager
                 sleepHours: sleepHours,
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
+                trustedContactNumber: trustedContactNumber,
+                crisisHotlineNumber: crisisHotlineNumber,
                 languageCode: languageCode,
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
@@ -3136,6 +3286,8 @@ class $$LogbookSettingsTableTableManager
                 Value<int> sleepHours = const Value.absent(),
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
+                Value<String> trustedContactNumber = const Value.absent(),
+                Value<String> crisisHotlineNumber = const Value.absent(),
                 Value<String?> languageCode = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
@@ -3149,6 +3301,8 @@ class $$LogbookSettingsTableTableManager
                 sleepHours: sleepHours,
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
+                trustedContactNumber: trustedContactNumber,
+                crisisHotlineNumber: crisisHotlineNumber,
                 languageCode: languageCode,
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
@@ -3485,52 +3639,54 @@ typedef $$CrisisAnalysesTableProcessedTableManager =
       CrisisAnalyse,
       PrefetchHooks Function()
     >;
-typedef $$DailyLogsTableCreateCompanionBuilder = DailyLogsCompanion Function({
-  Value<int> dayKey,
-  Value<String> pleasantEvents,
-  Value<String> difficultEvents,
-  Value<String> selfEfficacyMoment,
-  Value<int> distress,
-  Value<int> selfCompassion,
-  Value<int> suicidalIdeation,
-  Value<int> dissociation,
-  Value<int> sleepQuality,
-  Value<String> newWaysJson,
-  Value<int> skillsApplied,
-  Value<int> therapyTrust,
-  Value<String> problemBehaviorsJson,
-  Value<int> pleasantActivities,
-  Value<int> exerciseLevel,
-  Value<bool> therapyTasksDone,
-  Value<int> fluidIntakeMl,
-  Value<bool> menstruation,
-  Value<String> mostPleasantWeekly,
-  Value<String> mostUnpleasantWeekly,
-  Value<String> customValuesJson,
-});
-typedef $$DailyLogsTableUpdateCompanionBuilder = DailyLogsCompanion Function({
-  Value<int> dayKey,
-  Value<String> pleasantEvents,
-  Value<String> difficultEvents,
-  Value<String> selfEfficacyMoment,
-  Value<int> distress,
-  Value<int> selfCompassion,
-  Value<int> suicidalIdeation,
-  Value<int> dissociation,
-  Value<int> sleepQuality,
-  Value<String> newWaysJson,
-  Value<int> skillsApplied,
-  Value<int> therapyTrust,
-  Value<String> problemBehaviorsJson,
-  Value<int> pleasantActivities,
-  Value<int> exerciseLevel,
-  Value<bool> therapyTasksDone,
-  Value<int> fluidIntakeMl,
-  Value<bool> menstruation,
-  Value<String> mostPleasantWeekly,
-  Value<String> mostUnpleasantWeekly,
-  Value<String> customValuesJson,
-});
+typedef $$DailyLogsTableCreateCompanionBuilder =
+    DailyLogsCompanion Function({
+      Value<int> dayKey,
+      Value<String> pleasantEvents,
+      Value<String> difficultEvents,
+      Value<String> selfEfficacyMoment,
+      Value<int> distress,
+      Value<int> selfCompassion,
+      Value<int> suicidalIdeation,
+      Value<int> dissociation,
+      Value<int> sleepQuality,
+      Value<String> newWaysJson,
+      Value<int> skillsApplied,
+      Value<int> therapyTrust,
+      Value<String> problemBehaviorsJson,
+      Value<int> pleasantActivities,
+      Value<int> exerciseLevel,
+      Value<bool> therapyTasksDone,
+      Value<int> fluidIntakeMl,
+      Value<bool> menstruation,
+      Value<String> mostPleasantWeekly,
+      Value<String> mostUnpleasantWeekly,
+      Value<String> customValuesJson,
+    });
+typedef $$DailyLogsTableUpdateCompanionBuilder =
+    DailyLogsCompanion Function({
+      Value<int> dayKey,
+      Value<String> pleasantEvents,
+      Value<String> difficultEvents,
+      Value<String> selfEfficacyMoment,
+      Value<int> distress,
+      Value<int> selfCompassion,
+      Value<int> suicidalIdeation,
+      Value<int> dissociation,
+      Value<int> sleepQuality,
+      Value<String> newWaysJson,
+      Value<int> skillsApplied,
+      Value<int> therapyTrust,
+      Value<String> problemBehaviorsJson,
+      Value<int> pleasantActivities,
+      Value<int> exerciseLevel,
+      Value<bool> therapyTasksDone,
+      Value<int> fluidIntakeMl,
+      Value<bool> menstruation,
+      Value<String> mostPleasantWeekly,
+      Value<String> mostUnpleasantWeekly,
+      Value<String> customValuesJson,
+    });
 
 class $$DailyLogsTableFilterComposer
     extends Composer<_$LogbookDatabase, $DailyLogsTable> {

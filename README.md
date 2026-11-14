@@ -1,283 +1,137 @@
-# Logbook (DBT Companion App)
+# Logbook — DBT Companion App
 
-## Executive Summary
+A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion built with Flutter. Logbook digitizes paper DBT worksheets (*Wochenprotokoll* and *Spannungskurve*) into a fast, low-friction daily habit—designed to stay usable even during high distress, while giving clinicians familiar weekly matrix & tension-curve PDF reports.
 
-Transposing paper-based Dialectical Behavior Therapy (DBT) worksheets (*Spannungskurve* and *Wochenprotokoll*) into a mobile format presents a classic UX paradox: high tracking burden vs. high cognitive load during crisis.
+---
 
-When patients experience intense distress (high *Spannung*), filling out dense forms or navigating complex menus causes immediate drop-off. Logbook addresses this through micro-interaction design, dynamic user-driven curve plotting, local-first privacy, and therapist-oriented export tools.
+## Key Features
 
-## Core UX Philosophy: Zero-Friction Principles
+- **Daily Protocol (*Wochenprotokoll*)**:
+  - Card-based daily log with collapsible, progress-badged sections and debounced auto-save.
+  - Tracks qualitative events (pleasant events, difficult events, self-efficacy moments), core metrics (distress, self-compassion, suicidal ideation, dissociation, sleep quality, therapy trust, pleasant activities, exercise), *Neue Wege* acceptance states, target/problem behaviors (urge & action), applied skills, hydration (mL), and weekly highlights.
+  - Customizable log layout and archivable custom target behaviors & skills.
+- **24-Hour Tension Curve (*Spannungskurve*)**:
+  - Tap-to-plot and drag crosshair preview on a 24-hour canvas with smooth spline interpolation.
+  - **Configurable Day Cycle**: Set when your day starts and ends (e.g., `04:00 → 04:00`) to match your real sleep/wake schedule.
+- **Crisis Safety & Deferred Chain Analysis**:
+  - High tension (`>= 7/10`) or elevated suicidal ideation triggers a calm safety sheet with grounding prompts and optional crisis contacts.
+  - Enqueues a **Deferred 5-Step Chain Analysis** (*Situation → Thoughts → Feelings → Behavior → Consequences*) so you are never forced to write long reflections during acute distress.
+- **Emergency Skill Kit**:
+  - Always-accessible floating action button across all tabs featuring an animated 10-second paced breathing guide, quick TIPP/crisis skills, and your personal *Skillskette*.
+- **Skills Library & *Skillskette***:
+  - Built-in DBT skills library with search, favorites, custom user-defined skills, interactive sensory exercises (with timers and safety warnings), and a **4-slot *Skillskette*** (guided skill chain).
+- **Weekly Review & Vector PDF Export**:
+  - 7-day *Wochenprotokoll* matrix view and averaged hourly tension pattern comparison.
+  - Multi-page **A4 landscape vector PDF** export containing the weekly protocol matrix and 7 daily tension-curve pages with chain analyses.
+- **Bilingual & Themeable**:
+  - Full **English** and **German** localization (including the skills library).
+  - 6 theme modes: Dark (default), Light, Material You Dark/Light, and System Regular / System Material You.
+- **Local-First Privacy & Encrypted Backups**:
+  - All data stays on-device in an encrypted SQLite/SQLCipher database.
+  - Export and restore `.logbook` backups encrypted with **AES-256-GCM** using a user-chosen password.
+  - Optional local daily check-in reminder notifications.
 
-1. **Tap-First, Type-Later:** 90% of tracking uses quick sliders, segmented selectors, and toggles. Text entries are optional during high-tension states.
-2. **Dynamic Canvas & User-Controlled Boundaries:** Days start and end whenever the user chooses (for example, 04:00 to 03:59), and curves start blank so users plot points only when needed.
-3. **Context-Aware Micro-Check-ins:** Replace daunting end-of-day forms with quick, scheduled or user-triggered 10-second check-ins.
-4. **Crisis Mode & Deferred Analysis:** Tension ≥ 7/10 or Suicidal Ideation ≥ 4/6 locks out complex logging and serves grounding skills. Chain analysis prompts are deferred until distress subsides.
-5. **100% Local, Encrypted & Backed Up:** Data remains on-device via SQLite with SQLCipher encryption and user-controlled encrypted local backups.
+---
 
-## App Architecture & Data Mapping
+## Platforms & Installation
 
-```text
-                  ┌─────────────────────────────────────────┐
-                  │                LOGBOOK                  │
-                  └────────────────────┬────────────────────┘
-                                       │
-         ┌─────────────────────────────┼─────────────────────────────┐
-         ▼                             ▼                             ▼
-┌───────────────────┐        ┌───────────────────┐        ┌───────────────────┐
-│  1. DAILY TRACK   │        │ 2. SPANNUNGSKURVE │        │  3. CLINICIAN DASH│
-│  (Wochenprotokoll)│        │   (Tension Curve) │        │ (Session Review)  │
-└───────────────────┘        └───────────────────┘        └───────────────────┘
-```
+### Supported Platforms
 
-## Feature Modules
+Logbook is built with Flutter for native mobile and desktop platforms:
 
-### 1) Dynamic Daily Protocol (*Wochenprotokoll*)
-
-#### Data points
-
-- **Qualitative Events:** Pleasant events, unpleasant events, self-efficacy moment.
-- **Core Metrics (0–5):** Distress, self-compassion, dissociation.
-- **Suicidal Ideation (0–6):** Standard DBT scale (`0 = none` to `6 = action`).
-- **Custom Target Behaviors:** Configurable behaviors with Urge (0–5) and Action Taken (Yes/No).
-- **Custom Skills & Acceptance:** `Neue Wege: (Selbst-)Akzeptanz üben` states (thought of / tried / applied).
-- **Basic Needs:** Hydration and sleep tracking.
-
-#### UI / UX implementation
-
-- Card-based daily flow with collapsible sections, sliders, and tappable chip cards.
-- Clinical Safety Net: Suicidal ideation `>= 4` triggers immediate safety protocol (local emergency numbers, therapist contact, grounding tools).
-- Weekly highlights prompts for most pleasant and unpleasant weekly events.
-
-#### Code-gen specification
-
-```json
-{
-  "screen": "DailyProtocolScreen",
-  "layout": "SingleChildScrollView",
-  "theme": "DarkTeal",
-  "components": [
-    {
-      "type": "HeaderWidget",
-      "properties": { "title": "Daily Log", "cycleOffset": "04:00-03:59" }
-    },
-    {
-      "type": "SliderCard",
-      "id": "distress_metric",
-      "label": "Not / Elend (Distress)",
-      "range": [0, 5],
-      "step": 1,
-      "colorGradient": ["#00B4D8", "#FFB703", "#E63946"]
-    },
-    {
-      "type": "SliderCard",
-      "id": "suicidal_ideation",
-      "label": "Suicidal Ideation",
-      "range": [0, 6],
-      "triggerThreshold": 4,
-      "onThresholdExceeded": "launchSafetyProtocol()"
-    },
-    {
-      "type": "ChipSelectorGroup",
-      "id": "target_behaviors",
-      "items": ["Urge (0-5)", "Action (Yes/No)"]
-    },
-    {
-      "type": "FAB",
-      "id": "emergency_kit_fab",
-      "action": "openEmergencyOverlay()"
-    }
-  ]
-}
-```
-
-### 2) Freeform Tension Curve (*Spannungskurve*)
-
-#### Data points & UX mechanics
-
-- User-defined day boundaries (e.g., 04:00→03:59).
-- Empty canvas with tap-to-add tension points (`1–10`).
-- Catmull-Rom spline interpolation to connect points.
-- No missing-entry clutter for unlogged segments.
-
-```text
-Tension (1-10)
-  10 |
-   8 |          * (14:30 - Tension 8)
-   6 |         / \
-   4 |  *-----*   \_______* (21:00 - Tension 3)
-   2 | (08:00 - Tension 4)
-   0 └───────────────────────────────────────
-     04:00          12:00          20:00          03:59 (Custom Cycle)
-```
-
-- If a point reaches `>= 7`, activate crisis-mode UI isolation and enqueue deferred chain analysis.
-- Deferred wizard sequence: Situation → Thoughts → Feelings → Behavior → Consequences.
-
-#### Code-gen specification
-
-```json
-{
-  "screen": "SpannungskurveCanvasScreen",
-  "customPainter": "SplineCurvePainter",
-  "canvasConfig": {
-    "xAxisStart": "04:00",
-    "xAxisEnd": "03:59",
-    "yAxisRange": [1, 10],
-    "interpolation": "CatmullRomSpline"
-  },
-  "interactions": {
-    "onTapDown": "addTensionPoint(timestamp, tensionValue)",
-    "onPointDrag": "updateTensionPoint(id, newValue)"
-  },
-  "stateTriggers": [
-    {
-      "condition": "tension >= 7",
-      "actions": [
-        "activateCrisisIsolationUI()",
-        "enqueueDeferredAnalysis(timestamp)"
-      ]
-    }
-  ]
-}
-```
-
-### 3) Crisis Mode Isolation Overlay
-
-#### Human UI/UX description
-
-- Full-screen calm navy/teal backdrop that hides complex forms/navigation.
-- Immediate TIPP cards:
-  - Temperature (ice bag/cold water)
-  - Paced breathing (4s inhale, 6s exhale)
-  - Paired muscle relaxation (quick guided option)
-- One-tap emergency actions for therapist and crisis hotline.
-
-#### Code-gen specification
-
-```json
-{
-  "screen": "CrisisModeOverlay",
-  "type": "ModalOverlay",
-  "modalBehavior": "PreventDismissibleWithoutConfirmation",
-  "components": [
-    {
-      "type": "VisualPacedBreaker",
-      "inhaleDurationSec": 4,
-      "exhaleDurationSec": 6,
-      "animation": "ExpandingCircle"
-    },
-    {
-      "type": "GroundingSkillCard",
-      "title": "TIPP - Ice Bag / Cold Water",
-      "instruction": "Hold ice pack to eyes and cheeks for 30 seconds."
-    },
-    {
-      "type": "DirectActionButtonGroup",
-      "buttons": [
-        { "label": "Call Therapist", "action": "tel:${therapist_phone}" },
-        { "label": "Crisis Helpline", "action": "tel:116123" }
-      ]
-    }
-  ]
-}
-```
-
-### 4) Therapist Dashboard & Vector Export
-
-#### Human UI/UX description
-
-- Weekly matrix view mirroring paper *Wochenprotokoll*.
-- Multi-day curve overlay for weekly pattern spotting.
-- Export toolbar for vector PDF + AirPrint/local transfer.
-
-#### Code-gen specification
-
-```json
-{
-  "screen": "TherapistDashboardScreen",
-  "layout": "SplitView",
-  "components": [
-    {
-      "type": "WeeklyMatrixTable",
-      "dataSource": "DailyLogRepository",
-      "columns": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      "rows": ["Distress", "Self-Compassion", "Dissociation", "Target Behaviors"]
-    },
-    {
-      "type": "MultiCurveOverlayChart",
-      "datasets": ["CurrentWeekSplines", "PreviousWeekSplines"]
-    },
-    {
-      "type": "ExportBar",
-      "actions": [
-        { "id": "pdf_export", "handler": "PdfReportGenerator.buildA4Vector()" },
-        { "id": "airprint", "handler": "PrintingService.directPrint()" }
-      ]
-    }
-  ]
-}
-```
-
-## Value-Add Features
-
-| Feature | Concept | Purpose |
+| Platform | Status | Notes |
 | --- | --- | --- |
-| Emergency Skill Kit | Floating crisis button with TIPP and paced breathing guides | Reduces cognitive overload at high tension (`>= 7`) |
-| Configurable Day Cycles | Custom day boundaries (`04:00→03:59`, etc.) | Supports non-standard routines |
-| Spline Curve Engine | Tap dots + auto smooth interpolation | Removes rigid hourly prompts |
-| Encrypted Local Backups | AES-encrypted `.logbook` export/import | Prevents data loss on device replacement |
-| Biometric Lock | FaceID / fingerprint / PIN | Protects sensitive therapy entries |
+| **Android** | Supported | SQLCipher (`sqlcipher_flutter_libs`), local notifications, Material You dynamic color |
+| **iOS** | Supported | SQLCipher, local notifications |
+| **Linux** | Supported | Native SQLite/SQLCipher, local notifications, `.desktop` entry included |
+| **macOS** | Supported | Native SQLite/SQLCipher |
+| **Windows** | Supported | Native SQLite/SQLCipher |
+| **Web** | Scaffold only | `web/` exists in the repo, but persistence currently relies on `dart:io` / `NativeDatabase` |
 
-## Technical Stack (Flutter)
+### Prerequisites
 
-```text
-┌─────────────────────────────────────────────────────────────────┐
-│                           TECH STACK                            │
-├───────────────────┬─────────────────────────────────────────────┤
-│ Framework         │ Flutter (Dart) — Cross-platform iOS/Android │
-├───────────────────┼─────────────────────────────────────────────┤
-│ Local Database    │ Drift (SQLite + SQLCipher Encryption)       │
-├───────────────────┼─────────────────────────────────────────────┤
-│ State Management  │ Riverpod 2.0 (Clean architecture)           │
-├───────────────────┼─────────────────────────────────────────────┤
-│ Tension Plotting  │ CustomPainter + Path (Spline Interpolation) │
-├───────────────────┼─────────────────────────────────────────────┤
-│ PDF Generation    │ pdf & printing Dart packages                │
-└───────────────────┴─────────────────────────────────────────────┘
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart SDK `^3.13.7`)
+- Platform build tools for your target OS (Android Studio / Xcode / Linux CMake & GTK / Visual Studio)
+
+### Build & Run from Source
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/<your-username>/logbook-dbt.git
+cd logbook-dbt
+
+# 2. Install dependencies
+flutter pub get
+
+# 3. (Optional) Regenerate Drift database code if you modify tables
+dart run build_runner build --delete-conflicting-outputs
+
+# 4. Run on your connected device or desktop target
+flutter run
 ```
 
-## Folder Structure
+> [!NOTE]
+> For release builds, you can pass a custom database key at compile time:
+> ```bash
+> flutter build apk --dart-define=LOGBOOK_DB_KEY="your-secret-key"
+> ```
+
+### Running Tests
+
+```bash
+flutter test
+```
+
+---
+
+## Implementation Details (For Developers)
+
+### Tech Stack & Architecture
+
+- **Framework**: Flutter (Dart `^3.13.7`) with Material 3 and `dynamic_color`.
+- **State Management**: Lightweight `StatefulWidget` + `InheritedWidget` (`LogbookAppController`) + `FutureBuilder`—no external state-management framework required.
+- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 8` with incremental migrations `1 → 8`) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`).
+  - Core tables: `LogbookSettings`, `DailyLogs`, `TensionLogs`, `CrisisAnalyses`.
+- **Encrypted Backups**: `LogbookBackupService` derives a 256-bit key via `HKDF-SHA256` from the user's password and encrypts a JSON database snapshot using `AES-256-GCM` (`cryptography` package), saved/loaded via `file_picker` as `logbook-aes-gcm-v1` `.logbook` files.
+- **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package to render A4 landscape vector tables and daily tension plots directly from `DailyProtocolLog`, `TensionPoint`, and `CrisisAnalysis` models.
+- **Notifications**: `LocalCheckInService` schedules daily timezone-aware reminders via `flutter_local_notifications` and `timezone`.
+- **Localization**: Custom `AppLocalizations` and split `SkillsLocalizations` supporting `en` and `de` with system-locale fallback.
+
+### Project Structure
 
 ```text
 lib/
-├── main.dart                     # App entrypoint
-├── app/                          # App shell & theme tokens (dark/light/Material You)
+├── main.dart                         # App entry point
+├── app/
+│   ├── logbook_app.dart              # Root app, locale/theme controller, DB initialization
+│   └── theme/                        # Theme tokens, dimensions, Material You & dark/light palettes
 ├── core/
-│   ├── database/                 # Drift SQLite/SQLCipher schema & persistence
-│   ├── models/                   # DailyProtocolLog, TensionPoint, CrisisAnalysis, LogbookConfig
-│   └── utils/                    # Shared helpers (e.g. YYYYMMDD date_key conversions)
+│   ├── database/                     # Drift schema, migrations (v1–v8), SQLCipher opener
+│   ├── models/                       # DailyProtocolLog, TensionPoint, CrisisAnalysis, LogbookConfig
+│   └── utils/                        # Date-key helpers (YYYYMMDD)
 ├── features/
-│   ├── backup/                   # Encrypted .logbook backup export/import
-│   ├── chain_analysis/           # Deferred 5-step high-tension chain analysis sheet
-│   ├── crisis/                   # Crisis safety sheet & emergency skill kit
-│   ├── daily_protocol/           # Daily log tab (sliders, toggles, custom items)
-│   ├── home/                     # Tabbed shell & settings modal
-│   ├── notifications/            # Local daily check-in reminder scheduling
-│   ├── reports/                  # Vector A4 PDF report generator
-│   ├── review/                   # Weekly review matrix, pattern averages & PDF export
-│   ├── shared/                   # Reusable widgets (DaySelector)
-│   ├── skills/                   # Skills library, Skillskette & interactive exercises
-│   └── tension_curve/            # 24h tension curve plot & CustomPainter
-└── l10n/                         # German & English localizations (app + split skills/)
+│   ├── backup/                       # AES-256-GCM .logbook export/import service
+│   ├── chain_analysis/               # Deferred 5-step high-tension chain analysis wizard
+│   ├── crisis/                       # Crisis safety sheet & emergency skill kit overlay
+│   ├── daily_protocol/               # Daily log tab (sliders, toggles, custom items)
+│   ├── home/                         # 5-tab NavigationBar shell & Setup tab
+│   ├── notifications/                # Local daily check-in reminder service
+│   ├── reports/                      # A4 landscape vector PDF report generator
+│   ├── review/                       # Weekly matrix, hourly pattern averages & PDF export
+│   ├── shared/                       # Reusable UI components (DaySelector)
+│   ├── skills/                       # Skills library, 4-slot Skillskette & interactive exercises
+│   └── tension_curve/                # 24h tension curve screen & CustomPainter
+└── l10n/                             # English & German localizations (app + skills/)
+test/                                 # Unit and widget tests (l10n, PDF, theme, DB, protocol, skills)
 ```
 
-## Development Roadmap (4 Weeks)
+---
 
-- **Week 1:** Drift + SQLCipher setup, custom config models, day-cycle offsets.
-- **Week 2:** Freehand tension canvas with spline interpolation; daily card flow; suicidal ideation safety trigger.
-- **Week 3:** Deferred chain analysis prompts; vector PDF generation matching worksheet templates.
-- **Week 4:** Emergency skill kit, local notifications, AES backup/restore, and check-in speed polish (< 30s target).
+## Possible Future Roadmap
 
-## Pitch Summary
-
-> Logbook transforms paper DBT tracking into a 30-second daily habit tailored to each patient's routine. With customizable day boundaries, dynamic curve plotting, and isolated crisis intervention, it minimizes logging friction during dysregulation while keeping health data private and encrypted on-device, and still provides clinicians with familiar paper-replica reports.
+- **Per-Device Keystore & Biometric Lock**: Replace the compile-time `LOGBOOK_DB_KEY` default with OS-managed secure storage (Android Keystore / iOS Keychain) and optional biometric/PIN app lock.
+- **Share Sheet & Direct Print**: Add native share-sheet / AirPrint integration for generated weekly PDF reports.
+- **Configurable Crisis Contacts**: Allow users to store custom therapist and emergency phone numbers in the Setup tab for one-tap dialing from the Crisis Safety Sheet.
+- **Multi-Week Trend Analytics**: Long-term correlation views (e.g., sleep/hydration vs. average tension, skill usage effectiveness).
+- **Web Persistence**: Add Drift WASM/IndexedDB support if browser deployment is targeted.
+- **More Languages**: Expand `AppLocalizations` and `SkillsLocalizations` beyond English and German.

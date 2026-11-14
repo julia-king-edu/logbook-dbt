@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -207,7 +208,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       pointsByWeekday[i + 1] = allTension[k] ?? [];
     }
 
-    final file = await LogbookPdfReport.exportWeeklyReport(
+    final bytes = await LogbookPdfReport.buildWeeklyReportBytes(
       config: widget.config,
       pointsByWeekday: pointsByWeekday,
       analysesByWeekday: analysesByWeekday,
@@ -215,23 +216,34 @@ class _ReviewScreenState extends State<ReviewScreen> {
       weekMonday: selectedMonday,
       l10n: l10n,
     );
+    final savedPath = await FilePicker.platform.saveFile(
+      dialogTitle: l10n.exportVectorPdfTooltip,
+      fileName: 'logbook-weekly-report-${dayKeyFromDate(selectedMonday)}.pdf',
+      bytes: bytes,
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+    );
+    if (savedPath == null) return;
+    if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
+      await File(savedPath).writeAsBytes(bytes);
+    }
     if (!mounted) return;
     final isDesktop =
         Platform.isLinux || Platform.isMacOS || Platform.isWindows;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.reviewPdfSaved(file.path)),
+        content: Text(l10n.reviewPdfSaved(savedPath)),
         action: SnackBarAction(
           label: isDesktop ? l10n.openPdfAction : l10n.copyPathAction,
           onPressed: () async {
             if (Platform.isLinux) {
-              await Process.run('xdg-open', [file.path]);
+              await Process.run('xdg-open', [savedPath]);
             } else if (Platform.isMacOS) {
-              await Process.run('open', [file.path]);
+              await Process.run('open', [savedPath]);
             } else if (Platform.isWindows) {
-              await Process.run('cmd', ['/c', 'start', '', file.path]);
+              await Process.run('cmd', ['/c', 'start', '', savedPath]);
             } else {
-              await Clipboard.setData(ClipboardData(text: file.path));
+              await Clipboard.setData(ClipboardData(text: savedPath));
             }
           },
         ),

@@ -131,6 +131,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             context,
             reason: l10n.tensionCrisisRecorded(tension, _hourLabel(hour)),
             showContacts: widget.config.showCrisisContacts,
+            trustedContactNumber: widget.config.trustedContactNumber,
+            crisisHotlineNumber: widget.config.crisisHotlineNumber,
           );
         }
       });

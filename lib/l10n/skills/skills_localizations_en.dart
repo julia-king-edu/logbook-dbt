@@ -738,4 +738,14 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   String get radicalAcceptanceStatementsTitle =>
       'Example statements for radical acceptance:';
+
+  @override
+  String sensoryShowAll(int count) => 'Show all ($count)';
+
+  @override
+  String get sensoryShowFavoritesOnly => 'Show favorites only';
+
+  @override
+  String get sensoryNoFavorites =>
+      'No favorite sensory stimuli in this category yet.';
 }

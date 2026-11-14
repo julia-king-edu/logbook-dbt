@@ -683,6 +683,8 @@ class _SkillsScreenState extends State<SkillsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l10n.skillArchivedSnackbar(skill.localizedName(l10n))),
+        duration: const Duration(seconds: 3),
+        persist: false,
         action: SnackBarAction(
           label: l10n.undo,
           onPressed: () async {

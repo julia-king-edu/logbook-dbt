@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   String get skillBreathingVisualDetail;
   String get skillReleaseTensionTitle;
   String get skillReleaseTensionDetail;
-  String get callTherapist;
+  String get callTrustedIndividual;
   String get crisisLine;
   String get safeEnoughButton;
 
@@ -194,6 +194,13 @@ abstract class AppLocalizations {
   String get popupRecencyWindow;
   String get minutesUnit;
   String get showContactsSwitch;
+  String get trustedContactNumberLabel;
+  String get crisisHotlineNumberLabel;
+  String get notSetLabel;
+  String defaultNumberHint(String number);
+  String get phoneNumberHint;
+  String get clearAction;
+  String numberCopiedSnackbar(String number);
   String get exportBackup;
   String get restoreBackup;
   String get privateByDesignTitle;

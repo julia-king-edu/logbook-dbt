@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,6 +19,28 @@ class LogbookPdfReport {
   const LogbookPdfReport._();
 
   static Future<File> exportWeeklyReport({
+    required LogbookConfig config,
+    required Map<int, List<TensionPoint>> pointsByWeekday,
+    required Map<int, List<CrisisAnalysis>> analysesByWeekday,
+    required Map<int, DailyProtocolLog> dailyLogsByWeekday,
+    DateTime? weekMonday,
+    AppLocalizations? l10n,
+  }) async {
+    final bytes = await buildWeeklyReportBytes(
+      config: config,
+      pointsByWeekday: pointsByWeekday,
+      analysesByWeekday: analysesByWeekday,
+      dailyLogsByWeekday: dailyLogsByWeekday,
+      weekMonday: weekMonday,
+      l10n: l10n,
+    );
+    final directory = await getApplicationDocumentsDirectory();
+    final file = File('${directory.path}/logbook-weekly-report.pdf');
+    await file.writeAsBytes(bytes);
+    return file;
+  }
+
+  static Future<Uint8List> buildWeeklyReportBytes({
     required LogbookConfig config,
     required Map<int, List<TensionPoint>> pointsByWeekday,
     required Map<int, List<CrisisAnalysis>> analysesByWeekday,
@@ -78,10 +101,7 @@ class LogbookPdfReport {
       );
     }
 
-    final directory = await getApplicationDocumentsDirectory();
-    final file = File('${directory.path}/logbook-weekly-report.pdf');
-    await file.writeAsBytes(await document.save());
-    return file;
+    return document.save();
   }
 
   static bool _isItemActive(LogbookConfig config, String id) {

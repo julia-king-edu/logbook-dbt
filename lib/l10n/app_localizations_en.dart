@@ -355,7 +355,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Press your feet into the floor, then let your shoulders drop.';
 
   @override
-  String get callTherapist => 'Therapist';
+  String get callTrustedIndividual => 'Trusted individual';
 
   @override
   String get crisisLine => 'Crisis line';
@@ -475,7 +475,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showContactsSwitch =>
-      'Show buttons for therapist and crisis hotline';
+      'Show buttons for trusted individual and crisis hotline';
+
+  @override
+  String get trustedContactNumberLabel => 'Trusted individual number';
+
+  @override
+  String get crisisHotlineNumberLabel => 'Crisis hotline number';
+
+  @override
+  String get notSetLabel => 'Not set';
+
+  @override
+  String defaultNumberHint(String number) => 'Default: $number';
+
+  @override
+  String get phoneNumberHint => 'Enter phone number';
+
+  @override
+  String get clearAction => 'Clear';
+
+  @override
+  String numberCopiedSnackbar(String number) =>
+      'Copied $number to clipboard';
 
   @override
   String get exportBackup => 'Export backup';

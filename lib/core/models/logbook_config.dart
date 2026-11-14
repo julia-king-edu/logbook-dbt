@@ -24,9 +24,21 @@ class LogbookConfig {
   int sleepHours = 7;
   int crisisPopupWindowMinutes = 90;
   bool showCrisisContacts = true;
+  String trustedContactNumber = '';
+  String crisisHotlineNumber = '';
   String? languageCode; // null or 'system', 'en', 'de'
   String themeMode = 'dark'; // 'dark', 'light', 'material_you_light', 'material_you_dark'
   SkillLibraryState skillsLibrary = SkillLibraryState.initial();
+
+  static String defaultCrisisHotlineForLanguage(String languageCode) =>
+      languageCode == 'de' ? '116 123' : '988';
+
+  String effectiveCrisisHotline(String languageCode) {
+    final trimmed = crisisHotlineNumber.trim();
+    return trimmed.isNotEmpty
+        ? trimmed
+        : defaultCrisisHotlineForLanguage(languageCode);
+  }
 
   int get checkInHour => skillsLibrary.checkInHour;
   set checkInHour(int value) {

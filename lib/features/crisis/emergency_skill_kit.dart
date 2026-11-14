@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../skills/data/predefined_skills.dart';
 import '../skills/models/skill_models.dart';
 import '../skills/widgets/skill_guidance_sheet.dart';
+import 'crisis_safety_sheet.dart';
 
 Future<void> showEmergencySkillKit(
   BuildContext context, {
@@ -45,14 +46,23 @@ class _EmergencySkillKit extends StatefulWidget {
 
 class _EmergencySkillKitState extends State<_EmergencySkillKit>
     with SingleTickerProviderStateMixin {
-  late final AnimationController breathing = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 10),
-  )..repeat();
+  AnimationController? breathing;
+
+  @override
+  void initState() {
+    super.initState();
+    final hasChain = _libraryState.skillskette.any((id) => id.isNotEmpty);
+    if (!hasChain) {
+      breathing = AnimationController(
+        vsync: this,
+        duration: const Duration(seconds: 10),
+      )..repeat();
+    }
+  }
 
   @override
   void dispose() {
-    breathing.dispose();
+    breathing?.dispose();
     super.dispose();
   }
 
@@ -139,34 +149,9 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
           ],
           if (widget.showContacts) ...[
             const SizedBox(height: LogbookGaps.medium),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.call_outlined),
-                    label: Text(
-                      l10n.callTherapist,
-                      style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: LogbookGaps.small),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.phone_in_talk_outlined),
-                    label: Text(
-                      l10n.crisisLine,
-                      style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: LogbookColors.coral,
-                      foregroundColor: LogbookColors.ink,
-                    ),
-                  ),
-                ),
-              ],
+            CrisisContactButtons(
+              trustedContactNumber: widget.config?.trustedContactNumber ?? '',
+              crisisHotlineNumber: widget.config?.crisisHotlineNumber ?? '',
             ),
           ],
         ],
@@ -257,14 +242,19 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
     );
   }
 
-  Widget _breathingCard(AppLocalizations l10n) => AnimatedBuilder(
-    animation: breathing,
-    builder: (context, child) {
-      final phase = breathing.value < .4
-          ? breathing.value / .4
-          : breathing.value < .6
-          ? 1
-          : 1 - (breathing.value - .6) / .4;
+  Widget _breathingCard(AppLocalizations l10n) {
+    final controller = breathing ??= AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    )..repeat();
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, child) {
+        final phase = controller.value < .4
+            ? controller.value / .4
+            : controller.value < .6
+            ? 1
+            : 1 - (controller.value - .6) / .4;
       return Container(
         padding: LogbookInsets.cardTight,
         decoration: BoxDecoration(
@@ -315,8 +305,9 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
           ],
         ),
       );
-    },
-  );
+      },
+    );
+  }
 
   Widget _groundingCard(IconData icon, String title, String detail) =>
       Container(
