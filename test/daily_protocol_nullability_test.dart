@@ -274,5 +274,48 @@ void main() {
       expect(checkIcons.any((icon) => icon.color == LogbookColors.muted), isFalse);
       expect(crossIcons.any((icon) => icon.color == LogbookColors.muted), isFalse);
     });
+
+    testWidgets(
+      'disabled menstruation persists across reload and omits trailing divider below fluid intake',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final savedConfig = LogbookConfig();
+        final idx =
+            savedConfig.layoutItems.indexWhere((e) => e.id == 'menstruation');
+        savedConfig.layoutItems[idx] =
+            savedConfig.layoutItems[idx].copyWith(enabled: false);
+        await database.saveConfig(savedConfig);
+
+        final reloaded = await database.loadConfig();
+        expect(
+          reloaded.layoutItems.firstWhere((e) => e.id == 'menstruation').enabled,
+          isFalse,
+        );
+
+        await tester.pumpWidget(
+          buildTestApp(
+            child: DailyProtocolScreen(
+              config: reloaded,
+              database: database,
+              date: DateTime(2026, 11, 09),
+              onDateChanged: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Menstruation'), findsNothing);
+        expect(find.text('Trinkmenge'), findsOneWidget);
+
+        // In Section 5, only 1 divider (after therapy_tasks) should exist,
+        // not 2 (no trailing divider after fluid_intake).
+        // Total dividers across the screen: 1 in skill card + 1 in behavior card + 1 after therapy_tasks = 3.
+        expect(find.byType(Divider), findsNWidgets(3));
+      },
+    );
   });
 }

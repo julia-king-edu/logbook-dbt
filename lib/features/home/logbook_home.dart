@@ -56,9 +56,18 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.targetBehaviors
         ..clear()
         ..addAll(saved.targetBehaviors);
+      config.archivedTargetBehaviors
+        ..clear()
+        ..addAll(saved.archivedTargetBehaviors);
       config.skills
         ..clear()
         ..addAll(saved.skills);
+      config.archivedSkills
+        ..clear()
+        ..addAll(saved.archivedSkills);
+      config.layoutItems
+        ..clear()
+        ..addAll(saved.layoutItems);
       config.hydrationTracked = saved.hydrationTracked;
       config.sleepHours = saved.sleepHours;
       config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;

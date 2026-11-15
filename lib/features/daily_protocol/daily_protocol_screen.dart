@@ -780,6 +780,26 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // SECTION 5: Tagesprotokoll
   // ==========================================
   Widget _buildSectionFive(AppLocalizations l10n) {
+    final showPleasant = _isItemEnabled('pleasant_activities');
+    final showExercise = _isItemEnabled('exercise');
+    final showTherapyTasks = _isItemEnabled('therapy_tasks');
+    final showFluid = _isItemEnabled('fluid_intake');
+    final showMenstruation = _isItemEnabled('menstruation');
+    final customItems = _customItemsForSection('dailyProtocol');
+
+    if (!showPleasant &&
+        !showExercise &&
+        !showTherapyTasks &&
+        !showFluid &&
+        !showMenstruation &&
+        customItems.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final hasAfterTherapyTasks =
+        showFluid || showMenstruation || customItems.isNotEmpty;
+    final hasAfterFluid = showMenstruation || customItems.isNotEmpty;
+
     return _sectionCard(
       title: l10n.dailyProtocolSectionHeader,
       icon: Icons.checklist_rounded,
@@ -788,7 +808,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 5a. Angenehme Aktivitäten (0 - 5)
-          if (_isItemEnabled('pleasant_activities'))
+          if (showPleasant)
             _sliderItem(
               title: l10n.pleasantActivitiesLabel,
               subtitle: l10n.pleasantActivitiesScale,
@@ -800,7 +820,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             ),
 
           // 5b. Sport gemacht? (0 - 6)
-          if (_isItemEnabled('exercise'))
+          if (showExercise)
             _sliderItem(
               title: l10n.exerciseLabel,
               subtitle: l10n.exerciseScale,
@@ -814,7 +834,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             ),
 
           // 5c. Therapieaufgaben erledigt? (binary choice)
-          if (_isItemEnabled('therapy_tasks')) ...[
+          if (showTherapyTasks) ...[
             _binaryChoiceRow(
               title: l10n.therapyTasksLabel,
               value: currentLog.therapyTasks,
@@ -822,11 +842,15 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               onChanged: (val) =>
                   _update((p) => p.copyWith(therapyTasks: val)),
             ),
-            Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
+            if (hasAfterTherapyTasks)
+              Divider(
+                color: LogbookColors.panelLight,
+                height: LogbookGaps.medium,
+              ),
           ],
 
           // 5d. Trinkmenge (number input in ml)
-          if (_isItemEnabled('fluid_intake')) ...[
+          if (showFluid) ...[
             Row(
               children: [
                 Expanded(
@@ -895,11 +919,15 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   ),
               ],
             ),
-            Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
+            if (hasAfterFluid)
+              Divider(
+                color: LogbookColors.panelLight,
+                height: LogbookGaps.medium,
+              ),
           ],
 
           // 5e. Menstruation (binary choice)
-          if (_isItemEnabled('menstruation'))
+          if (showMenstruation)
             _binaryChoiceRow(
               title: l10n.menstruationLabel,
               value: currentLog.menstruation,
@@ -907,7 +935,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               onChanged: (val) =>
                   _update((p) => p.copyWith(menstruation: val)),
             ),
-          for (final item in _customItemsForSection('dailyProtocol')) ...[
+          for (final item in customItems) ...[
             const SizedBox(height: LogbookGaps.medium),
             _buildCustomFieldWidget(item, l10n),
           ],
