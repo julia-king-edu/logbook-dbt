@@ -36,7 +36,8 @@ class TabNotificationCard extends StatelessWidget {
             ? l10n.remindersActiveSummary(updated.length)
             : l10n.notificationsUnavailableLinux,
       );
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('Failed to schedule notifications: $e\n$st');
       if (context.mounted) {
         showAppSnackBar(context, l10n.notificationsUnavailable);
       }

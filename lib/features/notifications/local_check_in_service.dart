@@ -19,6 +19,7 @@ class LocalCheckInService {
   final ValueNotifier<String?> pendingTabPayload = ValueNotifier<String?>(null);
   bool _tzInitialized = false;
   bool _initialized = false;
+  Future<void>? _initFuture;
 
   void _ensureTimeZoneInitialized() {
     if (_tzInitialized) return;
@@ -50,11 +51,24 @@ class LocalCheckInService {
 
   Future<void> initialize() async {
     _ensureTimeZoneInitialized();
-    if (!_initialized) {
-      const settings = InitializationSettings(
-        android: AndroidInitializationSettings('@drawable/ic_notification'),
-        iOS: DarwinInitializationSettings(),
-        linux: LinuxInitializationSettings(defaultActionName: 'Open Logbook'),
+    if (_initialized) return;
+    _initFuture ??= _doInitialize();
+    try {
+      await _initFuture;
+    } catch (e) {
+      _initFuture = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _doInitialize() async {
+    Future<void> initWithAndroidIcon(String androidIcon) async {
+      final settings = InitializationSettings(
+        android: AndroidInitializationSettings(androidIcon),
+        iOS: const DarwinInitializationSettings(),
+        linux: const LinuxInitializationSettings(
+          defaultActionName: 'Open Logbook',
+        ),
       );
       await _plugin.initialize(
         settings: settings,
@@ -65,39 +79,64 @@ class LocalCheckInService {
           }
         },
       );
-      try {
-        final launchDetails = await _plugin.getNotificationAppLaunchDetails();
-        if (launchDetails?.didNotificationLaunchApp == true) {
-          final payload = launchDetails?.notificationResponse?.payload;
-          if (payload != null && payload.isNotEmpty) {
-            pendingTabPayload.value = payload;
-          }
+    }
+
+    try {
+      await initWithAndroidIcon('ic_notification');
+    } catch (_) {
+      await initWithAndroidIcon('@mipmap/ic_launcher');
+    }
+    try {
+      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp == true) {
+        final payload = launchDetails?.notificationResponse?.payload;
+        if (payload != null && payload.isNotEmpty) {
+          pendingTabPayload.value = payload;
         }
-      } catch (_) {}
-      _initialized = true;
-    }
+      }
+    } catch (_) {}
     if (Platform.isAndroid) {
-      final androidImpl = _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-      await androidImpl?.requestNotificationsPermission();
+      try {
+        final androidImpl = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        await androidImpl?.requestNotificationsPermission();
+      } catch (_) {}
     }
+    _initialized = true;
   }
 
   Future<AndroidScheduleMode> _resolveAndroidScheduleMode() async {
     AndroidScheduleMode scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
     if (Platform.isAndroid) {
-      final androidImpl = _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >();
-      final canExact = await androidImpl?.canScheduleExactNotifications();
-      if (canExact == true) {
-        scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
-      }
+      try {
+        final androidImpl = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+        final canExact = await androidImpl?.canScheduleExactNotifications();
+        if (canExact == true) {
+          scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
+        }
+      } catch (_) {}
     }
     return scheduleMode;
+  }
+
+  Future<void> _cancelGroup(int baseId) async {
+    try {
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final req in pending) {
+        if (req.id >= baseId && req.id < baseId + 50) {
+          await _plugin.cancel(id: req.id);
+        }
+      }
+    } catch (_) {
+      for (int i = 0; i < 10; i++) {
+        await _plugin.cancel(id: baseId + i);
+      }
+    }
   }
 
   Future<void> _scheduleReminderGroup({
@@ -109,12 +148,10 @@ class LocalCheckInService {
     required NotificationDetails details,
     required AndroidScheduleMode scheduleMode,
   }) async {
-    for (int i = 0; i < 50; i++) {
-      await _plugin.cancel(id: baseId + i);
-    }
+    await _cancelGroup(baseId);
     if (timeStrings.isEmpty) return;
 
-    try {
+    Future<void> scheduleZoned(AndroidScheduleMode mode) async {
       _ensureTimeZoneInitialized();
       for (int i = 0; i < timeStrings.length; i++) {
         final parts = timeStrings[i].split(':');
@@ -139,12 +176,22 @@ class LocalCheckInService {
           body: body,
           scheduledDate: scheduledDate,
           notificationDetails: details,
-          androidScheduleMode: scheduleMode,
+          androidScheduleMode: mode,
           matchDateTimeComponents: DateTimeComponents.time,
           payload: payload,
         );
       }
+    }
+
+    try {
+      await scheduleZoned(scheduleMode);
     } catch (_) {
+      if (scheduleMode != AndroidScheduleMode.inexactAllowWhileIdle) {
+        try {
+          await scheduleZoned(AndroidScheduleMode.inexactAllowWhileIdle);
+          return;
+        } catch (_) {}
+      }
       for (int i = 0; i < timeStrings.length; i++) {
         await _plugin.periodicallyShow(
           id: baseId + i,
@@ -152,7 +199,7 @@ class LocalCheckInService {
           body: body,
           repeatInterval: RepeatInterval.daily,
           notificationDetails: details,
-          androidScheduleMode: scheduleMode,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           payload: payload,
         );
       }
