@@ -94,3 +94,10 @@ abstract final class LogbookRadii {
   static const double card = 14.0;
   static const double pill = 24.0;
 }
+
+/// Central animation and transition timings.
+abstract final class LogbookDurations {
+  static const Duration fast = Duration(milliseconds: 180);
+  static const Duration expandFade = Duration(milliseconds: 250);
+  static const Duration expandSize = Duration(milliseconds: 300);
+}

@@ -578,6 +578,8 @@ void main() {
 
       final config = LogbookConfig();
       config.checkInTimes = ['08:30', '20:00'];
+      config.dailyGoalMorningTimes = [];
+      config.curveReminderTimes = [];
       await database.saveConfig(config);
 
       await tester.pumpWidget(
@@ -589,13 +591,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Navigate to Setup tab (index 3)
+      // Navigate to Log tab and open unified inline Notifications + Settings
+      await tester.tap(find.byIcon(Icons.waves_rounded));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byIcon(Icons.tune_rounded));
       await tester.pumpAndSettle();
 
-      // Check both section titles exist
-      expect(find.text(AppLocalizationsDe().notificationsSectionTitle), findsOneWidget);
-      expect(find.text(AppLocalizationsDe().backupSectionTitle), findsOneWidget);
+      expect(
+        find.text(AppLocalizationsDe().notificationsSectionTitle),
+        findsOneWidget,
+      );
+      expect(find.text(AppLocalizationsDe().logNotificationsSubtitle), findsOneWidget);
 
       // Both notification times are shown
       expect(find.text('08:30'), findsOneWidget);
@@ -603,13 +610,21 @@ void main() {
 
       // Delete the first notification ('08:30')
       final deleteButtons = find.byIcon(Icons.delete_outline_rounded);
-      expect(deleteButtons, findsNWidgets(2));
+      expect(deleteButtons, findsAtLeastNWidgets(2));
       await tester.tap(deleteButtons.first);
       await tester.pumpAndSettle();
 
       // '08:30' should be removed, '20:00' remains
       expect(find.text('08:30'), findsNothing);
       expect(find.text('20:00'), findsOneWidget);
+
+      // Verify Backup section is present in the Global Settings box
+      await tester.scrollUntilVisible(
+        find.text(AppLocalizationsDe().backupSectionTitle),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text(AppLocalizationsDe().backupSectionTitle), findsOneWidget);
     });
 
     testWidgets('English translations: Distraction math, leaves on stream, PMR', (tester) async {

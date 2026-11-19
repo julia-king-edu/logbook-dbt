@@ -5,10 +5,18 @@ import '../../l10n/app_localizations.dart';
 
 /// Date navigation bar for selecting past or current days (no future dates).
 class DaySelector extends StatelessWidget {
-  const DaySelector({super.key, required this.date, required this.onChanged});
+  const DaySelector({
+    super.key,
+    required this.date,
+    required this.onChanged,
+    this.onOpenSettings,
+    this.settingsExpanded = false,
+  });
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
+  final VoidCallback? onOpenSettings;
+  final bool settingsExpanded;
 
   DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -64,15 +72,19 @@ class DaySelector extends StatelessWidget {
         children: [
           IconButton(
             tooltip: l10n.previousDayTooltip,
-            onPressed: () => onChanged(date.subtract(const Duration(days: 1))),
+            onPressed: settingsExpanded
+                ? null
+                : () => onChanged(date.subtract(const Duration(days: 1))),
             icon: Icon(
               Icons.chevron_left_rounded,
-              color: LogbookColors.mint,
+              color: settingsExpanded
+                  ? LogbookColors.muted.withValues(alpha: .4)
+                  : LogbookColors.mint,
             ),
           ),
           Expanded(
             child: InkWell(
-              onTap: () => _pick(context),
+              onTap: settingsExpanded ? null : () => _pick(context),
               borderRadius: BorderRadius.circular(LogbookRadii.small),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -94,7 +106,7 @@ class DaySelector extends StatelessWidget {
               ),
             ),
           ),
-          if (!_isTodayOrFuture)
+          if (!_isTodayOrFuture && !settingsExpanded)
             Padding(
               padding: const EdgeInsets.only(right: 4),
               child: TextButton(
@@ -121,7 +133,7 @@ class DaySelector extends StatelessWidget {
             ),
           IconButton(
             tooltip: l10n.nextDayTooltip,
-            onPressed: canAdvance
+            onPressed: (!settingsExpanded && canAdvance)
                 ? () {
                     final next = date.add(const Duration(days: 1));
                     onChanged(_dateOnly(next).isAfter(today) ? today : next);
@@ -129,11 +141,23 @@ class DaySelector extends StatelessWidget {
                 : null,
             icon: Icon(
               Icons.chevron_right_rounded,
-              color: canAdvance
+              color: (!settingsExpanded && canAdvance)
                   ? LogbookColors.mint
                   : LogbookColors.muted.withValues(alpha: .4),
             ),
           ),
+          if (onOpenSettings != null)
+            IconButton(
+              tooltip: l10n.navSetup,
+              onPressed: onOpenSettings,
+              icon: Icon(
+                Icons.tune_rounded,
+                color: settingsExpanded
+                    ? LogbookColors.aqua
+                    : LogbookColors.muted,
+                size: 20,
+              ),
+            ),
         ],
       ),
     );

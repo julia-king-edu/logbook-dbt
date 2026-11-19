@@ -27,7 +27,7 @@ class LogbookConfig {
   String trustedContactNumber = '';
   String crisisHotlineNumber = '';
   String? languageCode; // null or 'system', 'en', 'de'
-  String themeMode = 'dark'; // 'dark', 'light', 'material_you_light', 'material_you_dark'
+  String themeMode = 'system_material_you'; // 'system_material_you', 'system_regular', 'dark', 'light', 'material_you_light', 'material_you_dark'
   SkillLibraryState skillsLibrary = SkillLibraryState.initial();
 
   static String defaultCrisisHotlineForLanguage(String languageCode) =>
@@ -76,4 +76,9 @@ class LogbookConfig {
   set checkInTimes(List<String> value) {
     skillsLibrary = skillsLibrary.copyWith(checkInTimes: value);
   }
+
+  List<String> dailyGoalMorningTimes = ['06:00'];
+  List<String> dailyGoalEveningTimes = [];
+  List<String> curveReminderTimes = ['10:00', '17:00'];
+  String defaultTab = 'curve';
 }

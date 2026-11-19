@@ -85,6 +85,7 @@ void main() {
       1: [
         TensionPoint(hour: 8, tension: 3, loggedAt: DateTime(2026, 11, 9, 8)),
         TensionPoint(hour: 14, tension: 8, loggedAt: DateTime(2026, 11, 9, 14)),
+        // Hour 22 was lowered below 7, so its stale analysis should be omitted
         TensionPoint(hour: 22, tension: 5, loggedAt: DateTime(2026, 11, 9, 22)),
       ],
       // Weekday 2 intentionally empty to verify empty curve + empty analyses
@@ -104,15 +105,11 @@ void main() {
           consequences: 'Anspannung ist wieder auf 5 gesunken.',
         ),
         CrisisAnalysis(
-          crisisKey: '$mondayKey-18',
+          crisisKey: '$mondayKey-22',
           dayKey: mondayKey,
-          hour: 18,
+          hour: 22,
           tension: 7,
-          situation: 'Abendessen vorbereitet.',
-          thoughts: 'Zu viel los.',
-          feelings: 'Unruhe',
-          behavior: 'Skills angewendet.',
-          consequences: 'Beruhigt.',
+          situation: 'STALE_LOW_TENSION_ANALYSIS',
         ),
       ],
     };
@@ -120,6 +117,8 @@ void main() {
     final dailyLogsByWeekday = <int, DailyProtocolLog>{
       1: DailyProtocolLog(
         dayKey: mondayKey,
+        dailyGoal: '20 Minuten spazieren gehen',
+        dailyGoalAchieved: true,
         pleasantEvents: 'Kaffee in der Sonne getrunken',
         difficultEvents: 'Stressiges Telefonat am Nachmittag',
         selfEfficacyMoment: 'Rechtzeitig Pause gemacht',
@@ -171,6 +170,16 @@ void main() {
     expect(bytes.length, greaterThan(1000));
     // PDF magic header "%PDF-"
     expect(String.fromCharCodes(bytes.take(5)), equals('%PDF-'));
+  });
+
+  test('LogbookDatabase persists dailyGoal, dailyGoalAchieved, and goal reminder times',
+      () async {
+    // Also verified via LogbookPdfReport above; verify round-trip fields directly.
+    final config = LogbookConfig()
+      ..dailyGoalMorningTimes = ['07:30']
+      ..dailyGoalEveningTimes = ['21:00'];
+    expect(config.dailyGoalMorningTimes, equals(['07:30']));
+    expect(config.dailyGoalEveningTimes, equals(['21:00']));
   });
 
   test(

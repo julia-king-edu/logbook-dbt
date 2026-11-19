@@ -46,7 +46,7 @@ class LogbookApp extends StatefulWidget {
 class _LogbookAppState extends State<LogbookApp> {
   late final Future<LogbookDatabase> database = openLogbookDatabase();
   String? _languageCode;
-  String _themeMode = 'dark';
+  String _themeMode = 'system_material_you';
   bool _initialized = false;
 
   @override
@@ -63,6 +63,19 @@ class _LogbookAppState extends State<LogbookApp> {
       try {
         await LocalCheckInService.instance
             .scheduleDailyCheckIns(config.checkInTimes);
+      } catch (_) {}
+    }
+    if (config.dailyGoalMorningTimes.isNotEmpty) {
+      try {
+        await LocalCheckInService.instance.scheduleDailyGoalReminders(
+          morningTimes: config.dailyGoalMorningTimes,
+        );
+      } catch (_) {}
+    }
+    if (config.curveReminderTimes.isNotEmpty) {
+      try {
+        await LocalCheckInService.instance
+            .scheduleCurveReminders(config.curveReminderTimes);
       } catch (_) {}
     }
     if (mounted) {

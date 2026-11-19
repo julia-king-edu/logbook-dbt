@@ -10,8 +10,10 @@ import '../../core/models/logbook_config.dart';
 import '../../core/models/slider_polarity.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
-import '../crisis/crisis_safety_sheet.dart';
+import '../crisis/emergency_skill_kit.dart';
+import '../notifications/local_check_in_service.dart';
 import '../shared/day_selector.dart';
+import '../shared/tab_notification_card.dart';
 
 /// Daily DBT protocol (*Wochenprotokoll*) form with collapsible progress-badged
 /// sections, custom metrics, and suicidal-ideation safety triggers.
@@ -22,12 +24,16 @@ class DailyProtocolScreen extends StatefulWidget {
     required this.database,
     required this.date,
     required this.onDateChanged,
+    this.isActive = true,
+    this.settingsBuilder,
   });
 
   final LogbookConfig config;
   final LogbookDatabase database;
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
+  final bool isActive;
+  final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   @override
   State<DailyProtocolScreen> createState() => _DailyProtocolScreenState();
@@ -36,6 +42,7 @@ class DailyProtocolScreen extends StatefulWidget {
 class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   DailyProtocolLog currentLog = const DailyProtocolLog(dayKey: 0);
   bool isLoading = true;
+  bool _showSettings = false;
 
   // Controllers for free text fields
   final pleasantController = TextEditingController();
@@ -56,7 +63,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   @override
   void didUpdateWidget(covariant DailyProtocolScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.date != widget.date) {
+    if (oldWidget.isActive && !widget.isActive && _showSettings) {
+      _showSettings = false;
+    }
+    if (oldWidget.date != widget.date ||
+        (!oldWidget.isActive && widget.isActive)) {
       _loadLog();
     }
   }
@@ -112,12 +123,12 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     if (!mounted) return;
     if (score != null && score >= 4) {
       final l10n = AppLocalizations.of(context);
-      await showCrisisSafetySheet(
+      await showEmergencySkillKit(
         context,
-        reason: l10n.suicidalIdeationWarning(score),
         showContacts: widget.config.showCrisisContacts,
-        trustedContactNumber: widget.config.trustedContactNumber,
-        crisisHotlineNumber: widget.config.crisisHotlineNumber,
+        config: widget.config,
+        database: widget.database,
+        reason: l10n.suicidalIdeationWarning(score),
       );
     }
   }
@@ -196,7 +207,35 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return ListView(
       padding: LogbookInsets.screen,
       children: [
-        DaySelector(date: widget.date, onChanged: widget.onDateChanged),
+        DaySelector(
+          date: widget.date,
+          onChanged: widget.onDateChanged,
+          onOpenSettings: () => setState(() => _showSettings = !_showSettings),
+          settingsExpanded: _showSettings,
+        ),
+        TabNotificationCard(
+          expanded: _showSettings,
+          subtitle: l10n.logNotificationsSubtitle,
+          times: widget.config.checkInTimes,
+          defaultTime: const TimeOfDay(hour: 20, minute: 0),
+          onSaveAndSchedule: (updated) async {
+            setState(() => widget.config.checkInTimes = updated);
+            await widget.database.saveConfig(widget.config);
+            await LocalCheckInService.instance.initialize();
+            return LocalCheckInService.instance
+                .scheduleDailyCheckIns(updated);
+          },
+        ),
+        if (widget.settingsBuilder != null)
+          widget.settingsBuilder!(
+            _showSettings,
+            () => setState(() => _showSettings = false),
+          ),
+        if (!_showSettings) ...[
+          const SizedBox(height: LogbookGaps.section),
+
+        // 0. Tagesziel evaluation
+        _buildDailyGoalCard(l10n),
         const SizedBox(height: LogbookGaps.section),
 
         // 1. What happened?
@@ -217,7 +256,48 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
 
         // 5. Tagesprotokoll
         _buildSectionFive(l10n),
+        ],
       ],
+    );
+  }
+
+  Widget _buildDailyGoalCard(AppLocalizations l10n) {
+    final goalText = currentLog.dailyGoal.trim();
+    final hasGoal = goalText.isNotEmpty;
+    return Container(
+      padding: LogbookInsets.cardTight,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.flag_rounded,
+            color: LogbookColors.aqua,
+            size: 20,
+          ),
+          const SizedBox(width: LogbookGaps.small),
+          Expanded(
+            child: _binaryChoiceRow(
+              title: hasGoal ? goalText : l10n.dailyGoalNotSet,
+              value: hasGoal ? currentLog.dailyGoalAchieved : null,
+              interpretation: 'positive',
+              enabled: hasGoal,
+              titleStyle: hasGoal
+                  ? null
+                  : TextStyle(
+                      color: LogbookColors.muted,
+                      fontSize: LogbookFontSizes.textMedium,
+                      fontStyle: FontStyle.italic,
+                    ),
+              onChanged: (val) =>
+                  _update((p) => p.copyWith(dailyGoalAchieved: val)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1353,6 +1433,8 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     required bool? value,
     required String interpretation, // 'positive', 'negative', 'neutral'
     required ValueChanged<bool?> onChanged,
+    bool enabled = true,
+    TextStyle? titleStyle,
   }) {
     Color checkColor;
     Color crossColor;
@@ -1382,10 +1464,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
+              style: titleStyle ??
+                  const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
             ),
           ),
           Row(
@@ -1395,14 +1478,20 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 isSelected: value == false,
                 activeColor: crossColor,
                 icon: Icons.close_rounded,
-                onTap: () => onChanged(value == false ? null : false),
+                enabled: enabled,
+                onTap: enabled
+                    ? () => onChanged(value == false ? null : false)
+                    : null,
               ),
               const SizedBox(width: LogbookGaps.small),
               _binaryButton(
                 isSelected: value == true,
                 activeColor: checkColor,
                 icon: Icons.check_rounded,
-                onTap: () => onChanged(value == true ? null : true),
+                enabled: enabled,
+                onTap: enabled
+                    ? () => onChanged(value == true ? null : true)
+                    : null,
               ),
             ],
           ),
@@ -1415,17 +1504,22 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     required bool isSelected,
     required Color activeColor,
     required IconData icon,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
+    bool enabled = true,
   }) {
+    final effectiveColor =
+        enabled ? activeColor : LogbookColors.muted.withValues(alpha: 0.45);
     return Material(
-      color: isSelected
+      color: (enabled && isSelected)
           ? activeColor.withValues(alpha: 0.22)
           : LogbookColors.panel,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(LogbookRadii.small),
         side: BorderSide(
-          color: isSelected ? activeColor : LogbookColors.panelLight,
-          width: isSelected ? 2 : 1,
+          color: (enabled && isSelected)
+              ? activeColor
+              : LogbookColors.panelLight,
+          width: (enabled && isSelected) ? 2 : 1,
         ),
       ),
       child: InkWell(
@@ -1438,7 +1532,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           child: Icon(
             icon,
             size: 20,
-            color: activeColor,
+            color: effectiveColor,
           ),
         ),
       ),

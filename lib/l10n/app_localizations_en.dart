@@ -686,6 +686,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editItem => 'Edit item';
 
   @override
+  String get globalSettingsTitle => 'Global Settings';
+
+  @override
+  String tabSettingsTitle(String tabName) => '$tabName Settings';
+
+  @override
   String get notificationsSectionTitle => 'Notifications';
 
   @override
@@ -770,4 +776,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyPathAction => 'Copy path';
+
+  @override
+  String get dailyGoalTab => 'Goal';
+
+  @override
+  String get dailyGoalHeader => 'Daily goal';
+
+  @override
+  String get dailyGoalTitle => 'My goal for today';
+
+  @override
+  String get dailyGoalHint => 'What do you want to achieve or focus on today?';
+
+  @override
+  String get dailyGoalAchievedLabel => 'Daily goal achieved?';
+
+  @override
+  String get dailyGoalMorningReminders => 'Daily goal morning (set goal)';
+
+  @override
+  String get dailyGoalEveningReminders => 'Daily goal evening (review)';
+
+  @override
+  String get dailyGoalNoReminders => 'No daily goal reminders configured.';
+
+  @override
+  String dailyGoalNotificationsSummary(int morningCount, int eveningCount) =>
+      '$morningCount morning and $eveningCount evening reminder(s) active';
+
+  @override
+  String get curveRemindersTitle => 'Tension curve';
+
+  @override
+  String get dailyGoalNotSet => 'No daily goal set for this day.';
+
+  @override
+  String get defaultTabTitle => 'Default launch tab';
+
+  @override
+  String remindersActiveSummary(int count) =>
+      '$count ${count == 1 ? 'reminder' : 'reminders'} active';
+
+  @override
+  String get goalNotificationsSubtitle =>
+      'Remind you to set your daily goal.';
+
+  @override
+  String get curveNotificationsSubtitle =>
+      'Remind you to log your current tension level.';
+
+  @override
+  String get logNotificationsSubtitle =>
+      'Remind you to complete your daily log and review your daily goal.';
 }

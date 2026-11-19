@@ -24,7 +24,7 @@ enum LogbookThemeType {
       'material_you_dark' || 'materialYouDark' =>
         LogbookThemeType.materialYouDark,
       'dark' => LogbookThemeType.dark,
-      _ => LogbookThemeType.dark,
+      _ => LogbookThemeType.systemMaterialYou,
     };
   }
 

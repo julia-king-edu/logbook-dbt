@@ -265,6 +265,8 @@ abstract class AppLocalizations {
 
   // Setup & Customizer additions
   String get editItem;
+  String get globalSettingsTitle;
+  String tabSettingsTitle(String tabName);
 
   // Notifications & Backup sections
   String get notificationsSectionTitle;
@@ -294,6 +296,22 @@ abstract class AppLocalizations {
   String get done;
   String get openPdfAction;
   String get copyPathAction;
+  String get dailyGoalTab;
+  String get dailyGoalHeader;
+  String get dailyGoalTitle;
+  String get dailyGoalHint;
+  String get dailyGoalAchievedLabel;
+  String get dailyGoalMorningReminders;
+  String get dailyGoalEveningReminders;
+  String get dailyGoalNoReminders;
+  String dailyGoalNotificationsSummary(int morningCount, int eveningCount);
+  String get curveRemindersTitle;
+  String get dailyGoalNotSet;
+  String get defaultTabTitle;
+  String remindersActiveSummary(int count);
+  String get goalNotificationsSubtitle;
+  String get curveNotificationsSubtitle;
+  String get logNotificationsSubtitle;
 }
 
 class _AppLocalizationsDelegate

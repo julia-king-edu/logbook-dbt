@@ -306,10 +306,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // For Monday (initialized), unticked toggles display 'Nein'
+      // For Monday (initialized), unticked toggles display '✗'
       // Toggles are: Gedankenstopp: dran gedacht, Selbstverletzung: Handlung,
-      // Therapieaufgaben erledigt?, Menstruation, Medikamente genommen -> 5 'Nein' values
-      expect(find.text('Nein'), findsNWidgets(5));
+      // Therapieaufgaben erledigt?, Menstruation, Medikamente genommen -> 5 '✗' values
+      expect(find.text('✗'), findsNWidgets(5));
     });
 
     testWidgets('Tension pattern card mirrors curve dimensions and displays axis ticks and cutoff', (tester) async {

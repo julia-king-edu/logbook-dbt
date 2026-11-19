@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shared/app_snackbar.dart';
 import '../data/predefined_skills.dart';
 import '../models/skill_models.dart';
 
@@ -155,14 +156,10 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
       await widget.onSave(updated);
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.skills.templateAddedSnackbar(
-                template.localizedName(l10n),
-              ),
-            ),
-            duration: const Duration(seconds: 2),
+        showAppSnackBar(
+          context,
+          l10n.skills.templateAddedSnackbar(
+            template.localizedName(l10n),
           ),
         );
       }

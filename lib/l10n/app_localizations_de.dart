@@ -689,6 +689,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editItem => 'Eintrag bearbeiten';
 
   @override
+  String get globalSettingsTitle => 'Globale Einstellungen';
+
+  @override
+  String tabSettingsTitle(String tabName) => '$tabName-Einstellungen';
+
+  @override
   String get notificationsSectionTitle => 'Benachrichtigungen';
 
   @override
@@ -774,4 +780,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get copyPathAction => 'Pfad kopieren';
+
+  @override
+  String get dailyGoalTab => 'Ziel';
+
+  @override
+  String get dailyGoalHeader => 'Tagesziel';
+
+  @override
+  String get dailyGoalTitle => 'Mein Ziel für heute';
+
+  @override
+  String get dailyGoalHint => 'Was möchtest du heute erreichen oder umsetzen?';
+
+  @override
+  String get dailyGoalAchievedLabel => 'Tagesziel erreicht?';
+
+  @override
+  String get dailyGoalMorningReminders => 'Tagesziel morgens (festlegen)';
+
+  @override
+  String get dailyGoalEveningReminders => 'Tagesziel abends (auswerten)';
+
+  @override
+  String get dailyGoalNoReminders => 'Keine Tagesziel-Erinnerungen eingerichtet.';
+
+  @override
+  String dailyGoalNotificationsSummary(int morningCount, int eveningCount) =>
+      '$morningCount Morgen- und $eveningCount Abend-Erinnerung(en) aktiv';
+
+  @override
+  String get curveRemindersTitle => 'Spannungskurve';
+
+  @override
+  String get dailyGoalNotSet => 'Kein Tagesziel für diesen Tag festgelegt.';
+
+  @override
+  String get defaultTabTitle => 'Start-Tab beim Öffnen';
+
+  @override
+  String remindersActiveSummary(int count) =>
+      '$count ${count == 1 ? 'Erinnerung' : 'Erinnerungen'} aktiv';
+
+  @override
+  String get goalNotificationsSubtitle =>
+      'Erinnern dich daran, dein Tagesziel festzulegen.';
+
+  @override
+  String get curveNotificationsSubtitle =>
+      'Erinnern dich daran, deine aktuelle Spannung einzutragen.';
+
+  @override
+  String get logNotificationsSubtitle =>
+      'Erinnern dich daran, das Tagesprotokoll auszufüllen und dein Tagesziel abzuhaken.';
 }

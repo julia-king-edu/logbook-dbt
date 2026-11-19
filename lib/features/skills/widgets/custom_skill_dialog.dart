@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shared/app_snackbar.dart';
 import '../models/skill_models.dart';
 
 const List<IconData> kSelectableCustomSkillIcons = [
@@ -215,11 +216,9 @@ class _CustomSkillDialogState extends State<_CustomSkillDialog> {
 
               if (context.mounted) Navigator.pop(context);
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.skills.customEditedSnackbar(name)),
-                    duration: const Duration(seconds: 2),
-                  ),
+                showAppSnackBar(
+                  context,
+                  l10n.skills.customEditedSnackbar(name),
                 );
               }
             } else {
@@ -251,11 +250,9 @@ class _CustomSkillDialogState extends State<_CustomSkillDialog> {
               await widget.onSave(updated);
               if (context.mounted) Navigator.pop(context);
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.skills.customCreatedSnackbar(name)),
-                    duration: const Duration(seconds: 2),
-                  ),
+                showAppSnackBar(
+                  context,
+                  l10n.skills.customCreatedSnackbar(name),
                 );
               }
             }

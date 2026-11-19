@@ -130,8 +130,8 @@ void main() {
       final checkButtons = find.byIcon(Icons.check_rounded);
       expect(checkButtons, findsWidgets);
 
-      // Tap first checkmark
-      await tester.tap(checkButtons.first);
+      // Tap Gedankenstopp checkmark (after dailyGoalAchieved at index 0)
+      await tester.tap(checkButtons.at(1));
       await tester.pumpAndSettle();
 
       // Check database saved value
@@ -139,7 +139,7 @@ void main() {
       expect(logAfterCheck?.newWaysData['Gedankenstopp']?['thought'], true);
 
       // Tap same checkmark again -> should unselect to null
-      await tester.tap(checkButtons.first);
+      await tester.tap(checkButtons.at(1));
       await tester.pumpAndSettle();
 
       final logAfterUncheck = await database.loadDailyLog(20261111);
@@ -168,15 +168,15 @@ void main() {
       final crossButtons = find.byIcon(Icons.close_rounded);
       expect(crossButtons, findsWidgets);
 
-      // Tap first cross button
-      await tester.tap(crossButtons.first);
+      // Tap Gedankenstopp cross button (after dailyGoalAchieved at index 0)
+      await tester.tap(crossButtons.at(1));
       await tester.pumpAndSettle();
 
       final logAfterCross = await database.loadDailyLog(20261111);
       expect(logAfterCross?.newWaysData['Gedankenstopp']?['thought'], false);
 
       // Tap same cross button again -> should unselect to null
-      await tester.tap(crossButtons.first);
+      await tester.tap(crossButtons.at(1));
       await tester.pumpAndSettle();
 
       final logAfterUncross = await database.loadDailyLog(20261111);
@@ -216,14 +216,14 @@ void main() {
         find.descendant(of: find.byType(DataTable), matching: find.text('3')),
         findsOneWidget,
       );
-      // therapyTasks true should show Ja in DataTable
+      // therapyTasks true should show ✓ in DataTable
       expect(
-        find.descendant(of: find.byType(DataTable), matching: find.text('Ja')),
+        find.descendant(of: find.byType(DataTable), matching: find.text('✓')),
         findsOneWidget,
       );
-      // menstruation false should show Nein in DataTable
+      // menstruation false should show ✗ in DataTable
       expect(
-        find.descendant(of: find.byType(DataTable), matching: find.text('Nein')),
+        find.descendant(of: find.byType(DataTable), matching: find.text('✗')),
         findsOneWidget,
       );
 

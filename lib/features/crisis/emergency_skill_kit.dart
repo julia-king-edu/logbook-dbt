@@ -14,6 +14,7 @@ Future<void> showEmergencySkillKit(
   required bool showContacts,
   LogbookConfig? config,
   LogbookDatabase? database,
+  String? reason,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -25,6 +26,7 @@ Future<void> showEmergencySkillKit(
       showContacts: showContacts,
       config: config,
       database: database,
+      reason: reason,
     ),
   );
 }
@@ -34,11 +36,13 @@ class _EmergencySkillKit extends StatefulWidget {
     required this.showContacts,
     this.config,
     this.database,
+    this.reason,
   });
 
   final bool showContacts;
   final LogbookConfig? config;
   final LogbookDatabase? database;
+  final String? reason;
 
   @override
   State<_EmergencySkillKit> createState() => _EmergencySkillKitState();
@@ -118,6 +122,28 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
             ],
           ),
           const SizedBox(height: LogbookGaps.tiny),
+          if (widget.reason != null && widget.reason!.isNotEmpty) ...[
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: LogbookGaps.small),
+              padding: LogbookInsets.cardTight,
+              decoration: BoxDecoration(
+                color: LogbookColors.coral.withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(LogbookRadii.card),
+                border: Border.all(
+                  color: LogbookColors.coral.withValues(alpha: .4),
+                ),
+              ),
+              child: Text(
+                widget.reason!,
+                style: TextStyle(
+                  color: LogbookColors.mint,
+                  fontSize: LogbookFontSizes.textSmall,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
           Text(
             l10n.skills.chainEmergencySubtitle,
             style: TextStyle(

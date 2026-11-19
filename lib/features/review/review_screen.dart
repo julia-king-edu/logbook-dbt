@@ -16,6 +16,7 @@ import '../../core/models/tension_point.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
+import '../shared/app_snackbar.dart';
 
 class HourlyTensionAverage {
   const HourlyTensionAverage({required this.hour, required this.tension});
@@ -32,11 +33,15 @@ class ReviewScreen extends StatefulWidget {
     required this.config,
     required this.database,
     this.initialWeek,
+    this.isActive = true,
+    this.settingsBuilder,
   });
 
   final LogbookConfig config;
   final LogbookDatabase database;
   final DateTime? initialWeek;
+  final bool isActive;
+  final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   /// Computes the average tension for each displayed hour (0..24) across a week.
   ///
@@ -120,6 +125,15 @@ class _ReviewScreenState extends State<ReviewScreen> {
   bool _didInitialPatternCenter = false;
   Timer? _debounceSave;
   int? _lastLoadedSundayKey;
+  bool _showSettings = false;
+
+  @override
+  void didUpdateWidget(covariant ReviewScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive && !widget.isActive && _showSettings) {
+      _showSettings = false;
+    }
+  }
 
   @override
   void dispose() {
@@ -228,25 +242,31 @@ class _ReviewScreenState extends State<ReviewScreen> {
       await File(savedPath).writeAsBytes(bytes);
     }
     if (!mounted) return;
-    final isDesktop =
-        Platform.isLinux || Platform.isMacOS || Platform.isWindows;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.reviewPdfSaved(savedPath)),
-        action: SnackBarAction(
-          label: isDesktop ? l10n.openPdfAction : l10n.copyPathAction,
-          onPressed: () async {
-            if (Platform.isLinux) {
-              await Process.run('xdg-open', [savedPath]);
-            } else if (Platform.isMacOS) {
-              await Process.run('open', [savedPath]);
-            } else if (Platform.isWindows) {
-              await Process.run('cmd', ['/c', 'start', '', savedPath]);
-            } else {
+    showAppSnackBar(
+      context,
+      l10n.reviewPdfSaved(savedPath),
+      action: SnackBarAction(
+        label: l10n.openPdfAction,
+        onPressed: () async {
+          if (Platform.isLinux) {
+            await Process.run('xdg-open', [savedPath]);
+          } else if (Platform.isMacOS) {
+            await Process.run('open', [savedPath]);
+          } else if (Platform.isWindows) {
+            await Process.run('cmd', ['/c', 'start', '', savedPath]);
+          } else if (Platform.isAndroid) {
+            const channel = MethodChannel('com.jk.logbook/open_file');
+            final opened = await channel.invokeMethod<bool>(
+              'openPdf',
+              {'path': savedPath},
+            );
+            if (opened != true) {
               await Clipboard.setData(ClipboardData(text: savedPath));
             }
-          },
-        ),
+          } else {
+            await Clipboard.setData(ClipboardData(text: savedPath));
+          }
+        },
       ),
     );
   }
@@ -270,20 +290,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
           padding: LogbookInsets.screen,
           children: [
             _weekSelector(l10n),
-            const SizedBox(height: LogbookGaps.section),
-            _section(
-              l10n.weeklyEventsSection,
-              _buildWeeklyEvents(logs, l10n),
-              icon: Icons.stars_rounded,
-            ),
-            const SizedBox(height: LogbookGaps.section),
-            _section(
-              l10n.weeklyMatrixSection,
-              _matrix(logs, l10n),
-              icon: Icons.grid_on_rounded,
-            ),
-            const SizedBox(height: LogbookGaps.section),
-            _section(l10n.tensionPatternsSection, _patternCard(tension, l10n)),
+            if (widget.settingsBuilder != null)
+              widget.settingsBuilder!(
+                _showSettings,
+                () => setState(() => _showSettings = false),
+              ),
+            if (!_showSettings) ...[
+              const SizedBox(height: LogbookGaps.section),
+              _section(
+                l10n.weeklyEventsSection,
+                _buildWeeklyEvents(logs, l10n),
+                icon: Icons.stars_rounded,
+              ),
+              const SizedBox(height: LogbookGaps.section),
+              _section(
+                l10n.weeklyMatrixSection,
+                _matrix(logs, l10n),
+                icon: Icons.grid_on_rounded,
+              ),
+              const SizedBox(height: LogbookGaps.section),
+              _section(l10n.tensionPatternsSection, _patternCard(tension, l10n)),
+            ],
           ],
         );
       },
@@ -487,11 +514,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
           IconButton(
             icon: Icon(
               Icons.chevron_left_rounded,
-              color: LogbookColors.mint,
+              color: _showSettings
+                  ? LogbookColors.muted.withValues(alpha: .4)
+                  : LogbookColors.mint,
             ),
-            onPressed: () => setState(() {
-              selectedWeek = selectedWeek.subtract(const Duration(days: 7));
-            }),
+            onPressed: _showSettings
+                ? null
+                : () => setState(() {
+                      selectedWeek =
+                          selectedWeek.subtract(const Duration(days: 7));
+                    }),
           ),
           Expanded(
             child: Text(
@@ -513,7 +545,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (canAdvance)
+                  if (canAdvance && !_showSettings)
                     Padding(
                       padding: const EdgeInsets.only(right: 4),
                       child: TextButton(
@@ -547,11 +579,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   IconButton(
                     icon: Icon(
                       Icons.chevron_right_rounded,
-                      color: canAdvance
+                      color: (!_showSettings && canAdvance)
                           ? LogbookColors.mint
                           : LogbookColors.muted.withValues(alpha: .4),
                     ),
-                    onPressed: canAdvance
+                    onPressed: (!_showSettings && canAdvance)
                         ? () => setState(() {
                               final next =
                                   selectedWeek.add(const Duration(days: 7));
@@ -572,6 +604,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
               color: LogbookColors.mint,
             ),
           ),
+          if (widget.settingsBuilder != null)
+            IconButton(
+              tooltip: l10n.navSetup,
+              onPressed: () => setState(() => _showSettings = !_showSettings),
+              icon: Icon(
+                Icons.tune_rounded,
+                color: _showSettings ? LogbookColors.aqua : LogbookColors.muted,
+                size: 20,
+              ),
+            ),
         ],
       ),
     );
@@ -636,7 +678,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       case LogItemType.scale:
         return '$val';
       case LogItemType.toggle:
-        return val == true ? l10n.yes : l10n.no;
+        return val == true ? '✓' : '✗';
       case LogItemType.number:
         final unitStr = item.unit.isNotEmpty ? ' ${item.unit}' : '';
         return '$val$unitStr';
@@ -651,6 +693,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final days = l10n.matrixWeekdays;
     final monday = selectedMonday;
     final rows = <_MatrixMetricRow>[];
+
+    // 0. Tagesziel
+    rows.add(
+      _MatrixMetricRow(
+        title: l10n.dailyGoalAchievedLabel,
+        valueForLog: (log) => log?.dailyGoalAchieved == null
+            ? ''
+            : (log!.dailyGoalAchieved! ? '✓' : '✗'),
+        colorForLog: (log) {
+          if (log?.dailyGoalAchieved == null) return null;
+          return log!.dailyGoalAchieved!
+              ? LogbookColors.positiveGreen
+              : LogbookColors.coral;
+        },
+      ),
+    );
 
     // 1. What happened? (Free text fields are omitted from weekly matrix)
     for (final custom in _activeCustomItemsForSection('whatHappened')) {
@@ -727,7 +785,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (log == null) return '';
               final item = log.newWaysData[skill];
               if (item is! Map || item['thought'] == null) return '';
-              return item['thought'] == true ? l10n.yes : l10n.no;
+              return item['thought'] == true ? '✓' : '✗';
             },
           ),
         );
@@ -792,7 +850,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (log == null) return '';
               final item = log.problemBehaviorsData[behavior];
               if (item is! Map || item['action'] == null) return '';
-              return item['action'] == true ? l10n.yes : l10n.no;
+              return item['action'] == true ? '✓' : '✗';
             },
           ),
         );
@@ -835,7 +893,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           title: l10n.therapyTasksLabel,
           valueForLog: (log) => log?.therapyTasks == null
               ? ''
-              : (log!.therapyTasks! ? l10n.yes : l10n.no),
+              : (log!.therapyTasks! ? '✓' : '✗'),
         ),
       );
     }
@@ -855,7 +913,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           title: l10n.menstruationLabel,
           valueForLog: (log) => log?.menstruation == null
               ? ''
-              : (log!.menstruation! ? l10n.yes : l10n.no),
+              : (log!.menstruation! ? '✓' : '✗'),
         ),
       );
     }

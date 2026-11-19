@@ -4,6 +4,7 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/logbook_config.dart';
 import '../../l10n/app_localizations.dart';
+import '../shared/app_snackbar.dart';
 import 'data/predefined_skills.dart';
 import 'models/skill_models.dart';
 import 'widgets/add_skill_sheet.dart';
@@ -680,27 +681,24 @@ class _SkillsScreenState extends State<SkillsScreen> {
     await _updateLibraryState(updated);
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l10n.skillArchivedSnackbar(skill.localizedName(l10n))),
-        duration: const Duration(seconds: 3),
-        persist: false,
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            final restoreMap = Map<SkillCategory, List<String>>.from(
-              _libraryState.activeSkillIds,
+    showAppSnackBar(
+      context,
+      l10n.skillArchivedSnackbar(skill.localizedName(l10n)),
+      action: SnackBarAction(
+        label: l10n.undo,
+        onPressed: () async {
+          final restoreMap = Map<SkillCategory, List<String>>.from(
+            _libraryState.activeSkillIds,
+          );
+          final rList = List<String>.from(restoreMap[skill.category] ?? []);
+          if (!rList.contains(skill.id)) {
+            rList.add(skill.id);
+            restoreMap[skill.category] = rList;
+            await _updateLibraryState(
+              _libraryState.copyWith(activeSkillIds: restoreMap),
             );
-            final rList = List<String>.from(restoreMap[skill.category] ?? []);
-            if (!rList.contains(skill.id)) {
-              rList.add(skill.id);
-              restoreMap[skill.category] = rList;
-              await _updateLibraryState(
-                _libraryState.copyWith(activeSkillIds: restoreMap),
-              );
-            }
-          },
-        ),
+          }
+        },
       ),
     );
   }

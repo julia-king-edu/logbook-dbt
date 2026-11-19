@@ -177,6 +177,54 @@ class $LogbookSettingsTable extends LogbookSettings
         requiredDuringInsert: false,
         defaultValue: const Constant('{}'),
       );
+  static const VerificationMeta _dailyGoalMorningTimesMeta =
+      const VerificationMeta('dailyGoalMorningTimes');
+  @override
+  late final GeneratedColumn<String> dailyGoalMorningTimes =
+      GeneratedColumn<String>(
+        'daily_goal_morning_times',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('["06:00"]'),
+      );
+  static const VerificationMeta _dailyGoalEveningTimesMeta =
+      const VerificationMeta('dailyGoalEveningTimes');
+  @override
+  late final GeneratedColumn<String> dailyGoalEveningTimes =
+      GeneratedColumn<String>(
+        'daily_goal_evening_times',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      );
+  static const VerificationMeta _curveReminderTimesMeta =
+      const VerificationMeta('curveReminderTimes');
+  @override
+  late final GeneratedColumn<String> curveReminderTimes =
+      GeneratedColumn<String>(
+        'curve_reminder_times',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('["10:00","17:00"]'),
+      );
+  static const VerificationMeta _defaultTabMeta = const VerificationMeta(
+    'defaultTab',
+  );
+  @override
+  late final GeneratedColumn<String> defaultTab = GeneratedColumn<String>(
+    'default_tab',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('curve'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -193,6 +241,10 @@ class $LogbookSettingsTable extends LogbookSettings
     themeMode,
     logLayoutJson,
     skillsLibraryJson,
+    dailyGoalMorningTimes,
+    dailyGoalEveningTimes,
+    curveReminderTimes,
+    defaultTab,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -317,6 +369,39 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('daily_goal_morning_times')) {
+      context.handle(
+        _dailyGoalMorningTimesMeta,
+        dailyGoalMorningTimes.isAcceptableOrUnknown(
+          data['daily_goal_morning_times']!,
+          _dailyGoalMorningTimesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('daily_goal_evening_times')) {
+      context.handle(
+        _dailyGoalEveningTimesMeta,
+        dailyGoalEveningTimes.isAcceptableOrUnknown(
+          data['daily_goal_evening_times']!,
+          _dailyGoalEveningTimesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('curve_reminder_times')) {
+      context.handle(
+        _curveReminderTimesMeta,
+        curveReminderTimes.isAcceptableOrUnknown(
+          data['curve_reminder_times']!,
+          _curveReminderTimesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_tab')) {
+      context.handle(
+        _defaultTabMeta,
+        defaultTab.isAcceptableOrUnknown(data['default_tab']!, _defaultTabMeta),
+      );
+    }
     return context;
   }
 
@@ -382,6 +467,22 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}skills_library_json'],
       )!,
+      dailyGoalMorningTimes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daily_goal_morning_times'],
+      )!,
+      dailyGoalEveningTimes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daily_goal_evening_times'],
+      )!,
+      curveReminderTimes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}curve_reminder_times'],
+      )!,
+      defaultTab: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_tab'],
+      )!,
     );
   }
 
@@ -406,6 +507,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String themeMode;
   final String logLayoutJson;
   final String skillsLibraryJson;
+  final String dailyGoalMorningTimes;
+  final String dailyGoalEveningTimes;
+  final String curveReminderTimes;
+  final String defaultTab;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -421,6 +526,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.themeMode,
     required this.logLayoutJson,
     required this.skillsLibraryJson,
+    required this.dailyGoalMorningTimes,
+    required this.dailyGoalEveningTimes,
+    required this.curveReminderTimes,
+    required this.defaultTab,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -443,6 +552,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['theme_mode'] = Variable<String>(themeMode);
     map['log_layout_json'] = Variable<String>(logLayoutJson);
     map['skills_library_json'] = Variable<String>(skillsLibraryJson);
+    map['daily_goal_morning_times'] = Variable<String>(dailyGoalMorningTimes);
+    map['daily_goal_evening_times'] = Variable<String>(dailyGoalEveningTimes);
+    map['curve_reminder_times'] = Variable<String>(curveReminderTimes);
+    map['default_tab'] = Variable<String>(defaultTab);
     return map;
   }
 
@@ -464,6 +577,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       themeMode: Value(themeMode),
       logLayoutJson: Value(logLayoutJson),
       skillsLibraryJson: Value(skillsLibraryJson),
+      dailyGoalMorningTimes: Value(dailyGoalMorningTimes),
+      dailyGoalEveningTimes: Value(dailyGoalEveningTimes),
+      curveReminderTimes: Value(curveReminderTimes),
+      defaultTab: Value(defaultTab),
     );
   }
 
@@ -493,6 +610,16 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       themeMode: serializer.fromJson<String>(json['themeMode']),
       logLayoutJson: serializer.fromJson<String>(json['logLayoutJson']),
       skillsLibraryJson: serializer.fromJson<String>(json['skillsLibraryJson']),
+      dailyGoalMorningTimes: serializer.fromJson<String>(
+        json['dailyGoalMorningTimes'],
+      ),
+      dailyGoalEveningTimes: serializer.fromJson<String>(
+        json['dailyGoalEveningTimes'],
+      ),
+      curveReminderTimes: serializer.fromJson<String>(
+        json['curveReminderTimes'],
+      ),
+      defaultTab: serializer.fromJson<String>(json['defaultTab']),
     );
   }
   @override
@@ -515,6 +642,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'themeMode': serializer.toJson<String>(themeMode),
       'logLayoutJson': serializer.toJson<String>(logLayoutJson),
       'skillsLibraryJson': serializer.toJson<String>(skillsLibraryJson),
+      'dailyGoalMorningTimes': serializer.toJson<String>(dailyGoalMorningTimes),
+      'dailyGoalEveningTimes': serializer.toJson<String>(dailyGoalEveningTimes),
+      'curveReminderTimes': serializer.toJson<String>(curveReminderTimes),
+      'defaultTab': serializer.toJson<String>(defaultTab),
     };
   }
 
@@ -533,6 +664,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     String? themeMode,
     String? logLayoutJson,
     String? skillsLibraryJson,
+    String? dailyGoalMorningTimes,
+    String? dailyGoalEveningTimes,
+    String? curveReminderTimes,
+    String? defaultTab,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -549,6 +684,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     themeMode: themeMode ?? this.themeMode,
     logLayoutJson: logLayoutJson ?? this.logLayoutJson,
     skillsLibraryJson: skillsLibraryJson ?? this.skillsLibraryJson,
+    dailyGoalMorningTimes: dailyGoalMorningTimes ?? this.dailyGoalMorningTimes,
+    dailyGoalEveningTimes: dailyGoalEveningTimes ?? this.dailyGoalEveningTimes,
+    curveReminderTimes: curveReminderTimes ?? this.curveReminderTimes,
+    defaultTab: defaultTab ?? this.defaultTab,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -588,6 +727,18 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       skillsLibraryJson: data.skillsLibraryJson.present
           ? data.skillsLibraryJson.value
           : this.skillsLibraryJson,
+      dailyGoalMorningTimes: data.dailyGoalMorningTimes.present
+          ? data.dailyGoalMorningTimes.value
+          : this.dailyGoalMorningTimes,
+      dailyGoalEveningTimes: data.dailyGoalEveningTimes.present
+          ? data.dailyGoalEveningTimes.value
+          : this.dailyGoalEveningTimes,
+      curveReminderTimes: data.curveReminderTimes.present
+          ? data.curveReminderTimes.value
+          : this.curveReminderTimes,
+      defaultTab: data.defaultTab.present
+          ? data.defaultTab.value
+          : this.defaultTab,
     );
   }
 
@@ -607,7 +758,11 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('languageCode: $languageCode, ')
           ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson, ')
-          ..write('skillsLibraryJson: $skillsLibraryJson')
+          ..write('skillsLibraryJson: $skillsLibraryJson, ')
+          ..write('dailyGoalMorningTimes: $dailyGoalMorningTimes, ')
+          ..write('dailyGoalEveningTimes: $dailyGoalEveningTimes, ')
+          ..write('curveReminderTimes: $curveReminderTimes, ')
+          ..write('defaultTab: $defaultTab')
           ..write(')'))
         .toString();
   }
@@ -628,6 +783,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     themeMode,
     logLayoutJson,
     skillsLibraryJson,
+    dailyGoalMorningTimes,
+    dailyGoalEveningTimes,
+    curveReminderTimes,
+    defaultTab,
   );
   @override
   bool operator ==(Object other) =>
@@ -646,7 +805,11 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.languageCode == this.languageCode &&
           other.themeMode == this.themeMode &&
           other.logLayoutJson == this.logLayoutJson &&
-          other.skillsLibraryJson == this.skillsLibraryJson);
+          other.skillsLibraryJson == this.skillsLibraryJson &&
+          other.dailyGoalMorningTimes == this.dailyGoalMorningTimes &&
+          other.dailyGoalEveningTimes == this.dailyGoalEveningTimes &&
+          other.curveReminderTimes == this.curveReminderTimes &&
+          other.defaultTab == this.defaultTab);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -664,6 +827,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String> themeMode;
   final Value<String> logLayoutJson;
   final Value<String> skillsLibraryJson;
+  final Value<String> dailyGoalMorningTimes;
+  final Value<String> dailyGoalEveningTimes;
+  final Value<String> curveReminderTimes;
+  final Value<String> defaultTab;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -679,6 +846,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
     this.skillsLibraryJson = const Value.absent(),
+    this.dailyGoalMorningTimes = const Value.absent(),
+    this.dailyGoalEveningTimes = const Value.absent(),
+    this.curveReminderTimes = const Value.absent(),
+    this.defaultTab = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -695,6 +866,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
     this.skillsLibraryJson = const Value.absent(),
+    this.dailyGoalMorningTimes = const Value.absent(),
+    this.dailyGoalEveningTimes = const Value.absent(),
+    this.curveReminderTimes = const Value.absent(),
+    this.defaultTab = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -711,6 +886,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? themeMode,
     Expression<String>? logLayoutJson,
     Expression<String>? skillsLibraryJson,
+    Expression<String>? dailyGoalMorningTimes,
+    Expression<String>? dailyGoalEveningTimes,
+    Expression<String>? curveReminderTimes,
+    Expression<String>? defaultTab,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -731,6 +910,13 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (themeMode != null) 'theme_mode': themeMode,
       if (logLayoutJson != null) 'log_layout_json': logLayoutJson,
       if (skillsLibraryJson != null) 'skills_library_json': skillsLibraryJson,
+      if (dailyGoalMorningTimes != null)
+        'daily_goal_morning_times': dailyGoalMorningTimes,
+      if (dailyGoalEveningTimes != null)
+        'daily_goal_evening_times': dailyGoalEveningTimes,
+      if (curveReminderTimes != null)
+        'curve_reminder_times': curveReminderTimes,
+      if (defaultTab != null) 'default_tab': defaultTab,
     });
   }
 
@@ -749,6 +935,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String>? themeMode,
     Value<String>? logLayoutJson,
     Value<String>? skillsLibraryJson,
+    Value<String>? dailyGoalMorningTimes,
+    Value<String>? dailyGoalEveningTimes,
+    Value<String>? curveReminderTimes,
+    Value<String>? defaultTab,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -766,6 +956,12 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       themeMode: themeMode ?? this.themeMode,
       logLayoutJson: logLayoutJson ?? this.logLayoutJson,
       skillsLibraryJson: skillsLibraryJson ?? this.skillsLibraryJson,
+      dailyGoalMorningTimes:
+          dailyGoalMorningTimes ?? this.dailyGoalMorningTimes,
+      dailyGoalEveningTimes:
+          dailyGoalEveningTimes ?? this.dailyGoalEveningTimes,
+      curveReminderTimes: curveReminderTimes ?? this.curveReminderTimes,
+      defaultTab: defaultTab ?? this.defaultTab,
     );
   }
 
@@ -820,6 +1016,22 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (skillsLibraryJson.present) {
       map['skills_library_json'] = Variable<String>(skillsLibraryJson.value);
     }
+    if (dailyGoalMorningTimes.present) {
+      map['daily_goal_morning_times'] = Variable<String>(
+        dailyGoalMorningTimes.value,
+      );
+    }
+    if (dailyGoalEveningTimes.present) {
+      map['daily_goal_evening_times'] = Variable<String>(
+        dailyGoalEveningTimes.value,
+      );
+    }
+    if (curveReminderTimes.present) {
+      map['curve_reminder_times'] = Variable<String>(curveReminderTimes.value);
+    }
+    if (defaultTab.present) {
+      map['default_tab'] = Variable<String>(defaultTab.value);
+    }
     return map;
   }
 
@@ -839,7 +1051,11 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('languageCode: $languageCode, ')
           ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson, ')
-          ..write('skillsLibraryJson: $skillsLibraryJson')
+          ..write('skillsLibraryJson: $skillsLibraryJson, ')
+          ..write('dailyGoalMorningTimes: $dailyGoalMorningTimes, ')
+          ..write('dailyGoalEveningTimes: $dailyGoalEveningTimes, ')
+          ..write('curveReminderTimes: $curveReminderTimes, ')
+          ..write('defaultTab: $defaultTab')
           ..write(')'))
         .toString();
   }
@@ -1416,6 +1632,32 @@ class $DailyLogsTable extends DailyLogs
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _dailyGoalMeta = const VerificationMeta(
+    'dailyGoal',
+  );
+  @override
+  late final GeneratedColumn<String> dailyGoal = GeneratedColumn<String>(
+    'daily_goal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _dailyGoalAchievedMeta = const VerificationMeta(
+    'dailyGoalAchieved',
+  );
+  @override
+  late final GeneratedColumn<bool> dailyGoalAchieved = GeneratedColumn<bool>(
+    'daily_goal_achieved',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("daily_goal_achieved" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _pleasantEventsMeta = const VerificationMeta(
     'pleasantEvents',
   );
@@ -1664,6 +1906,8 @@ class $DailyLogsTable extends DailyLogs
   @override
   List<GeneratedColumn> get $columns => [
     dayKey,
+    dailyGoal,
+    dailyGoalAchieved,
     pleasantEvents,
     difficultEvents,
     selfEfficacyMoment,
@@ -1701,6 +1945,21 @@ class $DailyLogsTable extends DailyLogs
       context.handle(
         _dayKeyMeta,
         dayKey.isAcceptableOrUnknown(data['day_key']!, _dayKeyMeta),
+      );
+    }
+    if (data.containsKey('daily_goal')) {
+      context.handle(
+        _dailyGoalMeta,
+        dailyGoal.isAcceptableOrUnknown(data['daily_goal']!, _dailyGoalMeta),
+      );
+    }
+    if (data.containsKey('daily_goal_achieved')) {
+      context.handle(
+        _dailyGoalAchievedMeta,
+        dailyGoalAchieved.isAcceptableOrUnknown(
+          data['daily_goal_achieved']!,
+          _dailyGoalAchievedMeta,
+        ),
       );
     }
     if (data.containsKey('pleasant_events')) {
@@ -1893,6 +2152,14 @@ class $DailyLogsTable extends DailyLogs
         DriftSqlType.int,
         data['${effectivePrefix}day_key'],
       )!,
+      dailyGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daily_goal'],
+      )!,
+      dailyGoalAchieved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}daily_goal_achieved'],
+      ),
       pleasantEvents: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}pleasant_events'],
@@ -1984,6 +2251,8 @@ class $DailyLogsTable extends DailyLogs
 
 class DailyLog extends DataClass implements Insertable<DailyLog> {
   final int dayKey;
+  final String dailyGoal;
+  final bool? dailyGoalAchieved;
   final String pleasantEvents;
   final String difficultEvents;
   final String selfEfficacyMoment;
@@ -2006,6 +2275,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   final String customValuesJson;
   const DailyLog({
     required this.dayKey,
+    required this.dailyGoal,
+    this.dailyGoalAchieved,
     required this.pleasantEvents,
     required this.difficultEvents,
     required this.selfEfficacyMoment,
@@ -2031,6 +2302,10 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['day_key'] = Variable<int>(dayKey);
+    map['daily_goal'] = Variable<String>(dailyGoal);
+    if (!nullToAbsent || dailyGoalAchieved != null) {
+      map['daily_goal_achieved'] = Variable<bool>(dailyGoalAchieved);
+    }
     map['pleasant_events'] = Variable<String>(pleasantEvents);
     map['difficult_events'] = Variable<String>(difficultEvents);
     map['self_efficacy_moment'] = Variable<String>(selfEfficacyMoment);
@@ -2057,6 +2332,10 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   DailyLogsCompanion toCompanion(bool nullToAbsent) {
     return DailyLogsCompanion(
       dayKey: Value(dayKey),
+      dailyGoal: Value(dailyGoal),
+      dailyGoalAchieved: dailyGoalAchieved == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyGoalAchieved),
       pleasantEvents: Value(pleasantEvents),
       difficultEvents: Value(difficultEvents),
       selfEfficacyMoment: Value(selfEfficacyMoment),
@@ -2087,6 +2366,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DailyLog(
       dayKey: serializer.fromJson<int>(json['dayKey']),
+      dailyGoal: serializer.fromJson<String>(json['dailyGoal']),
+      dailyGoalAchieved: serializer.fromJson<bool?>(json['dailyGoalAchieved']),
       pleasantEvents: serializer.fromJson<String>(json['pleasantEvents']),
       difficultEvents: serializer.fromJson<String>(json['difficultEvents']),
       selfEfficacyMoment: serializer.fromJson<String>(
@@ -2122,6 +2403,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'dayKey': serializer.toJson<int>(dayKey),
+      'dailyGoal': serializer.toJson<String>(dailyGoal),
+      'dailyGoalAchieved': serializer.toJson<bool?>(dailyGoalAchieved),
       'pleasantEvents': serializer.toJson<String>(pleasantEvents),
       'difficultEvents': serializer.toJson<String>(difficultEvents),
       'selfEfficacyMoment': serializer.toJson<String>(selfEfficacyMoment),
@@ -2147,6 +2430,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
 
   DailyLog copyWith({
     int? dayKey,
+    String? dailyGoal,
+    Value<bool?> dailyGoalAchieved = const Value.absent(),
     String? pleasantEvents,
     String? difficultEvents,
     String? selfEfficacyMoment,
@@ -2169,6 +2454,10 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
     String? customValuesJson,
   }) => DailyLog(
     dayKey: dayKey ?? this.dayKey,
+    dailyGoal: dailyGoal ?? this.dailyGoal,
+    dailyGoalAchieved: dailyGoalAchieved.present
+        ? dailyGoalAchieved.value
+        : this.dailyGoalAchieved,
     pleasantEvents: pleasantEvents ?? this.pleasantEvents,
     difficultEvents: difficultEvents ?? this.difficultEvents,
     selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,
@@ -2193,6 +2482,10 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   DailyLog copyWithCompanion(DailyLogsCompanion data) {
     return DailyLog(
       dayKey: data.dayKey.present ? data.dayKey.value : this.dayKey,
+      dailyGoal: data.dailyGoal.present ? data.dailyGoal.value : this.dailyGoal,
+      dailyGoalAchieved: data.dailyGoalAchieved.present
+          ? data.dailyGoalAchieved.value
+          : this.dailyGoalAchieved,
       pleasantEvents: data.pleasantEvents.present
           ? data.pleasantEvents.value
           : this.pleasantEvents,
@@ -2258,6 +2551,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   String toString() {
     return (StringBuffer('DailyLog(')
           ..write('dayKey: $dayKey, ')
+          ..write('dailyGoal: $dailyGoal, ')
+          ..write('dailyGoalAchieved: $dailyGoalAchieved, ')
           ..write('pleasantEvents: $pleasantEvents, ')
           ..write('difficultEvents: $difficultEvents, ')
           ..write('selfEfficacyMoment: $selfEfficacyMoment, ')
@@ -2285,6 +2580,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
   @override
   int get hashCode => Object.hashAll([
     dayKey,
+    dailyGoal,
+    dailyGoalAchieved,
     pleasantEvents,
     difficultEvents,
     selfEfficacyMoment,
@@ -2311,6 +2608,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
       identical(this, other) ||
       (other is DailyLog &&
           other.dayKey == this.dayKey &&
+          other.dailyGoal == this.dailyGoal &&
+          other.dailyGoalAchieved == this.dailyGoalAchieved &&
           other.pleasantEvents == this.pleasantEvents &&
           other.difficultEvents == this.difficultEvents &&
           other.selfEfficacyMoment == this.selfEfficacyMoment &&
@@ -2335,6 +2634,8 @@ class DailyLog extends DataClass implements Insertable<DailyLog> {
 
 class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   final Value<int> dayKey;
+  final Value<String> dailyGoal;
+  final Value<bool?> dailyGoalAchieved;
   final Value<String> pleasantEvents;
   final Value<String> difficultEvents;
   final Value<String> selfEfficacyMoment;
@@ -2357,6 +2658,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   final Value<String> customValuesJson;
   const DailyLogsCompanion({
     this.dayKey = const Value.absent(),
+    this.dailyGoal = const Value.absent(),
+    this.dailyGoalAchieved = const Value.absent(),
     this.pleasantEvents = const Value.absent(),
     this.difficultEvents = const Value.absent(),
     this.selfEfficacyMoment = const Value.absent(),
@@ -2380,6 +2683,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   });
   DailyLogsCompanion.insert({
     this.dayKey = const Value.absent(),
+    this.dailyGoal = const Value.absent(),
+    this.dailyGoalAchieved = const Value.absent(),
     this.pleasantEvents = const Value.absent(),
     this.difficultEvents = const Value.absent(),
     this.selfEfficacyMoment = const Value.absent(),
@@ -2403,6 +2708,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   });
   static Insertable<DailyLog> custom({
     Expression<int>? dayKey,
+    Expression<String>? dailyGoal,
+    Expression<bool>? dailyGoalAchieved,
     Expression<String>? pleasantEvents,
     Expression<String>? difficultEvents,
     Expression<String>? selfEfficacyMoment,
@@ -2426,6 +2733,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   }) {
     return RawValuesInsertable({
       if (dayKey != null) 'day_key': dayKey,
+      if (dailyGoal != null) 'daily_goal': dailyGoal,
+      if (dailyGoalAchieved != null) 'daily_goal_achieved': dailyGoalAchieved,
       if (pleasantEvents != null) 'pleasant_events': pleasantEvents,
       if (difficultEvents != null) 'difficult_events': difficultEvents,
       if (selfEfficacyMoment != null)
@@ -2455,6 +2764,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
 
   DailyLogsCompanion copyWith({
     Value<int>? dayKey,
+    Value<String>? dailyGoal,
+    Value<bool?>? dailyGoalAchieved,
     Value<String>? pleasantEvents,
     Value<String>? difficultEvents,
     Value<String>? selfEfficacyMoment,
@@ -2478,6 +2789,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   }) {
     return DailyLogsCompanion(
       dayKey: dayKey ?? this.dayKey,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
+      dailyGoalAchieved: dailyGoalAchieved ?? this.dailyGoalAchieved,
       pleasantEvents: pleasantEvents ?? this.pleasantEvents,
       difficultEvents: difficultEvents ?? this.difficultEvents,
       selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,
@@ -2506,6 +2819,12 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
     final map = <String, Expression>{};
     if (dayKey.present) {
       map['day_key'] = Variable<int>(dayKey.value);
+    }
+    if (dailyGoal.present) {
+      map['daily_goal'] = Variable<String>(dailyGoal.value);
+    }
+    if (dailyGoalAchieved.present) {
+      map['daily_goal_achieved'] = Variable<bool>(dailyGoalAchieved.value);
     }
     if (pleasantEvents.present) {
       map['pleasant_events'] = Variable<String>(pleasantEvents.value);
@@ -2578,6 +2897,8 @@ class DailyLogsCompanion extends UpdateCompanion<DailyLog> {
   String toString() {
     return (StringBuffer('DailyLogsCompanion(')
           ..write('dayKey: $dayKey, ')
+          ..write('dailyGoal: $dailyGoal, ')
+          ..write('dailyGoalAchieved: $dailyGoalAchieved, ')
           ..write('pleasantEvents: $pleasantEvents, ')
           ..write('difficultEvents: $difficultEvents, ')
           ..write('selfEfficacyMoment: $selfEfficacyMoment, ')
@@ -2956,6 +3277,10 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String> themeMode,
       Value<String> logLayoutJson,
       Value<String> skillsLibraryJson,
+      Value<String> dailyGoalMorningTimes,
+      Value<String> dailyGoalEveningTimes,
+      Value<String> curveReminderTimes,
+      Value<String> defaultTab,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -2973,6 +3298,10 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String> themeMode,
       Value<String> logLayoutJson,
       Value<String> skillsLibraryJson,
+      Value<String> dailyGoalMorningTimes,
+      Value<String> dailyGoalEveningTimes,
+      Value<String> curveReminderTimes,
+      Value<String> defaultTab,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -3051,6 +3380,26 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get skillsLibraryJson => $composableBuilder(
     column: $table.skillsLibraryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dailyGoalMorningTimes => $composableBuilder(
+    column: $table.dailyGoalMorningTimes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dailyGoalEveningTimes => $composableBuilder(
+    column: $table.dailyGoalEveningTimes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get curveReminderTimes => $composableBuilder(
+    column: $table.curveReminderTimes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultTab => $composableBuilder(
+    column: $table.defaultTab,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3133,6 +3482,26 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.skillsLibraryJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dailyGoalMorningTimes => $composableBuilder(
+    column: $table.dailyGoalMorningTimes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dailyGoalEveningTimes => $composableBuilder(
+    column: $table.dailyGoalEveningTimes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get curveReminderTimes => $composableBuilder(
+    column: $table.curveReminderTimes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultTab => $composableBuilder(
+    column: $table.defaultTab,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -3207,6 +3576,26 @@ class $$LogbookSettingsTableAnnotationComposer
     column: $table.skillsLibraryJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get dailyGoalMorningTimes => $composableBuilder(
+    column: $table.dailyGoalMorningTimes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dailyGoalEveningTimes => $composableBuilder(
+    column: $table.dailyGoalEveningTimes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get curveReminderTimes => $composableBuilder(
+    column: $table.curveReminderTimes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultTab => $composableBuilder(
+    column: $table.defaultTab,
+    builder: (column) => column,
+  );
 }
 
 class $$LogbookSettingsTableTableManager
@@ -3260,6 +3649,10 @@ class $$LogbookSettingsTableTableManager
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
                 Value<String> skillsLibraryJson = const Value.absent(),
+                Value<String> dailyGoalMorningTimes = const Value.absent(),
+                Value<String> dailyGoalEveningTimes = const Value.absent(),
+                Value<String> curveReminderTimes = const Value.absent(),
+                Value<String> defaultTab = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3275,6 +3668,10 @@ class $$LogbookSettingsTableTableManager
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
                 skillsLibraryJson: skillsLibraryJson,
+                dailyGoalMorningTimes: dailyGoalMorningTimes,
+                dailyGoalEveningTimes: dailyGoalEveningTimes,
+                curveReminderTimes: curveReminderTimes,
+                defaultTab: defaultTab,
               ),
           createCompanionCallback:
               ({
@@ -3292,6 +3689,10 @@ class $$LogbookSettingsTableTableManager
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
                 Value<String> skillsLibraryJson = const Value.absent(),
+                Value<String> dailyGoalMorningTimes = const Value.absent(),
+                Value<String> dailyGoalEveningTimes = const Value.absent(),
+                Value<String> curveReminderTimes = const Value.absent(),
+                Value<String> defaultTab = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3307,6 +3708,10 @@ class $$LogbookSettingsTableTableManager
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
                 skillsLibraryJson: skillsLibraryJson,
+                dailyGoalMorningTimes: dailyGoalMorningTimes,
+                dailyGoalEveningTimes: dailyGoalEveningTimes,
+                curveReminderTimes: curveReminderTimes,
+                defaultTab: defaultTab,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3642,6 +4047,8 @@ typedef $$CrisisAnalysesTableProcessedTableManager =
 typedef $$DailyLogsTableCreateCompanionBuilder =
     DailyLogsCompanion Function({
       Value<int> dayKey,
+      Value<String> dailyGoal,
+      Value<bool?> dailyGoalAchieved,
       Value<String> pleasantEvents,
       Value<String> difficultEvents,
       Value<String> selfEfficacyMoment,
@@ -3666,6 +4073,8 @@ typedef $$DailyLogsTableCreateCompanionBuilder =
 typedef $$DailyLogsTableUpdateCompanionBuilder =
     DailyLogsCompanion Function({
       Value<int> dayKey,
+      Value<String> dailyGoal,
+      Value<bool?> dailyGoalAchieved,
       Value<String> pleasantEvents,
       Value<String> difficultEvents,
       Value<String> selfEfficacyMoment,
@@ -3699,6 +4108,16 @@ class $$DailyLogsTableFilterComposer
   });
   ColumnFilters<int> get dayKey => $composableBuilder(
     column: $table.dayKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dailyGoal => $composableBuilder(
+    column: $table.dailyGoal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dailyGoalAchieved => $composableBuilder(
+    column: $table.dailyGoalAchieved,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3817,6 +4236,16 @@ class $$DailyLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get dailyGoal => $composableBuilder(
+    column: $table.dailyGoal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dailyGoalAchieved => $composableBuilder(
+    column: $table.dailyGoalAchieved,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get pleasantEvents => $composableBuilder(
     column: $table.pleasantEvents,
     builder: (column) => ColumnOrderings(column),
@@ -3929,6 +4358,14 @@ class $$DailyLogsTableAnnotationComposer
   });
   GeneratedColumn<int> get dayKey =>
       $composableBuilder(column: $table.dayKey, builder: (column) => column);
+
+  GeneratedColumn<String> get dailyGoal =>
+      $composableBuilder(column: $table.dailyGoal, builder: (column) => column);
+
+  GeneratedColumn<bool> get dailyGoalAchieved => $composableBuilder(
+    column: $table.dailyGoalAchieved,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get pleasantEvents => $composableBuilder(
     column: $table.pleasantEvents,
@@ -4061,6 +4498,8 @@ class $$DailyLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> dayKey = const Value.absent(),
+                Value<String> dailyGoal = const Value.absent(),
+                Value<bool?> dailyGoalAchieved = const Value.absent(),
                 Value<String> pleasantEvents = const Value.absent(),
                 Value<String> difficultEvents = const Value.absent(),
                 Value<String> selfEfficacyMoment = const Value.absent(),
@@ -4083,6 +4522,8 @@ class $$DailyLogsTableTableManager
                 Value<String> customValuesJson = const Value.absent(),
               }) => DailyLogsCompanion(
                 dayKey: dayKey,
+                dailyGoal: dailyGoal,
+                dailyGoalAchieved: dailyGoalAchieved,
                 pleasantEvents: pleasantEvents,
                 difficultEvents: difficultEvents,
                 selfEfficacyMoment: selfEfficacyMoment,
@@ -4107,6 +4548,8 @@ class $$DailyLogsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> dayKey = const Value.absent(),
+                Value<String> dailyGoal = const Value.absent(),
+                Value<bool?> dailyGoalAchieved = const Value.absent(),
                 Value<String> pleasantEvents = const Value.absent(),
                 Value<String> difficultEvents = const Value.absent(),
                 Value<String> selfEfficacyMoment = const Value.absent(),
@@ -4129,6 +4572,8 @@ class $$DailyLogsTableTableManager
                 Value<String> customValuesJson = const Value.absent(),
               }) => DailyLogsCompanion.insert(
                 dayKey: dayKey,
+                dailyGoal: dailyGoal,
+                dailyGoalAchieved: dailyGoalAchieved,
                 pleasantEvents: pleasantEvents,
                 difficultEvents: difficultEvents,
                 selfEfficacyMoment: selfEfficacyMoment,

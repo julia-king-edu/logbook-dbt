@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shared/app_snackbar.dart';
 import '../data/predefined_skills.dart';
 import '../models/skill_models.dart';
 
@@ -129,15 +130,11 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
         await onSave(updated);
         if (context.mounted) {
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n.skills.slotAssignedSnackbar(
-                  skill.localizedName(l10n),
-                  slotIndex + 1,
-                ),
-              ),
-              duration: const Duration(seconds: 2),
+          showAppSnackBar(
+            context,
+            l10n.skills.slotAssignedSnackbar(
+              skill.localizedName(l10n),
+              slotIndex + 1,
             ),
           );
         }

@@ -10,9 +10,10 @@ import '../../core/models/tension_point.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../chain_analysis/deferred_chain_analysis_sheet.dart';
-import '../crisis/crisis_safety_sheet.dart';
 import '../crisis/emergency_skill_kit.dart';
+import '../notifications/local_check_in_service.dart';
 import '../shared/day_selector.dart';
+import '../shared/tab_notification_card.dart';
 import 'widgets/tension_curve_painter.dart';
 
 /// Interactive 24-hour tension curve (*Spannungskurve*) screen with two-step
@@ -25,6 +26,7 @@ class TensionCurveScreen extends StatefulWidget {
     required this.date,
     required this.onDateChanged,
     this.isActive = true,
+    this.settingsBuilder,
   });
 
   final LogbookConfig config;
@@ -32,6 +34,7 @@ class TensionCurveScreen extends StatefulWidget {
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
   final bool isActive;
+  final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   @override
   State<TensionCurveScreen> createState() => _TensionCurveScreenState();
@@ -46,6 +49,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   late int _selectedHour;
   int? _previewHour;
   int? _previewTension;
+  bool _showSettings = false;
 
   @override
   void initState() {
@@ -65,6 +69,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   @override
   void didUpdateWidget(covariant TensionCurveScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive && !widget.isActive && _showSettings) {
+      _showSettings = false;
+    }
     if (oldWidget.date != widget.date) {
       _loadData();
     }
@@ -127,12 +134,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           final l10n = AppLocalizations.of(context);
-          showCrisisSafetySheet(
+          showEmergencySkillKit(
             context,
-            reason: l10n.tensionCrisisRecorded(tension, _hourLabel(hour)),
             showContacts: widget.config.showCrisisContacts,
-            trustedContactNumber: widget.config.trustedContactNumber,
-            crisisHotlineNumber: widget.config.crisisHotlineNumber,
+            config: widget.config,
+            database: widget.database,
+            reason: l10n.tensionCrisisRecorded(tension, _hourLabel(hour)),
           );
         }
       });
@@ -236,8 +243,32 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     return ListView(
       padding: LogbookInsets.screen,
       children: [
-        DaySelector(date: widget.date, onChanged: widget.onDateChanged),
-        const SizedBox(height: LogbookGaps.section),
+        DaySelector(
+          date: widget.date,
+          onChanged: widget.onDateChanged,
+          onOpenSettings: () => setState(() => _showSettings = !_showSettings),
+          settingsExpanded: _showSettings,
+        ),
+        TabNotificationCard(
+          expanded: _showSettings,
+          subtitle: l10n.curveNotificationsSubtitle,
+          times: widget.config.curveReminderTimes,
+          defaultTime: const TimeOfDay(hour: 10, minute: 0),
+          onSaveAndSchedule: (updated) async {
+            setState(() => widget.config.curveReminderTimes = updated);
+            await widget.database.saveConfig(widget.config);
+            await LocalCheckInService.instance.initialize();
+            return LocalCheckInService.instance
+                .scheduleCurveReminders(updated);
+          },
+        ),
+        if (widget.settingsBuilder != null)
+          widget.settingsBuilder!(
+            _showSettings,
+            () => setState(() => _showSettings = false),
+          ),
+        if (!_showSettings) ...[
+          const SizedBox(height: LogbookGaps.section),
         Container(
           padding: LogbookInsets.card,
           decoration: BoxDecoration(
@@ -718,6 +749,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             }).toList(),
           ),
         ],
+        ],
       ],
     );
   }
@@ -893,8 +925,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         width: 10,
         height: 10,
         decoration: BoxDecoration(
-          color: LogbookColors.aqua,
+          color: LogbookColors.mint,
           shape: BoxShape.circle,
+          border: Border.all(color: LogbookColors.ink, width: 2),
         ),
       ),
       const SizedBox(width: LogbookGaps.small),
@@ -907,11 +940,18 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       ),
       const SizedBox(width: LogbookGaps.large),
       Container(
+        width: 14,
+        height: 2.5,
+        color: LogbookColors.panelLight,
+      ),
+      const SizedBox(width: 6),
+      Container(
         width: 10,
         height: 10,
         decoration: BoxDecoration(
-          color: LogbookColors.coral,
+          color: LogbookColors.mint,
           shape: BoxShape.circle,
+          border: Border.all(color: LogbookColors.coral, width: 2),
         ),
       ),
       const SizedBox(width: LogbookGaps.small),

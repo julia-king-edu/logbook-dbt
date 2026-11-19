@@ -1,6 +1,8 @@
 class DailyProtocolLog {
   const DailyProtocolLog({
     required this.dayKey,
+    this.dailyGoal = '',
+    this.dailyGoalAchieved,
     this.pleasantEvents = '',
     this.difficultEvents = '',
     this.selfEfficacyMoment = '',
@@ -26,6 +28,10 @@ class DailyProtocolLog {
   static const Object _sentinel = Object();
 
   final int dayKey;
+
+  // 0. Tagesziel
+  final String dailyGoal;
+  final bool? dailyGoalAchieved;
 
   // 1. What happened?
   final String pleasantEvents;
@@ -65,6 +71,8 @@ class DailyProtocolLog {
 
   DailyProtocolLog copyWith({
     int? dayKey,
+    String? dailyGoal,
+    Object? dailyGoalAchieved = _sentinel,
     String? pleasantEvents,
     String? difficultEvents,
     String? selfEfficacyMoment,
@@ -88,6 +96,10 @@ class DailyProtocolLog {
   }) {
     return DailyProtocolLog(
       dayKey: dayKey ?? this.dayKey,
+      dailyGoal: dailyGoal ?? this.dailyGoal,
+      dailyGoalAchieved: identical(dailyGoalAchieved, _sentinel)
+          ? this.dailyGoalAchieved
+          : dailyGoalAchieved as bool?,
       pleasantEvents: pleasantEvents ?? this.pleasantEvents,
       difficultEvents: difficultEvents ?? this.difficultEvents,
       selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,

@@ -198,9 +198,9 @@ void main() {
         suicidalSlider.onChanged!(4.0);
         await tester.pumpAndSettle();
 
-        // Crisis sheet should appear with crisis safety title
+        // Emergency skill kit sheet should appear with warning reason
         const l10nDe = AppLocalizationsDe();
-        expect(find.text(l10nDe.crisisSafetyTitle), findsOneWidget);
+        expect(find.text(l10nDe.emergencyKitTitle), findsOneWidget);
         expect(find.text(l10nDe.suicidalIdeationWarning(4)), findsOneWidget);
       },
     );

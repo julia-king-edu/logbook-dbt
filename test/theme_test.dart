@@ -39,7 +39,7 @@ void main() {
   }
 
   group('LogbookThemeType and LogbookPalette', () {
-    test('fromString parses all theme names and defaults to dark', () {
+    test('fromString parses all theme names and defaults to systemMaterialYou', () {
       expect(
         LogbookThemeType.fromString('system_regular'),
         LogbookThemeType.systemRegular,
@@ -82,8 +82,14 @@ void main() {
         LogbookThemeType.fromString('materialYouDark'),
         LogbookThemeType.materialYouDark,
       );
-      expect(LogbookThemeType.fromString('unknown'), LogbookThemeType.dark);
-      expect(LogbookThemeType.fromString(null), LogbookThemeType.dark);
+      expect(
+        LogbookThemeType.fromString('unknown'),
+        LogbookThemeType.systemMaterialYou,
+      );
+      expect(
+        LogbookThemeType.fromString(null),
+        LogbookThemeType.systemMaterialYou,
+      );
     });
 
     test('storageValue matches expected persistence strings', () {
@@ -258,7 +264,7 @@ void main() {
   });
 
   group('LogbookHome Theme Settings UI', () {
-    testWidgets('renders theme dropdown with all 6 themes and notifies on change', (tester) async {
+    testWidgets('inline settings theme icons cycle mode and toggle Material You', (tester) async {
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -276,38 +282,34 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Switch to Setup / Settings tab (index 3)
+      // Open inline Settings box
       await tester.tap(find.byIcon(Icons.tune_rounded));
       await tester.pumpAndSettle();
 
-      // Verify Theme section is present
-      expect(find.text('Design'), findsOneWidget);
+      // Default is system_material_you (brightness_auto_rounded + palette_rounded)
+      expect(find.byIcon(Icons.brightness_auto_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.palette_rounded), findsOneWidget);
 
-      // Verify current default is Dunkel (dark)
-      expect(find.text('Dunkel'), findsOneWidget);
-
-      // Tap theme dropdown
-      await tester.tap(find.text('Dunkel'));
+      // Cycle system -> dark -> light (preserving Material You)
+      await tester.tap(find.byIcon(Icons.brightness_auto_rounded));
       await tester.pumpAndSettle();
+      expect(changedTheme, 'material_you_dark');
+      expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
 
-      // All 6 theme options appear in dropdown menu
-      expect(find.text('Systemstandard (klassisch)'), findsOneWidget);
-      expect(find.text('Systemstandard (Material You)'), findsOneWidget);
-      expect(find.text('Dunkel'), findsWidgets);
-      expect(find.text('Hell'), findsOneWidget);
-      expect(find.text('Material You (Dunkel)'), findsOneWidget);
-      expect(find.text('Material You (Hell)'), findsOneWidget);
-
-      // Select 'Systemstandard (klassisch)'
-      await tester.tap(find.text('Systemstandard (klassisch)').last);
+      await tester.tap(find.byIcon(Icons.dark_mode_rounded));
       await tester.pumpAndSettle();
+      expect(changedTheme, 'material_you_light');
+      expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
 
-      // Verify onThemeChanged callback was called with 'system_regular'
-      expect(changedTheme, 'system_regular');
+      // Toggle Material You off -> light
+      await tester.tap(find.byIcon(Icons.palette_rounded));
+      await tester.pumpAndSettle();
+      expect(changedTheme, 'light');
+      expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
 
       // Verify persisted in database
       final savedConfig = await database.loadConfig();
-      expect(savedConfig.themeMode, 'system_regular');
+      expect(savedConfig.themeMode, 'light');
     });
 
     testWidgets('system theme autoswitches between light and dark according to platform brightness', (tester) async {

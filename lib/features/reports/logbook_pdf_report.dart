@@ -18,6 +18,9 @@ import '../../l10n/app_localizations.dart';
 class LogbookPdfReport {
   const LogbookPdfReport._();
 
+  static const _checkMarker = '__CHECK__';
+  static const _crossMarker = '__CROSS__';
+
   static Future<File> exportWeeklyReport({
     required LogbookConfig config,
     required Map<int, List<TensionPoint>> pointsByWeekday,
@@ -81,6 +84,14 @@ class LogbookPdfReport {
 
     for (var index = 0; index < 7; index++) {
       final date = monday.add(Duration(days: index));
+      final dayPoints = pointsByWeekday[index + 1] ?? const [];
+      final highTensionHours = {
+        for (final p in dayPoints)
+          if (p.tension >= 7) p.hour,
+      };
+      final filteredAnalyses = (analysesByWeekday[index + 1] ?? const [])
+          .where((a) => highTensionHours.contains(a.hour))
+          .toList();
       document.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
@@ -88,8 +99,8 @@ class LogbookPdfReport {
           build: (context) => _dailyCurvePage(
             config: config,
             date: date,
-            points: pointsByWeekday[index + 1] ?? const [],
-            analyses: analysesByWeekday[index + 1] ?? const [],
+            points: dayPoints,
+            analyses: filteredAnalyses,
             dayName: reportL10n.formatWeekday(index + 1),
             teal: teal,
             aqua: aqua,
@@ -140,7 +151,7 @@ class LogbookPdfReport {
       case LogItemType.scale:
         return '$val';
       case LogItemType.toggle:
-        return val == true ? l10n.yes : l10n.no;
+        return val == true ? _checkMarker : _crossMarker;
       case LogItemType.number:
         final unitStr = item.unit.isNotEmpty ? ' ${item.unit}' : '';
         return '$val$unitStr';
@@ -174,6 +185,21 @@ class LogbookPdfReport {
         teal: teal,
         headerBg: headerBg,
       ),
+      _table1Row([
+        l10n.dailyGoalHeader,
+        ...List.generate(7, (i) {
+          final log = dailyLogsByWeekday[i + 1];
+          if (log == null) return '';
+          final goal = log.dailyGoal.trim();
+          final marker = log.dailyGoalAchieved == null
+              ? ''
+              : (log.dailyGoalAchieved! ? _checkMarker : _crossMarker);
+          if (goal.isEmpty && marker.isEmpty) return '';
+          if (goal.isEmpty) return marker;
+          if (marker.isEmpty) return goal;
+          return '$goal $marker';
+        }),
+      ]),
     ];
 
     if (_isItemActive(config, 'pleasant_events')) {
@@ -334,11 +360,11 @@ class LogbookPdfReport {
       );
     }
 
-    final newWaysRows = <pw.TableRow>[];
+    final newWaysSkillGroups = <List<pw.TableRow>>[];
     if (_isItemActive(config, 'new_ways_group')) {
       final newWaysPrefix = _stripNumberPrefix(l10n.newWaysHeader);
       for (final skill in config.skills) {
-        newWaysRows.add(
+        newWaysSkillGroups.add([
           _table2Row(
             '$newWaysPrefix: $skill',
             l10n.thoughtOfIt,
@@ -347,11 +373,9 @@ class LogbookPdfReport {
               if (log == null) return '';
               final item = log.newWaysData[skill];
               if (item is! Map || item['thought'] == null) return '';
-              return item['thought'] == true ? l10n.yes : l10n.no;
+              return item['thought'] == true ? _checkMarker : _crossMarker;
             }),
           ),
-        );
-        newWaysRows.add(
           _table2Row(
             '',
             '${l10n.triedIt} (${l10n.triedItScale})',
@@ -363,11 +387,12 @@ class LogbookPdfReport {
               return '${item['tried']}';
             }),
           ),
-        );
+        ]);
       }
     }
+    final newWaysExtraRows = <pw.TableRow>[];
     if (_isItemActive(config, 'skills_applied')) {
-      newWaysRows.add(
+      newWaysExtraRows.add(
         _table2Row(
           '',
           '${l10n.skillsAppliedLabel} (${l10n.skillsAppliedScale})',
@@ -382,7 +407,7 @@ class LogbookPdfReport {
       );
     }
     if (_isItemActive(config, 'therapy_trust')) {
-      newWaysRows.add(
+      newWaysExtraRows.add(
         _table2Row(
           '',
           '${l10n.therapyTrustLabel} (${l10n.therapyTrustScale})',
@@ -401,7 +426,7 @@ class LogbookPdfReport {
       'newWays',
       textOnly: false,
     )) {
-      newWaysRows.add(
+      newWaysExtraRows.add(
         _table2Row(
           '',
           custom.localizedTitle(l10n),
@@ -443,7 +468,7 @@ class LogbookPdfReport {
               if (log == null) return '';
               final item = log.problemBehaviorsData[behavior];
               if (item is! Map || item['action'] == null) return '';
-              return item['action'] == true ? l10n.yes : l10n.no;
+              return item['action'] == true ? _checkMarker : _crossMarker;
             }),
           ),
         );
@@ -526,7 +551,7 @@ class LogbookPdfReport {
           List.generate(7, (i) {
             final log = dailyLogsByWeekday[i + 1];
             if (log == null || log.therapyTasks == null) return '';
-            return log.therapyTasks! ? l10n.yes : l10n.no;
+            return log.therapyTasks! ? _checkMarker : _crossMarker;
           }),
         ),
       );
@@ -553,7 +578,7 @@ class LogbookPdfReport {
           List.generate(7, (i) {
             final log = dailyLogsByWeekday[i + 1];
             if (log == null || log.menstruation == null) return '';
-            return log.menstruation! ? l10n.yes : l10n.no;
+            return log.menstruation! ? _checkMarker : _crossMarker;
           }),
         ),
       );
@@ -595,8 +620,7 @@ class LogbookPdfReport {
       pw.Table(
         border: tableBorder,
         columnWidths: {
-          0: const pw.FlexColumnWidth(1.5),
-          for (var i = 1; i <= 7; i++) i: const pw.FlexColumnWidth(1),
+          for (var i = 0; i <= 7; i++) i: const pw.FlexColumnWidth(1),
         },
         children: table1Rows,
       ),
@@ -655,13 +679,24 @@ class LogbookPdfReport {
           children: symptomRows,
         ),
       ],
-      if (newWaysRows.isNotEmpty) ...[
+      if (newWaysSkillGroups.isNotEmpty || newWaysExtraRows.isNotEmpty) ...[
         pw.SizedBox(height: 4),
-        pw.Table(
-          border: tableBorder,
-          columnWidths: table2Widths,
-          children: newWaysRows,
-        ),
+        for (var idx = 0; idx < newWaysSkillGroups.length; idx++) ...[
+          pw.Table(
+            border: tableBorder,
+            columnWidths: table2Widths,
+            children: newWaysSkillGroups[idx],
+          ),
+          if (idx < newWaysSkillGroups.length - 1 ||
+              newWaysExtraRows.isNotEmpty)
+            pw.Container(height: 0.7, color: PdfColors.grey700),
+        ],
+        if (newWaysExtraRows.isNotEmpty)
+          pw.Table(
+            border: tableBorder,
+            columnWidths: table2Widths,
+            children: newWaysExtraRows,
+          ),
       ],
       if (problemRows.isNotEmpty) ...[
         pw.SizedBox(height: 4),
@@ -1101,6 +1136,27 @@ class LogbookPdfReport {
     ),
   );
 
+  static pw.Widget _pdfBinaryIcon(bool isCheck) => pw.CustomPaint(
+        size: const PdfPoint(7.5, 7.5),
+        painter: (canvas, size) {
+          canvas.setLineWidth(1.1);
+          if (isCheck) {
+            canvas.setStrokeColor(PdfColor.fromHex('#1B7F5C'));
+            canvas.moveTo(1.0, size.y * 0.45);
+            canvas.lineTo(size.x * 0.42, 1.2);
+            canvas.lineTo(size.x - 1.0, size.y - 1.2);
+            canvas.strokePath();
+          } else {
+            canvas.setStrokeColor(PdfColor.fromHex('#C0392B'));
+            canvas.moveTo(1.5, 1.5);
+            canvas.lineTo(size.x - 1.5, size.y - 1.5);
+            canvas.moveTo(1.5, size.y - 1.5);
+            canvas.lineTo(size.x - 1.5, 1.5);
+            canvas.strokePath();
+          }
+        },
+      );
+
   static pw.TableRow _table1Row(
     List<String> values, {
     bool header = false,
@@ -1112,21 +1168,45 @@ class LogbookPdfReport {
         : null,
     children: List.generate(values.length, (i) {
       final isLabel = i == 0;
+      final raw = values[i];
+      final hasCheck = raw.endsWith(_checkMarker);
+      final hasCross = raw.endsWith(_crossMarker);
+      final cleanText = hasCheck
+          ? raw.substring(0, raw.length - _checkMarker.length).trimRight()
+          : (hasCross
+              ? raw.substring(0, raw.length - _crossMarker.length).trimRight()
+              : raw);
+
       return pw.Padding(
         padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        child: pw.Text(
-          _pdfSafe(values[i]),
-          textAlign: header && !isLabel
-              ? pw.TextAlign.center
-              : pw.TextAlign.left,
-          style: pw.TextStyle(
-            fontSize: header ? 7 : 6.5,
-            fontWeight: header || isLabel
-                ? pw.FontWeight.bold
-                : pw.FontWeight.normal,
-            color: header ? teal : PdfColors.black,
-          ),
-        ),
+        child: (hasCheck || hasCross)
+            ? pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  if (cleanText.isNotEmpty)
+                    pw.Expanded(
+                      child: pw.Text(
+                        _pdfSafe(cleanText),
+                        style: const pw.TextStyle(fontSize: 6.5),
+                      ),
+                    ),
+                  if (cleanText.isNotEmpty) pw.SizedBox(width: 3),
+                  _pdfBinaryIcon(hasCheck),
+                ],
+              )
+            : pw.Text(
+                _pdfSafe(cleanText),
+                textAlign: header && !isLabel
+                    ? pw.TextAlign.center
+                    : pw.TextAlign.left,
+                style: pw.TextStyle(
+                  fontSize: header ? 7 : 6.5,
+                  fontWeight: header || isLabel
+                      ? pw.FontWeight.bold
+                      : pw.FontWeight.normal,
+                  color: header ? teal : PdfColors.black,
+                ),
+              ),
       );
     }),
   );
@@ -1187,11 +1267,13 @@ class LogbookPdfReport {
       ...dayValues.map(
         (val) => pw.Padding(
           padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
-          child: pw.Text(
-            val,
-            textAlign: pw.TextAlign.center,
-            style: const pw.TextStyle(fontSize: 6.5),
-          ),
+          child: val == _checkMarker || val == _crossMarker
+              ? pw.Center(child: _pdfBinaryIcon(val == _checkMarker))
+              : pw.Text(
+                  val,
+                  textAlign: pw.TextAlign.center,
+                  style: const pw.TextStyle(fontSize: 6.5),
+                ),
         ),
       ),
     ],
@@ -1230,21 +1312,36 @@ class _CurvePainter {
     }
     if (points.isEmpty) return;
     final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
-    canvas.setStrokeColor(aqua);
+    final highColor = PdfColor.fromHex('#D62828');
     canvas.setLineWidth(2.5);
     for (var index = 0; index < ordered.length - 1; index++) {
       final first = ordered[index];
       final second = ordered[index + 1];
-      canvas.drawLine(
-        first.hour / 24 * width,
-        (first.tension - 1) / 9 * height,
-        second.hour / 24 * width,
-        (second.tension - 1) / 9 * height,
-      );
-      canvas.strokePath();
+      final x1 = first.hour / 24 * width;
+      final y1 = (first.tension - 1) / 9 * height;
+      final x2 = second.hour / 24 * width;
+      final y2 = (second.tension - 1) / 9 * height;
+      final firstHigh = first.tension >= 7;
+      final secondHigh = second.tension >= 7;
+
+      if (firstHigh == secondHigh) {
+        canvas.setStrokeColor(firstHigh ? highColor : aqua);
+        canvas.drawLine(x1, y1, x2, y2);
+        canvas.strokePath();
+      } else {
+        final t = (7 - first.tension) / (second.tension - first.tension);
+        final xm = x1 + t * (x2 - x1);
+        final ym = y1 + t * (y2 - y1);
+        canvas.setStrokeColor(firstHigh ? highColor : aqua);
+        canvas.drawLine(x1, y1, xm, ym);
+        canvas.strokePath();
+        canvas.setStrokeColor(secondHigh ? highColor : aqua);
+        canvas.drawLine(xm, ym, x2, y2);
+        canvas.strokePath();
+      }
     }
-    canvas.setFillColor(aqua);
     for (final point in ordered) {
+      canvas.setFillColor(point.tension >= 7 ? highColor : aqua);
       canvas.drawEllipse(
         point.hour / 24 * width,
         (point.tension - 1) / 9 * height,

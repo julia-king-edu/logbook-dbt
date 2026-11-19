@@ -40,6 +40,14 @@ class LogbookSettings extends Table {
   TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
   TextColumn get skillsLibraryJson =>
       text().withDefault(const Constant('{}'))();
+  TextColumn get dailyGoalMorningTimes =>
+      text().withDefault(const Constant('["06:00"]'))();
+  TextColumn get dailyGoalEveningTimes =>
+      text().withDefault(const Constant('[]'))();
+  TextColumn get curveReminderTimes =>
+      text().withDefault(const Constant('["10:00","17:00"]'))();
+  TextColumn get defaultTab =>
+      text().withDefault(const Constant('curve'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -62,6 +70,8 @@ class CrisisAnalyses extends Table {
 
 class DailyLogs extends Table {
   IntColumn get dayKey => integer()();
+  TextColumn get dailyGoal => text().withDefault(const Constant(''))();
+  BoolColumn get dailyGoalAchieved => boolean().nullable()();
   TextColumn get pleasantEvents => text().withDefault(const Constant(''))();
   TextColumn get difficultEvents => text().withDefault(const Constant(''))();
   TextColumn get selfEfficacyMoment => text().withDefault(const Constant(''))();
@@ -109,7 +119,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -165,6 +175,28 @@ class LogbookDatabase extends _$LogbookDatabase {
           logbookSettings.crisisHotlineNumber,
         );
       }
+      if (from < 10) {
+        await m.addColumn(
+          logbookSettings,
+          logbookSettings.dailyGoalMorningTimes,
+        );
+        await m.addColumn(
+          logbookSettings,
+          logbookSettings.dailyGoalEveningTimes,
+        );
+        await m.addColumn(dailyLogs, dailyLogs.dailyGoal);
+        await m.addColumn(dailyLogs, dailyLogs.dailyGoalAchieved);
+      }
+      if (from < 11) {
+        await m.addColumn(
+          logbookSettings,
+          logbookSettings.curveReminderTimes,
+        );
+        await m.addColumn(
+          logbookSettings,
+          logbookSettings.defaultTab,
+        );
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -207,7 +239,11 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..crisisHotlineNumber = row.crisisHotlineNumber
           ..languageCode = row.languageCode
           ..themeMode = row.themeMode
-          ..skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson);
+          ..skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson)
+          ..dailyGoalMorningTimes = _decodeStringList(row.dailyGoalMorningTimes)
+          ..dailyGoalEveningTimes = _decodeStringList(row.dailyGoalEveningTimes)
+          ..curveReminderTimes = _decodeStringList(row.curveReminderTimes)
+          ..defaultTab = row.defaultTab;
 
     final layout = _decodeLayout(row.logLayoutJson);
     config.layoutItems
@@ -246,6 +282,10 @@ class LogbookDatabase extends _$LogbookDatabase {
           jsonEncode(config.layoutItems.map((e) => e.toJson()).toList()),
         ),
         skillsLibraryJson: Value(config.skillsLibrary.encodeJson()),
+        dailyGoalMorningTimes: Value(jsonEncode(config.dailyGoalMorningTimes)),
+        dailyGoalEveningTimes: Value(jsonEncode(config.dailyGoalEveningTimes)),
+        curveReminderTimes: Value(jsonEncode(config.curveReminderTimes)),
+        defaultTab: Value(config.defaultTab),
       ),
     );
   }
@@ -329,6 +369,8 @@ class LogbookDatabase extends _$LogbookDatabase {
 
     return DailyProtocolLog(
       dayKey: row.dayKey,
+      dailyGoal: row.dailyGoal,
+      dailyGoalAchieved: row.dailyGoalAchieved,
       pleasantEvents: _decodeText(row.pleasantEvents),
       difficultEvents: _decodeText(row.difficultEvents),
       selfEfficacyMoment: row.selfEfficacyMoment,
@@ -374,6 +416,8 @@ class LogbookDatabase extends _$LogbookDatabase {
     await into(dailyLogs).insertOnConflictUpdate(
       DailyLogsCompanion.insert(
         dayKey: Value(log.dayKey),
+        dailyGoal: Value(log.dailyGoal),
+        dailyGoalAchieved: Value(log.dailyGoalAchieved),
         pleasantEvents: Value(log.pleasantEvents),
         difficultEvents: Value(log.difficultEvents),
         selfEfficacyMoment: Value(log.selfEfficacyMoment),
@@ -474,12 +518,18 @@ class LogbookDatabase extends _$LogbookDatabase {
         'languageCode': config.languageCode,
         'themeMode': config.themeMode,
         'skillsLibrary': config.skillsLibrary.toJson(),
+        'dailyGoalMorningTimes': config.dailyGoalMorningTimes,
+        'dailyGoalEveningTimes': config.dailyGoalEveningTimes,
+        'curveReminderTimes': config.curveReminderTimes,
+        'defaultTab': config.defaultTab,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
       },
       'dailyLogs': dailyLogs.values
           .map(
             (log) => {
               'dayKey': log.dayKey,
+              'dailyGoal': log.dailyGoal,
+              'dailyGoalAchieved': log.dailyGoalAchieved,
               'pleasantEvents': log.pleasantEvents,
               'difficultEvents': log.difficultEvents,
               'selfEfficacyMoment': log.selfEfficacyMoment,
@@ -574,12 +624,28 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..crisisHotlineNumber =
               (rawConfig['crisisHotlineNumber'] as String?) ?? ''
           ..languageCode = rawConfig['languageCode'] as String?
-          ..themeMode = (rawConfig['themeMode'] as String?) ?? 'dark';
+          ..themeMode = (rawConfig['themeMode'] as String?) ?? 'system_material_you';
 
     if (rawConfig['skillsLibrary'] is Map) {
       config.skillsLibrary = SkillLibraryState.fromJson(
         Map<String, dynamic>.from(rawConfig['skillsLibrary'] as Map),
       );
+    }
+
+    if (rawConfig['dailyGoalMorningTimes'] is List) {
+      config.dailyGoalMorningTimes =
+          List<String>.from(rawConfig['dailyGoalMorningTimes'] as List);
+    }
+    if (rawConfig['dailyGoalEveningTimes'] is List) {
+      config.dailyGoalEveningTimes =
+          List<String>.from(rawConfig['dailyGoalEveningTimes'] as List);
+    }
+    if (rawConfig['curveReminderTimes'] is List) {
+      config.curveReminderTimes =
+          List<String>.from(rawConfig['curveReminderTimes'] as List);
+    }
+    if (rawConfig['defaultTab'] is String) {
+      config.defaultTab = rawConfig['defaultTab'] as String;
     }
 
     if (rawConfig['layoutItems'] is List) {
@@ -599,6 +665,8 @@ class LogbookDatabase extends _$LogbookDatabase {
       await saveDailyLog(
         DailyProtocolLog(
           dayKey: log['dayKey'] as int,
+          dailyGoal: log['dailyGoal']?.toString() ?? '',
+          dailyGoalAchieved: log['dailyGoalAchieved'] as bool?,
           pleasantEvents: _decodeText(log['pleasantEvents']?.toString() ?? ''),
           difficultEvents: _decodeText(log['difficultEvents']?.toString() ?? ''),
           selfEfficacyMoment: log['selfEfficacyMoment']?.toString() ?? '',
@@ -681,6 +749,16 @@ class LogbookDatabase extends _$LogbookDatabase {
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
     } catch (_) {}
     return {};
+  }
+
+  List<String> _decodeStringList(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded.whereType<String>().toList();
+      }
+    } catch (_) {}
+    return [];
   }
 
   List<LogItemConfig> _decodeLayout(String raw) {

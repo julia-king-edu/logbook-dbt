@@ -7,9 +7,12 @@ import '../../core/models/logbook_config.dart';
 import '../../l10n/app_localizations.dart';
 import '../backup/logbook_backup_service.dart';
 import '../crisis/emergency_skill_kit.dart';
+import '../daily_goal/daily_goal_screen.dart';
 import '../daily_protocol/daily_protocol_screen.dart';
 import '../notifications/local_check_in_service.dart';
 import '../review/review_screen.dart';
+import '../shared/app_snackbar.dart';
+import '../shared/tab_settings_card.dart';
 import '../skills/skills_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
 
@@ -31,7 +34,7 @@ class LogbookHome extends StatefulWidget {
 
 class _LogbookHomeState extends State<LogbookHome> {
   final LogbookConfig config = LogbookConfig();
-  int selectedTab = 0;
+  int selectedTab = 1; // Default to Curve (Spannungskurve)
   DateTime selectedDate = DateTime.now();
   bool isLoading = true;
   bool isAddingBehavior = false;
@@ -42,15 +45,47 @@ class _LogbookHomeState extends State<LogbookHome> {
   bool _hideArchivedSkills = false;
   bool _hideArchivedLayout = false;
 
+  int _tabIndexForKey(String? key) {
+    switch (key) {
+      case 'goal':
+        return 0;
+      case 'curve':
+        return 1;
+      case 'log':
+        return 2;
+      case 'review':
+        return 3;
+      case 'skills':
+        return 4;
+      default:
+        return 1;
+    }
+  }
+
+  void _handleNotificationPayload() {
+    final payload = LocalCheckInService.instance.pendingTabPayload.value;
+    if (payload == null || !mounted) return;
+    LocalCheckInService.instance.pendingTabPayload.value = null;
+    setState(() {
+      selectedTab = _tabIndexForKey(payload);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    LocalCheckInService.instance.pendingTabPayload
+        .addListener(_handleNotificationPayload);
     _loadConfig();
   }
 
   Future<void> _loadConfig() async {
     final saved = await widget.database.loadConfig();
     if (!mounted) return;
+    final pendingPayload = LocalCheckInService.instance.pendingTabPayload.value;
+    if (pendingPayload != null) {
+      LocalCheckInService.instance.pendingTabPayload.value = null;
+    }
     setState(() {
       config.cycle.startHour = saved.cycle.startHour;
       config.targetBehaviors
@@ -77,14 +112,29 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.languageCode = saved.languageCode;
       config.themeMode = saved.themeMode;
       config.skillsLibrary = saved.skillsLibrary;
+      config.dailyGoalMorningTimes = List<String>.from(
+        saved.dailyGoalMorningTimes,
+      );
+      config.dailyGoalEveningTimes = List<String>.from(
+        saved.dailyGoalEveningTimes,
+      );
+      config.curveReminderTimes = List<String>.from(
+        saved.curveReminderTimes,
+      );
+      config.defaultTab = saved.defaultTab;
+      selectedTab = _tabIndexForKey(pendingPayload ?? saved.defaultTab);
       isLoading = false;
     });
   }
 
-  Future<void> _saveConfig() => widget.database.saveConfig(config);
+  Future<void> _saveConfig() async {
+    await widget.database.saveConfig(config);
+  }
 
   @override
   void dispose() {
+    LocalCheckInService.instance.pendingTabPayload
+        .removeListener(_handleNotificationPayload);
     behaviorController.dispose();
     skillController.dispose();
     super.dispose();
@@ -181,9 +231,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     final controller = behavior ? behaviorController : skillController;
     final value = controller.text.trim();
     if (value.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.nameCannotBeBlankOrDuplicate)),
-      );
+      showAppSnackBar(context, l10n.nameCannotBeBlankOrDuplicate);
       return;
     }
 
@@ -194,9 +242,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     if (existingActive.any(
       (e) => e.trim().toLowerCase() == value.toLowerCase(),
     )) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.nameCannotBeBlankOrDuplicate)),
-      );
+      showAppSnackBar(context, l10n.nameCannotBeBlankOrDuplicate);
       return;
     }
 
@@ -234,12 +280,15 @@ class _LogbookHomeState extends State<LogbookHome> {
             : IndexedStack(
                 index: selectedTab,
                 children: [
-                  DailyProtocolScreen(
+                  DailyGoalScreen(
                     config: config,
                     database: widget.database,
                     date: selectedDate,
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
+                    isActive: selectedTab == 0,
+                    settingsBuilder: (expanded, onClose) =>
+                        _buildInlineSettings(l10n, 'goal', expanded, onClose),
                   ),
                   TensionCurveScreen(
                     config: config,
@@ -248,13 +297,30 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 1,
+                    settingsBuilder: (expanded, onClose) =>
+                        _buildInlineSettings(l10n, 'curve', expanded, onClose),
+                  ),
+                  DailyProtocolScreen(
+                    config: config,
+                    database: widget.database,
+                    date: selectedDate,
+                    onDateChanged: (date) =>
+                        setState(() => selectedDate = date),
+                    isActive: selectedTab == 2,
+                    settingsBuilder: (expanded, onClose) =>
+                        _buildInlineSettings(l10n, 'log', expanded, onClose),
+                  ),
+                  ReviewScreen(
+                    config: config,
+                    database: widget.database,
+                    isActive: selectedTab == 3,
+                    settingsBuilder: (expanded, onClose) =>
+                        _buildInlineSettings(l10n, 'review', expanded, onClose),
                   ),
                   SkillsScreen(
                     config: config,
                     database: widget.database,
                   ),
-                  ReviewScreen(config: config, database: widget.database),
-                  _buildSettings(l10n),
                 ],
               ),
       ),
@@ -267,12 +333,12 @@ class _LogbookHomeState extends State<LogbookHome> {
           indicatorColor: LogbookColors.panelLight,
           destinations: [
             NavigationDestination(
-              icon: const Icon(Icons.waves_rounded),
+              icon: const Icon(Icons.flag_outlined),
               selectedIcon: Icon(
-                Icons.waves_rounded,
+                Icons.flag_rounded,
                 color: LogbookColors.aqua,
               ),
-              label: l10n.navLog,
+              label: l10n.dailyGoalTab,
             ),
             NavigationDestination(
               icon: const Icon(Icons.show_chart_rounded),
@@ -283,12 +349,12 @@ class _LogbookHomeState extends State<LogbookHome> {
               label: l10n.navCurve,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.psychology_alt_outlined),
+              icon: const Icon(Icons.waves_rounded),
               selectedIcon: Icon(
-                Icons.psychology_alt_rounded,
+                Icons.waves_rounded,
                 color: LogbookColors.aqua,
               ),
-              label: l10n.navSkills,
+              label: l10n.navLog,
             ),
             NavigationDestination(
               icon: const Icon(Icons.analytics_outlined),
@@ -299,12 +365,12 @@ class _LogbookHomeState extends State<LogbookHome> {
               label: l10n.navReview,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.tune_rounded),
+              icon: const Icon(Icons.psychology_alt_outlined),
               selectedIcon: Icon(
-                Icons.tune_rounded,
+                Icons.psychology_alt_rounded,
                 color: LogbookColors.aqua,
               ),
-              label: l10n.navSetup,
+              label: l10n.navSkills,
             ),
           ],
         ),
@@ -380,245 +446,346 @@ class _LogbookHomeState extends State<LogbookHome> {
     ),
   );
 
-  Widget _languageCard(AppLocalizations l10n) {
-    final currentLanguage = config.languageCode ?? 'system';
-    return Container(
-      padding: LogbookInsets.card,
-      decoration: BoxDecoration(
-        color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(LogbookRadii.card),
-        border: Border.all(color: LogbookColors.panelLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.languageSection,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textLarge,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.small),
-          Row(
-            children: [
-              Icon(Icons.language_rounded, color: LogbookColors.aqua),
-              const SizedBox(width: LogbookGaps.small),
-              Expanded(
-                child: DropdownButton<String>(
-                  value: currentLanguage,
-                  isExpanded: true,
-                  dropdownColor: LogbookColors.panel,
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    DropdownMenuItem(
-                      value: 'system',
-                      child: Text(
-                        l10n.languageSystem,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'en',
-                      child: Text(
-                        l10n.languageEn,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'de',
-                      child: Text(
-                        l10n.languageDe,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                  ],
-                  onChanged: (value) async {
-                    if (value == null) return;
-                    setState(() {
-                      config.languageCode = value == 'system' ? null : value;
-                    });
-                    await _saveConfig();
-                    widget.onLanguageChanged?.call(config.languageCode);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+  ({String mode, bool materialYou}) _themeParts() {
+    final resolved = LogbookThemeType.fromString(config.themeMode);
+    return switch (resolved) {
+      LogbookThemeType.systemRegular => (mode: 'system', materialYou: false),
+      LogbookThemeType.systemMaterialYou => (mode: 'system', materialYou: true),
+      LogbookThemeType.light => (mode: 'light', materialYou: false),
+      LogbookThemeType.materialYouLight => (mode: 'light', materialYou: true),
+      LogbookThemeType.dark => (mode: 'dark', materialYou: false),
+      LogbookThemeType.materialYouDark => (mode: 'dark', materialYou: true),
+    };
   }
 
-  Widget _themeCard(AppLocalizations l10n) {
-    final currentTheme = switch (config.themeMode) {
-      'system_regular' || 'system' || 'follow_system_regular' => 'system_regular',
-      'system_material_you' ||
-      'material_you_system' ||
-      'follow_system_material_you' => 'system_material_you',
-      'light' => 'light',
-      'material_you_light' || 'materialYouLight' => 'material_you_light',
-      'material_you_dark' || 'materialYouDark' => 'material_you_dark',
+  String _storageThemeValue(String mode, bool materialYou) {
+    return switch ((mode, materialYou)) {
+      ('system', false) => 'system_regular',
+      ('system', true) => 'system_material_you',
+      ('light', false) => 'light',
+      ('light', true) => 'material_you_light',
+      ('dark', true) => 'material_you_dark',
       _ => 'dark',
     };
-    return Container(
-      padding: LogbookInsets.card,
-      decoration: BoxDecoration(
-        color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(LogbookRadii.card),
-        border: Border.all(color: LogbookColors.panelLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.themeSection,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textLarge,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.small),
-          Row(
-            children: [
-              Icon(Icons.palette_outlined, color: LogbookColors.aqua),
-              const SizedBox(width: LogbookGaps.small),
-              Expanded(
-                child: DropdownButton<String>(
-                  value: currentTheme,
-                  isExpanded: true,
-                  dropdownColor: LogbookColors.panel,
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    DropdownMenuItem(
-                      value: 'system_regular',
-                      child: Text(
-                        l10n.themeSystemRegular,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'system_material_you',
-                      child: Text(
-                        l10n.themeSystemMaterialYou,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'dark',
-                      child: Text(
-                        l10n.themeDark,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'light',
-                      child: Text(
-                        l10n.themeLight,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'material_you_dark',
-                      child: Text(
-                        l10n.themeMaterialYouDark,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 'material_you_light',
-                      child: Text(
-                        l10n.themeMaterialYouLight,
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                  ],
-                  onChanged: (value) async {
-                    if (value == null) return;
-                    setState(() {
-                      config.themeMode = value;
-                    });
-                    await _saveConfig();
-                    widget.onThemeChanged?.call(value);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 
-  Widget _buildSettings(AppLocalizations l10n) => ListView(
-    padding: LogbookInsets.screen,
-    children: [
-      _themeCard(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _languageCard(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _cycleCard(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _setupGroup(
-        l10n.targetBehaviorsTitle,
-        config.targetBehaviors,
-        true,
-        l10n,
-      ),
-      const SizedBox(height: LogbookGaps.section),
-      _setupGroup(l10n.skillsTitle, config.skills, false, l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _layoutCard(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _safetySettings(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _notificationsSection(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      _backupSection(l10n),
-      const SizedBox(height: LogbookGaps.section),
-      Container(
-        padding: LogbookInsets.cardTight,
-        decoration: BoxDecoration(
-          color: LogbookColors.aqua.withValues(alpha: .08),
-          borderRadius: BorderRadius.circular(LogbookRadii.card),
+  String _themeModeLabel(AppLocalizations l10n, String mode) {
+    return switch (mode) {
+      'system' => l10n.themeSystemRegular
+          .replaceAll(RegExp(r'\s*\([^)]*\)'), '')
+          .trim(),
+      'light' => l10n.themeLight,
+      _ => l10n.themeDark,
+    };
+  }
+
+  Future<void> _cycleThemeBrightness() async {
+    final parts = _themeParts();
+    final nextMode = switch (parts.mode) {
+      'dark' => 'light',
+      'light' => 'system',
+      _ => 'dark',
+    };
+    final nextValue = _storageThemeValue(nextMode, parts.materialYou);
+    setState(() => config.themeMode = nextValue);
+    await _saveConfig();
+    widget.onThemeChanged?.call(nextValue);
+  }
+
+  Future<void> _toggleMaterialYou() async {
+    final parts = _themeParts();
+    final nextValue = _storageThemeValue(parts.mode, !parts.materialYou);
+    setState(() => config.themeMode = nextValue);
+    await _saveConfig();
+    widget.onThemeChanged?.call(nextValue);
+  }
+
+  Future<void> _showLanguageDialog(AppLocalizations l10n) async {
+    final current = config.languageCode ?? 'system';
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LogbookColors.deepTeal,
+        title: Text(
+          l10n.languageSection,
+          style: const TextStyle(
+            fontSize: LogbookFontSizes.textLarge,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
-            const SizedBox(width: LogbookGaps.small),
-            Expanded(
-              child: Text(
-                '${l10n.privateByDesignTitle}\n${l10n.privateByDesignBody}',
-                style: TextStyle(
-                  color: LogbookColors.mint,
-                  fontSize: LogbookFontSizes.textSmall,
-                  height: 1.35,
+            for (final option in [
+              ('system', l10n.languageSystem),
+              ('en', l10n.languageEn),
+              ('de', l10n.languageDe),
+            ])
+              ListTile(
+                dense: true,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(LogbookRadii.small),
                 ),
+                title: Text(
+                  option.$2,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                ),
+                trailing: current == option.$1
+                    ? Icon(Icons.check_rounded, color: LogbookColors.aqua)
+                    : null,
+                onTap: () => Navigator.of(dialogContext).pop(option.$1),
               ),
-            ),
           ],
         ),
       ),
-    ],
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      config.languageCode = selected == 'system' ? null : selected;
+    });
+    await _saveConfig();
+    widget.onLanguageChanged?.call(config.languageCode);
+  }
+
+  Widget _buildInlineSettings(
+    AppLocalizations l10n,
+    String tabKey,
+    bool expanded,
+    VoidCallback onClose,
+  ) {
+    final parts = _themeParts();
+    final brightnessIcon = switch (parts.mode) {
+      'light' => Icons.light_mode_rounded,
+      'system' => Icons.brightness_auto_rounded,
+      _ => Icons.dark_mode_rounded,
+    };
+
+    final localWidgets = switch (tabKey) {
+      'curve' => <Widget>[_curveSafetySettings(l10n)],
+      'log' => <Widget>[
+          _layoutCard(l10n),
+          const SizedBox(height: LogbookGaps.section),
+          _setupGroup(
+            l10n.problemBehaviorHeader,
+            config.targetBehaviors,
+            true,
+            l10n,
+          ),
+          const SizedBox(height: LogbookGaps.section),
+          _setupGroup(l10n.newWaysHeader, config.skills, false, l10n),
+        ],
+      _ => const <Widget>[],
+    };
+
+    final localTitle = switch (tabKey) {
+      'curve' => l10n.tabSettingsTitle(l10n.navCurve),
+      'log' => l10n.tabSettingsTitle(l10n.navLog),
+      _ => '',
+    };
+    final localIcon = switch (tabKey) {
+      'curve' => Icons.show_chart_rounded,
+      'log' => Icons.waves_rounded,
+      _ => Icons.tune_rounded,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (localWidgets.isNotEmpty)
+          TabSettingsCard(
+            expanded: expanded,
+            borderColor: LogbookColors.aqua.withValues(alpha: 0.7),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      localIcon,
+                      color: LogbookColors.aqua,
+                    ),
+                    const SizedBox(width: LogbookGaps.small),
+                    Expanded(
+                      child: Text(
+                        localTitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: LogbookFontSizes.textLarge,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: LogbookGaps.small),
+                ...localWidgets,
+              ],
+            ),
+          ),
+        TabSettingsCard(
+          expanded: expanded,
+          borderColor: LogbookColors.mint.withValues(alpha: 0.55),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.tune_rounded,
+                    color: LogbookColors.aqua,
+                  ),
+                  const SizedBox(width: LogbookGaps.small),
+                  Expanded(
+                    child: Text(
+                      l10n.globalSettingsTitle,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: LogbookFontSizes.textLarge,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: _themeModeLabel(l10n, parts.mode),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _cycleThemeBrightness,
+                    icon: Icon(
+                      brightnessIcon,
+                      color: LogbookColors.mint,
+                      size: 20,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Material You',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _toggleMaterialYou,
+                    icon: Icon(
+                      parts.materialYou
+                          ? Icons.palette_rounded
+                          : Icons.palette_outlined,
+                      color: parts.materialYou
+                          ? LogbookColors.aqua
+                          : LogbookColors.muted,
+                      size: 20,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.languageSection,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _showLanguageDialog(l10n),
+                    icon: Icon(
+                      Icons.language_rounded,
+                      color: LogbookColors.mint,
+                      size: 20,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClose,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: LogbookColors.muted,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: LogbookGaps.small),
+              _defaultTabCard(l10n),
+              const SizedBox(height: LogbookGaps.section),
+              _cycleCard(l10n),
+              const SizedBox(height: LogbookGaps.section),
+              _globalCrisisContactsSettings(l10n),
+              const SizedBox(height: LogbookGaps.section),
+              _backupSection(l10n),
+              const SizedBox(height: LogbookGaps.section),
+              Container(
+                padding: LogbookInsets.cardTight,
+                decoration: BoxDecoration(
+                  color: LogbookColors.aqua.withValues(alpha: .08),
+                  borderRadius: BorderRadius.circular(LogbookRadii.card),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
+                    const SizedBox(width: LogbookGaps.small),
+                    Expanded(
+                      child: Text(
+                        '${l10n.privateByDesignTitle}\n${l10n.privateByDesignBody}',
+                        style: TextStyle(
+                          color: LogbookColors.mint,
+                          fontSize: LogbookFontSizes.textSmall,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _defaultTabCard(AppLocalizations l10n) => Container(
+    padding: LogbookInsets.cardTight,
+    decoration: BoxDecoration(
+      color: LogbookColors.panel,
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: LogbookColors.aqua.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(LogbookRadii.medium),
+          ),
+          child: Icon(
+            Icons.home_outlined,
+            color: LogbookColors.aqua,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: LogbookGaps.small),
+        Expanded(
+          child: Text(
+            l10n.defaultTabTitle,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textMedium,
+            ),
+          ),
+        ),
+        DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: config.defaultTab,
+            dropdownColor: LogbookColors.deepTeal,
+            style: TextStyle(
+              color: LogbookColors.mint,
+              fontWeight: FontWeight.w700,
+              fontSize: LogbookFontSizes.textSmall,
+            ),
+            items: [
+              DropdownMenuItem(value: 'goal', child: Text(l10n.dailyGoalTab)),
+              DropdownMenuItem(value: 'curve', child: Text(l10n.navCurve)),
+              DropdownMenuItem(value: 'log', child: Text(l10n.navLog)),
+              DropdownMenuItem(value: 'review', child: Text(l10n.navReview)),
+              DropdownMenuItem(value: 'skills', child: Text(l10n.navSkills)),
+            ],
+            onChanged: (val) async {
+              if (val == null) return;
+              setState(() => config.defaultTab = val);
+              await _saveConfig();
+            },
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _layoutCard(AppLocalizations l10n) => Container(
@@ -1237,106 +1404,6 @@ class _LogbookHomeState extends State<LogbookHome> {
   String _itemTitle(LogItemConfig item, AppLocalizations l10n) =>
       item.localizedTitle(l10n);
 
-  Widget _notificationsSection(AppLocalizations l10n) {
-    final times = config.checkInTimes;
-
-    return Container(
-      padding: LogbookInsets.card,
-      decoration: BoxDecoration(
-        color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(LogbookRadii.card),
-        border: Border.all(color: LogbookColors.panelLight),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.notifications_active_outlined, color: LogbookColors.aqua),
-              const SizedBox(width: LogbookGaps.small),
-              Expanded(
-                child: Text(
-                  l10n.notificationsSectionTitle,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textLarge,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: Icon(Icons.add_circle_outline_rounded, color: LogbookColors.aqua, size: 24),
-                tooltip: l10n.addNotification,
-                onPressed: () => _addCheckInNotification(l10n),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            l10n.notificationsSectionSubtitle,
-            style: TextStyle(
-              color: LogbookColors.muted,
-              fontSize: LogbookFontSizes.textSmall,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.medium),
-          if (times.isEmpty)
-            Container(
-              width: double.infinity,
-              padding: LogbookInsets.cardTight,
-              decoration: BoxDecoration(
-                color: LogbookColors.panel,
-                borderRadius: BorderRadius.circular(LogbookRadii.medium),
-              ),
-              child: Text(
-                l10n.noNotificationsConfigured,
-                style: TextStyle(
-                  color: LogbookColors.muted,
-                  fontSize: LogbookFontSizes.textSmall,
-                ),
-              ),
-            )
-          else ...[
-            for (int i = 0; i < times.length; i++) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: LogbookColors.panel,
-                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                  border: Border.all(color: LogbookColors.panelLight),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.access_time_rounded, color: LogbookColors.aqua, size: 20),
-                    const SizedBox(width: LogbookGaps.small),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => _editCheckInNotification(i, l10n),
-                        child: Text(
-                          times[i],
-                          style: TextStyle(
-                            color: LogbookColors.mint,
-                            fontSize: LogbookFontSizes.textMedium,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.delete_outline_rounded, color: LogbookColors.coral, size: 20),
-                      tooltip: l10n.deleteNotificationTooltip,
-                      onPressed: () => _removeCheckInNotification(i, l10n),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-
   Widget _backupSection(AppLocalizations l10n) => Container(
     padding: LogbookInsets.card,
     decoration: BoxDecoration(
@@ -1440,15 +1507,11 @@ class _LogbookHomeState extends State<LogbookHome> {
         password: password,
       );
       if (mounted && path != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.backupSaved(path))),
-        );
+        showAppSnackBar(context, l10n.backupSaved(path));
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.backupFailed(error.toString()))),
-        );
+        showAppSnackBar(context, l10n.backupFailed(error.toString()));
       }
     }
   }
@@ -1462,109 +1525,16 @@ class _LogbookHomeState extends State<LogbookHome> {
         password: password,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.backupRestored),
-          ),
-        );
+        showAppSnackBar(context, l10n.backupRestored);
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.backupRestoreFailed),
-          ),
-        );
+        showAppSnackBar(context, l10n.backupRestoreFailed);
       }
     }
   }
 
-  Future<void> _addCheckInNotification(AppLocalizations l10n) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: const TimeOfDay(hour: 20, minute: 0),
-    );
-    if (picked != null) {
-      final timeStr =
-          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      final list = List<String>.from(config.checkInTimes);
-      if (!list.contains(timeStr)) {
-        list.add(timeStr);
-        list.sort();
-        setState(() {
-          config.checkInTimes = list;
-        });
-        await _saveConfig();
-        await _applyScheduledCheckIns(l10n);
-      }
-    }
-  }
-
-  Future<void> _editCheckInNotification(int index, AppLocalizations l10n) async {
-    final current = config.checkInTimes[index];
-    final parts = current.split(':');
-    final initialTime = TimeOfDay(
-      hour: int.tryParse(parts[0]) ?? 20,
-      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
-    );
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initialTime,
-    );
-    if (picked != null) {
-      final timeStr =
-          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      final list = List<String>.from(config.checkInTimes);
-      list[index] = timeStr;
-      list.sort();
-      setState(() {
-        config.checkInTimes = list;
-      });
-      await _saveConfig();
-      await _applyScheduledCheckIns(l10n);
-    }
-  }
-
-  Future<void> _removeCheckInNotification(int index, AppLocalizations l10n) async {
-    final list = List<String>.from(config.checkInTimes);
-    list.removeAt(index);
-    setState(() {
-      config.checkInTimes = list;
-    });
-    await _saveConfig();
-    await _applyScheduledCheckIns(l10n);
-  }
-
-  Future<void> _applyScheduledCheckIns(AppLocalizations l10n) async {
-    try {
-      await LocalCheckInService.instance.initialize();
-      final scheduled = await LocalCheckInService.instance.scheduleDailyCheckIns(
-        config.checkInTimes,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            scheduled
-                ? l10n.notificationsScheduledSummary(config.checkInTimes.length)
-                : l10n.notificationsUnavailableLinux,
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.notificationsUnavailable),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
-    }
-  }
-
-  Widget _safetySettings(AppLocalizations l10n) => Container(
+  Widget _curveSafetySettings(AppLocalizations l10n) => Container(
     padding: LogbookInsets.card,
     decoration: BoxDecoration(
       color: LogbookColors.deepTeal,
@@ -1614,7 +1584,28 @@ class _LogbookHomeState extends State<LogbookHome> {
             ),
           ],
         ),
-        Divider(color: LogbookColors.panelLight, height: LogbookGaps.large),
+      ],
+    ),
+  );
+
+  Widget _globalCrisisContactsSettings(AppLocalizations l10n) => Container(
+    padding: LogbookInsets.card,
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.crisisSafetySection,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: LogbookFontSizes.textLarge,
+          ),
+        ),
+        const SizedBox(height: LogbookGaps.small),
         Row(
           children: [
             Icon(Icons.phone_in_talk_outlined, color: LogbookColors.aqua),
@@ -1777,6 +1768,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         behavior ? config.archivedTargetBehaviors : config.archivedSkills;
 
     return Container(
+      width: double.infinity,
       padding: LogbookInsets.card,
       decoration: BoxDecoration(
         color: LogbookColors.deepTeal,
@@ -1786,12 +1778,26 @@ class _LogbookHomeState extends State<LogbookHome> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textLarge,
-            ),
+          Row(
+            children: [
+              Icon(
+                behavior
+                    ? Icons.shield_outlined
+                    : Icons.auto_awesome_outlined,
+                color: LogbookColors.aqua,
+                size: 20,
+              ),
+              const SizedBox(width: LogbookGaps.small),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textLarge,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: LogbookGaps.small),
           Wrap(
@@ -1999,9 +2005,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     if (currentList.any((e) => e.toLowerCase() == updated.toLowerCase()) ||
         otherList.any((e) => e.toLowerCase() == updated.toLowerCase())) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.nameCannotBeBlankOrDuplicate)),
-        );
+        showAppSnackBar(context, l10n.nameCannotBeBlankOrDuplicate);
       }
       return;
     }
@@ -2336,19 +2340,11 @@ class _AddCustomItemWizardDialogState
           onPressed: () {
             final title = _titleController.text.trim();
             if (title.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(widget.l10n.nameCannotBeBlankOrDuplicate),
-                ),
-              );
+              showAppSnackBar(context, widget.l10n.nameCannotBeBlankOrDuplicate);
               return;
             }
             if (_isTitleInvalid()) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(widget.l10n.nameCannotBeBlankOrDuplicate),
-                ),
-              );
+              showAppSnackBar(context, widget.l10n.nameCannotBeBlankOrDuplicate);
               return;
             }
             if (_selectedType == LogItemType.scale) {

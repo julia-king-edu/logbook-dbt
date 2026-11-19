@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shared/app_snackbar.dart';
 import '../data/predefined_skills.dart';
 import '../models/skill_models.dart';
 import 'custom_skill_dialog.dart';
@@ -371,12 +372,9 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
                 await widget.onSave(updated);
                 if (mounted) {
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        l10n.skills.customDeletedSnackbar(widget.skill.name),
-                      ),
-                    ),
+                  showAppSnackBar(
+                    context,
+                    l10n.skills.customDeletedSnackbar(widget.skill.name),
                   );
                 }
               },
