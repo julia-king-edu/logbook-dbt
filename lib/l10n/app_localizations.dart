@@ -33,7 +33,6 @@ abstract class AppLocalizations {
   }
 
   // App & Navigation
-  String get appTitle;
   String get navLog;
   String get navCurve;
   String get navSkills;
@@ -75,7 +74,6 @@ abstract class AppLocalizations {
   String get distressLabel;
   String get distressScale;
   String get selfCompassionLabel;
-  String get selfCompassionScale;
   String get suicidalIdeationLabel;
   String suicidalIdeationLevel(int level);
   String suicidalIdeationWarning(int score);
@@ -90,14 +88,12 @@ abstract class AppLocalizations {
   String get triedIt;
   String get triedItScale;
   String get skillsAppliedLabel;
-  String get skillsAppliedScale;
   String get therapyTrustLabel;
   String get therapyTrustScale;
 
   // 4. Problemverhalten
   String get problemBehaviorHeader;
   String get urgeLabel;
-  String get urgeScale;
   String get actionTakenLabel;
 
   // 5. Tagesprotokoll
@@ -119,7 +115,6 @@ abstract class AppLocalizations {
   String get customEntryOption;
 
   // Tension Curve
-  String get tensionCurveHeader;
   String get tensionLabel;
   String get highTensionBanner;
   String get groundButton;
@@ -140,19 +135,15 @@ abstract class AppLocalizations {
   List<String> get matrixWeekdays;
 
   // Crisis Safety & Emergency Kit
-  String get crisisSafetyTitle;
   String get emergencyKitTitle;
   String get skillTemperatureTitle;
   String get skillTemperatureDetail;
   String get skillBreathingTitle;
-  String get skillBreathingDetail;
   String get skillBreathingVisualDetail;
   String get skillReleaseTensionTitle;
   String get skillReleaseTensionDetail;
   String get callTrustedIndividual;
   String get crisisLine;
-  String get safeEnoughButton;
-
   // Deferred Chain Analysis
   String get deferredAnalysisTitle;
   String get stepSituationTitle;
@@ -176,18 +167,12 @@ abstract class AppLocalizations {
   String get languageSystem;
   String get languageEn;
   String get languageDe;
-  String get themeSection;
   String get themeSystemRegular;
-  String get themeSystemMaterialYou;
   String get themeDark;
   String get themeLight;
-  String get themeMaterialYouLight;
-  String get themeMaterialYouDark;
   String get dayCycleTitle;
   String get dayCycleSubtitle;
   String get saveDayCycle;
-  String get targetBehaviorsTitle;
-  String get skillsTitle;
   String get hintBehavior;
   String get hintSkill;
   String get crisisSafetySection;
@@ -217,7 +202,6 @@ abstract class AppLocalizations {
   // Layout customization in setup
   String get layoutCustomizationTitle;
   String get customizeLayoutButton;
-  String get resetLayoutButton;
   String get resetLayoutConfirm;
   String get addField;
   String get fieldTitle;
@@ -245,15 +229,11 @@ abstract class AppLocalizations {
   String get colorAmber;
   String get colorCoral;
   String get nextStep;
-  String get backStep;
   String get substantiveMeaningHint;
 
   // PDF Export
   String get pdfWeeklyProtocolTitle;
   String pdfWeekOf(int day, int month, int year);
-  String get pdfPleasantEvents;
-  String get pdfUnpleasantEvents;
-  String get pdfSelfEfficacyMoment;
   String get pdfMostPleasantWeek;
   String get pdfMostUnpleasantWeek;
   String get pdfGeneratedLocally;
@@ -270,11 +250,9 @@ abstract class AppLocalizations {
 
   // Notifications & Backup sections
   String get notificationsSectionTitle;
-  String get notificationsSectionSubtitle;
   String get addNotification;
   String get noNotificationsConfigured;
   String get deleteNotificationTooltip;
-  String notificationsScheduledSummary(int count);
   String get backupSectionTitle;
   String get backupSectionSubtitle;
   String get archiveSkillTooltip;
@@ -295,23 +273,28 @@ abstract class AppLocalizations {
   String get previousStep;
   String get done;
   String get openPdfAction;
-  String get copyPathAction;
   String get dailyGoalTab;
   String get dailyGoalHeader;
-  String get dailyGoalTitle;
   String get dailyGoalHint;
   String get dailyGoalAchievedLabel;
-  String get dailyGoalMorningReminders;
-  String get dailyGoalEveningReminders;
-  String get dailyGoalNoReminders;
-  String dailyGoalNotificationsSummary(int morningCount, int eveningCount);
-  String get curveRemindersTitle;
   String get dailyGoalNotSet;
   String get defaultTabTitle;
   String remindersActiveSummary(int count);
   String get goalNotificationsSubtitle;
   String get curveNotificationsSubtitle;
   String get logNotificationsSubtitle;
+  String get notificationLogTitle;
+  String get notificationLogBody;
+  String get notificationLogChannelName;
+  String get notificationLogChannelDescription;
+  String get notificationCurveTitle;
+  String get notificationCurveBody;
+  String get notificationCurveChannelName;
+  String get notificationCurveChannelDescription;
+  String get notificationGoalTitle;
+  String get notificationGoalBody;
+  String get notificationGoalChannelName;
+  String get notificationGoalChannelDescription;
 }
 
 class _AppLocalizationsDelegate

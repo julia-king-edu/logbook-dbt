@@ -158,7 +158,7 @@ void main() {
 
       // Verify initial 3 emotion skills are visible
       expect(find.text('Entgegengesetztes Handeln'), findsWidgets);
-      expect(find.text('Fakten prüfen (Check the Facts)'), findsWidgets);
+      expect(find.text('Fakten prüfen'), findsWidgets);
       expect(find.text('Emotionssurfen'), findsWidgets);
 
       // Verify initial 3 mindfulness skills are visible

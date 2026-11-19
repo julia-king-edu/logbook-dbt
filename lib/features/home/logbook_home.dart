@@ -838,7 +838,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               onPressed: () => resetLayoutToDefaults(l10n),
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(
-                l10n.resetLayoutButton,
+                l10n.reset,
                 style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
               ),
               style: TextButton.styleFrom(
@@ -1372,7 +1372,7 @@ class _LogbookHomeState extends State<LogbookHome> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: LogbookColors.panel,
-        title: Text(l10n.resetLayoutButton),
+        title: Text(l10n.reset),
         content: Text(l10n.resetLayoutConfirm),
         actions: [
           TextButton(
@@ -1385,7 +1385,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               backgroundColor: LogbookColors.coral,
               foregroundColor: LogbookColors.ink,
             ),
-            child: Text(l10n.resetLayoutButton),
+            child: Text(l10n.reset),
           ),
         ],
       ),
@@ -2504,7 +2504,7 @@ class _AddCustomItemWizardDialogState
       actions: [
         TextButton(
           onPressed: () => setState(() => _step = 0),
-          child: Text(widget.l10n.backStep),
+          child: Text(widget.l10n.back),
         ),
         FilledButton(
           onPressed: () {
@@ -2619,7 +2619,7 @@ class _AddCustomItemWizardDialogState
       actions: [
         TextButton(
           onPressed: () => setState(() => _step = 1),
-          child: Text(widget.l10n.backStep),
+          child: Text(widget.l10n.back),
         ),
         FilledButton(
           onPressed: _finish,

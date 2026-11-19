@@ -205,7 +205,7 @@ class LogbookPdfReport {
     if (_isItemActive(config, 'pleasant_events')) {
       table1Rows.add(
         _table1Row([
-          l10n.pdfPleasantEvents,
+          l10n.pleasantEventsLabel,
           ...List.generate(
             7,
             (i) => dailyLogsByWeekday[i + 1]?.pleasantEvents ?? '',
@@ -216,7 +216,7 @@ class LogbookPdfReport {
     if (_isItemActive(config, 'difficult_events')) {
       table1Rows.add(
         _table1Row([
-          l10n.pdfUnpleasantEvents,
+          l10n.difficultEventsLabel,
           ...List.generate(
             7,
             (i) => dailyLogsByWeekday[i + 1]?.difficultEvents ?? '',
@@ -227,7 +227,7 @@ class LogbookPdfReport {
     if (_isItemActive(config, 'self_efficacy')) {
       table1Rows.add(
         _table1Row([
-          l10n.pdfSelfEfficacyMoment,
+          l10n.selfEfficacyLabel,
           ...List.generate(
             7,
             (i) => dailyLogsByWeekday[i + 1]?.selfEfficacyMoment ?? '',
@@ -286,7 +286,7 @@ class LogbookPdfReport {
       symptomRows.add(
         _table2Row(
           '',
-          '${l10n.selfCompassionLabel} (${l10n.selfCompassionScale})',
+          '${l10n.selfCompassionLabel} (${l10n.distressScale})',
           List.generate(
             7,
             (i) => _dailyValue(
@@ -395,7 +395,7 @@ class LogbookPdfReport {
       newWaysExtraRows.add(
         _table2Row(
           '',
-          '${l10n.skillsAppliedLabel} (${l10n.skillsAppliedScale})',
+          '${l10n.skillsAppliedLabel} (${l10n.triedItScale})',
           List.generate(
             7,
             (i) => _dailyValue(
@@ -449,7 +449,7 @@ class LogbookPdfReport {
         problemRows.add(
           _table2Row(
             '$problemPrefix: $behavior',
-            '${l10n.urgeLabel} (${l10n.urgeScale})',
+            '${l10n.urgeLabel} (${l10n.therapyTrustScale})',
             List.generate(7, (i) {
               final log = dailyLogsByWeekday[i + 1];
               if (log == null) return '';

@@ -59,23 +59,28 @@ class _LogbookAppState extends State<LogbookApp> {
   Future<void> _loadInitialSettings() async {
     final db = await database;
     final config = await db.loadConfig();
+    final langCode =
+        config.languageCode ??
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    final l10n = await AppLocalizations.delegate.load(Locale(langCode));
     if (config.checkInTimes.isNotEmpty) {
       try {
         await LocalCheckInService.instance
-            .scheduleDailyCheckIns(config.checkInTimes);
+            .scheduleDailyCheckIns(config.checkInTimes, l10n: l10n);
       } catch (_) {}
     }
     if (config.dailyGoalMorningTimes.isNotEmpty) {
       try {
         await LocalCheckInService.instance.scheduleDailyGoalReminders(
           morningTimes: config.dailyGoalMorningTimes,
+          l10n: l10n,
         );
       } catch (_) {}
     }
     if (config.curveReminderTimes.isNotEmpty) {
       try {
         await LocalCheckInService.instance
-            .scheduleCurveReminders(config.curveReminderTimes);
+            .scheduleCurveReminders(config.curveReminderTimes, l10n: l10n);
       } catch (_) {}
     }
     if (mounted) {

@@ -39,8 +39,6 @@ void main() {
       const en = AppLocalizationsEn();
       const de = AppLocalizationsDe();
 
-      expect(en.appTitle, isNotEmpty);
-      expect(de.appTitle, isNotEmpty);
       expect(en.navLog, isNotEmpty);
       expect(de.navLog, isNotEmpty);
       expect(en.navCurve, isNotEmpty);
@@ -62,8 +60,8 @@ void main() {
       expect(en.dissociationLabel, 'Dissociative symptoms');
       expect(de.dissociationLabel, 'Dissoziative Symptome');
 
-      expect(en.tensionCurveHeader, 'Tension Curve');
-      expect(de.tensionCurveHeader, 'Spannungskurve');
+      expect(en.pdfTensionCurveTitle, 'Tension Curve');
+      expect(de.pdfTensionCurveTitle, 'Spannungskurve');
 
       expect(en.languageSystem, 'System default');
       expect(de.languageSystem, 'Systemstandard');

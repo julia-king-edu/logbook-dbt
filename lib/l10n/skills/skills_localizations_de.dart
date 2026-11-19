@@ -140,7 +140,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
     'grounding_54321' => '5-4-3-2-1',
     'improve_moment' => 'Den Augenblick verändern',
     'opposite_action' => 'Entgegengesetztes Handeln',
-    'check_facts' => 'Fakten prüfen (Check the Facts)',
+    'check_facts' => 'Fakten prüfen',
     'emotion_wave' => 'Emotionssurfen',
     'radical_acceptance' => 'Radikale Akzeptanz',
     'willingness_smile' => 'Innere Bereitschaft & Leichtes Lächeln',

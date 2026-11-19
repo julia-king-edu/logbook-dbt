@@ -1595,7 +1595,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   }
 
   // ---------------------------------------------------------------------------
-  // 10. Fakten prüfen (Check the facts)
+  // 10. Fakten prüfen
   // ---------------------------------------------------------------------------
   Widget _buildCheckFactsContent(AppLocalizations l10n) {
     final steps = l10n.skills.checkFactsSteps;

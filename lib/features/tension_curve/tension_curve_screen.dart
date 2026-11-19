@@ -259,7 +259,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             await widget.database.saveConfig(widget.config);
             await LocalCheckInService.instance.initialize();
             return LocalCheckInService.instance
-                .scheduleCurveReminders(updated);
+                .scheduleCurveReminders(updated, l10n: l10n);
           },
         ),
         if (widget.settingsBuilder != null)

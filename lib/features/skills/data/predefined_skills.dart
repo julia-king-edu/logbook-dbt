@@ -258,7 +258,7 @@ class PredefinedSkills {
     DbtSkill(
       id: 'check_facts',
       category: SkillCategory.emotion,
-      name: 'Fakten prüfen (Check the Facts)',
+      name: 'Fakten prüfen',
       description:
           'Tatsächliche Situation von automatischen Interpretationen, Bewertungen und Katastrophenannahmen trennen.',
       iconData: Icons.fact_check_outlined,

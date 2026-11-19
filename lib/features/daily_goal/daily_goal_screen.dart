@@ -304,7 +304,10 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                   await widget.database.saveConfig(widget.config!);
                   await LocalCheckInService.instance.initialize();
                   return LocalCheckInService.instance
-                      .scheduleDailyGoalReminders(morningTimes: updated);
+                      .scheduleDailyGoalReminders(
+                        morningTimes: updated,
+                        l10n: l10n,
+                      );
                 },
               ),
             if (widget.settingsBuilder != null)

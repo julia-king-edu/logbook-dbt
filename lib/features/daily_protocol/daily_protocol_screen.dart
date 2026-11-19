@@ -223,7 +223,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             await widget.database.saveConfig(widget.config);
             await LocalCheckInService.instance.initialize();
             return LocalCheckInService.instance
-                .scheduleDailyCheckIns(updated);
+                .scheduleDailyCheckIns(updated, l10n: l10n);
           },
         ),
         if (widget.settingsBuilder != null)
@@ -451,7 +451,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           if (_isItemEnabled('self_compassion'))
             _sliderItem(
               title: l10n.selfCompassionLabel,
-              subtitle: l10n.selfCompassionScale,
+              subtitle: l10n.distressScale,
               value: currentLog.selfCompassion,
               max: 5,
               polarity: SliderPolarity.positive,
@@ -720,7 +720,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           if (showApplied)
             _sliderItem(
               title: l10n.skillsAppliedLabel,
-              subtitle: l10n.skillsAppliedScale,
+              subtitle: l10n.triedItScale,
               value: currentLog.skillsApplied,
               max: 5,
               polarity: SliderPolarity.positive,
@@ -797,7 +797,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   // 4a. Drang (0 - 5)
                   _inlineSliderItem(
                     title: l10n.urgeLabel,
-                    subtitle: l10n.urgeScale,
+                    subtitle: l10n.therapyTrustScale,
                     value: ((currentLog.problemBehaviorsData[behavior]
                                     as Map<String, dynamic>?)?['urge']
                                 as num?)

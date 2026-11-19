@@ -5,6 +5,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_en.dart';
+
 /// Manages local daily check-in reminder notifications across Android, iOS,
 /// and macOS using the device's local timezone.
 class LocalCheckInService {
@@ -156,27 +159,31 @@ class LocalCheckInService {
     }
   }
 
-  Future<bool> scheduleDailyCheckIns(List<String> timeStrings) async {
+  Future<bool> scheduleDailyCheckIns(
+    List<String> timeStrings, {
+    AppLocalizations? l10n,
+  }) async {
     if (Platform.isLinux) return false;
+    final loc = l10n ?? const AppLocalizationsEn();
     await initialize();
     final scheduleMode = await _resolveAndroidScheduleMode();
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'logbook_check_ins',
-        'Logbook check-ins',
-        channelDescription: 'Gentle reminders to make a short daily log.',
+        loc.notificationLogChannelName,
+        channelDescription: loc.notificationLogChannelDescription,
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
       ),
-      iOS: DarwinNotificationDetails(),
-      linux: LinuxNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
+      linux: const LinuxNotificationDetails(),
     );
 
     await _scheduleReminderGroup(
       timeStrings: timeStrings,
       baseId: 1001,
-      title: 'A small check-in',
-      body: 'Logbook is ready when you are. A few taps are enough.',
+      title: loc.notificationLogTitle,
+      body: loc.notificationLogBody,
       payload: 'log',
       details: details,
       scheduleMode: scheduleMode,
@@ -184,27 +191,31 @@ class LocalCheckInService {
     return true;
   }
 
-  Future<bool> scheduleCurveReminders(List<String> timeStrings) async {
+  Future<bool> scheduleCurveReminders(
+    List<String> timeStrings, {
+    AppLocalizations? l10n,
+  }) async {
     if (Platform.isLinux) return false;
+    final loc = l10n ?? const AppLocalizationsEn();
     await initialize();
     final scheduleMode = await _resolveAndroidScheduleMode();
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'logbook_tension_curve',
-        'Tension curve check-ins',
-        channelDescription: 'Reminders to log your current tension level.',
+        loc.notificationCurveChannelName,
+        channelDescription: loc.notificationCurveChannelDescription,
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
       ),
-      iOS: DarwinNotificationDetails(),
-      linux: LinuxNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
+      linux: const LinuxNotificationDetails(),
     );
 
     await _scheduleReminderGroup(
       timeStrings: timeStrings,
       baseId: 3001,
-      title: 'Spannungskurve',
-      body: 'Wie hoch ist deine Spannung gerade?',
+      title: loc.notificationCurveTitle,
+      body: loc.notificationCurveBody,
       payload: 'curve',
       details: details,
       scheduleMode: scheduleMode,
@@ -215,28 +226,30 @@ class LocalCheckInService {
   Future<bool> scheduleDailyGoalReminders({
     required List<String> morningTimes,
     List<String> eveningTimes = const [],
+    AppLocalizations? l10n,
   }) async {
     if (Platform.isLinux) return false;
+    final loc = l10n ?? const AppLocalizationsEn();
     await initialize();
     final scheduleMode = await _resolveAndroidScheduleMode();
 
-    const morningDetails = NotificationDetails(
+    final morningDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         'logbook_daily_goal_morning',
-        'Daily goal',
-        channelDescription: 'Morning reminder to set your daily goal.',
+        loc.notificationGoalChannelName,
+        channelDescription: loc.notificationGoalChannelDescription,
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
       ),
-      iOS: DarwinNotificationDetails(),
-      linux: LinuxNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
+      linux: const LinuxNotificationDetails(),
     );
 
     await _scheduleReminderGroup(
       timeStrings: morningTimes,
       baseId: 2001,
-      title: 'Tagesziel festlegen',
-      body: 'Was möchtest du heute erreichen oder umsetzen?',
+      title: loc.notificationGoalTitle,
+      body: loc.notificationGoalBody,
       payload: 'goal',
       details: morningDetails,
       scheduleMode: scheduleMode,

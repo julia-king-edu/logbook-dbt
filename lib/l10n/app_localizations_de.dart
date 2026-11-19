@@ -4,10 +4,6 @@ import 'skills/skills_localizations_de.dart';
 
 class AppLocalizationsDe extends AppLocalizations {
   const AppLocalizationsDe();
-
-  @override
-  String get appTitle => 'Logbook';
-
   @override
   String get navLog => 'Tagebuch';
 
@@ -24,7 +20,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSetup => 'Einstellungen';
 
   @override
-  String get openEmergencyKit => 'Notfall-Skillkit öffnen';
+  String get openEmergencyKit => 'Skillskette öffnen';
 
   @override
   String get add => 'Hinzufügen';
@@ -101,7 +97,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   // 1. Reflection
   @override
-  String get whatHappenedHeader => '1. Tagesreflektion';
+  String get whatHappenedHeader => '1. Tagesreflexion';
 
   @override
   String get pleasantEventsLabel => 'Angenehme Ereignisse';
@@ -133,10 +129,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get selfCompassionLabel => 'Selbstmitgefühl';
-
-  @override
-  String get selfCompassionScale => '0 = gar nicht – 5 = sehr hoch';
-
   @override
   String get suicidalIdeationLabel => 'Suizidgedanken';
 
@@ -164,7 +156,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String suicidalIdeationWarning(int score) =>
-      'Dein Wert für Suizidgedanken liegt bei $score/6. Du musst den Rest des Protokolls jetzt nicht ausfüllen.';
+      'Dein Wert für Suizidgedanken liegt bei $score/6. Bitte suche dir Unterstützung von jemandem. Du musst das Protokoll nicht jetzt ausfüllen.';
 
   @override
   String get dissociationLabel => 'Dissoziative Symptome';
@@ -193,10 +185,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get skillsAppliedLabel => 'Skills angewendet?';
-
-  @override
-  String get skillsAppliedScale => '0 = gar nicht – 5 = häufig';
-
   @override
   String get therapyTrustLabel => 'Vertrauen in die Therapie';
 
@@ -209,10 +197,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get urgeLabel => 'Drang';
-
-  @override
-  String get urgeScale => '0 = gar nicht – 5 = sehr stark';
-
   @override
   String get actionTakenLabel => 'Handlung';
 
@@ -262,9 +246,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   // Tension Curve
   @override
-  String get tensionCurveHeader => 'Spannungskurve';
-
-  @override
   String get tensionLabel => 'Spannung';
 
   @override
@@ -276,14 +257,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tensionCrisisRecorded(int tension, String time) =>
-      'Eine Spannung von $tension/10 wurde um $time erfasst. Deine Kurve ist gespeichert; die Analyse kann später ausgefüllt werden.';
+      'Eine Spannung von $tension/10 wurde um $time erfasst. Die Analyse kann jetzt oder später ausgefüllt werden.';
 
   @override
   String analyzeCrisisPoint(String time) => 'Hochspannung um $time analysieren';
 
   @override
   String deferredAnalysisTrigger(String time, int tension) =>
-      'Hochspannung um $time ($tension/10). Die Analyse erscheint auch auf deiner exportierten PDF.';
+      'Hochspannung um $time ($tension/10).';
 
   @override
   String get loggedTension => 'Erfasste Spannung';
@@ -292,7 +273,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groundingThreshold => 'Hochspannungs-Schwelle';
 
   @override
-  String get exportVectorPdfTooltip => 'Wochenprotokoll- und Spannungskurven als PDF exportieren';
+  String get exportVectorPdfTooltip => 'Wochenprotokoll und Spannungskurven als PDF exportieren';
 
   @override
   String get weeklyMatrixSection => 'Wochentabelle';
@@ -322,10 +303,6 @@ class AppLocalizationsDe extends AppLocalizations {
     'Sa',
     'So',
   ];
-
-  @override
-  String get crisisSafetyTitle => 'Skillskette';
-
   @override
   String get emergencyKitTitle => 'Skillskette';
 
@@ -338,14 +315,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get skillBreathingTitle => 'Atemregulation';
-
-  @override
-  String get skillBreathingDetail =>
-      '4 Sekunden einatmen. 6 Sekunden ausatmen.';
-
   @override
   String get skillBreathingVisualDetail =>
-      '4 Sekunden einatmen. 6 Sekunden ausatmen. Folge dem Kreis.';
+      '4 Sekunden einatmen. 6 Sekunden ausatmen. Der Kreis visualisiert den Rhythmus.';
 
   @override
   String get skillReleaseTensionTitle => 'Muskelanspannung lösen';
@@ -359,10 +331,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get crisisLine => 'Telefonseelsorge';
-
-  @override
-  String get safeEnoughButton => 'Ich fühle mich sicher genug, um fortzufahren';
-
   @override
   String get deferredAnalysisTitle => 'Krisenanalyse';
 
@@ -392,7 +360,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stepBehaviorQuestion =>
-      'Was hast du danach getan, und welche Skills hast du ausprobiert?';
+      'Was hast du danach getan, welche Skills hast du angewandt?';
 
   @override
   String get stepConsequencesTitle => 'Konsequenzen';
@@ -421,28 +389,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageDe => 'Deutsch';
-
-  @override
-  String get themeSection => 'Design';
-
   @override
   String get themeSystemRegular => 'Systemstandard (klassisch)';
-
-  @override
-  String get themeSystemMaterialYou => 'Systemstandard (Material You)';
-
   @override
   String get themeDark => 'Dunkel';
 
   @override
   String get themeLight => 'Hell';
-
-  @override
-  String get themeMaterialYouLight => 'Material You (Hell)';
-
-  @override
-  String get themeMaterialYouDark => 'Material You (Dunkel)';
-
   @override
   String get dayCycleTitle => 'Dein Tageszyklus';
 
@@ -452,13 +405,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveDayCycle => 'Tageszyklus speichern';
-
-  @override
-  String get targetBehaviorsTitle => 'Problemverhalten';
-
-  @override
-  String get skillsTitle => 'Neue Wege & Skills';
-
   @override
   String get hintBehavior => 'z. B. Selbstverletzung';
 
@@ -511,14 +457,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privateByDesignBody =>
-      'Deine Einstellungen und Daten sind nur der lokalen Datenbank gespeichert. Keine Verbindung zu externen Servern wird hergestellt.';
+      'Deine Einstellungen und Daten sind nur der lokalen Datenbank gespeichert. Die App stellt keine Verbindung zu externen Servern her.';
 
   @override
   String get backupPasswordTitle => 'Backup-Passwort';
 
   @override
   String get backupPasswordHint =>
-      'Erforderlich zum Verschlüsseln oder Wiederherstellen';
+      'Erforderlich zur Verschlüsselung und Wiederherstellung des Backups.';
 
   @override
   String backupSaved(String path) =>
@@ -529,7 +475,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupRestored =>
-      'Backup wiederhergestellt. Starte Logbook neu, um die Einträge zu aktualisieren.';
+      'Backup wiederhergestellt. Starte logbook neu, um die Einträge zu aktualisieren.';
 
   @override
   String get backupRestoreFailed =>
@@ -548,11 +494,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get layoutCustomizationTitle => 'Protokoll-Aufbau & Felder';
 
   @override
-  String get customizeLayoutButton => 'Felder anpassen';
-
-  @override
-  String get resetLayoutButton => 'Auf DBT-Standard zurücksetzen';
-
+  String get customizeLayoutButton => 'Layout anpassen';
   @override
   String get resetLayoutConfirm =>
       'Alle Felder und Bereiche auf das DBT-Standardlayout zurücksetzen?';
@@ -592,7 +534,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nameCannotBeBlankOrDuplicate =>
-      'Name darf nicht leer sein oder bereits existieren.';
+      'Name muss angegeben werden und darf nicht bereits existieren.';
 
   @override
   String get interpretationLabel => 'Interpretation';
@@ -635,10 +577,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nextStep => 'Weiter';
-
-  @override
-  String get backStep => 'Zurück';
-
   @override
   String get substantiveMeaningHint => 'Bedeutung eingeben...';
 
@@ -649,16 +587,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String pdfWeekOf(int day, int month, int year) =>
       'Woche vom $day.$month.$year';
-
-  @override
-  String get pdfPleasantEvents => 'Angenehme Ereignisse';
-
-  @override
-  String get pdfUnpleasantEvents => 'Unangenehme Ereignisse';
-
-  @override
-  String get pdfSelfEfficacyMoment => 'Selbstwirksamer Moment';
-
   @override
   String get pdfMostPleasantWeek => 'Angenehmstes Ereignis der Woche:';
 
@@ -667,7 +595,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pdfGeneratedLocally =>
-      'Lokal durch Logbook generiert.';
+      'Mit logbook generiert.';
 
   @override
   String get pdfTensionCurveTitle => 'Spannungskurve';
@@ -677,7 +605,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pdfHourlyPointsLogged(int count) =>
-      '$count stündliche ${count == 1 ? 'Punkt' : 'Punkte'} erfasst. Punkte ab 7 werden für eine spätere Krisenanalyse vorgemerkt.';
+      '$count stündliche ${count == 1 ? 'Punkt' : 'Punkte'} erfasst. Krisenanalysen für Werte ab 7 werden angezeigt, sofern verfügbar.';
 
   @override
   String get pdfNoPointsLogged => 'Keine Spannungspunkte erfasst.';
@@ -696,11 +624,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notificationsSectionTitle => 'Benachrichtigungen';
-
-  @override
-  String get notificationsSectionSubtitle =>
-      'Erhalte Benachrichtigungen, die dich ans Eintragen erinnern.';
-
   @override
   String get addNotification => 'Erinnerung hinzufügen';
 
@@ -710,11 +633,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteNotificationTooltip => 'Erinnerung löschen';
-
-  @override
-  String notificationsScheduledSummary(int count) =>
-      '$count ${count == 1 ? 'tägliche Erinnerung' : 'tägliche Erinnerungen'} aktiv';
-
   @override
   String get backupSectionTitle => 'Sicherung & Export';
 
@@ -727,7 +645,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get favoritedCannotBeArchivedTooltip =>
-      'Favorisierte Skills in der Skillskette können nicht archiviert werden.';
+      'Skills in der Skillskette können nicht archiviert werden.';
 
   @override
   String skillArchivedSnackbar(String name) => 'Skill „$name“ archiviert.';
@@ -777,43 +695,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get openPdfAction => 'Öffnen';
-
-  @override
-  String get copyPathAction => 'Pfad kopieren';
-
   @override
   String get dailyGoalTab => 'Ziel';
 
   @override
   String get dailyGoalHeader => 'Tagesziel';
-
-  @override
-  String get dailyGoalTitle => 'Mein Ziel für heute';
-
   @override
   String get dailyGoalHint => 'Was möchtest du heute erreichen oder umsetzen?';
 
   @override
   String get dailyGoalAchievedLabel => 'Tagesziel erreicht?';
-
   @override
-  String get dailyGoalMorningReminders => 'Tagesziel morgens (festlegen)';
-
-  @override
-  String get dailyGoalEveningReminders => 'Tagesziel abends (auswerten)';
-
-  @override
-  String get dailyGoalNoReminders => 'Keine Tagesziel-Erinnerungen eingerichtet.';
-
-  @override
-  String dailyGoalNotificationsSummary(int morningCount, int eveningCount) =>
-      '$morningCount Morgen- und $eveningCount Abend-Erinnerung(en) aktiv';
-
-  @override
-  String get curveRemindersTitle => 'Spannungskurve';
-
-  @override
-  String get dailyGoalNotSet => 'Kein Tagesziel für diesen Tag festgelegt.';
+  String get dailyGoalNotSet => 'Kein Tagesziel festgelegt.';
 
   @override
   String get defaultTabTitle => 'Start-Tab beim Öffnen';
@@ -833,4 +726,45 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logNotificationsSubtitle =>
       'Erinnern dich daran, das Tagesprotokoll auszufüllen und dein Tagesziel abzuhaken.';
+
+  @override
+  String get notificationLogTitle => 'Tagesprotokoll';
+
+  @override
+  String get notificationLogBody =>
+      'Denke daran, dein Tagesprotokoll auszufüllen und dein Tagesziel zu überprüfen.';
+
+  @override
+  String get notificationLogChannelName => 'Tagesprotokoll-Erinnerungen';
+
+  @override
+  String get notificationLogChannelDescription =>
+      'Erinnerungen, dein Tagesprotokoll auszufüllen.';
+
+  @override
+  String get notificationCurveTitle => 'Spannungskurve';
+
+  @override
+  String get notificationCurveBody => 'Wie hoch ist deine Spannung gerade?';
+
+  @override
+  String get notificationCurveChannelName => 'Spannungskurve-Erinnerungen';
+
+  @override
+  String get notificationCurveChannelDescription =>
+      'Erinnerungen, dein aktuelles Spannungsniveau einzutragen.';
+
+  @override
+  String get notificationGoalTitle => 'Tagesziel festlegen';
+
+  @override
+  String get notificationGoalBody =>
+      'Was möchtest du heute erreichen oder umsetzen?';
+
+  @override
+  String get notificationGoalChannelName => 'Tagesziel';
+
+  @override
+  String get notificationGoalChannelDescription =>
+      'Erinnerungen, dein Tagesziel festzulegen.';
 }
