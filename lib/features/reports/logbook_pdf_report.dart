@@ -18,7 +18,16 @@ import '../../l10n/app_localizations.dart';
 class LogbookPdfReport {
   const LogbookPdfReport._();
 
+  static String _markerForGoalStatus(Object? raw) =>
+      switch (GoalStatus.fromValue(raw)) {
+        GoalStatus.achieved => _checkMarker,
+        GoalStatus.partial => _partialMarker,
+        GoalStatus.notAchieved => _crossMarker,
+        null => '',
+      };
+
   static const _checkMarker = '__CHECK__';
+  static const _partialMarker = '__PARTIAL__';
   static const _crossMarker = '__CROSS__';
 
   static Future<File> exportWeeklyReport({
@@ -55,11 +64,7 @@ class LogbookPdfReport {
         AppLocalizations.lookupAppLocalizations(
           Locale(config.languageCode ?? 'en'),
         );
-    final trimmedName = config.userName.trim();
-    final documentTitle = trimmedName.isNotEmpty
-        ? reportL10n.pdfWeeklyProtocolTitleWithName(trimmedName)
-        : reportL10n.pdfWeeklyProtocolTitle;
-    final document = pw.Document(title: documentTitle);
+    final document = pw.Document(title: reportL10n.pdfWeeklyProtocolTitle);
     final teal = PdfColor.fromHex('#0B3037');
     final aqua = PdfColor.fromHex('#2A9D8F');
     final muted = PdfColor.fromHex('#607D7D');
@@ -74,6 +79,23 @@ class LogbookPdfReport {
         pageFormat: PdfPageFormat.a4.landscape,
         margin: const pw.EdgeInsets.all(22),
         build: (context) => _weeklyMatrixContent(
+          config: config,
+          monday: monday,
+          weekdays: weekdays,
+          dailyLogsByWeekday: dailyLogsByWeekday,
+          teal: teal,
+          muted: muted,
+          headerBg: headerBg,
+          l10n: reportL10n,
+        ),
+      ),
+    );
+
+    document.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(22),
+        build: (context) => _goalsAndNotesPage(
           config: config,
           monday: monday,
           weekdays: weekdays,
@@ -155,7 +177,7 @@ class LogbookPdfReport {
       case LogItemType.scale:
         return '$val';
       case LogItemType.toggle:
-        return val == true ? _checkMarker : _crossMarker;
+        return _markerForGoalStatus(val);
       case LogItemType.number:
         return item.formatNumberValue(val);
       case LogItemType.text:
@@ -188,21 +210,6 @@ class LogbookPdfReport {
         teal: teal,
         headerBg: headerBg,
       ),
-      _table1Row([
-        l10n.dailyGoalHeader,
-        ...List.generate(7, (i) {
-          final log = dailyLogsByWeekday[i + 1];
-          if (log == null) return '';
-          final goal = log.dailyGoal.trim();
-          final marker = log.dailyGoalAchieved == null
-              ? ''
-              : (log.dailyGoalAchieved! ? _checkMarker : _crossMarker);
-          if (goal.isEmpty && marker.isEmpty) return '';
-          if (goal.isEmpty) return marker;
-          if (marker.isEmpty) return goal;
-          return '$goal $marker';
-        }),
-      ]),
     ];
 
     if (_isItemActive(config, 'pleasant_events')) {
@@ -376,7 +383,7 @@ class LogbookPdfReport {
               if (log == null) return '';
               final item = log.newWaysData[skill];
               if (item is! Map || item['thought'] == null) return '';
-              return item['thought'] == true ? _checkMarker : _crossMarker;
+              return _markerForGoalStatus(item['thought']);
             }),
           ),
           _table2Row(
@@ -471,7 +478,7 @@ class LogbookPdfReport {
               if (log == null) return '';
               final item = log.problemBehaviorsData[behavior];
               if (item is! Map || item['action'] == null) return '';
-              return item['action'] == true ? _checkMarker : _crossMarker;
+              return _markerForGoalStatus(item['action']);
             }),
             interpretation: 'negative',
           ),
@@ -555,8 +562,7 @@ class LogbookPdfReport {
           l10n.therapyTasksLabel,
           List.generate(7, (i) {
             final log = dailyLogsByWeekday[i + 1];
-            if (log == null || log.therapyTasks == null) return '';
-            return log.therapyTasks! ? _checkMarker : _crossMarker;
+            return _markerForGoalStatus(log?.effectiveTherapyTasksStatus);
           }),
         ),
       );
@@ -615,14 +621,14 @@ class LogbookPdfReport {
 
     final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
     final trimmedName = config.userName.trim();
-    final protocolTitle = trimmedName.isNotEmpty
-        ? l10n.pdfWeeklyProtocolTitleWithName(trimmedName)
-        : l10n.pdfWeeklyProtocolTitle;
+    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year);
+    final weekSubtitle =
+        trimmedName.isNotEmpty ? '$trimmedName \u00B7 $weekLabel' : weekLabel;
 
     return [
       _reportHeader(
-        protocolTitle,
-        l10n.pdfWeekOf(monday.day, monday.month, monday.year),
+        l10n.pdfWeeklyProtocolTitle,
+        weekSubtitle,
         config,
         teal,
         muted,
@@ -739,6 +745,263 @@ class LogbookPdfReport {
     ];
   }
 
+  static pw.Widget _goalsAndNotesPage({
+    required LogbookConfig config,
+    required DateTime monday,
+    required List<String> weekdays,
+    required Map<int, DailyProtocolLog> dailyLogsByWeekday,
+    required PdfColor teal,
+    required PdfColor muted,
+    required PdfColor headerBg,
+    required AppLocalizations l10n,
+  }) {
+    final trimmedName = config.userName.trim();
+    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year);
+    final weekSubtitle =
+        trimmedName.isNotEmpty ? '$trimmedName \u00B7 $weekLabel' : weekLabel;
+    final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
+
+    final storedWeekly = dailyLogsByWeekday[7]?.weeklyGoals ?? const [];
+    final weeklySlots = List.generate(
+      3,
+      (i) => i < storedWeekly.length ? storedWeekly[i] : const WeeklyGoal(),
+    );
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _reportHeader(
+          l10n.pdfGoalsAndNotesTitle,
+          weekSubtitle,
+          config,
+          teal,
+          muted,
+          l10n,
+        ),
+        pw.SizedBox(height: 10),
+        pw.Text(
+          _pdfSafe(l10n.weeklyGoalHeader),
+          style: pw.TextStyle(
+            fontSize: 9.5,
+            fontWeight: pw.FontWeight.bold,
+            color: teal,
+          ),
+        ),
+        pw.SizedBox(height: 4),
+        pw.Table(
+          border: tableBorder,
+          columnWidths: const {
+            0: pw.FixedColumnWidth(26),
+            1: pw.FlexColumnWidth(1),
+            2: pw.FixedColumnWidth(46),
+          },
+          children: [
+            _goalsTableHeaderRow(
+              '#',
+              l10n.pdfGoalColumnLabel,
+              l10n.pdfStatusColumnLabel,
+              teal,
+              headerBg,
+            ),
+            for (var i = 0; i < 3; i++)
+              _goalsTableRow(
+                '${i + 1}',
+                weeklySlots[i].text.trim(),
+                weeklySlots[i].status,
+              ),
+          ],
+        ),
+        pw.SizedBox(height: 10),
+        pw.Text(
+          _pdfSafe(l10n.dailyGoalHeader),
+          style: pw.TextStyle(
+            fontSize: 9.5,
+            fontWeight: pw.FontWeight.bold,
+            color: teal,
+          ),
+        ),
+        pw.SizedBox(height: 4),
+        pw.Table(
+          border: tableBorder,
+          columnWidths: const {
+            0: pw.FixedColumnWidth(68),
+            1: pw.FlexColumnWidth(1),
+            2: pw.FixedColumnWidth(46),
+          },
+          children: [
+            _goalsTableHeaderRow(
+              '',
+              l10n.pdfGoalColumnLabel,
+              l10n.pdfStatusColumnLabel,
+              teal,
+              headerBg,
+            ),
+            for (var i = 0; i < 7; i++)
+              () {
+                final d = monday.add(Duration(days: i));
+                final dateStr =
+                    '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.';
+                final log = dailyLogsByWeekday[i + 1];
+                return _goalsTableRow(
+                  '${weekdays[i]} $dateStr',
+                  log?.dailyGoal.trim() ?? '',
+                  log?.effectiveDailyGoalStatus,
+                );
+              }(),
+          ],
+        ),
+        pw.SizedBox(height: 12),
+        pw.Expanded(
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              pw.Expanded(
+                child: _notesBox(
+                  l10n.pdfTherapistNotesLabel,
+                  teal,
+                  headerBg,
+                ),
+              ),
+              pw.SizedBox(width: 12),
+              pw.Expanded(
+                child: _notesBox(
+                  l10n.pdfBezugspflegeNotesLabel,
+                  teal,
+                  headerBg,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static pw.TableRow _goalsTableHeaderRow(
+    String col1,
+    String col2,
+    String col3,
+    PdfColor teal,
+    PdfColor headerBg,
+  ) => pw.TableRow(
+    decoration: pw.BoxDecoration(color: headerBg),
+    children: [
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3.5),
+        child: pw.Text(
+          _pdfSafe(col1),
+          textAlign: pw.TextAlign.center,
+          style: pw.TextStyle(
+            fontSize: 7.5,
+            fontWeight: pw.FontWeight.bold,
+            color: teal,
+          ),
+        ),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3.5),
+        child: pw.Text(
+          _pdfSafe(col2),
+          style: pw.TextStyle(
+            fontSize: 7.5,
+            fontWeight: pw.FontWeight.bold,
+            color: teal,
+          ),
+        ),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3.5),
+        child: pw.Text(
+          _pdfSafe(col3),
+          textAlign: pw.TextAlign.center,
+          style: pw.TextStyle(
+            fontSize: 7.5,
+            fontWeight: pw.FontWeight.bold,
+            color: teal,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  static pw.TableRow _goalsTableRow(
+    String label,
+    String goalText,
+    GoalStatus? status,
+  ) => pw.TableRow(
+    children: [
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+        child: pw.Text(
+          _pdfSafe(label),
+          style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold),
+        ),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+        child: pw.Text(
+          _pdfSafe(goalText),
+          style: const pw.TextStyle(fontSize: 7.5),
+        ),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: status == null
+            ? pw.SizedBox(height: 8)
+            : pw.Center(child: _pdfGoalStatusIcon(status)),
+      ),
+    ],
+  );
+
+  static pw.Widget _notesBox(
+    String title,
+    PdfColor teal,
+    PdfColor headerBg,
+  ) {
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey500, width: 0.6),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            decoration: pw.BoxDecoration(
+              color: headerBg,
+              border: const pw.Border(
+                bottom: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+              ),
+            ),
+            child: pw.Text(
+              _pdfSafe(title),
+              style: pw.TextStyle(
+                fontSize: 8,
+                fontWeight: pw.FontWeight.bold,
+                color: teal,
+              ),
+            ),
+          ),
+          pw.Expanded(
+            child: pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: pw.Column(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceEvenly,
+                children: List.generate(
+                  9,
+                  (_) => pw.Container(
+                    height: 0.4,
+                    color: PdfColors.grey300,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static pw.Widget _dailyCurvePage({
     required LogbookConfig config,
     required DateTime date,
@@ -752,15 +1015,15 @@ class LogbookPdfReport {
     required AppLocalizations l10n,
   }) {
     final trimmedName = config.userName.trim();
-    final curveTitle = trimmedName.isNotEmpty
-        ? l10n.pdfTensionCurveTitleWithName(trimmedName)
-        : l10n.pdfTensionCurveTitle;
+    final dateLabel = '$dayName, ${date.day}.${date.month}.${date.year}';
+    final dateSubtitle =
+        trimmedName.isNotEmpty ? '$trimmedName \u00B7 $dateLabel' : dateLabel;
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         _reportHeader(
-          curveTitle,
-          '$dayName, ${date.day}.${date.month}.${date.year}',
+          l10n.pdfTensionCurveTitle,
+          dateSubtitle,
           config,
           teal,
           muted,
@@ -1148,34 +1411,63 @@ class LogbookPdfReport {
     ),
   );
 
-  static pw.Widget _pdfBinaryIcon(
-    bool isCheck, {
+  static pw.Widget _pdfGoalStatusIcon(
+    GoalStatus status, {
     String interpretation = 'positive',
   }) {
     final green = PdfColor.fromHex('#1B7F5C');
+    final amber = PdfColor.fromHex('#D97706');
     final red = PdfColor.fromHex('#C0392B');
     final neutral = PdfColor.fromHex('#4A5568');
-    final strokeColor = switch (interpretation) {
-      'negative' => isCheck ? red : green,
-      'neutral' => neutral,
-      _ => isCheck ? green : red,
+    final strokeColor = switch (status) {
+      GoalStatus.partial => interpretation == 'neutral' ? neutral : amber,
+      GoalStatus.achieved => switch (interpretation) {
+        'negative' => red,
+        'neutral' => neutral,
+        _ => green,
+      },
+      GoalStatus.notAchieved => switch (interpretation) {
+        'negative' => green,
+        'neutral' => neutral,
+        _ => red,
+      },
     };
     return pw.CustomPaint(
       size: const PdfPoint(7.5, 7.5),
       painter: (canvas, size) {
         canvas.setLineWidth(1.1);
         canvas.setStrokeColor(strokeColor);
-        if (isCheck) {
-          canvas.moveTo(1.0, size.y * 0.45);
-          canvas.lineTo(size.x * 0.42, 1.2);
-          canvas.lineTo(size.x - 1.0, size.y - 1.2);
-          canvas.strokePath();
-        } else {
-          canvas.moveTo(1.5, 1.5);
-          canvas.lineTo(size.x - 1.5, size.y - 1.5);
-          canvas.moveTo(1.5, size.y - 1.5);
-          canvas.lineTo(size.x - 1.5, 1.5);
-          canvas.strokePath();
+        switch (status) {
+          case GoalStatus.achieved:
+            canvas.moveTo(1.0, size.y * 0.45);
+            canvas.lineTo(size.x * 0.42, 1.2);
+            canvas.lineTo(size.x - 1.0, size.y - 1.2);
+            canvas.strokePath();
+          case GoalStatus.partial:
+            canvas.moveTo(0.8, size.y * 0.48);
+            canvas.curveTo(
+              size.x * 0.28,
+              size.y * 0.82,
+              size.x * 0.42,
+              size.y * 0.50,
+              size.x * 0.50,
+              size.y * 0.48,
+            );
+            canvas.curveTo(
+              size.x * 0.58,
+              size.y * 0.46,
+              size.x * 0.72,
+              size.y * 0.14,
+              size.x - 0.8,
+              size.y * 0.52,
+            );
+            canvas.strokePath();
+          case GoalStatus.notAchieved:
+            canvas.moveTo(1.5, 1.5);
+            canvas.lineTo(size.x - 1.5, size.y - 1.5);
+            canvas.moveTo(1.5, size.y - 1.5);
+            canvas.lineTo(size.x - 1.5, 1.5);
+            canvas.strokePath();
         }
       },
     );
@@ -1194,16 +1486,26 @@ class LogbookPdfReport {
       final isLabel = i == 0;
       final raw = values[i];
       final hasCheck = raw.endsWith(_checkMarker);
+      final hasPartial = raw.endsWith(_partialMarker);
       final hasCross = raw.endsWith(_crossMarker);
+      final GoalStatus? markerStatus = hasCheck
+          ? GoalStatus.achieved
+          : (hasPartial
+              ? GoalStatus.partial
+              : (hasCross ? GoalStatus.notAchieved : null));
       final cleanText = hasCheck
           ? raw.substring(0, raw.length - _checkMarker.length).trimRight()
-          : (hasCross
-              ? raw.substring(0, raw.length - _crossMarker.length).trimRight()
-              : raw);
+          : (hasPartial
+              ? raw.substring(0, raw.length - _partialMarker.length).trimRight()
+              : (hasCross
+                  ? raw
+                      .substring(0, raw.length - _crossMarker.length)
+                      .trimRight()
+                  : raw));
 
       return pw.Padding(
         padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        child: (hasCheck || hasCross)
+        child: markerStatus != null
             ? pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.center,
                 children: [
@@ -1215,7 +1517,7 @@ class LogbookPdfReport {
                       ),
                     ),
                   if (cleanText.isNotEmpty) pw.SizedBox(width: 3),
-                  _pdfBinaryIcon(hasCheck),
+                  _pdfGoalStatusIcon(markerStatus),
                 ],
               )
             : pw.Text(
@@ -1292,10 +1594,16 @@ class LogbookPdfReport {
       ...dayValues.map(
         (val) => pw.Padding(
           padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
-          child: val == _checkMarker || val == _crossMarker
+          child: val == _checkMarker ||
+                  val == _partialMarker ||
+                  val == _crossMarker
               ? pw.Center(
-                  child: _pdfBinaryIcon(
-                    val == _checkMarker,
+                  child: _pdfGoalStatusIcon(
+                    val == _checkMarker
+                        ? GoalStatus.achieved
+                        : (val == _partialMarker
+                            ? GoalStatus.partial
+                            : GoalStatus.notAchieved),
                     interpretation: interpretation,
                   ),
                 )

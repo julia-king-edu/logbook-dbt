@@ -17,8 +17,10 @@ class LogbookConfig {
   final DayCycleConfig cycle;
   final List<String> targetBehaviors = ['Selbstverletzung'];
   final List<String> archivedTargetBehaviors = [];
+  final Set<String> partialActionBehaviors = {};
   final List<String> skills = ['Gedankenstopp'];
   final List<String> archivedSkills = [];
+  final Set<String> partialThoughtSkills = {};
   final List<LogItemConfig> layoutItems = LogItemConfig.defaultLayout();
   bool hydrationTracked = false;
   int sleepHours = 7;

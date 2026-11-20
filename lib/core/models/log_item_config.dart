@@ -23,6 +23,7 @@ class LogItemConfig {
     this.enabled = true,
     this.archived = false,
     this.interpretation = 'neutral',
+    this.allowPartial = false,
     this.valueLabels = const {},
     this.valueColors = const {},
   });
@@ -54,6 +55,7 @@ class LogItemConfig {
   }
   final bool archived;
   final String interpretation; // 'positive', 'negative', 'neutral', 'custom'
+  final bool allowPartial;
   final Map<int, String> valueLabels;
   final Map<int, String> valueColors;
 
@@ -74,6 +76,7 @@ class LogItemConfig {
     bool? enabled,
     bool? archived,
     String? interpretation,
+    bool? allowPartial,
     Map<int, String>? valueLabels,
     Map<int, String>? valueColors,
   }) {
@@ -94,6 +97,7 @@ class LogItemConfig {
       enabled: enabled ?? this.enabled,
       archived: archived ?? this.archived,
       interpretation: interpretation ?? this.interpretation,
+      allowPartial: allowPartial ?? this.allowPartial,
       valueLabels: valueLabels ?? this.valueLabels,
       valueColors: valueColors ?? this.valueColors,
     );
@@ -116,6 +120,7 @@ class LogItemConfig {
     'enabled': enabled,
     'archived': archived,
     'interpretation': interpretation,
+    if (allowPartial) 'allowPartial': allowPartial,
     'valueLabels': valueLabels.map((k, v) => MapEntry(k.toString(), v)),
     'valueColors': valueColors.map((k, v) => MapEntry(k.toString(), v)),
   };
@@ -159,6 +164,7 @@ class LogItemConfig {
       enabled: (json['enabled'] as bool?) ?? true,
       archived: (json['archived'] as bool?) ?? false,
       interpretation: (json['interpretation'] as String?) ?? 'neutral',
+      allowPartial: (json['allowPartial'] as bool?) ?? false,
       valueLabels: parseLabels(json['valueLabels']),
       valueColors: parseColors(json['valueColors']),
     );

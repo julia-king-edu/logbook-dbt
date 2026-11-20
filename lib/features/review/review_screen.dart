@@ -17,6 +17,7 @@ import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
 import '../shared/app_snackbar.dart';
+import '../shared/goal_status_widgets.dart';
 
 class HourlyTensionAverage {
   const HourlyTensionAverage({required this.hour, required this.tension});
@@ -188,6 +189,29 @@ class _ReviewScreenState extends State<ReviewScreen> {
     });
   }
 
+  Future<void> _saveWeeklyGoalStatus(
+    int sundayKey,
+    int index,
+    GoalStatus? status,
+  ) async {
+    final currentSundayLog =
+        await widget.database.loadDailyLog(sundayKey) ??
+        DailyProtocolLog(dayKey: sundayKey);
+    final updatedGoals = List<WeeklyGoal>.generate(
+      3,
+      (i) => i < currentSundayLog.weeklyGoals.length
+          ? currentSundayLog.weeklyGoals[i]
+          : const WeeklyGoal(),
+    );
+    updatedGoals[index] = updatedGoals[index].copyWith(status: status);
+    await widget.database.saveDailyLog(
+      currentSundayLog.copyWith(weeklyGoals: updatedGoals),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> exportReview() async {
     final sundayDate = selectedMonday.add(const Duration(days: 6));
     final sundayKey = dayKeyFromDate(sundayDate);
@@ -321,6 +345,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ),
             if (!_showSettings) ...[
               const SizedBox(height: LogbookGaps.section),
+              _buildWeeklyGoalsCard(logs, l10n),
+              const SizedBox(height: LogbookGaps.section),
               _section(
                 l10n.weeklyEventsSection,
                 _buildWeeklyEvents(logs, l10n),
@@ -338,6 +364,72 @@ class _ReviewScreenState extends State<ReviewScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildWeeklyGoalsCard(
+    Map<int, DailyProtocolLog> logs,
+    AppLocalizations l10n,
+  ) {
+    final sundayKey = dayKeyFromDate(selectedMonday.add(const Duration(days: 6)));
+    final goals = logs[sundayKey]?.weeklyGoals ?? const <WeeklyGoal>[];
+    final activeEntries = <(int, WeeklyGoal)>[];
+    for (var i = 0; i < goals.length && i < 3; i++) {
+      if (goals[i].text.trim().isNotEmpty) {
+        activeEntries.add((i, goals[i]));
+      }
+    }
+
+    return Container(
+      padding: LogbookInsets.cardTight,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.track_changes_rounded,
+                color: LogbookColors.aqua,
+                size: 20,
+              ),
+              const SizedBox(width: LogbookGaps.small),
+              Text(
+                l10n.weeklyGoalHeader,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: LogbookGaps.small),
+          if (activeEntries.isEmpty)
+            GoalStatusSelector(
+              title: l10n.weeklyGoalsNotSet,
+              value: null,
+              enabled: false,
+              titleStyle: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textMedium,
+                fontStyle: FontStyle.italic,
+              ),
+              onChanged: (_) {},
+            )
+          else
+            for (final (index, goal) in activeEntries)
+              GoalStatusSelector(
+                title: goal.text.trim(),
+                value: goal.status,
+                onChanged: (status) =>
+                    _saveWeeklyGoalStatus(sundayKey, index, status),
+              ),
+        ],
+      ),
     );
   }
 
@@ -698,6 +790,32 @@ class _ReviewScreenState extends State<ReviewScreen> {
         .toList();
   }
 
+  String _symbolForGoalStatus(Object? raw) => switch (GoalStatus.fromValue(raw)) {
+    GoalStatus.achieved => '✓',
+    GoalStatus.partial => '~',
+    GoalStatus.notAchieved => '✗',
+    null => '',
+  };
+
+  Color? _colorForGoalStatus(Object? raw, {String interpretation = 'positive'}) {
+    return switch (GoalStatus.fromValue(raw)) {
+      GoalStatus.partial => interpretation == 'neutral'
+          ? LogbookColors.aqua
+          : LogbookColors.amber,
+      GoalStatus.achieved => switch (interpretation) {
+        'negative' => LogbookColors.coral,
+        'neutral' => LogbookColors.aqua,
+        _ => LogbookColors.positiveGreen,
+      },
+      GoalStatus.notAchieved => switch (interpretation) {
+        'negative' => LogbookColors.positiveGreen,
+        'neutral' => LogbookColors.aqua,
+        _ => LogbookColors.coral,
+      },
+      null => null,
+    };
+  }
+
   String _formatCustomItemValue(
     LogItemConfig item,
     DailyProtocolLog? log,
@@ -710,7 +828,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       case LogItemType.scale:
         return '$val';
       case LogItemType.toggle:
-        return val == true ? '✓' : '✗';
+        return _symbolForGoalStatus(val);
       case LogItemType.number:
         return item.formatNumberValue(val);
       case LogItemType.text:
@@ -729,14 +847,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
     rows.add(
       _MatrixMetricRow(
         title: l10n.dailyGoalAchievedLabel,
-        valueForLog: (log) => log?.dailyGoalAchieved == null
-            ? ''
-            : (log!.dailyGoalAchieved! ? '✓' : '✗'),
-        colorForLog: (log) {
-          if (log?.dailyGoalAchieved == null) return null;
-          return log!.dailyGoalAchieved!
-              ? LogbookColors.positiveGreen
-              : LogbookColors.coral;
+        valueForLog: (log) => switch (log?.effectiveDailyGoalStatus) {
+          GoalStatus.achieved => '✓',
+          GoalStatus.partial => '~',
+          GoalStatus.notAchieved => '✗',
+          null => '',
+        },
+        colorForLog: (log) => switch (log?.effectiveDailyGoalStatus) {
+          GoalStatus.achieved => LogbookColors.positiveGreen,
+          GoalStatus.partial => LogbookColors.amber,
+          GoalStatus.notAchieved => LogbookColors.coral,
+          null => null,
         },
       ),
     );
@@ -747,6 +868,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _MatrixMetricRow(
           title: custom.localizedTitle(l10n),
           valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+          colorForLog: custom.type == LogItemType.toggle
+              ? (log) => _colorForGoalStatus(
+                  log?.customValues[custom.id],
+                  interpretation: custom.interpretation,
+                )
+              : null,
         ),
       );
     }
@@ -802,6 +929,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _MatrixMetricRow(
           title: custom.localizedTitle(l10n),
           valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+          colorForLog: custom.type == LogItemType.toggle
+              ? (log) => _colorForGoalStatus(
+                  log?.customValues[custom.id],
+                  interpretation: custom.interpretation,
+                )
+              : null,
         ),
       );
     }
@@ -816,7 +949,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (log == null) return '';
               final item = log.newWaysData[skill];
               if (item is! Map || item['thought'] == null) return '';
-              return item['thought'] == true ? '✓' : '✗';
+              return _symbolForGoalStatus(item['thought']);
+            },
+            colorForLog: (log) {
+              if (log == null) return null;
+              final item = log.newWaysData[skill];
+              if (item is! Map || item['thought'] == null) return null;
+              return _colorForGoalStatus(item['thought']);
             },
           ),
         );
@@ -856,6 +995,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _MatrixMetricRow(
           title: custom.localizedTitle(l10n),
           valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+          colorForLog: custom.type == LogItemType.toggle
+              ? (log) => _colorForGoalStatus(
+                  log?.customValues[custom.id],
+                  interpretation: custom.interpretation,
+                )
+              : null,
         ),
       );
     }
@@ -881,7 +1026,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
               if (log == null) return '';
               final item = log.problemBehaviorsData[behavior];
               if (item is! Map || item['action'] == null) return '';
-              return item['action'] == true ? '✓' : '✗';
+              return _symbolForGoalStatus(item['action']);
+            },
+            colorForLog: (log) {
+              if (log == null) return null;
+              final item = log.problemBehaviorsData[behavior];
+              if (item is! Map || item['action'] == null) return null;
+              return _colorForGoalStatus(
+                item['action'],
+                interpretation: 'negative',
+              );
             },
           ),
         );
@@ -892,6 +1046,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _MatrixMetricRow(
           title: custom.localizedTitle(l10n),
           valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+          colorForLog: custom.type == LogItemType.toggle
+              ? (log) => _colorForGoalStatus(
+                  log?.customValues[custom.id],
+                  interpretation: custom.interpretation,
+                )
+              : null,
         ),
       );
     }
@@ -922,9 +1082,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.therapyTasksLabel,
-          valueForLog: (log) => log?.therapyTasks == null
-              ? ''
-              : (log!.therapyTasks! ? '✓' : '✗'),
+          valueForLog: (log) =>
+              _symbolForGoalStatus(log?.effectiveTherapyTasksStatus),
+          colorForLog: (log) =>
+              _colorForGoalStatus(log?.effectiveTherapyTasksStatus),
         ),
       );
     }
@@ -956,6 +1117,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         _MatrixMetricRow(
           title: custom.localizedTitle(l10n),
           valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+          colorForLog: custom.type == LogItemType.toggle
+              ? (log) => _colorForGoalStatus(
+                  log?.customValues[custom.id],
+                  interpretation: custom.interpretation,
+                )
+              : null,
         ),
       );
     }

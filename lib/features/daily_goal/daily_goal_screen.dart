@@ -9,6 +9,7 @@ import '../../core/models/logbook_config.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../notifications/local_check_in_service.dart';
+import '../shared/goal_status_widgets.dart';
 import '../shared/tab_notification_card.dart';
 
 /// Weekly goals (*Tagesziel*) screen showing all 7 days of the selected week
@@ -39,6 +40,13 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   final Map<int, DailyProtocolLog> _logsByDayKey = {};
   final Map<int, TextEditingController> _controllers = {};
   final Map<int, Timer> _debounceTimers = {};
+  final List<TextEditingController> _weeklyControllers = List.generate(
+    3,
+    (_) => TextEditingController(),
+  );
+  List<WeeklyGoal> _weeklyGoals = List.generate(3, (_) => const WeeklyGoal());
+  Timer? _weeklyDebounceTimer;
+  bool _weeklyGoalsExpanded = DateTime.now().weekday == DateTime.monday;
   bool _isLoading = true;
   bool _showSettings = false;
 
@@ -75,7 +83,11 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     for (final timer in _debounceTimers.values) {
       timer.cancel();
     }
+    _weeklyDebounceTimer?.cancel();
     for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    for (final controller in _weeklyControllers) {
       controller.dispose();
     }
     super.dispose();
@@ -99,7 +111,42 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
         controller.text = log.dailyGoal;
       }
     }
+
+    final sundayKey = keys.last;
+    final storedWeekly = _logsByDayKey[sundayKey]?.weeklyGoals ?? const [];
+    _weeklyGoals = List.generate(
+      3,
+      (i) => i < storedWeekly.length ? storedWeekly[i] : const WeeklyGoal(),
+    );
+    for (var i = 0; i < 3; i++) {
+      if (_weeklyControllers[i].text != _weeklyGoals[i].text) {
+        _weeklyControllers[i].text = _weeklyGoals[i].text;
+      }
+    }
+
     setState(() => _isLoading = false);
+  }
+
+  void _onWeeklyGoalChanged(int index, String text) {
+    final sundayKey = dayKeyFromDate(
+      _selectedMonday.add(const Duration(days: 6)),
+    );
+    setState(() {
+      _weeklyGoals[index] = _weeklyGoals[index].copyWith(text: text);
+    });
+    final snapshot = List<WeeklyGoal>.from(_weeklyGoals);
+    _weeklyDebounceTimer?.cancel();
+    _weeklyDebounceTimer = Timer(
+      const Duration(milliseconds: 350),
+      () async {
+        final latest =
+            await widget.database.loadDailyLog(sundayKey) ??
+            DailyProtocolLog(dayKey: sundayKey);
+        await widget.database.saveDailyLog(
+          latest.copyWith(weeklyGoals: snapshot),
+        );
+      },
+    );
   }
 
   void _onGoalChanged(int dayKey, String text) {
@@ -260,7 +307,125 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                 padding: EdgeInsets.symmetric(vertical: 32),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else
+            else ...[
+              Container(
+                padding: LogbookInsets.card,
+                decoration: BoxDecoration(
+                  color: LogbookColors.deepTeal,
+                  borderRadius: BorderRadius.circular(LogbookRadii.card),
+                  border: Border.all(color: LogbookColors.panelLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      onTap: () => setState(
+                        () => _weeklyGoalsExpanded = !_weeklyGoalsExpanded,
+                      ),
+                      borderRadius: BorderRadius.circular(LogbookRadii.small),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.track_changes_rounded,
+                            color: LogbookColors.aqua,
+                          ),
+                          const SizedBox(width: LogbookGaps.small),
+                          Expanded(
+                            child: Text(
+                              l10n.weeklyGoalHeader,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: LogbookFontSizes.textLarge,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            _weeklyGoalsExpanded
+                                ? Icons.expand_less_rounded
+                                : Icons.expand_more_rounded,
+                            color: LogbookColors.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_weeklyGoalsExpanded) ...[
+                      const SizedBox(height: LogbookGaps.medium),
+                      for (var i = 0; i < 3; i++) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: LogbookColors.panel,
+                                borderRadius: BorderRadius.circular(
+                                  LogbookRadii.small,
+                                ),
+                                border: Border.all(
+                                  color: LogbookColors.panelLight,
+                                ),
+                              ),
+                              child: Text(
+                                '${i + 1}',
+                                style: TextStyle(
+                                  color: LogbookColors.mint,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: LogbookFontSizes.textSmall,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: LogbookGaps.small),
+                            Expanded(
+                              child: TextField(
+                                controller: _weeklyControllers[i],
+                                minLines: 1,
+                                maxLines: null,
+                                style: const TextStyle(
+                                  fontSize: LogbookFontSizes.textMedium,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: l10n.weeklyGoalHint(i + 1),
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  filled: true,
+                                  fillColor: LogbookColors.panel,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      LogbookRadii.small,
+                                    ),
+                                    borderSide: BorderSide(
+                                      color: LogbookColors.panelLight,
+                                    ),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      LogbookRadii.small,
+                                    ),
+                                    borderSide: BorderSide(
+                                      color: LogbookColors.panelLight,
+                                    ),
+                                  ),
+                                ),
+                                onChanged: (text) =>
+                                    _onWeeklyGoalChanged(i, text),
+                              ),
+                            ),
+                            const SizedBox(width: LogbookGaps.small),
+                            GoalStatusBadge(status: _weeklyGoals[i].status),
+                          ],
+                        ),
+                        if (i < 2) const SizedBox(height: LogbookGaps.small),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: LogbookGaps.section),
               Container(
                 padding: LogbookInsets.card,
                 decoration: BoxDecoration(
@@ -291,7 +456,8 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                           final dayDate = monday.add(Duration(days: i));
                           final k = dayKeyFromDate(dayDate);
                           final isToday = dayDate == today;
-                          final achieved = _logsByDayKey[k]?.dailyGoalAchieved;
+                          final goalStatus =
+                              _logsByDayKey[k]?.effectiveDailyGoalStatus;
                           final controller = _controllers.putIfAbsent(
                             k,
                             () => TextEditingController(
@@ -385,7 +551,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                 ),
                               ),
                               const SizedBox(width: LogbookGaps.small),
-                              _GoalStatusBox(achieved: achieved),
+                              GoalStatusBadge(status: goalStatus),
                             ],
                           );
                         },
@@ -397,41 +563,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
               ),
             ],
           ],
-    );
-  }
-}
-
-class _GoalStatusBox extends StatelessWidget {
-  const _GoalStatusBox({required this.achieved});
-
-  final bool? achieved;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color? color = achieved == null
-        ? null
-        : (achieved! ? LogbookColors.positiveGreen : LogbookColors.coral);
-
-    return Container(
-      width: 34,
-      height: 34,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color != null
-            ? color.withValues(alpha: .16)
-            : LogbookColors.panel,
-        borderRadius: BorderRadius.circular(LogbookRadii.small),
-        border: Border.all(
-          color: color ?? LogbookColors.panelLight,
-        ),
-      ),
-      child: achieved == null
-          ? null
-          : Icon(
-              achieved! ? Icons.check_rounded : Icons.close_rounded,
-              color: color,
-              size: 20,
-            ),
+        ],
     );
   }
 }

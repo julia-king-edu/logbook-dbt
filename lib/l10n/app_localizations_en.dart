@@ -593,14 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfMostUnpleasantWeek => 'Most unpleasant event of the week:';
 
   @override
-  String pdfWeeklyProtocolTitleWithName(String name) =>
-      'DBT Weekly Protocol by $name';
-
-  @override
   String get pdfTensionCurveTitle => 'Tension Curve';
-
-  @override
-  String pdfTensionCurveTitleWithName(String name) => 'Tension Curve by $name';
 
   @override
   String get pdfTensionScaleLabel => 'Tension 1 - 10';
@@ -824,12 +817,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userNameHint => 'Enter your name (optional)';
 
   @override
-  String get welcomeNameTitle => 'Welcome to Logbook';
+  String get weeklyGoalHeader => 'Weekly goals';
 
   @override
-  String get welcomeNameSubtitle =>
-      'Enter your name to personalize exported PDF reports (optional):';
+  String weeklyGoalHint(int index) => 'Weekly goal $index';
 
   @override
-  String get skipAction => 'Skip';
+  String get weeklyGoalsNotSet => 'No weekly goals set.';
+
+  @override
+  String get pdfGoalsAndNotesTitle => 'Weekly & Daily Goals';
+
+  @override
+  String get pdfTherapistNotesLabel => 'Therapist Notes';
+
+  @override
+  String get pdfBezugspflegeNotesLabel => 'Bezugspflege Notes';
+
+  @override
+  String get pdfGoalColumnLabel => 'Goal';
+
+  @override
+  String get pdfStatusColumnLabel => 'Status';
+
+  @override
+  String get allowPartialToggleLabel => 'Allow partial (~) option';
+
+  @override
+  String get allowPartialThoughtLabel =>
+      'Allow partial (~) for “Thought of it”';
+
+  @override
+  String get allowPartialActionLabel => 'Allow partial (~) for “Action taken”';
 }

@@ -1,8 +1,60 @@
+enum GoalStatus {
+  achieved,
+  partial,
+  notAchieved;
+
+  static GoalStatus? fromValue(Object? value) {
+    return switch (value) {
+      GoalStatus s => s,
+      true || 'achieved' => GoalStatus.achieved,
+      'partial' => GoalStatus.partial,
+      false || 'notAchieved' => GoalStatus.notAchieved,
+      _ => null,
+    };
+  }
+
+  String get storageValue => name;
+}
+
+class WeeklyGoal {
+  const WeeklyGoal({
+    this.text = '',
+    this.status,
+  });
+
+  static const Object _sentinel = Object();
+
+  final String text;
+  final GoalStatus? status;
+
+  WeeklyGoal copyWith({
+    String? text,
+    Object? status = _sentinel,
+  }) {
+    return WeeklyGoal(
+      text: text ?? this.text,
+      status: identical(status, _sentinel) ? this.status : status as GoalStatus?,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'text': text,
+    if (status != null) 'status': status!.storageValue,
+  };
+
+  factory WeeklyGoal.fromJson(Map<String, dynamic> json) => WeeklyGoal(
+    text: json['text']?.toString() ?? '',
+    status: GoalStatus.fromValue(json['status']),
+  );
+}
+
 class DailyProtocolLog {
   const DailyProtocolLog({
     required this.dayKey,
     this.dailyGoal = '',
     this.dailyGoalAchieved,
+    this.dailyGoalStatus,
+    this.weeklyGoals = const [],
     this.pleasantEvents = '',
     this.difficultEvents = '',
     this.selfEfficacyMoment = '',
@@ -18,6 +70,7 @@ class DailyProtocolLog {
     this.pleasantActivities,
     this.exercise,
     this.therapyTasks,
+    this.therapyTasksStatus,
     this.fluidIntakeMl = 0,
     this.menstruation,
     this.mostPleasantWeekly = '',
@@ -29,9 +82,14 @@ class DailyProtocolLog {
 
   final int dayKey;
 
-  // 0. Tagesziel
+  // 0. Tagesziel & Wochenziele
   final String dailyGoal;
   final bool? dailyGoalAchieved;
+  final GoalStatus? dailyGoalStatus;
+  final List<WeeklyGoal> weeklyGoals;
+
+  GoalStatus? get effectiveDailyGoalStatus =>
+      dailyGoalStatus ?? GoalStatus.fromValue(dailyGoalAchieved);
 
   // 1. What happened?
   final String pleasantEvents;
@@ -59,7 +117,11 @@ class DailyProtocolLog {
   final int? pleasantActivities;
   final int? exercise;
   final bool? therapyTasks;
+  final GoalStatus? therapyTasksStatus;
   final int fluidIntakeMl;
+
+  GoalStatus? get effectiveTherapyTasksStatus =>
+      therapyTasksStatus ?? GoalStatus.fromValue(therapyTasks);
   final bool? menstruation;
 
   // Sunday highlights
@@ -73,6 +135,8 @@ class DailyProtocolLog {
     int? dayKey,
     String? dailyGoal,
     Object? dailyGoalAchieved = _sentinel,
+    Object? dailyGoalStatus = _sentinel,
+    List<WeeklyGoal>? weeklyGoals,
     String? pleasantEvents,
     String? difficultEvents,
     String? selfEfficacyMoment,
@@ -88,6 +152,7 @@ class DailyProtocolLog {
     Object? pleasantActivities = _sentinel,
     Object? exercise = _sentinel,
     Object? therapyTasks = _sentinel,
+    Object? therapyTasksStatus = _sentinel,
     int? fluidIntakeMl,
     Object? menstruation = _sentinel,
     String? mostPleasantWeekly,
@@ -100,6 +165,10 @@ class DailyProtocolLog {
       dailyGoalAchieved: identical(dailyGoalAchieved, _sentinel)
           ? this.dailyGoalAchieved
           : dailyGoalAchieved as bool?,
+      dailyGoalStatus: identical(dailyGoalStatus, _sentinel)
+          ? this.dailyGoalStatus
+          : dailyGoalStatus as GoalStatus?,
+      weeklyGoals: weeklyGoals ?? this.weeklyGoals,
       pleasantEvents: pleasantEvents ?? this.pleasantEvents,
       difficultEvents: difficultEvents ?? this.difficultEvents,
       selfEfficacyMoment: selfEfficacyMoment ?? this.selfEfficacyMoment,
@@ -135,6 +204,9 @@ class DailyProtocolLog {
       therapyTasks: identical(therapyTasks, _sentinel)
           ? this.therapyTasks
           : therapyTasks as bool?,
+      therapyTasksStatus: identical(therapyTasksStatus, _sentinel)
+          ? this.therapyTasksStatus
+          : therapyTasksStatus as GoalStatus?,
       fluidIntakeMl: fluidIntakeMl ?? this.fluidIntakeMl,
       menstruation: identical(menstruation, _sentinel)
           ? this.menstruation

@@ -223,9 +223,9 @@ class LogbookDatabase extends _$LogbookDatabase {
       return config;
     }
 
-    final (behaviors, archivedBehaviors) =
+    final (behaviors, archivedBehaviors, partialBehaviors) =
         _decodeListWithArchived(row.targetBehaviors, 'Selbstverletzung');
-    final (skills, archivedSkills) =
+    final (skills, archivedSkills, partialSkills) =
         _decodeListWithArchived(row.skills, 'Gedankenstopp');
 
     final config =
@@ -234,10 +234,14 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..targetBehaviors.addAll(behaviors)
           ..archivedTargetBehaviors.clear()
           ..archivedTargetBehaviors.addAll(archivedBehaviors)
+          ..partialActionBehaviors.clear()
+          ..partialActionBehaviors.addAll(partialBehaviors)
           ..skills.clear()
           ..skills.addAll(skills)
           ..archivedSkills.clear()
           ..archivedSkills.addAll(archivedSkills)
+          ..partialThoughtSkills.clear()
+          ..partialThoughtSkills.addAll(partialSkills)
           ..hydrationTracked = row.hydrationTracked
           ..sleepHours = row.sleepHours
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
@@ -271,12 +275,16 @@ class LogbookDatabase extends _$LogbookDatabase {
           jsonEncode({
             'active': config.targetBehaviors,
             'archived': config.archivedTargetBehaviors,
+            if (config.partialActionBehaviors.isNotEmpty)
+              'partial': config.partialActionBehaviors.toList(),
           }),
         ),
         skills: Value(
           jsonEncode({
             'active': config.skills,
             'archived': config.archivedSkills,
+            if (config.partialThoughtSkills.isNotEmpty)
+              'partial': config.partialThoughtSkills.toList(),
           }),
         ),
         hydrationTracked: Value(config.hydrationTracked),
@@ -372,16 +380,36 @@ class LogbookDatabase extends _$LogbookDatabase {
   DailyProtocolLog _rowToDailyLog(DailyLog row) {
     final customMap = _decodeMap(row.customValuesJson);
     final recordedRaw = customMap.remove('_recorded');
+    final dailyGoalStatusRaw = customMap.remove('_dailyGoalStatus');
+    final weeklyGoalsRaw = customMap.remove('_weeklyGoals');
+    final therapyTasksStatusRaw = customMap.remove('_therapyTasksStatus');
     final Set<String>? recorded =
         recordedRaw is List ? recordedRaw.cast<String>().toSet() : null;
 
     bool wasRecorded(String key) =>
         recorded == null ? true : recorded.contains(key);
 
+    final dailyGoalStatus =
+        GoalStatus.fromValue(dailyGoalStatusRaw) ??
+        GoalStatus.fromValue(row.dailyGoalAchieved);
+    final therapyTasksStatus =
+        GoalStatus.fromValue(therapyTasksStatusRaw) ??
+        (wasRecorded('therapyTasks')
+            ? GoalStatus.fromValue(row.therapyTasksDone)
+            : null);
+    final weeklyGoals = weeklyGoalsRaw is List
+        ? weeklyGoalsRaw
+              .whereType<Map>()
+              .map((e) => WeeklyGoal.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
+        : const <WeeklyGoal>[];
+
     return DailyProtocolLog(
       dayKey: row.dayKey,
       dailyGoal: row.dailyGoal,
       dailyGoalAchieved: row.dailyGoalAchieved,
+      dailyGoalStatus: dailyGoalStatus,
+      weeklyGoals: weeklyGoals,
       pleasantEvents: _decodeText(row.pleasantEvents),
       difficultEvents: _decodeText(row.difficultEvents),
       selfEfficacyMoment: row.selfEfficacyMoment,
@@ -399,6 +427,7 @@ class LogbookDatabase extends _$LogbookDatabase {
           wasRecorded('pleasantActivities') ? row.pleasantActivities : null,
       exercise: wasRecorded('exercise') ? row.exerciseLevel : null,
       therapyTasks: wasRecorded('therapyTasks') ? row.therapyTasksDone : null,
+      therapyTasksStatus: therapyTasksStatus,
       fluidIntakeMl: row.fluidIntakeMl,
       menstruation: wasRecorded('menstruation') ? row.menstruation : null,
       mostPleasantWeekly: row.mostPleasantWeekly,
@@ -418,17 +447,47 @@ class LogbookDatabase extends _$LogbookDatabase {
     if (log.therapyTrust != null) recorded.add('therapyTrust');
     if (log.pleasantActivities != null) recorded.add('pleasantActivities');
     if (log.exercise != null) recorded.add('exercise');
-    if (log.therapyTasks != null) recorded.add('therapyTasks');
+    final effectiveTherapyTasks = log.effectiveTherapyTasksStatus;
+    if (effectiveTherapyTasks != null) recorded.add('therapyTasks');
     if (log.menstruation != null) recorded.add('menstruation');
+
+    final effectiveStatus = log.effectiveDailyGoalStatus;
+    final bool? legacyAchieved = switch (effectiveStatus) {
+      GoalStatus.achieved => true,
+      GoalStatus.notAchieved => false,
+      GoalStatus.partial || null => null,
+    };
+    final bool? legacyTherapyTasks = switch (effectiveTherapyTasks) {
+      GoalStatus.achieved => true,
+      GoalStatus.notAchieved => false,
+      GoalStatus.partial || null => null,
+    };
 
     final customValuesToSave = Map<String, dynamic>.from(log.customValues);
     customValuesToSave['_recorded'] = recorded;
+    if (effectiveStatus != null) {
+      customValuesToSave['_dailyGoalStatus'] = effectiveStatus.storageValue;
+    } else {
+      customValuesToSave.remove('_dailyGoalStatus');
+    }
+    if (effectiveTherapyTasks != null) {
+      customValuesToSave['_therapyTasksStatus'] =
+          effectiveTherapyTasks.storageValue;
+    } else {
+      customValuesToSave.remove('_therapyTasksStatus');
+    }
+    if (log.weeklyGoals.isNotEmpty) {
+      customValuesToSave['_weeklyGoals'] =
+          log.weeklyGoals.map((g) => g.toJson()).toList();
+    } else {
+      customValuesToSave.remove('_weeklyGoals');
+    }
 
     await into(dailyLogs).insertOnConflictUpdate(
       DailyLogsCompanion.insert(
         dayKey: Value(log.dayKey),
         dailyGoal: Value(log.dailyGoal),
-        dailyGoalAchieved: Value(log.dailyGoalAchieved),
+        dailyGoalAchieved: Value(legacyAchieved),
         pleasantEvents: Value(log.pleasantEvents),
         difficultEvents: Value(log.difficultEvents),
         selfEfficacyMoment: Value(log.selfEfficacyMoment),
@@ -443,7 +502,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         problemBehaviorsJson: Value(jsonEncode(log.problemBehaviorsData)),
         pleasantActivities: Value(log.pleasantActivities ?? 0),
         exerciseLevel: Value(log.exercise ?? 0),
-        therapyTasksDone: Value(log.therapyTasks ?? false),
+        therapyTasksDone: Value(legacyTherapyTasks ?? false),
         fluidIntakeMl: Value(log.fluidIntakeMl),
         menstruation: Value(log.menstruation ?? false),
         mostPleasantWeekly: Value(log.mostPleasantWeekly),
@@ -518,8 +577,10 @@ class LogbookDatabase extends _$LogbookDatabase {
         'dayStartHour': config.cycle.startHour,
         'targetBehaviors': config.targetBehaviors,
         'archivedTargetBehaviors': config.archivedTargetBehaviors,
+        'partialActionBehaviors': config.partialActionBehaviors.toList(),
         'skills': config.skills,
         'archivedSkills': config.archivedSkills,
+        'partialThoughtSkills': config.partialThoughtSkills.toList(),
         'hydrationTracked': config.hydrationTracked,
         'sleepHours': config.sleepHours,
         'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
@@ -543,6 +604,8 @@ class LogbookDatabase extends _$LogbookDatabase {
               'dayKey': log.dayKey,
               'dailyGoal': log.dailyGoal,
               'dailyGoalAchieved': log.dailyGoalAchieved,
+              'dailyGoalStatus': log.effectiveDailyGoalStatus?.storageValue,
+              'weeklyGoals': log.weeklyGoals.map((g) => g.toJson()).toList(),
               'pleasantEvents': log.pleasantEvents,
               'difficultEvents': log.difficultEvents,
               'selfEfficacyMoment': log.selfEfficacyMoment,
@@ -558,6 +621,8 @@ class LogbookDatabase extends _$LogbookDatabase {
               'pleasantActivities': log.pleasantActivities,
               'exercise': log.exercise,
               'therapyTasks': log.therapyTasks,
+              'therapyTasksStatus':
+                  log.effectiveTherapyTasksStatus?.storageValue,
               'fluidIntakeMl': log.fluidIntakeMl,
               'menstruation': log.menstruation,
               'mostPleasantWeekly': log.mostPleasantWeekly,
@@ -625,6 +690,18 @@ class LogbookDatabase extends _$LogbookDatabase {
         ..clear()
         ..addAll(List<String>.from(rawConfig['archivedSkills'] as List));
     }
+    if (rawConfig['partialActionBehaviors'] is List) {
+      config.partialActionBehaviors
+        ..clear()
+        ..addAll(
+          List<String>.from(rawConfig['partialActionBehaviors'] as List),
+        );
+    }
+    if (rawConfig['partialThoughtSkills'] is List) {
+      config.partialThoughtSkills
+        ..clear()
+        ..addAll(List<String>.from(rawConfig['partialThoughtSkills'] as List));
+    }
 
     config
       ..hydrationTracked = rawConfig['hydrationTracked'] as bool
@@ -686,6 +763,17 @@ class LogbookDatabase extends _$LogbookDatabase {
           dayKey: log['dayKey'] as int,
           dailyGoal: log['dailyGoal']?.toString() ?? '',
           dailyGoalAchieved: log['dailyGoalAchieved'] as bool?,
+          dailyGoalStatus:
+              GoalStatus.fromValue(log['dailyGoalStatus']) ??
+              GoalStatus.fromValue(log['dailyGoalAchieved']),
+          weeklyGoals: log['weeklyGoals'] is List
+              ? (log['weeklyGoals'] as List)
+                    .whereType<Map>()
+                    .map(
+                      (e) => WeeklyGoal.fromJson(Map<String, dynamic>.from(e)),
+                    )
+                    .toList()
+              : const <WeeklyGoal>[],
           pleasantEvents: _decodeText(log['pleasantEvents']?.toString() ?? ''),
           difficultEvents: _decodeText(log['difficultEvents']?.toString() ?? ''),
           selfEfficacyMoment: log['selfEfficacyMoment']?.toString() ?? '',
@@ -705,6 +793,9 @@ class LogbookDatabase extends _$LogbookDatabase {
           pleasantActivities: (log['pleasantActivities'] as num?)?.toInt(),
           exercise: (log['exercise'] as num?)?.toInt(),
           therapyTasks: log['therapyTasks'] as bool?,
+          therapyTasksStatus:
+              GoalStatus.fromValue(log['therapyTasksStatus']) ??
+              GoalStatus.fromValue(log['therapyTasks']),
           fluidIntakeMl: (log['fluidIntakeMl'] as num?)?.toInt() ?? 0,
           menstruation: log['menstruation'] as bool?,
           mostPleasantWeekly: log['mostPleasantWeekly']?.toString() ?? '',
@@ -794,7 +885,7 @@ class LogbookDatabase extends _$LogbookDatabase {
     return LogItemConfig.defaultLayout();
   }
 
-  (List<String>, List<String>) _decodeListWithArchived(
+  (List<String>, List<String>, Set<String>) _decodeListWithArchived(
     String value,
     String fallback,
   ) {
@@ -811,11 +902,17 @@ class LogbookDatabase extends _$LogbookDatabase {
                 .where((item) => item.isNotEmpty)
                 .toList() ??
             [];
+        final partial = (decoded['partial'] as List?)
+                ?.whereType<String>()
+                .where((item) => item.isNotEmpty)
+                .toSet() ??
+            <String>{};
         return (
           active.isNotEmpty
               ? active
               : (fallback.isEmpty ? <String>[] : [fallback]),
           archived,
+          partial,
         );
       }
       if (decoded is List) {
@@ -828,10 +925,15 @@ class LogbookDatabase extends _$LogbookDatabase {
               ? active
               : (fallback.isEmpty ? <String>[] : [fallback]),
           <String>[],
+          <String>{},
         );
       }
     } catch (_) {}
-    return (fallback.isEmpty ? <String>[] : [fallback], <String>[]);
+    return (
+      fallback.isEmpty ? <String>[] : [fallback],
+      <String>[],
+      <String>{},
+    );
   }
 }
 

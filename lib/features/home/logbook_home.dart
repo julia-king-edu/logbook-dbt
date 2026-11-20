@@ -23,13 +23,11 @@ class LogbookHome extends StatefulWidget {
     required this.database,
     this.onLanguageChanged,
     this.onThemeChanged,
-    this.promptNameOnFirstLaunch = false,
   });
 
   final LogbookDatabase database;
   final ValueChanged<String?>? onLanguageChanged;
   final ValueChanged<String>? onThemeChanged;
-  final bool promptNameOnFirstLaunch;
 
   @override
   State<LogbookHome> createState() => _LogbookHomeState();
@@ -42,6 +40,8 @@ class _LogbookHomeState extends State<LogbookHome> {
   bool isLoading = true;
   bool isAddingBehavior = false;
   bool isAddingSkill = false;
+  bool isAddingBehaviorPartial = false;
+  bool isAddingSkillPartial = false;
   final behaviorController = TextEditingController();
   final skillController = TextEditingController();
   bool _hideArchivedBehaviors = false;
@@ -130,68 +130,6 @@ class _LogbookHomeState extends State<LogbookHome> {
       selectedTab = _tabIndexForKey(pendingPayload ?? saved.defaultTab);
       isLoading = false;
     });
-    if (widget.promptNameOnFirstLaunch &&
-        !saved.userNamePrompted &&
-        saved.userName.trim().isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _promptUserNameOnFirstLaunch();
-      });
-    }
-  }
-
-  Future<void> _promptUserNameOnFirstLaunch() async {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: LogbookColors.deepTeal,
-        title: Text(l10n.welcomeNameTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.welcomeNameSubtitle,
-              style: TextStyle(
-                color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
-              ),
-            ),
-            const SizedBox(height: LogbookGaps.small),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                hintText: l10n.userNameHint,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, ''),
-            child: Text(l10n.skipAction),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (!mounted) return;
-    setState(() {
-      config.userNamePrompted = true;
-      if (result != null) {
-        config.userName = result.trim();
-      }
-    });
-    await _saveConfig();
   }
 
   Future<void> _editUserName(AppLocalizations l10n) async {
@@ -421,17 +359,32 @@ class _LogbookHomeState extends State<LogbookHome> {
     );
 
     setState(() {
+      final String targetName;
       if (archivedIndex != -1) {
         final restored = existingArchived.removeAt(archivedIndex);
         existingActive.add(restored);
+        targetName = restored;
       } else {
         existingActive.add(value);
+        targetName = value;
+      }
+      final partialSet = behavior
+          ? config.partialActionBehaviors
+          : config.partialThoughtSkills;
+      final allowPartial =
+          behavior ? isAddingBehaviorPartial : isAddingSkillPartial;
+      if (allowPartial) {
+        partialSet.add(targetName);
+      } else {
+        partialSet.remove(targetName);
       }
       controller.clear();
       if (behavior) {
         isAddingBehavior = false;
+        isAddingBehaviorPartial = false;
       } else {
         isAddingSkill = false;
+        isAddingSkillPartial = false;
       }
     });
     await _saveConfig();
@@ -2114,37 +2067,73 @@ class _LogbookHomeState extends State<LogbookHome> {
           if ((behavior && isAddingBehavior) || (!behavior && isAddingSkill))
             Padding(
               padding: const EdgeInsets.only(top: LogbookPaddings.padSmall),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller:
-                          behavior ? behaviorController : skillController,
-                      autofocus: true,
-                      decoration: InputDecoration(
-                        hintText: behavior ? l10n.hintBehavior : l10n.hintSkill,
-                        hintStyle: TextStyle(
-                          color: LogbookColors.muted,
-                          fontSize: LogbookFontSizes.textSmall,
-                          fontStyle: FontStyle.italic,
-                        ),
-                        isDense: true,
-                        filled: true,
-                        fillColor: LogbookColors.ink,
-                        border: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(LogbookRadii.medium),
-                          borderSide: BorderSide.none,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller:
+                              behavior ? behaviorController : skillController,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            hintText:
+                                behavior ? l10n.hintBehavior : l10n.hintSkill,
+                            hintStyle: TextStyle(
+                              color: LogbookColors.muted,
+                              fontSize: LogbookFontSizes.textSmall,
+                              fontStyle: FontStyle.italic,
+                            ),
+                            isDense: true,
+                            filled: true,
+                            fillColor: LogbookColors.ink,
+                            border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(LogbookRadii.medium),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      IconButton(
+                        onPressed: () => addItem(behavior: behavior),
+                        icon: Icon(
+                          Icons.check_rounded,
+                          color: LogbookColors.aqua,
+                        ),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    onPressed: () => addItem(behavior: behavior),
-                    icon: Icon(
-                      Icons.check_rounded,
-                      color: LogbookColors.aqua,
-                    ),
+                  const SizedBox(height: LogbookGaps.tiny),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          behavior
+                              ? l10n.allowPartialActionLabel
+                              : l10n.allowPartialThoughtLabel,
+                          style: const TextStyle(
+                            fontSize: LogbookFontSizes.textSmall,
+                          ),
+                        ),
+                      ),
+                      Switch(
+                        value: behavior
+                            ? isAddingBehaviorPartial
+                            : isAddingSkillPartial,
+                        activeThumbColor: LogbookColors.aqua,
+                        onChanged: (val) {
+                          setState(() {
+                            if (behavior) {
+                              isAddingBehaviorPartial = val;
+                            } else {
+                              isAddingSkillPartial = val;
+                            }
+                          });
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -2160,37 +2149,80 @@ class _LogbookHomeState extends State<LogbookHome> {
     bool behavior,
     AppLocalizations l10n,
   ) async {
+    final partialSet = behavior
+        ? config.partialActionBehaviors
+        : config.partialThoughtSkills;
+    final initialPartial = partialSet.contains(item);
+    var allowPartial = initialPartial;
     final controller = TextEditingController(text: item);
-    final updated = await showDialog<String>(
+    final result = await showDialog<(String, bool)>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: LogbookColors.panel,
-        title: Text(l10n.editItem),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: behavior ? l10n.hintBehavior : l10n.hintSkill,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: LogbookColors.panel,
+          title: Text(l10n.editItem),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: behavior ? l10n.hintBehavior : l10n.hintSkill,
+                ),
+              ),
+              const SizedBox(height: LogbookGaps.small),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(
+                  behavior
+                      ? l10n.allowPartialActionLabel
+                      : l10n.allowPartialThoughtLabel,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                ),
+                value: allowPartial,
+                activeThumbColor: LogbookColors.aqua,
+                onChanged: (val) => setDialogState(() => allowPartial = val),
+              ),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            style: FilledButton.styleFrom(
-              backgroundColor: LogbookColors.aqua,
-              foregroundColor: LogbookColors.ink,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
             ),
-            child: Text(l10n.save),
-          ),
-        ],
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(context, (controller.text.trim(), allowPartial)),
+              style: FilledButton.styleFrom(
+                backgroundColor: LogbookColors.aqua,
+                foregroundColor: LogbookColors.ink,
+              ),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
       ),
     );
     controller.dispose();
-    if (updated == null || updated.isEmpty || updated == item) return;
+    if (result == null) return;
+    final (updated, updatedPartial) = result;
+    if (updated.isEmpty) return;
+
+    if (updated == item) {
+      if (updatedPartial != initialPartial) {
+        setState(() {
+          if (updatedPartial) {
+            partialSet.add(item);
+          } else {
+            partialSet.remove(item);
+          }
+        });
+        await _saveConfig();
+      }
+      return;
+    }
 
     if (currentList.any((e) => e.toLowerCase() == updated.toLowerCase()) ||
         otherList.any((e) => e.toLowerCase() == updated.toLowerCase())) {
@@ -2204,6 +2236,10 @@ class _LogbookHomeState extends State<LogbookHome> {
     if (idx != -1) {
       setState(() {
         currentList[idx] = updated;
+        partialSet.remove(item);
+        if (updatedPartial) {
+          partialSet.add(updated);
+        }
       });
       await _saveConfig();
     }
@@ -2244,6 +2280,7 @@ class _AddCustomItemWizardDialogState
   int _max = 5;
   String _interpretation = 'negative'; // 'positive', 'negative', 'neutral', 'custom'
   bool _unitPrefix = false;
+  bool _allowPartial = false;
 
   final Map<int, TextEditingController> _meaningControllers = {};
   final Map<int, String> _valueColors = {};
@@ -2258,6 +2295,7 @@ class _AddCustomItemWizardDialogState
       _min = it.min;
       _max = it.max;
       _interpretation = it.interpretation;
+      _allowPartial = it.allowPartial;
       _unitController.text = it.unit;
       _unitPrefix = it.unitPrefix;
       if (it.numberMin != null) {
@@ -2346,6 +2384,8 @@ class _AddCustomItemWizardDialogState
                   _selectedType == LogItemType.toggle)
               ? _interpretation
               : 'neutral',
+      allowPartial:
+          _selectedType == LogItemType.toggle ? _allowPartial : false,
       valueLabels: labels,
       valueColors: _selectedType == LogItemType.scale ? _valueColors : const {},
       unit: _selectedType == LogItemType.number
@@ -2513,7 +2553,12 @@ class _AddCustomItemWizardDialogState
             ],
             onChanged: (val) {
               if (val != null) {
-                setState(() => _selectedType = val);
+                setState(() {
+                  _selectedType = val;
+                  if (widget.initialItem == null && val == LogItemType.toggle) {
+                    _interpretation = 'positive';
+                  }
+                });
               }
             },
           ),
@@ -2596,6 +2641,18 @@ class _AddCustomItemWizardDialogState
                 setState(() => _interpretation = val);
               }
             },
+          ),
+          const SizedBox(height: LogbookGaps.small),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(
+              widget.l10n.allowPartialToggleLabel,
+              style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+            ),
+            value: _allowPartial,
+            activeThumbColor: LogbookColors.aqua,
+            onChanged: (val) => setState(() => _allowPartial = val),
           ),
         ],
       ),

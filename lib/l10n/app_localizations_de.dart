@@ -594,15 +594,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfMostUnpleasantWeek => 'Unangenehmstes Ereignis der Woche:';
 
   @override
-  String pdfWeeklyProtocolTitleWithName(String name) =>
-      'DBT Wochenprotokoll von $name';
-
-  @override
   String get pdfTensionCurveTitle => 'Spannungskurve';
-
-  @override
-  String pdfTensionCurveTitleWithName(String name) =>
-      'Spannungskurve von $name';
 
   @override
   String get pdfTensionScaleLabel => 'Spannung 1 - 10';
@@ -827,12 +819,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get userNameHint => 'Namen eingeben (optional)';
 
   @override
-  String get welcomeNameTitle => 'Willkommen bei Logbook';
+  String get weeklyGoalHeader => 'Wochenziele';
 
   @override
-  String get welcomeNameSubtitle =>
-      'Gib deinen Namen ein, um exportierte PDF-Berichte zu personalisieren (optional):';
+  String weeklyGoalHint(int index) => 'Wochenziel $index';
 
   @override
-  String get skipAction => 'Überspringen';
+  String get weeklyGoalsNotSet => 'Keine Wochenziele festgelegt.';
+
+  @override
+  String get pdfGoalsAndNotesTitle => 'Wochen- & Tagesziele';
+
+  @override
+  String get pdfTherapistNotesLabel => 'Notizen Therapeut:in';
+
+  @override
+  String get pdfBezugspflegeNotesLabel => 'Notizen Bezugspflege';
+
+  @override
+  String get pdfGoalColumnLabel => 'Ziel';
+
+  @override
+  String get pdfStatusColumnLabel => 'Status';
+
+  @override
+  String get allowPartialToggleLabel => '„Teilweise“ (~) erlauben';
+
+  @override
+  String get allowPartialThoughtLabel =>
+      '„Teilweise“ (~) bei „Dran gedacht“ erlauben';
+
+  @override
+  String get allowPartialActionLabel =>
+      '„Teilweise“ (~) bei „Handlung“ erlauben';
 }

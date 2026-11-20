@@ -14,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import '../crisis/emergency_skill_kit.dart';
 import '../notifications/local_check_in_service.dart';
 import '../shared/day_selector.dart';
+import '../shared/goal_status_widgets.dart';
 import '../shared/tab_notification_card.dart';
 
 /// Daily DBT protocol (*Wochenprotokoll*) form with collapsible progress-badged
@@ -155,6 +156,13 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     return item == null || item.enabled;
   }
 
+  Object? _storageValueForGoalStatus(GoalStatus? status) => switch (status) {
+    GoalStatus.achieved => true,
+    GoalStatus.partial => 'partial',
+    GoalStatus.notAchieved => false,
+    null => null,
+  };
+
   bool get isPastDay {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -290,10 +298,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           ),
           const SizedBox(width: LogbookGaps.small),
           Expanded(
-            child: _binaryChoiceRow(
+            child: GoalStatusSelector(
               title: hasGoal ? goalText : l10n.dailyGoalNotSet,
-              value: hasGoal ? currentLog.dailyGoalAchieved : null,
-              interpretation: 'positive',
+              value: hasGoal ? currentLog.effectiveDailyGoalStatus : null,
               enabled: hasGoal,
               titleStyle: hasGoal
                   ? null
@@ -302,8 +309,16 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontSize: LogbookFontSizes.textMedium,
                       fontStyle: FontStyle.italic,
                     ),
-              onChanged: (val) =>
-                  _update((p) => p.copyWith(dailyGoalAchieved: val)),
+              onChanged: (status) => _update(
+                (p) => p.copyWith(
+                  dailyGoalStatus: status,
+                  dailyGoalAchieved: switch (status) {
+                    GoalStatus.achieved => true,
+                    GoalStatus.notAchieved => false,
+                    GoalStatus.partial || null => null,
+                  },
+                ),
+              ),
             ),
           ),
         ],
@@ -579,23 +594,29 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       ],
                     ),
                     Divider(color: LogbookColors.panelLight, height: LogbookGaps.medium),
-                    // 3a. dran gedacht (binary choice)
-                    _binaryChoiceRow(
+                    // 3a. dran gedacht
+                    GoalStatusSelector(
                       title: l10n.thoughtOfIt,
-                      value: (currentLog.newWaysData[skill]
-                              as Map<String, dynamic>?)?['thought'] as bool?,
+                      value: GoalStatus.fromValue(
+                        (currentLog.newWaysData[skill]
+                            as Map<String, dynamic>?)?['thought'],
+                      ),
+                      allowPartial: widget.config.partialThoughtSkills.contains(
+                        skill,
+                      ),
                       interpretation: 'positive',
-                      onChanged: (val) {
+                      onChanged: (status) {
                         final map = Map<String, dynamic>.from(
                           currentLog.newWaysData,
                         );
                         final itemMap = Map<String, dynamic>.from(
                           (map[skill] as Map?) ?? {},
                         );
-                        if (val == null) {
+                        final stored = _storageValueForGoalStatus(status);
+                        if (stored == null) {
                           itemMap.remove('thought');
                         } else {
-                          itemMap['thought'] = val;
+                          itemMap['thought'] = stored;
                         }
                         map[skill] = itemMap;
                         _update((p) => p.copyWith(newWaysData: map));
@@ -739,23 +760,29 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                     },
                   ),
                   const SizedBox(height: LogbookGaps.tiny),
-                  // 4b. Handlung (binary choice)
-                  _binaryChoiceRow(
+                  // 4b. Handlung
+                  GoalStatusSelector(
                     title: l10n.actionTakenLabel,
-                    value: (currentLog.problemBehaviorsData[behavior]
-                            as Map<String, dynamic>?)?['action'] as bool?,
+                    value: GoalStatus.fromValue(
+                      (currentLog.problemBehaviorsData[behavior]
+                          as Map<String, dynamic>?)?['action'],
+                    ),
+                    allowPartial: widget.config.partialActionBehaviors.contains(
+                      behavior,
+                    ),
                     interpretation: 'negative',
-                    onChanged: (val) {
+                    onChanged: (status) {
                       final map = Map<String, dynamic>.from(
                         currentLog.problemBehaviorsData,
                       );
                       final itemMap = Map<String, dynamic>.from(
                         (map[behavior] as Map?) ?? {},
                       );
-                      if (val == null) {
+                      final stored = _storageValueForGoalStatus(status);
+                      if (stored == null) {
                         itemMap.remove('action');
                       } else {
-                        itemMap['action'] = val;
+                        itemMap['action'] = stored;
                       }
                       map[behavior] = itemMap;
                       _update((p) => p.copyWith(problemBehaviorsData: map));
@@ -831,14 +858,23 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               onChanged: (v) => _update((p) => p.copyWith(exercise: v)),
             ),
 
-          // 5c. Therapieaufgaben erledigt? (binary choice)
+          // 5c. Therapieaufgaben erledigt?
           if (showTherapyTasks) ...[
-            _binaryChoiceRow(
+            GoalStatusSelector(
               title: l10n.therapyTasksLabel,
-              value: currentLog.therapyTasks,
+              value: currentLog.effectiveTherapyTasksStatus,
+              allowPartial: true,
               interpretation: 'positive',
-              onChanged: (val) =>
-                  _update((p) => p.copyWith(therapyTasks: val)),
+              onChanged: (status) => _update(
+                (p) => p.copyWith(
+                  therapyTasksStatus: status,
+                  therapyTasks: switch (status) {
+                    GoalStatus.achieved => true,
+                    GoalStatus.notAchieved => false,
+                    GoalStatus.partial || null => null,
+                  },
+                ),
+              ),
             ),
             if (hasAfterTherapyTasks)
               Divider(
@@ -1070,16 +1106,18 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           },
         );
       case LogItemType.toggle:
-        return _binaryChoiceRow(
+        return GoalStatusSelector(
           title: title,
-          value: val as bool?,
+          value: GoalStatus.fromValue(val),
+          allowPartial: item.allowPartial,
           interpretation: item.interpretation,
-          onChanged: (b) {
+          onChanged: (status) {
             final map = Map<String, dynamic>.from(currentLog.customValues);
-            if (b == null) {
+            final stored = _storageValueForGoalStatus(status);
+            if (stored == null) {
               map.remove(item.id);
             } else {
-              map[item.id] = b;
+              map[item.id] = stored;
             }
             _update((p) => p.copyWith(customValues: map));
           },
@@ -1359,7 +1397,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         countItem(_isItemEnabled('exercise'), currentLog.exercise != null);
         countItem(
           _isItemEnabled('therapy_tasks'),
-          currentLog.therapyTasks != null,
+          currentLog.effectiveTherapyTasksStatus != null,
         );
         countItem(
           _isItemEnabled('fluid_intake'),

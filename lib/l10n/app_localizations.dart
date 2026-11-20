@@ -233,12 +233,10 @@ abstract class AppLocalizations {
 
   // PDF Export
   String get pdfWeeklyProtocolTitle;
-  String pdfWeeklyProtocolTitleWithName(String name);
   String pdfWeekOf(int day, int month, int year);
   String get pdfMostPleasantWeek;
   String get pdfMostUnpleasantWeek;
   String get pdfTensionCurveTitle;
-  String pdfTensionCurveTitleWithName(String name);
   String get pdfTensionScaleLabel;
   String pdfHourlyPointsLogged(int count);
   String get pdfNoPointsLogged;
@@ -313,9 +311,17 @@ abstract class AppLocalizations {
   String get invalidPhoneNumber;
   String get userNameLabel;
   String get userNameHint;
-  String get welcomeNameTitle;
-  String get welcomeNameSubtitle;
-  String get skipAction;
+  String get weeklyGoalHeader;
+  String weeklyGoalHint(int index);
+  String get weeklyGoalsNotSet;
+  String get pdfGoalsAndNotesTitle;
+  String get pdfTherapistNotesLabel;
+  String get pdfBezugspflegeNotesLabel;
+  String get pdfGoalColumnLabel;
+  String get pdfStatusColumnLabel;
+  String get allowPartialToggleLabel;
+  String get allowPartialThoughtLabel;
+  String get allowPartialActionLabel;
 }
 
 class _AppLocalizationsDelegate
