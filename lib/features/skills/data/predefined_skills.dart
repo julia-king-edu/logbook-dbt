@@ -310,7 +310,7 @@ class PredefinedSkills {
       category: SkillCategory.stressTolerance,
       name: 'Den Augenblick verbessern',
       description:
-          'Vorstellungskraft, Sinngebung, Entspannung, Auszeit, Ermutigung, Eins nach dem anderen und Gebet/Meditation.',
+          'Einige Anreize, die den Augenblick positiv beeinflussen können.',
       iconData: Icons.auto_fix_high_rounded,
     ),
     DbtSkill(

@@ -20,10 +20,10 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get crisisCategorySubtitle =>
-      'Fast physiological & sensory regulation for high tension';
+      'Fast physiological & sensory regulation';
 
   @override
-  String get stressToleranceCategoryTitle => 'Crisis Coping (< 70%)';
+  String get stressToleranceCategoryTitle => 'Crisis Coping';
 
   @override
   String get stressToleranceCategorySubtitle =>
@@ -159,7 +159,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'four_steps_new_way' => 'Four Steps to the New Way',
     'positive_events' => 'Building Positive Experiences',
     'wise_mind' => 'Wise Mind',
-    'connection_tether' => 'Feeling Connected (Invisible Tether)',
+    'connection_tether' => 'Feeling Connected',
     'just_notice' => 'Noticing Without Words',
     'describe_facts' => 'Describe Instead of Judge',
     'one_mindfully' => 'One Thing at a Time',
@@ -174,21 +174,21 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'sensory_stimuli' =>
       'Sensory stimuli (cold, spicy, scent, tactile, sound) to reduce high tension and dissociation.',
     'paced_breathing' =>
-      '3s inhale, 1s pause, 5s exhale, 1s pause. Calms the autonomic nervous system.',
+      'Calms the autonomic nervous system.',
     'wallsits' =>
       'Intense movement (wall sits, jump rope, sprinting in place, push-ups, squats) to rapidly reduce high tension.',
     'distraction_math' =>
-      'Randomly selected distraction exercises (math chains, word finding, mini runner game).',
+      'Randomly selected distraction exercises.',
     'stop_skill' =>
       'Follow the steps below.',
     'pmr' =>
       'Targeted tensing of muscle groups (5s) followed by conscious release (15s).',
     'grounding_54321' =>
-      'Orientation in the here and now: 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste.',
+      'Focus on the five senses to ground yourself in the present moment.',
     'improve_moment' =>
-      'Imagery, Meaning, Relaxation, Time-out, Encouragement, One thing at a time, and Prayer/Meditation.',
+      'Some ideas to positively influence the moment.',
     'what_makes_difference' =>
-      'Compare present (“Today”) and past (“Then”) to spot and weaken old emotional networks.',
+      'Compare present and past.',
     'pros_cons' =>
       'Weigh short- and long-term pros and cons of problem behavior vs. using skills.',
     'problem_solution_analysis' =>
@@ -198,15 +198,15 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'check_facts' =>
       'Separate the actual situation from automatic interpretations and judgments.',
     'emotion_wave' =>
-      'Feel an emotion like a wave in your body without fueling or fighting it until it ebbs.',
+      'Feel an emotion like a wave in your body until it ebbs.',
     'radical_acceptance' =>
       'Accept reality as it is in the present moment.',
     'willingness' =>
-      'Stay awake and open to what is needed, listen to Wise Mind, and avoid forcing your head through a wall (Willing Hands).',
+      'Stay awake and open to what is needed.',
     'half_smile' =>
       'Relax facial muscles and adopt a mild, inner smile.',
     'four_steps_new_way' =>
-      'Activate Wise Mind, take stock, think of the new way, and ask Wise Mind for advice.',
+      'Find new ways using the following four steps.',
     'positive_events' =>
       'Incorporate small, manageable pleasant activities daily to build resilience.',
     'wise_mind' =>
@@ -214,9 +214,9 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'connection_tether' =>
       'Visualize an inner tether to loved ones or supportive people.',
     'just_notice' =>
-      'Register sensory input without commentary, words, or judgment.',
+      'Register sensory input without commentary.',
     'describe_facts' =>
-      'State facts in words instead of interpreting.',
+      'State facts instead of interpreting them. Describe only what a camera would be able to record.',
     'one_mindfully' =>
       'Full focus and presence for one action after another.',
     'bodyscan' =>
@@ -348,14 +348,14 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   @override
   String categoryBadge(SkillCategory category) => switch (category) {
     SkillCategory.crisis => 'High Stress (> 70%)',
-    SkillCategory.stressTolerance => 'Crisis Coping (< 70%)',
+    SkillCategory.stressTolerance => 'Crisis Coping',
     SkillCategory.emotion => 'Emotion Regulation',
     SkillCategory.mindfulness => 'Mindfulness Exercise',
   };
 
   @override
   String get pacedBreathingRhythm =>
-      'Breathing rhythm: 3s Inhale - 1s Hold - 5s Exhale - 1s Pause';
+      'Breathing rhythm:\n3s Inhale - 1s Hold - 5s Exhale - 1s Pause';
 
   @override
   String get pacedInhale => 'Inhale...\n(3 sec.)';
@@ -406,7 +406,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get mathNote =>
-      'Math problems engage working memory and distract from emotional catastrophic thoughts.';
+      'Continue the math chain as long as possible.';
 
   @override
   String get distractionMathModeTitle => 'Math Chain';
@@ -503,7 +503,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get groundingPrompt =>
-      'Tap each step as soon as you have consciously noticed it in the room:';
+      'Complete the steps one by one:';
 
   @override
   List<(String, String)> get groundingItems => const [
@@ -583,7 +583,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get emotionWaveNote =>
-      'Emotions only last at this intensity for about 60 to 90 seconds if allowed to roll through the body like a wave without being fueled by new thoughts.';
+      'A current emotional intensity often lasts only about 60 to 90 seconds if you let it flow through your body like a wave without fueling it further with new thoughts. Repeat the exercise if necessary.';
 
   @override
   String emotionWaveRemaining(int sec) => '$sec seconds';
@@ -598,25 +598,25 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get emotionWaveStop => 'Stop surfing';
 
   @override
-  String get radicalAcceptanceFormulaTitle => 'Core stance:';
+  String get radicalAcceptanceFormulaTitle => 'Core Concept:';
 
   @override
   String get radicalAcceptanceFormula => '“And this is how it is right now.”';
 
   @override
   String get radicalAcceptanceDetail =>
-      'Radical acceptance means adopting a thoroughly accepting stance toward unchangeable realities, including your own emotions, thoughts, and wishes.\n\n'
-      'It does not mean approving of the situation or giving up, but ending pointless fights against immutable facts so you regain agency.';
+      'Radical acceptance describes an attitude of acceptance toward unchangeable facts and the emotions, thoughts, and desires associated with them.\n'
+      'It does not mean approving of or giving up on a situation, but rather that you stop fighting futile battles against unchangeable facts in order to regain your ability to act.';
 
   @override
-  String get willingHandsTitle => '1. Willingness (Willing Hands)';
+  String get willingHandsTitle => 'Willing Hands';
 
   @override
   String get willingHandsDetail =>
-      'An accepting turn toward life: stay awake and open, do what is necessary and possible right now, and listen to Wise Mind instead of “forcing your head through a wall”.\nBody anchor: Rest forearms loosely, turn both palms upward, and let your shoulders drop.';
+      'An accepting turn toward life: stay awake and open, do what is necessary and possible right now, and listen to Wise Mind instead of “forcing your head through a wall”.\n\nRest forearms loosely, turn both palms upward, and let your shoulders drop.';
 
   @override
-  String get halfSmileTitle => '2. Half-Smile';
+  String get halfSmileTitle => 'Tutorial';
 
   @override
   String get halfSmileDetail =>
@@ -644,7 +644,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get whatMakesDifferenceIntro =>
-      'Consciously check what is different today compared to back then ("Is an old emotional network active?"). What differences exist in these areas?';
+      'Consciously check what is different today compared to back then. What differences exist in these areas? Is an old emotional network active?';
 
   @override
   String get whatMakesDifferenceTodayHeader => 'Area';
@@ -729,7 +729,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   List<(String, String)> get fourStepsNewWay => const [
     (
       'Step 1: Wise Mind',
-      'Place your hand where you feel Wise Mind best. Relax open hands and jaw muscles, smile gently. Breathe in slowly 10× (“Wise”) and out (“Mind”).',
+      'Place your hand where you feel Wise Mind best. Relax open hands and jaw muscles, smile gently. Slowly breathe in and out.',
     ),
     (
       'Step 2: Brief stocktaking',
@@ -841,7 +841,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get oneMindfullyNote =>
-      'Do something with undivided attention. If your mind wanders: notice it gently and return to the present moment.';
+      'Do something with undivided attention. If your mind wanders: notice it without judging and return to the task at hand.';
 
   @override
   String get oneMindfully3Min => '3 Minutes Focus';
