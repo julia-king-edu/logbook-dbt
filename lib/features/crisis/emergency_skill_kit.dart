@@ -86,15 +86,16 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
     final l10n = AppLocalizations.of(context);
     final chain = _libraryState.skillskette;
 
-    final chainSkills = <DbtSkill>[];
-    for (final id in chain) {
+    final chainEntries = <(int, DbtSkill)>[];
+    for (int i = 0; i < chain.length; i++) {
+      final id = chain[i];
       if (id.isNotEmpty) {
         final s = PredefinedSkills.findById(
           id,
           customSkills: _libraryState.customSkills,
         );
         if (s != null) {
-          chainSkills.add(s);
+          chainEntries.add((i, s));
         }
       }
     }
@@ -160,10 +161,31 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
             ),
           ),
           const SizedBox(height: LogbookGaps.medium),
-          if (chainSkills.isNotEmpty) ...[
-            for (int i = 0; i < chainSkills.length; i++) ...[
-              _buildSkillsketteItem(l10n, i + 1, chainSkills[i]),
-              const SizedBox(height: LogbookGaps.small),
+          if (chainEntries.isNotEmpty) ...[
+            for (int idx = 0; idx < chainEntries.length; idx++) ...[
+              if (idx > 0 &&
+                  chainEntries[idx - 1].$1 < 3 &&
+                  chainEntries[idx].$1 >= 3)
+                Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: LogbookGaps.medium,
+                    vertical: LogbookGaps.medium,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LogbookColors.mint.withValues(alpha: .45),
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                ),
+              _buildSkillsketteItem(
+                l10n,
+                chainEntries[idx].$1 + 1,
+                chainEntries[idx].$2,
+              ),
+              if (idx < chainEntries.length - 1 &&
+                  !(chainEntries[idx].$1 < 3 &&
+                      chainEntries[idx + 1].$1 >= 3))
+                const SizedBox(height: LogbookGaps.small),
             ],
           ] else ...[
             _groundingCard(

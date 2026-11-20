@@ -16,6 +16,8 @@ import 'package:logbook/features/tension_curve/tension_curve_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 import 'package:logbook/l10n/app_localizations_de.dart';
 import 'package:logbook/features/skills/widgets/add_skill_sheet.dart';
+import 'package:logbook/features/skills/widgets/skillskette_sheet.dart';
+import 'package:logbook/l10n/skills/skills_localizations_de.dart';
 
 void main() {
   late LogbookDatabase database;
@@ -448,7 +450,7 @@ void main() {
       expect(find.text('2. Unterschenkel & Waden'), findsOneWidget);
     });
 
-    testWidgets('15. Breath Awareness counts by tapping circle, button removed', (tester) async {
+    testWidgets('15. Breath Awareness has no counting circle or phone-focus tap counter', (tester) async {
       final skill = PredefinedSkills.findById('breath_awareness')!;
       final state = SkillLibraryState.initial();
 
@@ -472,17 +474,10 @@ void main() {
       await tester.tap(find.text('Open Breath Awareness'));
       await tester.pumpAndSettle();
 
-      // Old button removed
+      // Counting circle & tap hint removed
       expect(find.text('Atemzug gezählt'), findsNothing);
-
-      // Circle tap hint present
-      expect(find.text('Kreis antippen zum Weiterzählen'), findsOneWidget);
-      expect(find.text('1'), findsOneWidget);
-
-      // Tap on circle to count
-      await tester.tap(find.text('1'));
-      await tester.pumpAndSettle();
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Kreis antippen zum Weiterzählen'), findsNothing);
+      expect(find.text('1'), findsNothing);
     });
 
     testWidgets('7. Leaves on stream displays stylized stream container', (tester) async {
@@ -678,6 +673,189 @@ void main() {
 
       expect(updatedState, isNotNull);
       expect(updatedState!.activeSkillIds[SkillCategory.crisis], contains('wallsits'));
+    });
+
+    test('17. PMR, 54321, Improve Moment, and Skillskette data updates', () {
+      final l10n = SkillsLocalizationsDe();
+      // PMR has 6 muscle groups in requested order, without Gesicht & Kiefer
+      expect(l10n.pmrBodyParts, [
+        '1. Waden & Füße (Zehen ankrallen oder anziehen)',
+        '2. Oberschenkel & Gesäß (fest anspannen)',
+        '3. Bauch (Bauchdecke fest anspannen)',
+        '4. Nacken & Schultern (Schultern zu den Ohren ziehen)',
+        '5. Oberarme & Bizeps (anwinkeln & anspannen)',
+        '6. Hände & Unterarme (Fäuste fest ballen)',
+      ]);
+
+      // 54321 and PMR are in Hochspannung (crisis), not Krisenbewältigung
+      expect(
+        PredefinedSkills.findById('grounding_54321')?.category,
+        SkillCategory.crisis,
+      );
+      expect(
+        PredefinedSkills.findById('pmr')?.category,
+        SkillCategory.crisis,
+      );
+      expect(l10n.groundingItems.length, 5);
+
+      // Improve the moment is not in crisis and excludes Eins nach dem anderen & Gebet/Meditation
+      expect(
+        PredefinedSkills.findById('improve_moment')?.category,
+        SkillCategory.stressTolerance,
+      );
+      final facetNames = l10n.improveFacets.map((f) => f.$1).toList();
+      expect(facetNames, isNot(contains('Eins nach dem anderen')));
+      expect(facetNames, isNot(contains('Gebet / Meditation')));
+
+      // Timers removed from physicalActivityItems
+      for (final item in PredefinedSkills.physicalActivityItems) {
+        expect(item.timerSeconds, isNull);
+      }
+    });
+
+    testWidgets('18. Timers removed from wise_mind, emotion_wave, just_notice, one_mindfully', (tester) async {
+      final state = SkillLibraryState.initial();
+      for (final id in ['wise_mind', 'emotion_wave', 'just_notice', 'one_mindfully']) {
+        final skill = PredefinedSkills.findById(id)!;
+        await tester.pumpWidget(
+          buildTestableWidget(
+            child: Builder(
+              builder: (ctx) => TextButton(
+                onPressed: () => showSkillGuidanceSheet(
+                  ctx,
+                  skill: skill,
+                  libraryState: state,
+                  onSave: (_) async {},
+                ),
+                child: Text('Open $id'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open $id'));
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('19. Skillskette sheet shows 5 slots and divider', (tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final state = SkillLibraryState.initial();
+      final emotionSkill = PredefinedSkills.findById('opposite_action')!;
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () => showSkillsketteAssignmentSheet(
+                ctx,
+                skill: emotionSkill,
+                libraryState: state,
+                onSave: (_) async {},
+              ),
+              child: const Text('Open Skillskette'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open Skillskette'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Slot 5 (optional)'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).borderRadius ==
+                  BorderRadius.circular(1) &&
+              w.constraints?.maxHeight == 2,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('20. Nested back in opposite_action goes up 1 sub-screen instead of closing', (tester) async {
+      final skill = PredefinedSkills.findById('opposite_action')!;
+      final state = SkillLibraryState.initial();
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () => showSkillGuidanceSheet(
+                ctx,
+                skill: skill,
+                libraryState: state,
+                onSave: (_) async {},
+              ),
+              child: const Text('Open Opposite'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Opposite'));
+      await tester.pumpAndSettle();
+
+      // Tap first emotion ('Angst / Panik')
+      await tester.tap(find.text('Angst / Panik'));
+      await tester.pumpAndSettle();
+      expect(find.text('Zurück zur Übersicht'), findsOneWidget);
+
+      // Simulate system back
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Sheet is still open on emotion list, not closed
+      expect(find.text('Open Opposite'), findsOneWidget);
+      expect(find.text('Angst / Panik'), findsOneWidget);
+      expect(find.text('Zurück zur Übersicht'), findsNothing);
+    });
+
+    testWidgets('21. Pro-Contra-Liste resets upon closing', (tester) async {
+      final skill = PredefinedSkills.findById('pros_cons')!;
+      final state = SkillLibraryState.initial();
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: Builder(
+            builder: (ctx) => TextButton(
+              onPressed: () => showSkillGuidanceSheet(
+                ctx,
+                skill: skill,
+                libraryState: state,
+                onSave: (_) async {},
+              ),
+              child: const Text('Open ProsCons'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open ProsCons'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, 'Temporary Note');
+      await tester.pumpAndSettle();
+      expect(find.text('Temporary Note'), findsOneWidget);
+
+      // Close and reopen
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open ProsCons'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Temporary Note'), findsNothing);
     });
   });
 }

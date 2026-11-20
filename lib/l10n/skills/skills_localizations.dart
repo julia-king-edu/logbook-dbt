@@ -28,6 +28,7 @@ abstract class SkillsLocalizations {
   String get slot2Rec;
   String get slot3Rec;
   String get slot4Rec;
+  String get slot5Rec;
   String get slotUnassigned;
   String slotAssignedSnackbar(String name, int slot);
 
@@ -92,12 +93,16 @@ abstract class SkillsLocalizations {
   String get distractionMathModeTitle;
   String distractionMathRule(int sub);
   String get distractionWordsModeTitle;
+  String get distractionWordsPrefix;
+  String get distractionWordsConnector;
   String distractionWordsPrompt(String letter, String category);
   String get distractionWordLetters;
   List<String> get distractionWordCategories;
   String get distractionGameModeTitle;
   String get distractionGameHint;
   String get distractionGameStart;
+  String get distractionGameJump;
+  String get distractionGameRestart;
   String distractionGameScore(int score);
   String distractionGameBest(int best);
   String distractionGameOver(int score);
@@ -113,6 +118,8 @@ abstract class SkillsLocalizations {
   String pmrReleaseDetail(int sec);
   String get pmrReadyDetail;
   String get pmrStartButton;
+  String pmrNextGroupHint(String group);
+  String get pmrCompletedTitle;
 
   // Grounding
   String get groundingPrompt;

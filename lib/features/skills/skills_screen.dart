@@ -287,19 +287,39 @@ class _SkillsScreenState extends State<SkillsScreen> {
             ),
           ),
           const SizedBox(height: LogbookGaps.medium),
-          Row(
-            children: [
-              for (int i = 0; i < 4; i++) ...[
-                Expanded(
-                  child: _buildSkillsketteSlot(
-                    l10n,
-                    i,
-                    i < chain.length ? chain[i] : '',
-                  ),
-                ),
-                if (i < 3) const SizedBox(width: LogbookGaps.small),
-              ],
-            ],
+          Builder(
+            builder: (context) {
+              final slotCount =
+                  chain.length >= 5 && chain[4].isNotEmpty ? 5 : 4;
+              return Row(
+                children: [
+                  for (int i = 0; i < slotCount; i++) ...[
+                    if (i == 3) ...[
+                      Container(
+                        width: 2,
+                        height: 72,
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: LogbookGaps.medium,
+                        ),
+                        decoration: BoxDecoration(
+                          color: LogbookColors.mint.withValues(alpha: .45),
+                          borderRadius: BorderRadius.circular(1),
+                        ),
+                      ),
+                    ],
+                    Expanded(
+                      child: _buildSkillsketteSlot(
+                        l10n,
+                        i,
+                        i < chain.length ? chain[i] : '',
+                      ),
+                    ),
+                    if (i < slotCount - 1 && i != 2)
+                      const SizedBox(width: LogbookGaps.small),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),

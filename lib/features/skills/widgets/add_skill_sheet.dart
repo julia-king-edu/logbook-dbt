@@ -213,11 +213,6 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
                 ],
               ),
             ),
-            const SizedBox(width: LogbookGaps.tiny),
-            IconButton(
-              icon: Icon(Icons.add_circle_outline_rounded, color: LogbookColors.aqua),
-              onPressed: addTemplate,
-            ),
           ],
         ),
       ),

@@ -45,10 +45,11 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
       l10n.skills.slot2Rec,
       l10n.skills.slot3Rec,
       l10n.skills.slot4Rec,
+      l10n.skills.slot5Rec,
     ];
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: LogbookInsets.dialog,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -81,9 +82,21 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: LogbookGaps.medium),
-            for (int i = 0; i < 4; i++) ...[
+            for (int i = 0; i < 5; i++) ...[
+              if (i == 3)
+                Container(
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: LogbookGaps.small,
+                    vertical: LogbookGaps.small,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LogbookColors.mint.withValues(alpha: .45),
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                ),
               _buildSlotCard(context, l10n, i, slotRecommendations[i]),
-              if (i < 3) const SizedBox(height: LogbookGaps.small),
+              if (i < 4 && i != 2) const SizedBox(height: LogbookGaps.small),
             ],
             const SizedBox(height: LogbookGaps.medium),
           ],
@@ -115,17 +128,12 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
     return InkWell(
       onTap: () async {
         final newChain = List<String>.from(libraryState.skillskette);
-        while (newChain.length < 4) {
+        while (newChain.length < 5) {
           newChain.add('');
         }
         newChain[slotIndex] = skill.id;
 
-        final updated = SkillLibraryState(
-          activeSkillIds: libraryState.activeSkillIds,
-          customSkills: libraryState.customSkills,
-          skillskette: newChain,
-          favoriteSenseItems: libraryState.favoriteSenseItems,
-        );
+        final updated = libraryState.copyWith(skillskette: newChain);
 
         await onSave(updated);
         if (context.mounted) {

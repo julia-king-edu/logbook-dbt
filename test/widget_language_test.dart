@@ -198,7 +198,7 @@ void main() {
 
       expect(find.text('Skill Chain'), findsOneWidget);
       expect(find.text('High-Stress Skills (> 70%)'), findsOneWidget);
-      expect(find.text('Crisis Coping (< 70%)'), findsOneWidget);
+      expect(find.text('Crisis Coping'), findsOneWidget);
       expect(find.text('Emotion Regulation Skills'), findsOneWidget);
       expect(find.text('Mindfulness Exercises'), findsOneWidget);
 

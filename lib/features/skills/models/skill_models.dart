@@ -244,6 +244,7 @@ class SkillLibraryState {
     'paced_breathing',
     'wallsits',
     'opposite_action',
+    '',
   ];
 
   static const defaultCrisisSkills = [
@@ -254,8 +255,8 @@ class SkillLibraryState {
 
   static const defaultStressToleranceSkills = [
     'stop_skill',
-    'grounding_54321',
     'improve_moment',
+    'pros_cons',
   ];
 
   static const defaultEmotionSkills = [
@@ -326,6 +327,9 @@ class SkillLibraryState {
           activeMap[cat] = (map[cat.id] as List).map((e) => e.toString()).toList();
         }
       }
+      activeMap[SkillCategory.crisis]?.remove('improve_moment');
+      activeMap[SkillCategory.stressTolerance]?.remove('grounding_54321');
+      activeMap[SkillCategory.stressTolerance]?.remove('pmr');
     }
 
     final customList = <DbtSkill>[];
@@ -341,7 +345,9 @@ class SkillLibraryState {
     if (json['skillskette'] is List) {
       final list = (json['skillskette'] as List).map((e) => e.toString()).toList();
       if (list.length == 4) {
-        skette = list;
+        skette = [...list, ''];
+      } else if (list.length >= 5) {
+        skette = list.take(5).toList();
       }
     }
 

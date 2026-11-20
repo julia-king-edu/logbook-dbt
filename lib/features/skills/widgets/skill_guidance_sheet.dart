@@ -114,9 +114,6 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // Leaves on stream
   final TextEditingController _leafThoughtCtrl = TextEditingController();
 
-  // Breath awareness counter
-  int _breathCount = 1;
-
   // Bodyscan step
   int _bodyscanIndex = 0;
 
@@ -153,9 +150,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
         'skill_long_con',
       ];
       for (final k in keys) {
-        _prosConsControllers[k] = TextEditingController(
-          text: _libraryState.prosConsNotes[k] ?? '',
-        );
+        _prosConsControllers[k] = TextEditingController();
       }
     }
   }
@@ -208,11 +203,23 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
     });
   }
 
-  void _stopTimer() {
-    _activeTimer?.cancel();
-    _eyeController?.stop();
+  bool get _hasNestedSubScreen =>
+      (widget.skill.id == 'opposite_action' &&
+          _selectedOppositeEmotionKey != null) ||
+      (widget.skill.id == 'sensory_stimuli' && _showAllSensoryItems) ||
+      (widget.skill.id == 'wallsits' && _showAllPhysicalItems);
+
+  void _handleNestedBack() {
     setState(() {
-      _timerRunning = false;
+      if (widget.skill.id == 'opposite_action' &&
+          _selectedOppositeEmotionKey != null) {
+        _selectedOppositeEmotionKey = null;
+      } else if (widget.skill.id == 'sensory_stimuli' &&
+          _showAllSensoryItems) {
+        _showAllSensoryItems = false;
+      } else if (widget.skill.id == 'wallsits' && _showAllPhysicalItems) {
+        _showAllPhysicalItems = false;
+      }
     });
   }
 
@@ -220,7 +227,14 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return SafeArea(
+    return PopScope(
+      canPop: !_hasNestedSubScreen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _handleNestedBack();
+        }
+      },
+      child: SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.9,
@@ -253,6 +267,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -1171,14 +1186,52 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
               ),
             ],
           ),
-          const SizedBox(height: LogbookGaps.small),
-          Text(
-            l10n.skills.distractionWordsPrompt(letter, category),
-            style: TextStyle(
-              color: LogbookColors.mint,
-              fontSize: LogbookFontSizes.textMedium,
-              fontWeight: FontWeight.w600,
-              height: 1.4,
+          const SizedBox(height: LogbookGaps.medium),
+          SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  l10n.skills.distractionWordsPrefix,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: LogbookColors.mint,
+                    fontSize: LogbookFontSizes.textMedium,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: LogbookGaps.medium),
+                Text(
+                  letter,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: LogbookColors.aqua,
+                    fontSize: 42,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: LogbookGaps.medium),
+                Text(
+                  l10n.skills.distractionWordsConnector,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: LogbookColors.mint,
+                    fontSize: LogbookFontSizes.textMedium,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: LogbookGaps.medium),
+                Text(
+                  category.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: LogbookColors.aqua,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1497,6 +1550,22 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
                 ),
                 textAlign: TextAlign.center,
               ),
+              if (_pmrPhase == 2 &&
+                  _pmrRemaining <= 5 &&
+                  _pmrBodyPartIndex + 1 < bodyParts.length) ...[
+                const SizedBox(height: LogbookGaps.small),
+                Text(
+                  l10n.skills.pmrNextGroupHint(
+                    bodyParts[_pmrBodyPartIndex + 1],
+                  ),
+                  style: TextStyle(
+                    color: LogbookColors.aqua,
+                    fontSize: LogbookFontSizes.textSmall,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
           ),
         ),
@@ -1525,12 +1594,17 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
                   } else if (_pmrPhase == 2) {
                     if (_pmrRemaining > 1) {
                       setState(() => _pmrRemaining--);
+                    } else if (_pmrBodyPartIndex + 1 < bodyParts.length) {
+                      setState(() {
+                        _pmrBodyPartIndex++;
+                        _pmrPhase = 1;
+                        _pmrRemaining = 5;
+                      });
                     } else {
                       timer.cancel();
                       setState(() {
                         _pmrPhase = 0;
-                        _pmrBodyPartIndex =
-                            (_pmrBodyPartIndex + 1) % bodyParts.length;
+                        _pmrBodyPartIndex = 0;
                       });
                     }
                   }
@@ -1960,51 +2034,28 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // 11. Gefühlswellen reiten (Emotion surfing)
   // ---------------------------------------------------------------------------
   Widget _buildEmotionWaveContent(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Text(
-          l10n.skills.emotionWaveNote,
-          style: TextStyle(
-            color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
-            height: 1.35,
+    return Container(
+      width: double.infinity,
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.tsunami_rounded, color: LogbookColors.aqua, size: 56),
+          const SizedBox(height: LogbookGaps.medium),
+          Text(
+            l10n.skills.emotionWaveNote,
+            style: TextStyle(
+              color: LogbookColors.mint,
+              fontSize: LogbookFontSizes.textMedium,
+              height: 1.4,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: LogbookGaps.large),
-        Icon(Icons.tsunami_rounded, color: LogbookColors.aqua, size: 64),
-        const SizedBox(height: LogbookGaps.small),
-        Text(
-          _timerRunning
-              ? l10n.skills.emotionWaveRemaining(_timerRemainingSeconds)
-              : l10n.skills.emotionWave90s,
-          style: TextStyle(
-            color: LogbookColors.aqua,
-            fontSize: LogbookFontSizes.textTitle,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.medium),
-        FilledButton.icon(
-          onPressed: () {
-            if (_timerRunning) {
-              _stopTimer();
-            } else {
-              _startTimer(90);
-            }
-          },
-          icon: Icon(_timerRunning ? Icons.stop_rounded : Icons.play_arrow_rounded),
-          label: Text(
-            _timerRunning
-                ? l10n.skills.emotionWaveStop
-                : l10n.skills.emotionWaveStart,
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: LogbookColors.aqua,
-            foregroundColor: LogbookColors.ink,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -2259,28 +2310,11 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
     );
   }
 
-  void _onProsConsChanged(String key, String value) {
-    _prosConsDebounce?.cancel();
-    _prosConsDebounce = Timer(const Duration(milliseconds: 350), () async {
-      final updatedNotes = Map<String, String>.from(_libraryState.prosConsNotes);
-      if (value.trim().isEmpty) {
-        updatedNotes.remove(key);
-      } else {
-        updatedNotes[key] = value;
-      }
-      final updated = _libraryState.copyWith(prosConsNotes: updatedNotes);
-      _libraryState = updated;
-      await widget.onSave(updated);
-    });
-  }
-
   Widget _buildProsConsContent(AppLocalizations l10n) {
     Widget buildCell(String key, Color accent) {
       final ctrl = _prosConsControllers.putIfAbsent(
         key,
-        () => TextEditingController(
-          text: _libraryState.prosConsNotes[key] ?? '',
-        ),
+        () => TextEditingController(),
       );
       return TextField(
         controller: ctrl,
@@ -2309,7 +2343,6 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
             borderSide: BorderSide(color: accent.withValues(alpha: .35)),
           ),
         ),
-        onChanged: (v) => _onProsConsChanged(key, v),
       );
     }
 
@@ -2614,20 +2647,6 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
             ],
           ),
         ),
-        const SizedBox(height: LogbookGaps.medium),
-        FilledButton.icon(
-          onPressed: () => _startTimer(60),
-          icon: const Icon(Icons.self_improvement_rounded),
-          label: Text(
-            _timerRunning
-                ? l10n.skills.wiseMindSeconds(_timerRemainingSeconds)
-                : l10n.skills.wiseMindButton,
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: LogbookColors.aqua,
-            foregroundColor: LogbookColors.ink,
-          ),
-        ),
       ],
     );
   }
@@ -2676,50 +2695,28 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // 18. Wahrnehmen ohne Worte (Just notice)
   // ---------------------------------------------------------------------------
   Widget _buildJustNoticeContent(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Text(
-          l10n.skills.justNoticeNote,
-          style: TextStyle(
-            color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
+    return Container(
+      width: double.infinity,
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.hearing_rounded, color: LogbookColors.aqua, size: 48),
+          const SizedBox(height: LogbookGaps.medium),
+          Text(
+            l10n.skills.justNoticeNote,
+            style: TextStyle(
+              color: LogbookColors.mint,
+              fontSize: LogbookFontSizes.textMedium,
+              height: 1.4,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: LogbookGaps.large),
-        Icon(Icons.hearing_rounded, color: LogbookColors.aqua, size: 56),
-        const SizedBox(height: LogbookGaps.small),
-        Text(
-          _timerRunning
-              ? l10n.skills.justNoticeSeconds(_timerRemainingSeconds)
-              : l10n.skills.justNotice2Min,
-          style: TextStyle(
-            color: LogbookColors.aqua,
-            fontWeight: FontWeight.w800,
-            fontSize: LogbookFontSizes.textTitle,
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.medium),
-        FilledButton.icon(
-          onPressed: () {
-            if (_timerRunning) {
-              _stopTimer();
-            } else {
-              _startTimer(120);
-            }
-          },
-          icon: Icon(_timerRunning ? Icons.stop_rounded : Icons.play_arrow_rounded),
-          label: Text(
-            _timerRunning
-                ? l10n.skills.justNoticeStop
-                : l10n.skills.justNoticeStart,
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: LogbookColors.aqua,
-            foregroundColor: LogbookColors.ink,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -2783,50 +2780,28 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // 20. Eins nach dem anderen (One-mindfully)
   // ---------------------------------------------------------------------------
   Widget _buildOneMindfullyContent(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Text(
-          l10n.skills.oneMindfullyNote,
-          style: TextStyle(
-            color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
+    return Container(
+      width: double.infinity,
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.filter_1_rounded, color: LogbookColors.aqua, size: 48),
+          const SizedBox(height: LogbookGaps.medium),
+          Text(
+            l10n.skills.oneMindfullyNote,
+            style: TextStyle(
+              color: LogbookColors.mint,
+              fontSize: LogbookFontSizes.textMedium,
+              height: 1.4,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: LogbookGaps.large),
-        Icon(Icons.filter_1_rounded, color: LogbookColors.aqua, size: 56),
-        const SizedBox(height: LogbookGaps.small),
-        Text(
-          _timerRunning
-              ? l10n.skills.oneMindfullySeconds(_timerRemainingSeconds)
-              : l10n.skills.oneMindfully3Min,
-          style: TextStyle(
-            color: LogbookColors.aqua,
-            fontWeight: FontWeight.w800,
-            fontSize: LogbookFontSizes.textTitle,
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.medium),
-        FilledButton.icon(
-          onPressed: () {
-            if (_timerRunning) {
-              _stopTimer();
-            } else {
-              _startTimer(180);
-            }
-          },
-          icon: Icon(_timerRunning ? Icons.stop_rounded : Icons.play_arrow_rounded),
-          label: Text(
-            _timerRunning
-                ? l10n.skills.oneMindfullyStop
-                : l10n.skills.oneMindfullyStart,
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: LogbookColors.aqua,
-            foregroundColor: LogbookColors.ink,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -2900,64 +2875,28 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // 22. Atembeobachtung
   // ---------------------------------------------------------------------------
   Widget _buildBreathAwarenessContent(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Text(
-          l10n.skills.breathAwarenessNote,
-          style: TextStyle(
-            color: LogbookColors.mint.withValues(alpha: .9),
-            fontSize: 16.0,
-            height: 1.4,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: LogbookGaps.large),
-        InkWell(
-          onTap: () {
-            setState(() {
-              if (_breathCount < 20) {
-                _breathCount++;
-              } else {
-                _breathCount = 1;
-              }
-            });
-          },
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 150,
-            height: 150,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: LogbookColors.aqua.withValues(alpha: .2),
-              border: Border.all(color: LogbookColors.aqua, width: 3),
+    return Container(
+      width: double.infinity,
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.air_rounded, color: LogbookColors.aqua, size: 48),
+          const SizedBox(height: LogbookGaps.medium),
+          Text(
+            l10n.skills.breathAwarenessNote,
+            style: TextStyle(
+              color: LogbookColors.mint,
+              fontSize: LogbookFontSizes.textMedium,
+              height: 1.4,
             ),
-            alignment: Alignment.center,
-            child: Text(
-              '$_breathCount',
-              style: TextStyle(
-                color: LogbookColors.mint,
-                fontWeight: FontWeight.w800,
-                fontSize: 48,
-              ),
-            ),
+            textAlign: TextAlign.center,
           ),
-        ),
-        const SizedBox(height: LogbookGaps.small),
-        Text(
-          l10n.skills.breathTapCircleHint,
-          style: TextStyle(
-            color: LogbookColors.aqua,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.small),
-        IconButton(
-          icon: Icon(Icons.refresh_rounded, color: LogbookColors.muted),
-          tooltip: l10n.reset,
-          onPressed: () => setState(() => _breathCount = 1),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -3346,18 +3285,16 @@ class _MiniRunnerGameState extends State<_MiniRunnerGame> {
             ],
           ),
           const SizedBox(height: LogbookGaps.small),
-          GestureDetector(
-            onTap: _startOrJump,
-            child: Container(
-              height: 130,
-              width: double.infinity,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: LogbookColors.panel,
-                borderRadius: BorderRadius.circular(LogbookRadii.small),
-                border: Border.all(color: LogbookColors.panelLight),
-              ),
-              child: LayoutBuilder(
+          Container(
+            height: 130,
+            width: double.infinity,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: LogbookColors.panel,
+              borderRadius: BorderRadius.circular(LogbookRadii.small),
+              border: Border.all(color: LogbookColors.panelLight),
+            ),
+            child: LayoutBuilder(
                 builder: (context, constraints) {
                   _playSize = Size(constraints.maxWidth, constraints.maxHeight);
                   return Stack(
@@ -3396,13 +3333,38 @@ class _MiniRunnerGameState extends State<_MiniRunnerGame> {
                             ),
                           ),
                         ),
-                    ],
-                  );
-                },
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: LogbookGaps.small),
+          SizedBox(
+            height: 64,
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _startOrJump,
+              icon: Icon(
+                _running
+                    ? Icons.arrow_upward_rounded
+                    : (_gameOver
+                        ? Icons.refresh_rounded
+                        : Icons.play_arrow_rounded),
+              ),
+              label: Text(
+                _running
+                    ? l10n.skills.distractionGameJump
+                    : (_gameOver
+                        ? l10n.skills.distractionGameRestart
+                        : l10n.skills.distractionGameStart),
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: LogbookColors.aqua,
+                foregroundColor: LogbookColors.ink,
               ),
             ),
           ),
-          const SizedBox(height: LogbookGaps.tiny),
+          const SizedBox(height: LogbookGaps.small),
           Row(
             children: [
               Expanded(

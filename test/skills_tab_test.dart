@@ -51,7 +51,7 @@ void main() {
       expect(state.activeSkillIds[SkillCategory.crisis]?.length, 3);
       expect(state.activeSkillIds[SkillCategory.emotion]?.length, 3);
       expect(state.activeSkillIds[SkillCategory.mindfulness]?.length, 3);
-      expect(state.skillskette.length, 4);
+      expect(state.skillskette.length, 5);
       expect(state.customSkills, isEmpty);
     });
 
@@ -105,11 +105,11 @@ void main() {
   });
 
   group('PredefinedSkills Catalog', () {
-    test('has 4 skills for crisis, 7 for stressTolerance, 8 for emotion, 8 for mindfulness', () {
-      expect(PredefinedSkills.forCategory(SkillCategory.crisis).length, 4);
+    test('has 6 skills for crisis, 5 for stressTolerance, 8 for emotion, 8 for mindfulness', () {
+      expect(PredefinedSkills.forCategory(SkillCategory.crisis).length, 6);
       expect(
         PredefinedSkills.forCategory(SkillCategory.stressTolerance).length,
-        7,
+        5,
       );
       expect(PredefinedSkills.forCategory(SkillCategory.emotion).length, 8);
       expect(PredefinedSkills.forCategory(SkillCategory.mindfulness).length, 8);
@@ -169,7 +169,7 @@ void main() {
 
       // Verify initial 3 mindfulness skills are visible
       expect(find.text('Wise Mind'), findsWidgets);
-      expect(find.text('Verbundenheit spüren (Unsichtbares Band)'), findsWidgets);
+      expect(find.text('Verbundenheit spüren'), findsWidgets);
       expect(find.text('Wahrnehmen ohne Worte'), findsWidgets);
     });
 
@@ -194,7 +194,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Guidance sheet is open
-      expect(find.text('Atemrhythmus: 3s Ein - 1s Halten - 5s Aus - 1s Pause'), findsOneWidget);
+      expect(find.text('Atemrhythmus:\n3s Ein - 1s Halten - 5s Aus - 1s Pause'), findsOneWidget);
 
       // Close guidance sheet
       await tester.tap(find.byIcon(Icons.close_rounded));
@@ -235,8 +235,8 @@ void main() {
       expect(find.text('Ablenkung'), findsOneWidget);
       expect(find.text('Eigenen Skill erstellen'), findsOneWidget);
 
-      // Add first template (Ablenkung)
-      await tester.tap(find.byIcon(Icons.add_circle_outline_rounded).first);
+      // Add first template (Ablenkung) by tapping the skill card
+      await tester.tap(find.text('Ablenkung'));
       await tester.pumpAndSettle();
 
       // Verify added template is now in the active list
@@ -273,6 +273,17 @@ void main() {
       expect(find.textContaining('Deine Skillskette'), findsOneWidget);
       expect(find.text('Starke Sinnesreize'), findsOneWidget);
       expect(find.text('Atemübung'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Container &&
+              w.decoration is BoxDecoration &&
+              (w.decoration as BoxDecoration).borderRadius ==
+                  BorderRadius.circular(1) &&
+              w.constraints?.maxHeight == 2,
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

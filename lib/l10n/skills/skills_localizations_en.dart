@@ -64,21 +64,24 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get assignRecommendation =>
-      'Recommendation: Use slots 1–3 for distress tolerance (tension > 70%) and slot 4 for emotion regulation.';
+      'Recommendation: Use slots 1–3 for high-stress skills (> 70%) and slots 4–5 (optional) for crisis coping or emotion regulation.';
 
   @override
   String get slot1Rec =>
-      'Slot 1: Distress tolerance (e.g. sensory emergency stop)';
+      'Slot 1: High stress (e.g. sensory emergency stop)';
 
   @override
-  String get slot2Rec => 'Slot 2: Distress tolerance (e.g. calm body / breathing)';
+  String get slot2Rec => 'Slot 2: High stress (e.g. calm body / breathing)';
 
   @override
   String get slot3Rec =>
-      'Slot 3: Distress tolerance (e.g. cognitive distraction / pausing)';
+      'Slot 3: High stress (e.g. cognitive distraction / movement)';
 
   @override
-  String get slot4Rec => 'Slot 4: Emotion regulation / mindfulness';
+  String get slot4Rec => 'Slot 4: Crisis coping / emotion regulation';
+
+  @override
+  String get slot5Rec => 'Slot 5 (optional): Crisis coping / emotion regulation';
 
   @override
   String get slotUnassigned => 'Not yet assigned';
@@ -418,6 +421,13 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get distractionWordsModeTitle => 'Word Finding';
 
   @override
+  String get distractionWordsPrefix =>
+      'Find as many words as possible in your head starting with';
+
+  @override
+  String get distractionWordsConnector => 'in the category';
+
+  @override
   String distractionWordsPrompt(String letter, String category) =>
       'Find as many words as possible in your head starting with “$letter” in: $category';
 
@@ -439,10 +449,16 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get distractionGameModeTitle => 'Mini Runner Game';
 
   @override
-  String get distractionGameHint => 'Tap the play area to jump!';
+  String get distractionGameHint => 'Tap “Jump” to jump over blocks.';
 
   @override
   String get distractionGameStart => 'Start game';
+
+  @override
+  String get distractionGameJump => 'Jump';
+
+  @override
+  String get distractionGameRestart => 'Restart';
 
   @override
   String distractionGameScore(int score) => 'Score: $score';
@@ -451,7 +467,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String distractionGameBest(int best) => 'All-time best: $best';
 
   @override
-  String distractionGameOver(int score) => 'Game over! Score: $score. Tap to restart';
+  String distractionGameOver(int score) => 'Game over! Score: $score';
 
   @override
   List<(String, String)> get stopSteps => const [
@@ -502,16 +518,22 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get pmrStartButton => 'Start exercise';
 
   @override
+  String pmrNextGroupHint(String group) => 'Next group: $group';
+
+  @override
+  String get pmrCompletedTitle => 'All muscle groups completed!';
+
+  @override
   String get groundingPrompt =>
       'Complete the steps one by one:';
 
   @override
   List<(String, String)> get groundingItems => const [
-    ('5 things you see', '5 visible objects.'),
-    ('4 things you hear', 'Cars, birds, music, voices, wind.'),
-    ('3 things you feel', 'Clothes, chair, floor, breeze.'),
-    ('2 things you smell', 'Hand cream, coffee, perfume, fresh air.'),
-    ('1 thing you taste', 'Gum, water, or saliva.'),
+    ('5 things you see', ''),
+    ('4 things you hear', ''),
+    ('3 things you feel', ''),
+    ('2 things you smell', ''),
+    ('1 thing you taste', ''),
   ];
 
   @override
@@ -535,14 +557,6 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     (
       'Encouragement',
       'Speak encouragingly to yourself: “I can do this! I have overcome similar or worse situations, it will not last forever, I will do my best.”',
-    ),
-    (
-      'One thing at a time',
-      'Focus all of your attention on this single present moment and perceive it with all your senses.',
-    ),
-    (
-      'Prayer / Meditation',
-      'Open your heart to a higher power, greater wisdom, or God, ask for strength, and trust.',
     ),
   ];
 
@@ -910,13 +924,12 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   List<String> get pmrBodyParts => const [
-    '1. Hands & forearms (clench fists tightly)',
-    '2. Upper arms & biceps (bend and tense)',
-    '3. Face & jaw (clench jaw, wrinkle forehead)',
+    '1. Calves & feet (curl toes or pull toes upwards)',
+    '2. Thighs & buttocks (tense firmly)',
+    '3. Abdomen (tense abdominal wall firmly)',
     '4. Neck & shoulders (shrug shoulders toward ears)',
-    '5. Abdomen (tense abdominal wall firmly)',
-    '6. Thighs & buttocks (tense firmly)',
-    '7. Calves & feet (curl toes or pull toes upwards)',
+    '5. Upper arms & biceps (bend and tense)',
+    '6. Hands & forearms (clench fists tightly)',
   ];
 
   @override

@@ -184,7 +184,6 @@ class PredefinedSkills {
       description:
           'Rücken flach an die Wand, Knie im 90-Grad-Winkel beugen und halten. Starker Muskelreiz in den Oberschenkeln baut Hochspannung ab.',
       icon: Icons.airline_seat_recline_normal_rounded,
-      timerSeconds: 60,
     ),
     SenseItem(
       id: 'seilspringen',
@@ -193,7 +192,6 @@ class PredefinedSkills {
       description:
           '1–2 Minuten zügig Seil springen (oder ohne Seil auf den Fußballen federn), um überschüssige Stressenergie sofort körperlich abzubauen.',
       icon: Icons.sports_gymnastics_rounded,
-      timerSeconds: 60,
     ),
     SenseItem(
       id: 'stelle_sprinten',
@@ -202,7 +200,6 @@ class PredefinedSkills {
       description:
           '30 Sekunden so schnell wie möglich auf der Stelle sprinten und die Knie hochziehen. Aktiviert große Muskelgruppen und unterbricht Grübeln.',
       icon: Icons.directions_run_rounded,
-      timerSeconds: 30,
     ),
     SenseItem(
       id: 'liegestuetze',
@@ -211,7 +208,6 @@ class PredefinedSkills {
       description:
           'Klassische Liegestütze oder auf den Knien bzw. gegen die Wand. Spüre bewusst Kraft und Körperspannung in Armen und Rumpf.',
       icon: Icons.fitness_center_rounded,
-      timerSeconds: 45,
     ),
     SenseItem(
       id: 'kniebeugen',
@@ -220,7 +216,6 @@ class PredefinedSkills {
       description:
           'Zügige oder tief gehaltene Kniebeugen ausführen. Kräftigt die Beinmuskulatur und bringt die Aufmerksamkeit zurück in den Körper.',
       icon: Icons.accessibility_new_rounded,
-      timerSeconds: 45,
     ),
     SenseItem(
       id: 'tennisball',
@@ -229,7 +224,6 @@ class PredefinedSkills {
       description:
           'Mit dem Rücken an die Wand lehnen, Füße im rechten Winkel, einen Tennisball hinter den Rücken legen und auf und ab rollen.',
       icon: Icons.sports_baseball_rounded,
-      timerSeconds: 60,
     ),
     SenseItem(
       id: 'tanzen',
@@ -238,7 +232,6 @@ class PredefinedSkills {
       description:
           'Zu rhythmischer, energiegeladener Musik (z. B. Flamenco oder deinem Lieblingssong) intensiv tanzen und dich bewegen.',
       icon: Icons.music_note_rounded,
-      timerSeconds: 60,
     ),
   ];
 
@@ -278,8 +271,24 @@ class PredefinedSkills {
           'Zufällig ausgewählte Ablenkungsübungen (Rechenketten, Wortfindung mit Buchstaben & Kategorien, Mini-Laufspiel).',
       iconData: Icons.psychology_rounded,
     ),
+    DbtSkill(
+      id: 'grounding_54321',
+      category: SkillCategory.crisis,
+      name: '5-4-3-2-1',
+      description:
+          'Reorientierung im Hier und Jetzt über alle fünf Sinne: 5 Dinge sehen, 4 hören, 3 spüren, 2 riechen, 1 schmecken.',
+      iconData: Icons.explore_rounded,
+    ),
+    DbtSkill(
+      id: 'pmr',
+      category: SkillCategory.crisis,
+      name: 'Progressive Muskelentspannung',
+      description:
+          'Gezieltes Anspannen einzelner Muskelgruppen (5s) gefolgt von tiefem bewussten Loslassen (15s).',
+      iconData: Icons.fitness_center_rounded,
+    ),
     // -------------------------------------------------------------------------
-    // CATEGORY 2: Krisenbewältigung (7 Skills)
+    // CATEGORY 2: Krisenbewältigung (5 Skills)
     // -------------------------------------------------------------------------
     DbtSkill(
       id: 'stop_skill',
@@ -290,27 +299,11 @@ class PredefinedSkills {
       iconData: Icons.front_hand_rounded,
     ),
     DbtSkill(
-      id: 'pmr',
-      category: SkillCategory.stressTolerance,
-      name: 'Progressive Muskelentspannung',
-      description:
-          'Gezieltes Anspannen einzelner Muskelgruppen (5s) gefolgt von tiefem bewussten Loslassen (15s).',
-      iconData: Icons.fitness_center_rounded,
-    ),
-    DbtSkill(
-      id: 'grounding_54321',
-      category: SkillCategory.stressTolerance,
-      name: '5-4-3-2-1 Sinnes-Erdung',
-      description:
-          'Orientierung im Hier und Jetzt: 5 Dinge sehen, 4 fühlen, 3 hören, 2 riechen, 1 schmecken.',
-      iconData: Icons.visibility_rounded,
-    ),
-    DbtSkill(
       id: 'improve_moment',
       category: SkillCategory.stressTolerance,
       name: 'Den Augenblick verbessern',
       description:
-          'Einige Anreize, die den Augenblick positiv beeinflussen können.',
+          'Vorstellungskraft, Sinngebung, Entspannung, Auszeit und Ermutigung.',
       iconData: Icons.auto_fix_high_rounded,
     ),
     DbtSkill(

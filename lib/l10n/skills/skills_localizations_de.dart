@@ -64,20 +64,23 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get assignRecommendation =>
-      'Empfehlung: Nutze Slot 1–3 für Stresstoleranz (Spannung > 70%) und Slot 4 für den Umgang mit Gefühlen.';
+      'Empfehlung: Nutze Slot 1–3 für Hochstress-Skills (> 70%) und Slot 4–5 (optional) für Krisenbewältigung oder Gefühlsregulation.';
 
   @override
-  String get slot1Rec => 'Slot 1: Stresstoleranz (z. B. Sensorischer Notstopp)';
+  String get slot1Rec => 'Slot 1: Hochstress (z. B. Sensorischer Notstopp)';
 
   @override
-  String get slot2Rec => 'Slot 2: Stresstoleranz (z. B. Körper beruhigen / Atem)';
+  String get slot2Rec => 'Slot 2: Hochstress (z. B. Körper beruhigen / Atem)';
 
   @override
   String get slot3Rec =>
-      'Slot 3: Stresstoleranz (z. B. Kognitive Ablenkung / Innehalten)';
+      'Slot 3: Hochstress (z. B. Kognitive Ablenkung / Bewegung)';
 
   @override
-  String get slot4Rec => 'Slot 4: Umgang mit Gefühlen / Achtsamkeit';
+  String get slot4Rec => 'Slot 4: Krisenbewältigung / Gefühlsregulation';
+
+  @override
+  String get slot5Rec => 'Slot 5 (optional): Krisenbewältigung / Gefühlsregulation';
 
   @override
   String get slotUnassigned => 'Noch nicht belegt';
@@ -417,6 +420,13 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String get distractionWordsModeTitle => 'Wortfindung';
 
   @override
+  String get distractionWordsPrefix =>
+      'Finde im Kopf so viele Wörter wie möglich mit';
+
+  @override
+  String get distractionWordsConnector => 'aus der Kategorie';
+
+  @override
   String distractionWordsPrompt(String letter, String category) =>
       'Finde im Kopf so viele Wörter wie möglich mit „$letter“ aus der Kategorie: $category';
 
@@ -438,10 +448,16 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String get distractionGameModeTitle => 'Mini-Laufspiel';
 
   @override
-  String get distractionGameHint => 'Tippe auf das Spielfeld zum Springen!';
+  String get distractionGameHint => 'Tippe auf „Springen“, um über Blöcke zu springen.';
 
   @override
   String get distractionGameStart => 'Spiel starten';
+
+  @override
+  String get distractionGameJump => 'Springen';
+
+  @override
+  String get distractionGameRestart => 'Neu starten';
 
   @override
   String distractionGameScore(int score) => 'Punkte: $score';
@@ -450,7 +466,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String distractionGameBest(int best) => 'Allzeit-Rekord: $best';
 
   @override
-  String distractionGameOver(int score) => 'Vorbei! Punkte: $score. Tippen zum Neustart';
+  String distractionGameOver(int score) => 'Vorbei! Punkte: $score';
 
   @override
   List<(String, String)> get stopSteps => const [
@@ -501,16 +517,22 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
   String get pmrStartButton => 'Übung starten';
 
   @override
+  String pmrNextGroupHint(String group) => 'Nächste Gruppe: $group';
+
+  @override
+  String get pmrCompletedTitle => 'Alle Muskelgruppen abgeschlossen!';
+
+  @override
   String get groundingPrompt =>
       'Schließe die Stufen nacheinander ab:';
 
   @override
   List<(String, String)> get groundingItems => const [
-    ('5 Dinge, die du siehst', '5 sichtbare Gegenstände.'),
-    ('4 Dinge, die du hörst', 'Autos, Vögel, Musik, Stimmen, Wind.'),
-    ('3 Dinge, die du spürst', 'Kleidung, Stuhl, Boden, Luftzug.'),
-    ('2 Dinge, die du riechst', 'Handcreme, Kaffee, Parfum, frische Luft.'),
-    ('1 Ding, das du schmeckst', 'Kaugummi, Wasser oder Speichel.'),
+    ('5 Dinge, die du siehst', ''),
+    ('4 Dinge, die du hörst', ''),
+    ('3 Dinge, die du spürst', ''),
+    ('2 Dinge, die du riechst', ''),
+    ('1 Ding, das du schmeckst', ''),
   ];
 
   @override
@@ -534,14 +556,6 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
     (
       'Ermutigung',
       'Sich selbst Mut zusprechen: „Ich schaffe das! Ich habe ähnliche oder schlimmere Situationen geschafft, es wird nicht ewig dauern, ich werde mein Bestes geben.“',
-    ),
-    (
-      'Eins nach dem anderen',
-      'Die gesamte Aufmerksamkeit auf diesen einen Augenblick fokussieren und ihn mit allen Sinnen wahrnehmen.',
-    ),
-    (
-      'Gebet / Meditation',
-      'Das Herz für eine höhere Kraft, größere Weisheit oder Gott öffnen, um Kraft und Stärke bitten und darauf vertrauen.',
     ),
   ];
 
@@ -909,13 +923,12 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   List<String> get pmrBodyParts => const [
-    '1. Hände & Unterarme (Fäuste fest ballen)',
-    '2. Oberarme & Bizeps (anwinkeln & anspannen)',
-    '3. Gesicht & Kiefer (Zähne aufeinander, Stirn runzeln)',
+    '1. Waden & Füße (Zehen ankrallen oder anziehen)',
+    '2. Oberschenkel & Gesäß (fest anspannen)',
+    '3. Bauch (Bauchdecke fest anspannen)',
     '4. Nacken & Schultern (Schultern zu den Ohren ziehen)',
-    '5. Bauchraum (Bauchdecke fest anspannen)',
-    '6. Oberschenkel & Gesäß (fest anspannen)',
-    '7. Waden & Füße (Zehen ankrallen oder anziehen)',
+    '5. Oberarme & Bizeps (anwinkeln & anspannen)',
+    '6. Hände & Unterarme (Fäuste fest ballen)',
   ];
 
   @override
