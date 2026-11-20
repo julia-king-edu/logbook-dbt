@@ -79,12 +79,15 @@ class _SkillsScreenState extends State<SkillsScreen> {
     final l10n = AppLocalizations.of(context);
     final isFiltering = _searchQuery.trim().isNotEmpty || _favoritesOnly;
     final crisisSkills = _filteredSkillsForCategory(SkillCategory.crisis, l10n);
+    final stressToleranceSkills =
+        _filteredSkillsForCategory(SkillCategory.stressTolerance, l10n);
     final emotionSkills =
         _filteredSkillsForCategory(SkillCategory.emotion, l10n);
     final mindfulnessSkills =
         _filteredSkillsForCategory(SkillCategory.mindfulness, l10n);
     final anyVisible = !isFiltering ||
         crisisSkills.isNotEmpty ||
+        stressToleranceSkills.isNotEmpty ||
         emotionSkills.isNotEmpty ||
         mindfulnessSkills.isNotEmpty;
 
@@ -180,6 +183,16 @@ class _SkillsScreenState extends State<SkillsScreen> {
             title: l10n.skills.crisisCategoryTitle,
             subtitle: l10n.skills.crisisCategorySubtitle,
             displaySkills: crisisSkills,
+          ),
+          const SizedBox(height: LogbookGaps.section),
+        ],
+        if (!isFiltering || stressToleranceSkills.isNotEmpty) ...[
+          _buildCategorySection(
+            l10n: l10n,
+            category: SkillCategory.stressTolerance,
+            title: l10n.skills.stressToleranceCategoryTitle,
+            subtitle: l10n.skills.stressToleranceCategorySubtitle,
+            displaySkills: stressToleranceSkills,
           ),
           const SizedBox(height: LogbookGaps.section),
         ],

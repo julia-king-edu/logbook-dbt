@@ -58,6 +58,7 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
 
     final categoryTitle = switch (widget.category) {
       SkillCategory.crisis => l10n.skills.crisisCategoryTitle,
+      SkillCategory.stressTolerance => l10n.skills.stressToleranceCategoryTitle,
       SkillCategory.emotion => l10n.skills.emotionCategoryTitle,
       SkillCategory.mindfulness => l10n.skills.mindfulnessCategoryTitle,
     };

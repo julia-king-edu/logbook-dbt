@@ -240,7 +240,7 @@ void main() {
       expect(savedState!.customSkills.first.name, 'Journaling');
     });
 
-    testWidgets('6. Distraction Math starts between 20-40 and shows all three boxes on screen with arrows', (tester) async {
+    testWidgets('6. Distraction randomly selects a limitless mode without switch button and excludes C/X/Y in DE', (tester) async {
       final skill = PredefinedSkills.findById('distraction_math')!;
       final state = SkillLibraryState.initial();
 
@@ -264,31 +264,16 @@ void main() {
       await tester.tap(find.text('Open Math'));
       await tester.pumpAndSettle();
 
-      // Check starting value is between 20 and 40
-      final startTextFinder = find.textContaining('Startzahl:');
-      expect(startTextFinder, findsOneWidget);
-      final textWidget = tester.widget<Text>(startTextFinder);
-      final val = int.parse(textWidget.data!.replaceAll(RegExp(r'[^0-9]'), ''));
-      expect(val, greaterThanOrEqualTo(20));
-      expect(val, lessThanOrEqualTo(40));
+      expect(find.text('Andere Ablenkung'), findsNothing);
+      final hasAnyMode = find.textContaining('Startzahl:').evaluate().isNotEmpty ||
+          find.text('Wortfindung').evaluate().isNotEmpty ||
+          find.text('Mini-Laufspiel').evaluate().isNotEmpty;
+      expect(hasAnyMode, isTrue);
 
-      // All three boxes are displayed simultaneously on screen with arrows
-      expect(find.text('– 3'), findsOneWidget);
-      expect(find.text('3 abziehen'), findsOneWidget);
-      expect(find.text('× 2'), findsOneWidget);
-      expect(find.text('Mit 2 multiplizieren'), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_downward_rounded), findsNWidgets(2));
-
-      // Tap new start number button
-      await tester.ensureVisible(find.text('Neue Startzahl'));
-      await tester.tap(find.text('Neue Startzahl'));
-      await tester.pumpAndSettle();
-
-      final newStartFinder = find.textContaining('Startzahl:');
-      expect(newStartFinder, findsOneWidget);
-      final newVal = int.parse(tester.widget<Text>(newStartFinder).data!.replaceAll(RegExp(r'[^0-9]'), ''));
-      expect(newVal, greaterThanOrEqualTo(20));
-      expect(newVal, lessThanOrEqualTo(40));
+      final deLetters = AppLocalizationsDe().skills.distractionWordLetters;
+      expect(deLetters.contains('C'), isFalse);
+      expect(deLetters.contains('X'), isFalse);
+      expect(deLetters.contains('Y'), isFalse);
     });
 
     testWidgets('10. PMR lists ordered body parts and steps through them', (tester) async {
@@ -402,8 +387,9 @@ void main() {
       expect(find.text('„Es ist, wie es ist.“'), findsOneWidget);
     });
 
-    testWidgets('13. Turn the Mind stacks Old Way and New Way vertically without button', (tester) async {
-      final skill = PredefinedSkills.findById('turn_the_mind')!;
+    testWidgets('13. Four Steps to the New Way replaces Turn the Mind', (tester) async {
+      expect(PredefinedSkills.findById('turn_the_mind'), isNull);
+      final skill = PredefinedSkills.findById('four_steps_new_way')!;
       final state = SkillLibraryState.initial();
 
       await tester.pumpWidget(
@@ -416,22 +402,18 @@ void main() {
                 libraryState: state,
                 onSave: (_) async {},
               ),
-              child: const Text('Open Turn Mind'),
+              child: const Text('Open Four Steps'),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Open Turn Mind'));
+      await tester.tap(find.text('Open Four Steps'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Alter Weg'), findsOneWidget);
-      expect(find.textContaining('Neuer Weg'), findsOneWidget);
-      expect(find.byIcon(Icons.south_rounded), findsOneWidget);
-
-      // Old button should be removed
-      expect(find.text('Ich wähle den neuen Weg'), findsNothing);
+      expect(find.text('Schritt 1: Wise Mind'), findsOneWidget);
+      expect(find.text('Schritt 4: Wise Mind um Rat fragen'), findsOneWidget);
     });
 
     testWidgets('14. Bodyscan includes 8 stations with Unterschenkel, Arme, Hände', (tester) async {
@@ -652,11 +634,11 @@ void main() {
       await tester.tap(find.text('Open Math EN'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Start number:'), findsOneWidget);
-      expect(find.text('Subtract 3'), findsOneWidget);
-      expect(find.text('Multiply by 2'), findsOneWidget);
-      expect(find.text('New start number'), findsOneWidget);
-      expect(find.textContaining('Repeat the cycle mentally:'), findsOneWidget);
+      expect(find.text('Another distraction'), findsNothing);
+      final hasAnyMode = find.textContaining('Start number:').evaluate().isNotEmpty ||
+          find.text('Word Finding').evaluate().isNotEmpty ||
+          find.text('Mini Runner Game').evaluate().isNotEmpty;
+      expect(hasAnyMode, isTrue);
     });
 
     testWidgets('Re-adding an archived skill via Add Skill Sheet restores it to active skills', (tester) async {
@@ -687,11 +669,11 @@ void main() {
       await tester.tap(find.text('Add Skill'));
       await tester.pumpAndSettle();
 
-      // Wallsits should be listed in templates since it's inactive
-      expect(find.text('„Heißer Stuhl“ / Wallsits'), findsOneWidget);
+      // Wallsits (Körperliche Aktivität) should be listed in templates since it's inactive
+      expect(find.text('Körperliche Aktivität'), findsOneWidget);
 
       // Tap to add it back
-      await tester.tap(find.text('„Heißer Stuhl“ / Wallsits'));
+      await tester.tap(find.text('Körperliche Aktivität'));
       await tester.pumpAndSettle();
 
       expect(updatedState, isNotNull);

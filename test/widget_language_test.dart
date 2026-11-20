@@ -197,7 +197,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Skill Chain'), findsOneWidget);
-      expect(find.text('Crisis Survival Skills'), findsOneWidget);
+      expect(find.text('High-Stress Skills (> 70%)'), findsOneWidget);
+      expect(find.text('Crisis Coping (< 70%)'), findsOneWidget);
       expect(find.text('Emotion Regulation Skills'), findsOneWidget);
       expect(find.text('Mindfulness Exercises'), findsOneWidget);
 
@@ -208,8 +209,8 @@ void main() {
 
       // Verify German text is NOT shown
       expect(find.text('Skillskette'), findsNothing);
-      expect(find.text('Skills zur Krisenbewältigung'), findsNothing);
-      expect(find.text('Skills zur Gefühlsregulation'), findsNothing);
+      expect(find.text('Hochstress-Skills (> 70%)'), findsNothing);
+      expect(find.text('Gefühlsregulation'), findsNothing);
       expect(find.text('Achtsamkeitsübungen'), findsNothing);
       expect(find.text('Starke Sinnesreize'), findsNothing);
       expect(find.text('Atemübung'), findsNothing);
@@ -234,8 +235,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Skillskette'), findsOneWidget);
-      expect(find.text('Skills zur Krisenbewältigung'), findsOneWidget);
-      expect(find.text('Skills zur Gefühlsregulation'), findsOneWidget);
+      expect(find.text('Hochstress-Skills (> 70%)'), findsOneWidget);
+      expect(find.text('Krisenbewältigung'), findsOneWidget);
+      expect(find.text('Gefühlsregulation'), findsOneWidget);
       expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
 
       expect(find.text('Starke Sinnesreize'), findsWidgets);
@@ -245,7 +247,7 @@ void main() {
 
       // Verify English text is NOT shown
       expect(find.text('Skill Chain'), findsNothing);
-      expect(find.text('Crisis Survival Skills'), findsNothing);
+      expect(find.text('High-Stress Skills (> 70%)'), findsNothing);
       expect(find.text('Emotion Regulation Skills'), findsNothing);
       expect(find.text('Mindfulness Exercises'), findsNothing);
       expect(find.text('Intense Sensory Stimuli'), findsNothing);

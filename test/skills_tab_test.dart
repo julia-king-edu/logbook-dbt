@@ -105,10 +105,15 @@ void main() {
   });
 
   group('PredefinedSkills Catalog', () {
-    test('has 8 skills for crisis, 7 for emotion, 8 for mindfulness', () {
-      expect(PredefinedSkills.forCategory(SkillCategory.crisis).length, 8);
-      expect(PredefinedSkills.forCategory(SkillCategory.emotion).length, 7);
+    test('has 4 skills for crisis, 7 for stressTolerance, 8 for emotion, 8 for mindfulness', () {
+      expect(PredefinedSkills.forCategory(SkillCategory.crisis).length, 4);
+      expect(
+        PredefinedSkills.forCategory(SkillCategory.stressTolerance).length,
+        7,
+      );
+      expect(PredefinedSkills.forCategory(SkillCategory.emotion).length, 8);
       expect(PredefinedSkills.forCategory(SkillCategory.mindfulness).length, 8);
+      expect(PredefinedSkills.physicalActivityItems.length, 7);
     });
 
     test('sensory stimuli has items across all 5 senses', () {
@@ -147,14 +152,15 @@ void main() {
 
       // Verify category headers
       expect(find.text('Skillskette'), findsOneWidget);
-      expect(find.text('Skills zur Krisenbewältigung'), findsOneWidget);
-      expect(find.text('Skills zur Gefühlsregulation'), findsOneWidget);
+      expect(find.text('Hochstress-Skills (> 70%)'), findsOneWidget);
+      expect(find.text('Krisenbewältigung'), findsOneWidget);
+      expect(find.text('Gefühlsregulation'), findsOneWidget);
       expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
 
       // Verify initial 3 crisis skills are visible
       expect(find.text('Starke Sinnesreize'), findsWidgets);
       expect(find.text('Atemübung'), findsWidgets);
-      expect(find.text('„Heißer Stuhl“ / Wallsits'), findsWidgets);
+      expect(find.text('Körperliche Aktivität'), findsWidgets);
 
       // Verify initial 3 emotion skills are visible
       expect(find.text('Entgegengesetztes Handeln'), findsWidgets);
@@ -188,7 +194,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Guidance sheet is open
-      expect(find.text('Atemrhythmus: 3s Ein – 1s Halten – 5s Aus – 1s Pause'), findsOneWidget);
+      expect(find.text('Atemrhythmus: 3s Ein - 1s Halten - 5s Aus - 1s Pause'), findsOneWidget);
 
       // Close guidance sheet
       await tester.tap(find.byIcon(Icons.close_rounded));
@@ -226,7 +232,7 @@ void main() {
 
       // Verify templates modal is shown
       expect(find.text('Skill hinzufügen'), findsOneWidget);
-      expect(find.text('STOPP-Skill'), findsOneWidget);
+      expect(find.text('Ablenkung'), findsOneWidget);
       expect(find.text('Eigenen Skill erstellen'), findsOneWidget);
 
       // Add first template (Ablenkung)

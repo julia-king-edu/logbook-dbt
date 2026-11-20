@@ -9,6 +9,8 @@ abstract class SkillsLocalizations {
   String get chainEmergencySubtitle;
   String get crisisCategoryTitle;
   String get crisisCategorySubtitle;
+  String get stressToleranceCategoryTitle;
+  String get stressToleranceCategorySubtitle;
   String get emotionCategoryTitle;
   String get emotionCategorySubtitle;
   String get mindfulnessCategoryTitle;
@@ -57,6 +59,11 @@ abstract class SkillsLocalizations {
   String? senseSafetyWarning(String id);
   String senseFilterLabel(String senseKey);
   String get timerStartLabel;
+  String get addCustomSubSkillButton;
+  String get customSubSkillTitleLabel;
+  String get customSubSkillDescLabel;
+  String get customSubSkillCategoryLabel;
+  String get customSubSkillTimerLabel;
 
   // Interactive Guidance
   String categoryBadge(SkillCategory category);
@@ -80,8 +87,20 @@ abstract class SkillsLocalizations {
   String get wallsitsStart;
   String get wallsitsStop;
 
-  // Math
+  // Distraction (Ablenkung)
   String get mathNote;
+  String get distractionMathModeTitle;
+  String distractionMathRule(int sub);
+  String get distractionWordsModeTitle;
+  String distractionWordsPrompt(String letter, String category);
+  String get distractionWordLetters;
+  List<String> get distractionWordCategories;
+  String get distractionGameModeTitle;
+  String get distractionGameHint;
+  String get distractionGameStart;
+  String distractionGameScore(int score);
+  String distractionGameBest(int best);
+  String distractionGameOver(int score);
 
   // STOP
   List<(String, String)> get stopSteps;
@@ -126,6 +145,28 @@ abstract class SkillsLocalizations {
   String get willingHandsDetail;
   String get halfSmileTitle;
   String get halfSmileDetail;
+  List<(String, String)> get halfSmileSituations;
+
+  // What Makes the Difference (Vorsicht Falle)
+  String get whatMakesDifferenceIntro;
+  String get whatMakesDifferenceTodayHeader;
+  String get whatMakesDifferenceThenHeader;
+  List<(String, String)> get whatMakesDifferencePairs;
+
+  // Pros & Cons (Problem Behavior vs. Skills)
+  String get prosConsProblemHeader;
+  String get prosConsSkillsHeader;
+  String get prosConsProsLabel;
+  String get prosConsConsLabel;
+  String get prosConsShortTermLabel;
+  String get prosConsLongTermLabel;
+  String get prosConsEmptyHint;
+
+  // Problem & Solution Analysis
+  List<(String, String)> get problemSolutionSteps;
+
+  // Four Steps to the New Way
+  List<(String, String)> get fourStepsNewWay;
 
   // Turn the Mind
   String get oldWayTitle;

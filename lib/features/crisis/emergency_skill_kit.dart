@@ -99,12 +99,19 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
       }
     }
 
-    return Padding(
-      padding: LogbookInsets.dialog,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          LogbookInsets.dialog.left,
+          LogbookInsets.dialog.top,
+          LogbookInsets.dialog.right,
+          LogbookInsets.dialog.bottom + LogbookGaps.medium,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Row(
             children: [
               Icon(Icons.shield_outlined, color: LogbookColors.coral),
@@ -181,6 +188,7 @@ class _EmergencySkillKitState extends State<_EmergencySkillKit>
             ),
           ],
         ],
+      ),
       ),
     );
   }

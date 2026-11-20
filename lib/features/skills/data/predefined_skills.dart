@@ -158,12 +158,13 @@ class PredefinedSkills {
 
     // Sehen
     SenseItem(
-      id: 'suchbild',
+      id: 'augenbewegung',
       sense: 'sehen',
-      title: '3D-Suchbild / Wimmelbild',
+      title: 'Rhythmische Augenbewegungen',
       description:
-          'Ein Wimmelbild oder stereoskopisches 3D-Bild fokussieren. Zwingt das visuelle Zentrum des Gehirns zur präzisen Detailanalyse.',
-      icon: Icons.image_search_rounded,
+          'Den Blick (ohne den Kopf zu bewegen) rhythmisch von links nach rechts oder von einer Ecke der Zimmerdecke zur anderen lenken.',
+      icon: Icons.remove_red_eye_rounded,
+      timerSeconds: 30,
     ),
     SenseItem(
       id: 'optische_muster',
@@ -175,9 +176,75 @@ class PredefinedSkills {
     ),
   ];
 
+  static const List<SenseItem> physicalActivityItems = [
+    SenseItem(
+      id: 'heisser_stuhl',
+      sense: 'aktivität',
+      title: 'Heißer Stuhl / Wallsits',
+      description:
+          'Rücken flach an die Wand, Knie im 90-Grad-Winkel beugen und halten. Starker Muskelreiz in den Oberschenkeln baut Hochspannung ab.',
+      icon: Icons.airline_seat_recline_normal_rounded,
+      timerSeconds: 60,
+    ),
+    SenseItem(
+      id: 'seilspringen',
+      sense: 'aktivität',
+      title: 'Seilspringen',
+      description:
+          '1–2 Minuten zügig Seil springen (oder ohne Seil auf den Fußballen federn), um überschüssige Stressenergie sofort körperlich abzubauen.',
+      icon: Icons.sports_gymnastics_rounded,
+      timerSeconds: 60,
+    ),
+    SenseItem(
+      id: 'stelle_sprinten',
+      sense: 'aktivität',
+      title: 'Auf der Stelle sprinten',
+      description:
+          '30 Sekunden so schnell wie möglich auf der Stelle sprinten und die Knie hochziehen. Aktiviert große Muskelgruppen und unterbricht Grübeln.',
+      icon: Icons.directions_run_rounded,
+      timerSeconds: 30,
+    ),
+    SenseItem(
+      id: 'liegestuetze',
+      sense: 'aktivität',
+      title: 'Liegestütze',
+      description:
+          'Klassische Liegestütze oder auf den Knien bzw. gegen die Wand. Spüre bewusst Kraft und Körperspannung in Armen und Rumpf.',
+      icon: Icons.fitness_center_rounded,
+      timerSeconds: 45,
+    ),
+    SenseItem(
+      id: 'kniebeugen',
+      sense: 'aktivität',
+      title: 'Kniebeugen',
+      description:
+          'Zügige oder tief gehaltene Kniebeugen ausführen. Kräftigt die Beinmuskulatur und bringt die Aufmerksamkeit zurück in den Körper.',
+      icon: Icons.accessibility_new_rounded,
+      timerSeconds: 45,
+    ),
+    SenseItem(
+      id: 'tennisball',
+      sense: 'aktivität',
+      title: 'Tennisball an der Wand',
+      description:
+          'Mit dem Rücken an die Wand lehnen, Füße im rechten Winkel, einen Tennisball hinter den Rücken legen und auf und ab rollen.',
+      icon: Icons.sports_baseball_rounded,
+      timerSeconds: 60,
+    ),
+    SenseItem(
+      id: 'tanzen',
+      sense: 'aktivität',
+      title: 'Tanzen zu Musik',
+      description:
+          'Zu rhythmischer, energiegeladener Musik (z. B. Flamenco oder deinem Lieblingssong) intensiv tanzen und dich bewegen.',
+      icon: Icons.music_note_rounded,
+      timerSeconds: 60,
+    ),
+  ];
+
   static const List<DbtSkill> allPredefined = [
     // -------------------------------------------------------------------------
-    // CATEGORY 1: Skills zur Krisenbewältigung (8 Skills)
+    // CATEGORY 1: Krisenbewältigung (8 Skills)
     // -------------------------------------------------------------------------
     DbtSkill(
       id: 'sensory_stimuli',
@@ -198,22 +265,25 @@ class PredefinedSkills {
     DbtSkill(
       id: 'wallsits',
       category: SkillCategory.crisis,
-      name: '„Heißer Stuhl“ / Wallsits',
+      name: 'Körperliche Aktivität',
       description:
-          'Rücken an die Wand, Knie 90 Grad gebeugt halten. Starker Muskelreiz in den Oberschenkeln bindet die Aufmerksamkeit.',
-      iconData: Icons.airline_seat_recline_normal_rounded,
+          'Intensive Bewegung (Heißer Stuhl, Seilspringen, Sprinten, Liegestütze, Kniebeugen) zum raschen Abbau von Hochspannung.',
+      iconData: Icons.directions_run_rounded,
     ),
     DbtSkill(
       id: 'distraction_math',
       category: SkillCategory.crisis,
-      name: 'Ablenkung & „Hirn-Flick-Flacks“',
+      name: 'Ablenkung',
       description:
-          'Kognitive Rechen- und Denkketten, die das Arbeitsgedächtnis fordern und quälendes Gedankenkreisen blockieren.',
+          'Zufällig ausgewählte Ablenkungsübungen (Rechenketten, Wortfindung mit Buchstaben & Kategorien, Mini-Laufspiel).',
       iconData: Icons.psychology_rounded,
     ),
+    // -------------------------------------------------------------------------
+    // CATEGORY 2: Krisenbewältigung (7 Skills)
+    // -------------------------------------------------------------------------
     DbtSkill(
       id: 'stop_skill',
-      category: SkillCategory.crisis,
+      category: SkillCategory.stressTolerance,
       name: 'STOPP-Skill',
       description:
           'S = Stop, T = Take a step back, O = Observe, P = Proceed mindfully. Verhindert impulsive Handlungen in Krisen.',
@@ -221,7 +291,7 @@ class PredefinedSkills {
     ),
     DbtSkill(
       id: 'pmr',
-      category: SkillCategory.crisis,
+      category: SkillCategory.stressTolerance,
       name: 'Progressive Muskelentspannung',
       description:
           'Gezieltes Anspannen einzelner Muskelgruppen (5s) gefolgt von tiefem bewussten Loslassen (15s).',
@@ -229,7 +299,7 @@ class PredefinedSkills {
     ),
     DbtSkill(
       id: 'grounding_54321',
-      category: SkillCategory.crisis,
+      category: SkillCategory.stressTolerance,
       name: '5-4-3-2-1 Sinnes-Erdung',
       description:
           'Orientierung im Hier und Jetzt: 5 Dinge sehen, 4 fühlen, 3 hören, 2 riechen, 1 schmecken.',
@@ -237,15 +307,39 @@ class PredefinedSkills {
     ),
     DbtSkill(
       id: 'improve_moment',
-      category: SkillCategory.crisis,
-      name: 'Den Augenblick verändern (IMPROVE)',
+      category: SkillCategory.stressTolerance,
+      name: 'Den Augenblick verbessern',
       description:
-          'Fantasie, Sinngebung, Entspannung, Ein Ding im Augenblick, Urlaub von sich selbst und Selbstermutigung nach Bohus.',
+          'Vorstellungskraft, Sinngebung, Entspannung, Auszeit, Ermutigung, Eins nach dem anderen und Gebet/Meditation.',
       iconData: Icons.auto_fix_high_rounded,
+    ),
+    DbtSkill(
+      id: 'what_makes_difference',
+      category: SkillCategory.stressTolerance,
+      name: 'Vorsicht Falle („Was macht den Unterschied?“)',
+      description:
+          'Gegenwart („Heute“) und Vergangenheit („Damals“) gezielt vergleichen, um alte emotionale Netzwerke zu entlarven.',
+      iconData: Icons.compare_arrows_rounded,
+    ),
+    DbtSkill(
+      id: 'pros_cons',
+      category: SkillCategory.stressTolerance,
+      name: 'Pro-Contra-Liste',
+      description:
+          'Vor- und Nachteile von Problemverhalten gegenüber Skillsanwendung (kurz- und langfristig) abwägen.',
+      iconData: Icons.balance_rounded,
+    ),
+    DbtSkill(
+      id: 'problem_solution_analysis',
+      category: SkillCategory.stressTolerance,
+      name: 'Problem- und Lösungsanalyse',
+      description:
+          'Probleme schrittweise konkretisieren, Ziele formulieren, Lösungen sammeln und die realistischste umsetzen.',
+      iconData: Icons.account_tree_rounded,
     ),
 
     // -------------------------------------------------------------------------
-    // CATEGORY 2: Skills zur Gefühlsregulation (7 Skills)
+    // CATEGORY 2: Gefühlsregulation (7 Skills)
     // -------------------------------------------------------------------------
     DbtSkill(
       id: 'opposite_action',
@@ -280,20 +374,28 @@ class PredefinedSkills {
       iconData: Icons.volunteer_activism_rounded,
     ),
     DbtSkill(
-      id: 'willingness_smile',
+      id: 'willingness',
       category: SkillCategory.emotion,
-      name: 'Innere Bereitschaft & Leichtes Lächeln',
+      name: 'Innere Bereitschaft',
       description:
-          'Körperanker: Willing Hands (geöffnete Hände nach oben) und halbes Lächeln entspannen das neuronale Alarmsystem.',
+          'Wach und offen für das Notwendige sein, auf Wise Mind hören und nicht mit dem Kopf durch die Wand gehen (Willing Hands).',
+      iconData: Icons.pan_tool_alt_rounded,
+    ),
+    DbtSkill(
+      id: 'half_smile',
+      category: SkillCategory.emotion,
+      name: 'Leichtes Lächeln',
+      description:
+          'Gesichtsmuskeln entspannen und ein mildes, inneres Lächeln einnehmen.',
       iconData: Icons.sentiment_satisfied_alt_rounded,
     ),
     DbtSkill(
-      id: 'turn_the_mind',
+      id: 'four_steps_new_way',
       category: SkillCategory.emotion,
-      name: 'Entscheidung für den neuen Weg',
+      name: 'Vier Schritte zum neuen Weg',
       description:
-          'An der Weggabelung bewusst die Entscheidung treffen: Weg von alten Automatismen, hin zu Würde und Werten.',
-      iconData: Icons.turn_right_rounded,
+          'Wise Mind aktivieren, Bestandsaufnahme machen, an den neuen Weg denken und Wise Mind um Rat fragen.',
+      iconData: Icons.route_rounded,
     ),
     DbtSkill(
       id: 'positive_events',

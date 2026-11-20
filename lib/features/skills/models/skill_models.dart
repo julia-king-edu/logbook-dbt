@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 
 enum SkillCategory {
   crisis,
+  stressTolerance,
   emotion,
   mindfulness;
 
@@ -12,6 +13,7 @@ enum SkillCategory {
 
   static SkillCategory fromId(String id) {
     return switch (id) {
+      'stressTolerance' => SkillCategory.stressTolerance,
       'emotion' => SkillCategory.emotion,
       'mindfulness' => SkillCategory.mindfulness,
       _ => SkillCategory.crisis,
@@ -123,10 +125,51 @@ class DbtSkill {
   }
 }
 
+class CustomSubSkillItem {
+  const CustomSubSkillItem({
+    required this.id,
+    required this.parentSkillId,
+    required this.sense,
+    required this.title,
+    required this.description,
+    this.timerSeconds,
+  });
+
+  final String id;
+  final String parentSkillId; // 'sensory_stimuli' or 'wallsits'
+  final String sense;
+  final String title;
+  final String description;
+  final int? timerSeconds;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'parentSkillId': parentSkillId,
+    'sense': sense,
+    'title': title,
+    'description': description,
+    if (timerSeconds != null) 'timerSeconds': timerSeconds,
+  };
+
+  factory CustomSubSkillItem.fromJson(Map<String, dynamic> json) {
+    return CustomSubSkillItem(
+      id: (json['id'] as String?) ?? '',
+      parentSkillId: (json['parentSkillId'] as String?) ?? 'sensory_stimuli',
+      sense: (json['sense'] as String?) ?? 'spüren',
+      title: (json['title'] as String?) ?? '',
+      description: (json['description'] as String?) ?? '',
+      timerSeconds: (json['timerSeconds'] as num?)?.toInt(),
+    );
+  }
+}
+
 class SkillLibraryState {
   SkillLibraryState({
     required this.activeSkillIds,
     required this.customSkills,
+    this.customSenseItems = const [],
+    this.prosConsNotes = const {},
+    this.runnerHighScore = 0,
     required this.skillskette,
     required this.favoriteSenseItems,
     this.hidePredefinedSkills = false,
@@ -140,6 +183,15 @@ class SkillLibraryState {
 
   /// Custom skills added by the user
   final List<DbtSkill> customSkills;
+
+  /// Custom sub-items added inside Starke Sinnesreize or Körperliche Aktivität
+  final List<CustomSubSkillItem> customSenseItems;
+
+  /// User-authored Pros & Cons matrix entries
+  final Map<String, String> prosConsNotes;
+
+  /// All-time high score for the Ablenkung mini runner game
+  final int runnerHighScore;
 
   /// The 4-slot Skillskette (favorites pinned to emergency kit)
   final List<String> skillskette;
@@ -162,6 +214,9 @@ class SkillLibraryState {
   SkillLibraryState copyWith({
     Map<SkillCategory, List<String>>? activeSkillIds,
     List<DbtSkill>? customSkills,
+    List<CustomSubSkillItem>? customSenseItems,
+    Map<String, String>? prosConsNotes,
+    int? runnerHighScore,
     List<String>? skillskette,
     List<String>? favoriteSenseItems,
     bool? hidePredefinedSkills,
@@ -172,6 +227,9 @@ class SkillLibraryState {
     return SkillLibraryState(
       activeSkillIds: activeSkillIds ?? this.activeSkillIds,
       customSkills: customSkills ?? this.customSkills,
+      customSenseItems: customSenseItems ?? this.customSenseItems,
+      prosConsNotes: prosConsNotes ?? this.prosConsNotes,
+      runnerHighScore: runnerHighScore ?? this.runnerHighScore,
       skillskette: skillskette ?? this.skillskette,
       favoriteSenseItems: favoriteSenseItems ?? this.favoriteSenseItems,
       hidePredefinedSkills: hidePredefinedSkills ?? this.hidePredefinedSkills,
@@ -192,6 +250,12 @@ class SkillLibraryState {
     'sensory_stimuli',
     'paced_breathing',
     'wallsits',
+  ];
+
+  static const defaultStressToleranceSkills = [
+    'stop_skill',
+    'grounding_54321',
+    'improve_moment',
   ];
 
   static const defaultEmotionSkills = [
@@ -216,6 +280,7 @@ class SkillLibraryState {
     return SkillLibraryState(
       activeSkillIds: {
         SkillCategory.crisis: List.from(defaultCrisisSkills),
+        SkillCategory.stressTolerance: List.from(defaultStressToleranceSkills),
         SkillCategory.emotion: List.from(defaultEmotionSkills),
         SkillCategory.mindfulness: List.from(defaultMindfulnessSkills),
       },
@@ -234,6 +299,10 @@ class SkillLibraryState {
       (key, value) => MapEntry(key.id, value),
     ),
     'customSkills': customSkills.map((s) => s.toJson()).toList(),
+    if (customSenseItems.isNotEmpty)
+      'customSenseItems': customSenseItems.map((e) => e.toJson()).toList(),
+    if (prosConsNotes.isNotEmpty) 'prosConsNotes': prosConsNotes,
+    if (runnerHighScore > 0) 'runnerHighScore': runnerHighScore,
     'skillskette': skillskette,
     'favoriteSenseItems': favoriteSenseItems,
     'hidePredefinedSkills': hidePredefinedSkills,
@@ -245,6 +314,7 @@ class SkillLibraryState {
   factory SkillLibraryState.fromJson(Map<String, dynamic> json) {
     final activeMap = <SkillCategory, List<String>>{
       SkillCategory.crisis: List.from(defaultCrisisSkills),
+      SkillCategory.stressTolerance: List.from(defaultStressToleranceSkills),
       SkillCategory.emotion: List.from(defaultEmotionSkills),
       SkillCategory.mindfulness: List.from(defaultMindfulnessSkills),
     };
@@ -297,9 +367,30 @@ class SkillLibraryState {
         ? (int.tryParse(times.first.split(':')[1]) ?? 0)
         : (json['checkInMinute'] as num?)?.toInt() ?? 0;
 
+    final customSenseList = <CustomSubSkillItem>[];
+    if (json['customSenseItems'] is List) {
+      for (final item in json['customSenseItems'] as List) {
+        if (item is Map) {
+          customSenseList.add(
+            CustomSubSkillItem.fromJson(Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
+
+    final prosConsMap = <String, String>{};
+    if (json['prosConsNotes'] is Map) {
+      (json['prosConsNotes'] as Map).forEach((k, v) {
+        prosConsMap[k.toString()] = v?.toString() ?? '';
+      });
+    }
+
     return SkillLibraryState(
       activeSkillIds: activeMap,
       customSkills: customList,
+      customSenseItems: customSenseList,
+      prosConsNotes: prosConsMap,
+      runnerHighScore: (json['runnerHighScore'] as num?)?.toInt() ?? 0,
       skillskette: skette,
       favoriteSenseItems: senseFavorites,
       hidePredefinedSkills: (json['hidePredefinedSkills'] as bool?) ?? false,

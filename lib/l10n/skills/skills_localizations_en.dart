@@ -16,11 +16,18 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Your skill chain. Tap a skill to open instructions:';
 
   @override
-  String get crisisCategoryTitle => 'Crisis Survival Skills';
+  String get crisisCategoryTitle => 'High-Stress Skills (> 70%)';
 
   @override
   String get crisisCategorySubtitle =>
-      'Distress tolerance & emergency stop for high tension (> 70%)';
+      'Fast physiological & sensory regulation for high tension';
+
+  @override
+  String get stressToleranceCategoryTitle => 'Crisis Coping (< 70%)';
+
+  @override
+  String get stressToleranceCategorySubtitle =>
+      'Distress tolerance, grounding, orientation, and problem solving';
 
   @override
   String get emotionCategoryTitle => 'Emotion Regulation Skills';
@@ -134,18 +141,22 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String skillName(String id) => switch (id) {
     'sensory_stimuli' => 'Intense Sensory Stimuli',
     'paced_breathing' => 'Breathing Exercise',
-    'wallsits' => 'Wall Sits',
+    'wallsits' => 'Physical Activity',
     'distraction_math' => 'Distraction',
     'stop_skill' => 'STOP Skill',
     'pmr' => 'Progressive Muscle Relaxation',
     'grounding_54321' => '5-4-3-2-1',
     'improve_moment' => 'Improve the Moment',
+    'what_makes_difference' => 'Watch Out: Trap (“What Makes the Difference?”)',
+    'pros_cons' => 'Pros & Cons',
+    'problem_solution_analysis' => 'Problem & Solution Analysis',
     'opposite_action' => 'Opposite Action',
     'check_facts' => 'Check the Facts',
     'emotion_wave' => 'Emotion Surfing',
     'radical_acceptance' => 'Radical Acceptance',
-    'willingness_smile' => 'Willing Hands & Half-Smile',
-    'turn_the_mind' => 'Choosing the New Path',
+    'willingness' => 'Willingness',
+    'half_smile' => 'Half-Smile',
+    'four_steps_new_way' => 'Four Steps to the New Way',
     'positive_events' => 'Building Positive Experiences',
     'wise_mind' => 'Wise Mind',
     'connection_tether' => 'Feeling Connected (Invisible Tether)',
@@ -165,17 +176,23 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'paced_breathing' =>
       '3s inhale, 1s pause, 5s exhale, 1s pause. Calms the autonomic nervous system.',
     'wallsits' =>
-      'Back flat against the wall, knees at 90 degrees. Intense muscle sensation in thighs holds your attention.',
+      'Intense movement (wall sits, jump rope, sprinting in place, push-ups, squats) to rapidly reduce high tension.',
     'distraction_math' =>
-      'Calculation chains that engage working memory and interrupt spiraling thoughts.',
+      'Randomly selected distraction exercises (math chains, word finding, mini runner game).',
     'stop_skill' =>
-      'S = Stop, T = Take a step back, O = Observe, P = Proceed mindfully. Prevents impulsive crisis actions.',
+      'Follow the steps below.',
     'pmr' =>
       'Targeted tensing of muscle groups (5s) followed by conscious release (15s).',
     'grounding_54321' =>
       'Orientation in the here and now: 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste.',
     'improve_moment' =>
-      'Imagery, Meaning, Relaxation, One thing in the moment, Vacation, and Encouragement.',
+      'Imagery, Meaning, Relaxation, Time-out, Encouragement, One thing at a time, and Prayer/Meditation.',
+    'what_makes_difference' =>
+      'Compare present (“Today”) and past (“Then”) to spot and weaken old emotional networks.',
+    'pros_cons' =>
+      'Weigh short- and long-term pros and cons of problem behavior vs. using skills.',
+    'problem_solution_analysis' =>
+      'Clarify problems, define concrete goals, gather solutions, and pick the most realistic step.',
     'opposite_action' =>
       'Instead of following the dysfunctional impulse (fear, shame, anger, sadness), consciously do the exact opposite.',
     'check_facts' =>
@@ -184,10 +201,12 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Feel an emotion like a wave in your body without fueling or fighting it until it ebbs.',
     'radical_acceptance' =>
       'Accept reality as it is in the present moment.',
-    'willingness_smile' =>
-      'Open hands facing upward and a half-smile.',
-    'turn_the_mind' =>
-      'Consciously make the decision: away from old habits, toward functional behavior.',
+    'willingness' =>
+      'Stay awake and open to what is needed, listen to Wise Mind, and avoid forcing your head through a wall (Willing Hands).',
+    'half_smile' =>
+      'Relax facial muscles and adopt a mild, inner smile.',
+    'four_steps_new_way' =>
+      'Activate Wise Mind, take stock, think of the new way, and ask Wise Mind for advice.',
     'positive_events' =>
       'Incorporate small, manageable pleasant activities daily to build resilience.',
     'wise_mind' =>
@@ -225,8 +244,15 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'knackfolie' => 'Bubble wrap',
     'signalton' => 'Sharp chime / tone',
     'meeresrauschen' => 'Nature sounds & white noise',
-    'suchbild' => 'Hidden object puzzle',
+    'augenbewegung' => 'Rhythmic Eye Movements',
     'optische_muster' => 'Kaleidoscope & contrast patterns',
+    'heisser_stuhl' => 'Wall Sits',
+    'seilspringen' => 'Jump rope',
+    'stelle_sprinten' => 'Sprinting in place',
+    'liegestuetze' => 'Push-ups',
+    'kniebeugen' => 'Squats',
+    'tennisball' => 'Tennis ball against the wall',
+    'tanzen' => 'Dance to music',
     _ => id,
   };
 
@@ -260,10 +286,24 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Listen to a bell, singing bowl, or clear chime and follow the fading vibration to complete silence.',
     'meeresrauschen' =>
       'Play ocean waves, thunderstorm, or white noise through headphones to block out external sensory overload.',
-    'suchbild' =>
-      'Focus on a hidden-object picture or 3D stereogram.',
+    'augenbewegung' =>
+      'Without moving your head, move your eyes rhythmically from left to right or from one corner of the ceiling to the opposite one.',
     'optische_muster' =>
       'Look at complex geometric mandalas or kaleidoscope patterns and trace the geometric symmetries.',
+    'heisser_stuhl' =>
+      'Back flat against the wall, knees bent at 90 degrees and hold. Intense muscle sensation in thighs releases high tension.',
+    'seilspringen' =>
+      'Jump rope briskly for 1–2 minutes (or bounce on the balls of your feet without a rope) to discharge excess stress energy.',
+    'stelle_sprinten' =>
+      'Sprint in place as fast as you can for 30 seconds, lifting your knees high. Engages large muscle groups.',
+    'liegestuetze' =>
+      'Classic push-ups, or on your knees / against a wall. Feel your strength and bodily tension.',
+    'kniebeugen' =>
+      'Perform brisk or held squats. Strengthens leg muscles and brings your attention back into your body.',
+    'tennisball' =>
+      'Lean your back against the wall, feet at a right angle, place a tennis ball behind your back, and roll it up and down.',
+    'tanzen' =>
+      'Dance energetically to rhythmic music (e.g. flamenco or your favorite upbeat song).',
     _ => '',
   };
 
@@ -283,6 +323,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     'riechen' => 'Smell',
     'hören' => 'Hearing',
     'sehen' => 'Vision',
+    'aktivität' => 'Movement',
     _ => 'All Senses',
   };
 
@@ -290,15 +331,31 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get timerStartLabel => 'Start timer';
 
   @override
+  String get addCustomSubSkillButton => 'Add custom option';
+
+  @override
+  String get customSubSkillTitleLabel => 'Title';
+
+  @override
+  String get customSubSkillDescLabel => 'Short description';
+
+  @override
+  String get customSubSkillCategoryLabel => 'Sense / Area';
+
+  @override
+  String get customSubSkillTimerLabel => 'Timer in seconds (optional)';
+
+  @override
   String categoryBadge(SkillCategory category) => switch (category) {
-    SkillCategory.crisis => 'Crisis Survival (Tension > 70%)',
+    SkillCategory.crisis => 'High Stress (> 70%)',
+    SkillCategory.stressTolerance => 'Crisis Coping (< 70%)',
     SkillCategory.emotion => 'Emotion Regulation',
     SkillCategory.mindfulness => 'Mindfulness Exercise',
   };
 
   @override
   String get pacedBreathingRhythm =>
-      'Breathing rhythm: 3s Inhale – 1s Hold – 5s Exhale – 1s Pause';
+      'Breathing rhythm: 3s Inhale - 1s Hold - 5s Exhale - 1s Pause';
 
   @override
   String get pacedInhale => 'Inhale...\n(3 sec.)';
@@ -352,22 +409,71 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
       'Math problems engage working memory and distract from emotional catastrophic thoughts.';
 
   @override
+  String get distractionMathModeTitle => 'Math Chain';
+
+  @override
+  String distractionMathRule(int sub) => 'Rule: − $sub, then × 2 (continue endlessly in your head)';
+
+  @override
+  String get distractionWordsModeTitle => 'Word Finding';
+
+  @override
+  String distractionWordsPrompt(String letter, String category) =>
+      'Find as many words as possible in your head starting with “$letter” in: $category';
+
+  @override
+  String get distractionWordLetters => 'ABCDEFGHIJKLMNOPQRSTUVWZ';
+
+  @override
+  List<String> get distractionWordCategories => const [
+    'Female first names',
+    'Animals',
+    'Cities & Countries',
+    'Foods & Fruits',
+    'Professions',
+    'Plants & Trees',
+    'Household items',
+  ];
+
+  @override
+  String get distractionGameModeTitle => 'Mini Runner Game';
+
+  @override
+  String get distractionGameHint => 'Tap the play area to jump!';
+
+  @override
+  String get distractionGameStart => 'Start game';
+
+  @override
+  String distractionGameScore(int score) => 'Score: $score';
+
+  @override
+  String distractionGameBest(int best) => 'All-time best: $best';
+
+  @override
+  String distractionGameOver(int score) => 'Game over! Score: $score. Tap to restart';
+
+  @override
   List<(String, String)> get stopSteps => const [
     (
-      'S = Stop!',
-      'Pause. Put your hands in your pockets. Do not react to the impulse.',
+      'S = Stop',
+      'Say “STOP!” out loud or silently. Take a mental step back and do not act impulsively.',
     ),
     (
-      'T = Take a step back',
-      'Take a mental step back. Take a deep breath. Leave the room briefly or sit down.',
+      'T = Test your tension',
+      'How high is your inner tension (0–100%)? Above 70%: use fast-acting high-stress skills first (intense sensory stimuli, breathing, movement). Below 70%: continue.',
     ),
     (
-      'O = Observe',
-      'Observe objectively: What is happening inside me (thoughts, feelings, bodily signals) and around me? What are the facts, and what is my interpretation?',
+      'O = Open to Wise Mind',
+      'Place your hand where you feel Wise Mind. Relax open hands and jaw, smile gently. Breathe in slowly 10× (“Wise”) and out (“Mind”).',
     ),
     (
-      'P = Proceed mindfully',
-      'Ask yourself: What is effective right now in this moment? What action could make the situation better?',
+      'P = Probe your networks',
+      'What are you feeling? Which emotional networks are active (e.g. trauma, abandonment, or humiliation network)? If an old network is active: use “What Makes the Difference?” / Reality Check. Otherwise name feelings & needs equally (“Yes, this is how it is right now.”).',
+    ),
+    (
+      'Ask Wise Mind',
+      '“What do I need right now? What is a wise, mindful step in this moment?”',
     ),
   ];
 
@@ -410,13 +516,34 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   List<(String, String)> get improveFacets => const [
-    ('I = Imagery', 'Visualize your safe place where you feel completely secure and grounded.'),
-    ('M = Meaning', 'Find meaning in withstanding this crisis: Every crisis endured strengthens self-efficacy.'),
-    ('P = Prayer', 'Connect with your inner wisdom or ask for serenity in this moment.'),
-    ('R = Relaxation', 'Warm foot bath, drop shoulders away from ears, drink a warm cup of herbal tea.'),
-    ('O = One thing', 'Do only one single action in the present moment.'),
-    ('V = Vacation', 'Pull the blanket over your head for 10 minutes, turn off your phone, rest without judgment.'),
-    ('E = Encouragement', '“I can endure this. This minute will pass. I have survived worse.”'),
+    (
+      'Imagery',
+      'Imagine pleasant experiences, take an inner journey to a safe place, or look at travel guides or souvenir photos.',
+    ),
+    (
+      'Meaning',
+      'Look for deeper meaning even in unpleasant situations. Every frightening moment you master makes you stronger; focus on positive aspects.',
+    ),
+    (
+      'Relaxation',
+      'Adopt a relaxed, upright posture, turn your palms upward, relax your facial muscles, smile slightly, and notice your breathing (even while walking).',
+    ),
+    (
+      'Time-out',
+      'Interrupt a demanding day for a limited time: set a 10-minute timer, make a cup of tea, and put on gentle music.',
+    ),
+    (
+      'Encouragement',
+      'Speak encouragingly to yourself: “I can do this! I have overcome similar or worse situations, it will not last forever, I will do my best.”',
+    ),
+    (
+      'One thing at a time',
+      'Focus all of your attention on this single present moment and perceive it with all your senses.',
+    ),
+    (
+      'Prayer / Meditation',
+      'Open your heart to a higher power, greater wisdom, or God, ask for strength, and trust.',
+    ),
   ];
 
   @override
@@ -471,29 +598,152 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
   String get emotionWaveStop => 'Stop surfing';
 
   @override
-  String get radicalAcceptanceFormulaTitle => 'Idea:';
+  String get radicalAcceptanceFormulaTitle => 'Core stance:';
 
   @override
-  String get radicalAcceptanceFormula => 'Suffering = Pain × Non-Acceptance';
+  String get radicalAcceptanceFormula => '“And this is how it is right now.”';
 
   @override
   String get radicalAcceptanceDetail =>
-      'Pain is part of life. Suffering arises when we refuse to accept what cannot be changed.\n\n'
-      'Radical acceptance does not mean you approve of the situation or give up. It means ending the pointless fight against facts so you can become capable of action.';
+      'Radical acceptance means adopting a thoroughly accepting stance toward unchangeable realities, including your own emotions, thoughts, and wishes.\n\n'
+      'It does not mean approving of the situation or giving up, but ending pointless fights against immutable facts so you regain agency.';
 
   @override
-  String get willingHandsTitle => '1. Open hands';
+  String get willingHandsTitle => '1. Willingness (Willing Hands)';
 
   @override
   String get willingHandsDetail =>
-      'Rest your hands on your thighs, open palms facing upward, and relax your fingers.';
+      'An accepting turn toward life: stay awake and open, do what is necessary and possible right now, and listen to Wise Mind instead of “forcing your head through a wall”.\nBody anchor: Rest forearms loosely, turn both palms upward, and let your shoulders drop.';
 
   @override
-  String get halfSmileTitle => '2. Slight smile';
+  String get halfSmileTitle => '2. Half-Smile';
 
   @override
   String get halfSmileDetail =>
-      'Relax forehead, temples, and tongue. Lift the corners of your mouth by half a millimeter.';
+      'Relax your forehead, chin, neck, and shoulders (briefly tense them and then let them go). Lift the corners of your mouth slightly to form a gentle smile that is barely visible from the outside but clearly felt on the inside.';
+
+  @override
+  List<(String, String)> get halfSmileSituations => const [
+    (
+      'Waking up in the morning',
+      'Place a reminder symbol (e.g. the word “Smile”) on the wall or ceiling. Before getting up, breathe in and out gently 3× while holding a slight smile.',
+    ),
+    (
+      'In free moments',
+      'Wherever you are sitting or standing: look at something calming (a leaf, a painting), breathe quietly 3×, and smile gently.',
+    ),
+    (
+      'When irritable',
+      'When you notice irritability: breathe calmly in and out and hold the gentle smile for 3 breaths.',
+    ),
+    (
+      'During mindfulness exercises',
+      'Try to maintain a slight smile during all mindfulness exercises.',
+    ),
+  ];
+
+  @override
+  String get whatMakesDifferenceIntro =>
+      'Consciously check what is different today compared to back then (“Am I in the wrong movie?”). What differences exist in these areas?';
+
+  @override
+  String get whatMakesDifferenceTodayHeader => 'Area';
+
+  @override
+  String get whatMakesDifferenceThenHeader => 'Difference Question (Today vs. Then)';
+
+  @override
+  List<(String, String)> get whatMakesDifferencePairs => const [
+    (
+      'Agency & Reactions',
+      'Are there differences in your agency and possibilities for reacting today (e.g. setting boundaries, leaving, saying no)?',
+    ),
+    (
+      'Environment',
+      'Are there differences in your current physical environment compared to then (place, safety, ways to retreat)?',
+    ),
+    (
+      'Social Conditions',
+      'Are there differences in the social conditions and the people around you today?',
+    ),
+    (
+      'Mental Resources',
+      'Are there differences in your mental resources, knowledge, experience, and skills today?',
+    ),
+    (
+      'Available Help',
+      'Are there differences in the help and support available to you today (e.g. trusted people, therapy, crisis contacts)?',
+    ),
+  ];
+
+  @override
+  String get prosConsProblemHeader => 'Problem Behavior';
+
+  @override
+  String get prosConsSkillsHeader => 'Using Skills';
+
+  @override
+  String get prosConsProsLabel => 'Pros';
+
+  @override
+  String get prosConsConsLabel => 'Cons';
+
+  @override
+  String get prosConsShortTermLabel => 'Short-term';
+
+  @override
+  String get prosConsLongTermLabel => 'Long-term';
+
+  @override
+  String get prosConsEmptyHint => 'Add your own points …';
+
+  @override
+  List<(String, String)> get problemSolutionSteps => const [
+    (
+      'Step 1: Describe the problem concretely',
+      'Describe the problem as accurately and objectively as possible instead of global judgments.',
+    ),
+    (
+      'Step 2: Formulate a concrete goal',
+      'What would things look like if the problem were solved? Define a concrete, observable goal.',
+    ),
+    (
+      'Step 3: Prioritize',
+      'Decide which problem to tackle first: existential priorities first, or an easier problem for quick relief and confidence.',
+    ),
+    (
+      'Step 4: Brainstorm solutions',
+      'Gather many possible solutions and add realistic options.',
+    ),
+    (
+      'Step 5: Choose the best solution',
+      'Pick the most realistic solution that is within your control, feasible soon, and likely to move you toward your goal.',
+    ),
+    (
+      'Step 6: Plan the next steps',
+      'Use “Old Way & New Way”: anticipate inner/outer obstacles and note who or what can support you.',
+    ),
+  ];
+
+  @override
+  List<(String, String)> get fourStepsNewWay => const [
+    (
+      'Step 1: Wise Mind',
+      'Place your hand where you feel Wise Mind best. Relax open hands and jaw muscles, smile gently. Breathe in slowly 10× (“Wise”) and out (“Mind”).',
+    ),
+    (
+      'Step 2: Brief stocktaking',
+      'Observe and describe without judging: How am I doing right now? What feelings and thoughts are present?',
+    ),
+    (
+      'Step 3: Think of the new way',
+      'Where do I want to go long-term? What are my goals? What does a meaningful life look like? Open yourself to advice from Wise Mind.',
+    ),
+    (
+      'Step 4: Ask Wise Mind for advice',
+      '“What do I need right now? How can I act wisely to take a step on the new path?”',
+    ),
+  ];
 
   @override
   String get oldWayTitle => 'Old Way';
@@ -676,7 +926,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
     '"I cannot undo what has happened."',
     '"Reality is exactly like this in this moment."',
     '"I am not fighting against reality right now."',
-    '"Pain is a part of life – suffering comes from resistance."',
+    '"Pain is a part of life, suffering comes from resistance."',
   ];
 
   @override
