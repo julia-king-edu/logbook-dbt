@@ -48,6 +48,9 @@ class LogbookSettings extends Table {
       text().withDefault(const Constant('["10:00","17:00"]'))();
   TextColumn get defaultTab =>
       text().withDefault(const Constant('curve'))();
+  TextColumn get userName => text().withDefault(const Constant(''))();
+  BoolColumn get userNamePrompted =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -119,7 +122,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -197,6 +200,10 @@ class LogbookDatabase extends _$LogbookDatabase {
           logbookSettings.defaultTab,
         );
       }
+      if (from < 12) {
+        await m.addColumn(logbookSettings, logbookSettings.userName);
+        await m.addColumn(logbookSettings, logbookSettings.userNamePrompted);
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -243,7 +250,9 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..dailyGoalMorningTimes = _decodeStringList(row.dailyGoalMorningTimes)
           ..dailyGoalEveningTimes = _decodeStringList(row.dailyGoalEveningTimes)
           ..curveReminderTimes = _decodeStringList(row.curveReminderTimes)
-          ..defaultTab = row.defaultTab;
+          ..defaultTab = row.defaultTab
+          ..userName = row.userName
+          ..userNamePrompted = row.userNamePrompted;
 
     final layout = _decodeLayout(row.logLayoutJson);
     config.layoutItems
@@ -286,6 +295,8 @@ class LogbookDatabase extends _$LogbookDatabase {
         dailyGoalEveningTimes: Value(jsonEncode(config.dailyGoalEveningTimes)),
         curveReminderTimes: Value(jsonEncode(config.curveReminderTimes)),
         defaultTab: Value(config.defaultTab),
+        userName: Value(config.userName),
+        userNamePrompted: Value(config.userNamePrompted),
       ),
     );
   }
@@ -522,6 +533,8 @@ class LogbookDatabase extends _$LogbookDatabase {
         'dailyGoalEveningTimes': config.dailyGoalEveningTimes,
         'curveReminderTimes': config.curveReminderTimes,
         'defaultTab': config.defaultTab,
+        'userName': config.userName,
+        'userNamePrompted': config.userNamePrompted,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
       },
       'dailyLogs': dailyLogs.values
@@ -646,6 +659,12 @@ class LogbookDatabase extends _$LogbookDatabase {
     }
     if (rawConfig['defaultTab'] is String) {
       config.defaultTab = rawConfig['defaultTab'] as String;
+    }
+    if (rawConfig['userName'] is String) {
+      config.userName = rawConfig['userName'] as String;
+    }
+    if (rawConfig['userNamePrompted'] is bool) {
+      config.userNamePrompted = rawConfig['userNamePrompted'] as bool;
     }
 
     if (rawConfig['layoutItems'] is List) {

@@ -230,9 +230,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
       weekMonday: selectedMonday,
       l10n: l10n,
     );
+    final pdfFileName =
+        'logbook-weekly-report-${dayKeyFromDate(selectedMonday)}.pdf';
     final savedPath = await FilePicker.platform.saveFile(
       dialogTitle: l10n.exportVectorPdfTooltip,
-      fileName: 'logbook-weekly-report-${dayKeyFromDate(selectedMonday)}.pdf',
+      fileName: pdfFileName,
       bytes: bytes,
       type: FileType.custom,
       allowedExtensions: ['pdf'],
@@ -241,10 +243,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
     if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
       await File(savedPath).writeAsBytes(bytes);
     }
+    var displayPath = savedPath;
+    if (Platform.isAndroid) {
+      const channel = MethodChannel('com.jk.logbook/open_file');
+      try {
+        final resolved = await channel.invokeMethod<String>(
+          'resolvePdfDisplayPath',
+          {'path': savedPath, 'fileName': pdfFileName},
+        );
+        if (resolved != null && resolved.isNotEmpty) {
+          displayPath = resolved;
+        }
+      } catch (_) {
+        if (savedPath.startsWith('content://') ||
+            savedPath.startsWith('/document/')) {
+          displayPath = pdfFileName;
+        }
+      }
+    }
     if (!mounted) return;
     showAppSnackBar(
       context,
-      l10n.reviewPdfSaved(savedPath),
+      l10n.reviewPdfSaved(displayPath),
       action: SnackBarAction(
         label: l10n.openPdfAction,
         onPressed: () async {
@@ -258,13 +278,17 @@ class _ReviewScreenState extends State<ReviewScreen> {
             const channel = MethodChannel('com.jk.logbook/open_file');
             final opened = await channel.invokeMethod<bool>(
               'openPdf',
-              {'path': savedPath},
+              {
+                'path': savedPath,
+                'bytes': bytes,
+                'fileName': pdfFileName,
+              },
             );
             if (opened != true) {
-              await Clipboard.setData(ClipboardData(text: savedPath));
+              await Clipboard.setData(ClipboardData(text: displayPath));
             }
           } else {
-            await Clipboard.setData(ClipboardData(text: savedPath));
+            await Clipboard.setData(ClipboardData(text: displayPath));
           }
         },
       ),

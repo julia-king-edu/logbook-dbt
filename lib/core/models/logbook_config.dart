@@ -26,6 +26,8 @@ class LogbookConfig {
   bool showCrisisContacts = true;
   String trustedContactNumber = '';
   String crisisHotlineNumber = '';
+  String userName = '';
+  bool userNamePrompted = false;
   String? languageCode; // null or 'system', 'en', 'de'
   String themeMode = 'system_material_you'; // 'system_material_you', 'system_regular', 'dark', 'light', 'material_you_light', 'material_you_dark'
   SkillLibraryState skillsLibrary = SkillLibraryState.initial();

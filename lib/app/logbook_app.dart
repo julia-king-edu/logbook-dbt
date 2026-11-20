@@ -203,6 +203,7 @@ class _LogbookAppState extends State<LogbookApp> {
                   database: snapshot.data!,
                   onLanguageChanged: _setLanguageCode,
                   onThemeChanged: _setThemeMode,
+                  promptNameOnFirstLaunch: true,
                 );
               },
             ),

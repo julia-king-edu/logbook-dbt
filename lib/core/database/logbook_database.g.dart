@@ -225,6 +225,33 @@ class $LogbookSettingsTable extends LogbookSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('curve'),
   );
+  static const VerificationMeta _userNameMeta = const VerificationMeta(
+    'userName',
+  );
+  @override
+  late final GeneratedColumn<String> userName = GeneratedColumn<String>(
+    'user_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _userNamePromptedMeta = const VerificationMeta(
+    'userNamePrompted',
+  );
+  @override
+  late final GeneratedColumn<bool> userNamePrompted = GeneratedColumn<bool>(
+    'user_name_prompted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("user_name_prompted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -245,6 +272,8 @@ class $LogbookSettingsTable extends LogbookSettings
     dailyGoalEveningTimes,
     curveReminderTimes,
     defaultTab,
+    userName,
+    userNamePrompted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -402,6 +431,21 @@ class $LogbookSettingsTable extends LogbookSettings
         defaultTab.isAcceptableOrUnknown(data['default_tab']!, _defaultTabMeta),
       );
     }
+    if (data.containsKey('user_name')) {
+      context.handle(
+        _userNameMeta,
+        userName.isAcceptableOrUnknown(data['user_name']!, _userNameMeta),
+      );
+    }
+    if (data.containsKey('user_name_prompted')) {
+      context.handle(
+        _userNamePromptedMeta,
+        userNamePrompted.isAcceptableOrUnknown(
+          data['user_name_prompted']!,
+          _userNamePromptedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -483,6 +527,14 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}default_tab'],
       )!,
+      userName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_name'],
+      )!,
+      userNamePrompted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}user_name_prompted'],
+      )!,
     );
   }
 
@@ -511,6 +563,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String dailyGoalEveningTimes;
   final String curveReminderTimes;
   final String defaultTab;
+  final String userName;
+  final bool userNamePrompted;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -530,6 +584,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.dailyGoalEveningTimes,
     required this.curveReminderTimes,
     required this.defaultTab,
+    required this.userName,
+    required this.userNamePrompted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -556,6 +612,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['daily_goal_evening_times'] = Variable<String>(dailyGoalEveningTimes);
     map['curve_reminder_times'] = Variable<String>(curveReminderTimes);
     map['default_tab'] = Variable<String>(defaultTab);
+    map['user_name'] = Variable<String>(userName);
+    map['user_name_prompted'] = Variable<bool>(userNamePrompted);
     return map;
   }
 
@@ -581,6 +639,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       dailyGoalEveningTimes: Value(dailyGoalEveningTimes),
       curveReminderTimes: Value(curveReminderTimes),
       defaultTab: Value(defaultTab),
+      userName: Value(userName),
+      userNamePrompted: Value(userNamePrompted),
     );
   }
 
@@ -620,6 +680,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
         json['curveReminderTimes'],
       ),
       defaultTab: serializer.fromJson<String>(json['defaultTab']),
+      userName: serializer.fromJson<String>(json['userName']),
+      userNamePrompted: serializer.fromJson<bool>(json['userNamePrompted']),
     );
   }
   @override
@@ -646,6 +708,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'dailyGoalEveningTimes': serializer.toJson<String>(dailyGoalEveningTimes),
       'curveReminderTimes': serializer.toJson<String>(curveReminderTimes),
       'defaultTab': serializer.toJson<String>(defaultTab),
+      'userName': serializer.toJson<String>(userName),
+      'userNamePrompted': serializer.toJson<bool>(userNamePrompted),
     };
   }
 
@@ -668,6 +732,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     String? dailyGoalEveningTimes,
     String? curveReminderTimes,
     String? defaultTab,
+    String? userName,
+    bool? userNamePrompted,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -688,6 +754,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     dailyGoalEveningTimes: dailyGoalEveningTimes ?? this.dailyGoalEveningTimes,
     curveReminderTimes: curveReminderTimes ?? this.curveReminderTimes,
     defaultTab: defaultTab ?? this.defaultTab,
+    userName: userName ?? this.userName,
+    userNamePrompted: userNamePrompted ?? this.userNamePrompted,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -739,6 +807,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       defaultTab: data.defaultTab.present
           ? data.defaultTab.value
           : this.defaultTab,
+      userName: data.userName.present ? data.userName.value : this.userName,
+      userNamePrompted: data.userNamePrompted.present
+          ? data.userNamePrompted.value
+          : this.userNamePrompted,
     );
   }
 
@@ -762,7 +834,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('dailyGoalMorningTimes: $dailyGoalMorningTimes, ')
           ..write('dailyGoalEveningTimes: $dailyGoalEveningTimes, ')
           ..write('curveReminderTimes: $curveReminderTimes, ')
-          ..write('defaultTab: $defaultTab')
+          ..write('defaultTab: $defaultTab, ')
+          ..write('userName: $userName, ')
+          ..write('userNamePrompted: $userNamePrompted')
           ..write(')'))
         .toString();
   }
@@ -787,6 +861,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     dailyGoalEveningTimes,
     curveReminderTimes,
     defaultTab,
+    userName,
+    userNamePrompted,
   );
   @override
   bool operator ==(Object other) =>
@@ -809,7 +885,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.dailyGoalMorningTimes == this.dailyGoalMorningTimes &&
           other.dailyGoalEveningTimes == this.dailyGoalEveningTimes &&
           other.curveReminderTimes == this.curveReminderTimes &&
-          other.defaultTab == this.defaultTab);
+          other.defaultTab == this.defaultTab &&
+          other.userName == this.userName &&
+          other.userNamePrompted == this.userNamePrompted);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -831,6 +909,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String> dailyGoalEveningTimes;
   final Value<String> curveReminderTimes;
   final Value<String> defaultTab;
+  final Value<String> userName;
+  final Value<bool> userNamePrompted;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -850,6 +930,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.dailyGoalEveningTimes = const Value.absent(),
     this.curveReminderTimes = const Value.absent(),
     this.defaultTab = const Value.absent(),
+    this.userName = const Value.absent(),
+    this.userNamePrompted = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -870,6 +952,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.dailyGoalEveningTimes = const Value.absent(),
     this.curveReminderTimes = const Value.absent(),
     this.defaultTab = const Value.absent(),
+    this.userName = const Value.absent(),
+    this.userNamePrompted = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -890,6 +974,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? dailyGoalEveningTimes,
     Expression<String>? curveReminderTimes,
     Expression<String>? defaultTab,
+    Expression<String>? userName,
+    Expression<bool>? userNamePrompted,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -917,6 +1003,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (curveReminderTimes != null)
         'curve_reminder_times': curveReminderTimes,
       if (defaultTab != null) 'default_tab': defaultTab,
+      if (userName != null) 'user_name': userName,
+      if (userNamePrompted != null) 'user_name_prompted': userNamePrompted,
     });
   }
 
@@ -939,6 +1027,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String>? dailyGoalEveningTimes,
     Value<String>? curveReminderTimes,
     Value<String>? defaultTab,
+    Value<String>? userName,
+    Value<bool>? userNamePrompted,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -962,6 +1052,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           dailyGoalEveningTimes ?? this.dailyGoalEveningTimes,
       curveReminderTimes: curveReminderTimes ?? this.curveReminderTimes,
       defaultTab: defaultTab ?? this.defaultTab,
+      userName: userName ?? this.userName,
+      userNamePrompted: userNamePrompted ?? this.userNamePrompted,
     );
   }
 
@@ -1032,6 +1124,12 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (defaultTab.present) {
       map['default_tab'] = Variable<String>(defaultTab.value);
     }
+    if (userName.present) {
+      map['user_name'] = Variable<String>(userName.value);
+    }
+    if (userNamePrompted.present) {
+      map['user_name_prompted'] = Variable<bool>(userNamePrompted.value);
+    }
     return map;
   }
 
@@ -1055,7 +1153,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('dailyGoalMorningTimes: $dailyGoalMorningTimes, ')
           ..write('dailyGoalEveningTimes: $dailyGoalEveningTimes, ')
           ..write('curveReminderTimes: $curveReminderTimes, ')
-          ..write('defaultTab: $defaultTab')
+          ..write('defaultTab: $defaultTab, ')
+          ..write('userName: $userName, ')
+          ..write('userNamePrompted: $userNamePrompted')
           ..write(')'))
         .toString();
   }
@@ -3281,6 +3381,8 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String> dailyGoalEveningTimes,
       Value<String> curveReminderTimes,
       Value<String> defaultTab,
+      Value<String> userName,
+      Value<bool> userNamePrompted,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -3302,6 +3404,8 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String> dailyGoalEveningTimes,
       Value<String> curveReminderTimes,
       Value<String> defaultTab,
+      Value<String> userName,
+      Value<bool> userNamePrompted,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -3400,6 +3504,16 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get defaultTab => $composableBuilder(
     column: $table.defaultTab,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userName => $composableBuilder(
+    column: $table.userName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get userNamePrompted => $composableBuilder(
+    column: $table.userNamePrompted,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3502,6 +3616,16 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.defaultTab,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get userName => $composableBuilder(
+    column: $table.userName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get userNamePrompted => $composableBuilder(
+    column: $table.userNamePrompted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -3596,6 +3720,14 @@ class $$LogbookSettingsTableAnnotationComposer
     column: $table.defaultTab,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get userName =>
+      $composableBuilder(column: $table.userName, builder: (column) => column);
+
+  GeneratedColumn<bool> get userNamePrompted => $composableBuilder(
+    column: $table.userNamePrompted,
+    builder: (column) => column,
+  );
 }
 
 class $$LogbookSettingsTableTableManager
@@ -3653,6 +3785,8 @@ class $$LogbookSettingsTableTableManager
                 Value<String> dailyGoalEveningTimes = const Value.absent(),
                 Value<String> curveReminderTimes = const Value.absent(),
                 Value<String> defaultTab = const Value.absent(),
+                Value<String> userName = const Value.absent(),
+                Value<bool> userNamePrompted = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3672,6 +3806,8 @@ class $$LogbookSettingsTableTableManager
                 dailyGoalEveningTimes: dailyGoalEveningTimes,
                 curveReminderTimes: curveReminderTimes,
                 defaultTab: defaultTab,
+                userName: userName,
+                userNamePrompted: userNamePrompted,
               ),
           createCompanionCallback:
               ({
@@ -3693,6 +3829,8 @@ class $$LogbookSettingsTableTableManager
                 Value<String> dailyGoalEveningTimes = const Value.absent(),
                 Value<String> curveReminderTimes = const Value.absent(),
                 Value<String> defaultTab = const Value.absent(),
+                Value<String> userName = const Value.absent(),
+                Value<bool> userNamePrompted = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3712,6 +3850,8 @@ class $$LogbookSettingsTableTableManager
                 dailyGoalEveningTimes: dailyGoalEveningTimes,
                 curveReminderTimes: curveReminderTimes,
                 defaultTab: defaultTab,
+                userName: userName,
+                userNamePrompted: userNamePrompted,
               ),
           withReferenceMapper: (p0) => p0
               .map(

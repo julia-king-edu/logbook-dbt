@@ -55,7 +55,11 @@ class LogbookPdfReport {
         AppLocalizations.lookupAppLocalizations(
           Locale(config.languageCode ?? 'en'),
         );
-    final document = pw.Document(title: reportL10n.pdfWeeklyProtocolTitle);
+    final trimmedName = config.userName.trim();
+    final documentTitle = trimmedName.isNotEmpty
+        ? reportL10n.pdfWeeklyProtocolTitleWithName(trimmedName)
+        : reportL10n.pdfWeeklyProtocolTitle;
+    final document = pw.Document(title: documentTitle);
     final teal = PdfColor.fromHex('#0B3037');
     final aqua = PdfColor.fromHex('#2A9D8F');
     final muted = PdfColor.fromHex('#607D7D');
@@ -469,6 +473,7 @@ class LogbookPdfReport {
               if (item is! Map || item['action'] == null) return '';
               return item['action'] == true ? _checkMarker : _crossMarker;
             }),
+            interpretation: 'negative',
           ),
         );
       }
@@ -490,6 +495,7 @@ class LogbookPdfReport {
               l10n,
             ),
           ),
+          interpretation: custom.interpretation,
         ),
       );
     }
@@ -581,6 +587,7 @@ class LogbookPdfReport {
             if (log == null || log.menstruation == null) return '';
             return log.menstruation! ? _checkMarker : _crossMarker;
           }),
+          interpretation: 'neutral',
         ),
       );
     }
@@ -601,15 +608,20 @@ class LogbookPdfReport {
               l10n,
             ),
           ),
+          interpretation: custom.interpretation,
         ),
       );
     }
 
     final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
+    final trimmedName = config.userName.trim();
+    final protocolTitle = trimmedName.isNotEmpty
+        ? l10n.pdfWeeklyProtocolTitleWithName(trimmedName)
+        : l10n.pdfWeeklyProtocolTitle;
 
     return [
       _reportHeader(
-        l10n.pdfWeeklyProtocolTitle,
+        protocolTitle,
         l10n.pdfWeekOf(monday.day, monday.month, monday.year),
         config,
         teal,
@@ -724,11 +736,6 @@ class LogbookPdfReport {
           style: pw.TextStyle(color: muted, fontSize: 6.2),
         ),
       ],
-      pw.SizedBox(height: 6),
-      pw.Text(
-        l10n.pdfGeneratedLocally,
-        style: pw.TextStyle(color: muted, fontSize: 7.5),
-      ),
     ];
   }
 
@@ -744,11 +751,15 @@ class LogbookPdfReport {
     required PdfColor headerBg,
     required AppLocalizations l10n,
   }) {
+    final trimmedName = config.userName.trim();
+    final curveTitle = trimmedName.isNotEmpty
+        ? l10n.pdfTensionCurveTitleWithName(trimmedName)
+        : l10n.pdfTensionCurveTitle;
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         _reportHeader(
-          l10n.pdfTensionCurveTitle,
+          curveTitle,
           '$dayName, ${date.day}.${date.month}.${date.year}',
           config,
           teal,
@@ -1137,26 +1148,38 @@ class LogbookPdfReport {
     ),
   );
 
-  static pw.Widget _pdfBinaryIcon(bool isCheck) => pw.CustomPaint(
-        size: const PdfPoint(7.5, 7.5),
-        painter: (canvas, size) {
-          canvas.setLineWidth(1.1);
-          if (isCheck) {
-            canvas.setStrokeColor(PdfColor.fromHex('#1B7F5C'));
-            canvas.moveTo(1.0, size.y * 0.45);
-            canvas.lineTo(size.x * 0.42, 1.2);
-            canvas.lineTo(size.x - 1.0, size.y - 1.2);
-            canvas.strokePath();
-          } else {
-            canvas.setStrokeColor(PdfColor.fromHex('#C0392B'));
-            canvas.moveTo(1.5, 1.5);
-            canvas.lineTo(size.x - 1.5, size.y - 1.5);
-            canvas.moveTo(1.5, size.y - 1.5);
-            canvas.lineTo(size.x - 1.5, 1.5);
-            canvas.strokePath();
-          }
-        },
-      );
+  static pw.Widget _pdfBinaryIcon(
+    bool isCheck, {
+    String interpretation = 'positive',
+  }) {
+    final green = PdfColor.fromHex('#1B7F5C');
+    final red = PdfColor.fromHex('#C0392B');
+    final neutral = PdfColor.fromHex('#4A5568');
+    final strokeColor = switch (interpretation) {
+      'negative' => isCheck ? red : green,
+      'neutral' => neutral,
+      _ => isCheck ? green : red,
+    };
+    return pw.CustomPaint(
+      size: const PdfPoint(7.5, 7.5),
+      painter: (canvas, size) {
+        canvas.setLineWidth(1.1);
+        canvas.setStrokeColor(strokeColor);
+        if (isCheck) {
+          canvas.moveTo(1.0, size.y * 0.45);
+          canvas.lineTo(size.x * 0.42, 1.2);
+          canvas.lineTo(size.x - 1.0, size.y - 1.2);
+          canvas.strokePath();
+        } else {
+          canvas.moveTo(1.5, 1.5);
+          canvas.lineTo(size.x - 1.5, size.y - 1.5);
+          canvas.moveTo(1.5, size.y - 1.5);
+          canvas.lineTo(size.x - 1.5, 1.5);
+          canvas.strokePath();
+        }
+      },
+    );
+  }
 
   static pw.TableRow _table1Row(
     List<String> values, {
@@ -1247,8 +1270,9 @@ class LogbookPdfReport {
   static pw.TableRow _table2Row(
     String groupTitle,
     String metricLabel,
-    List<String> dayValues,
-  ) => pw.TableRow(
+    List<String> dayValues, {
+    String interpretation = 'positive',
+  }) => pw.TableRow(
     children: [
       pw.Padding(
         padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
@@ -1269,7 +1293,12 @@ class LogbookPdfReport {
         (val) => pw.Padding(
           padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
           child: val == _checkMarker || val == _crossMarker
-              ? pw.Center(child: _pdfBinaryIcon(val == _checkMarker))
+              ? pw.Center(
+                  child: _pdfBinaryIcon(
+                    val == _checkMarker,
+                    interpretation: interpretation,
+                  ),
+                )
               : pw.Text(
                   val,
                   textAlign: pw.TextAlign.center,

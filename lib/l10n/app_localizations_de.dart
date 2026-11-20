@@ -594,11 +594,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfMostUnpleasantWeek => 'Unangenehmstes Ereignis der Woche:';
 
   @override
-  String get pdfGeneratedLocally =>
-      'Mit logbook generiert.';
+  String pdfWeeklyProtocolTitleWithName(String name) =>
+      'DBT Wochenprotokoll von $name';
 
   @override
   String get pdfTensionCurveTitle => 'Spannungskurve';
+
+  @override
+  String pdfTensionCurveTitleWithName(String name) =>
+      'Spannungskurve von $name';
 
   @override
   String get pdfTensionScaleLabel => 'Spannung 1 - 10';
@@ -815,4 +819,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get invalidPhoneNumber =>
       'Bitte eine gültige Telefonnummer (mindestens 3 Ziffern) eingeben.';
+
+  @override
+  String get userNameLabel => 'Name';
+
+  @override
+  String get userNameHint => 'Namen eingeben (optional)';
+
+  @override
+  String get welcomeNameTitle => 'Willkommen bei Logbook';
+
+  @override
+  String get welcomeNameSubtitle =>
+      'Gib deinen Namen ein, um exportierte PDF-Berichte zu personalisieren (optional):';
+
+  @override
+  String get skipAction => 'Überspringen';
 }

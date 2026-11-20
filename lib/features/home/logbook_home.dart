@@ -23,11 +23,13 @@ class LogbookHome extends StatefulWidget {
     required this.database,
     this.onLanguageChanged,
     this.onThemeChanged,
+    this.promptNameOnFirstLaunch = false,
   });
 
   final LogbookDatabase database;
   final ValueChanged<String?>? onLanguageChanged;
   final ValueChanged<String>? onThemeChanged;
+  final bool promptNameOnFirstLaunch;
 
   @override
   State<LogbookHome> createState() => _LogbookHomeState();
@@ -123,9 +125,176 @@ class _LogbookHomeState extends State<LogbookHome> {
         saved.curveReminderTimes,
       );
       config.defaultTab = saved.defaultTab;
+      config.userName = saved.userName;
+      config.userNamePrompted = saved.userNamePrompted;
       selectedTab = _tabIndexForKey(pendingPayload ?? saved.defaultTab);
       isLoading = false;
     });
+    if (widget.promptNameOnFirstLaunch &&
+        !saved.userNamePrompted &&
+        saved.userName.trim().isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _promptUserNameOnFirstLaunch();
+      });
+    }
+  }
+
+  Future<void> _promptUserNameOnFirstLaunch() async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LogbookColors.deepTeal,
+        title: Text(l10n.welcomeNameTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.welcomeNameSubtitle,
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+            const SizedBox(height: LogbookGaps.small),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                hintText: l10n.userNameHint,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, ''),
+            child: Text(l10n.skipAction),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted) return;
+    setState(() {
+      config.userNamePrompted = true;
+      if (result != null) {
+        config.userName = result.trim();
+      }
+    });
+    await _saveConfig();
+  }
+
+  Future<void> _editUserName(AppLocalizations l10n) async {
+    final controller = TextEditingController(text: config.userName);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LogbookColors.deepTeal,
+        title: Text(l10n.userNameLabel),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            hintText: l10n.userNameHint,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          if (config.userName.trim().isNotEmpty)
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, ''),
+              child: Text(l10n.clearAction),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null || !mounted) return;
+    setState(() {
+      config.userName = result.trim();
+      config.userNamePrompted = true;
+    });
+    await _saveConfig();
+  }
+
+  Widget _userNameCard(AppLocalizations l10n) {
+    final trimmed = config.userName.trim();
+    return Container(
+      padding: LogbookInsets.card,
+      decoration: BoxDecoration(
+        color: LogbookColors.deepTeal,
+        borderRadius: BorderRadius.circular(LogbookRadii.card),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: LogbookColors.aqua.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(LogbookRadii.medium),
+            ),
+            child: Icon(
+              Icons.person_outline_rounded,
+              color: LogbookColors.aqua,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: LogbookGaps.small),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.userNameLabel,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  trimmed.isNotEmpty ? trimmed : l10n.notSetLabel,
+                  style: TextStyle(
+                    color: trimmed.isNotEmpty
+                        ? LogbookColors.mint
+                        : LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () => _editUserName(l10n),
+            child: Text(
+              l10n.edit,
+              style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _saveConfig() async {
@@ -691,6 +860,8 @@ class _LogbookHomeState extends State<LogbookHome> {
                 ],
               ),
               const SizedBox(height: LogbookGaps.small),
+              _userNameCard(l10n),
+              const SizedBox(height: LogbookGaps.section),
               _defaultTabCard(l10n),
               const SizedBox(height: LogbookGaps.section),
               _cycleCard(l10n),

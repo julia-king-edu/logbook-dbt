@@ -3,6 +3,7 @@ package com.jk.logbook
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,25 +19,42 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             if (call.method == "openPdf") {
                 val path = call.argument<String>("path")
-                if (path.isNullOrEmpty()) {
-                    result.success(false)
-                    return@setMethodCallHandler
-                }
+                val bytes = call.argument<ByteArray>("bytes")
+                val fileName = call.argument<String>("fileName")
+                val safeName = (fileName?.takeIf { it.isNotBlank() } ?: "report.pdf")
+                    .replace(Regex("[^a-zA-Z0-9._-]"), "_")
                 try {
-                    val uri = if (path.startsWith("content://")) {
-                        Uri.parse(path)
-                    } else {
-                        val srcFile = File(path)
-                        val shareFile = File(cacheDir, srcFile.name)
-                        if (srcFile.absolutePath != shareFile.absolutePath) {
-                            srcFile.copyTo(shareFile, overwrite = true)
+                    val shareFile = File(cacheDir, safeName)
+                    when {
+                        bytes != null && bytes.isNotEmpty() -> {
+                            shareFile.writeBytes(bytes)
                         }
-                        FileProvider.getUriForFile(
-                            this,
-                            "$packageName.fileprovider",
-                            shareFile,
-                        )
+                        !path.isNullOrEmpty() && path.startsWith("content://") -> {
+                            contentResolver.openInputStream(Uri.parse(path))?.use { input ->
+                                shareFile.outputStream().use { output ->
+                                    input.copyTo(output)
+                                }
+                            } ?: run {
+                                result.success(false)
+                                return@setMethodCallHandler
+                            }
+                        }
+                        !path.isNullOrEmpty() -> {
+                            val srcFile = File(path)
+                            if (srcFile.absolutePath != shareFile.absolutePath) {
+                                srcFile.copyTo(shareFile, overwrite = true)
+                            }
+                        }
+                        else -> {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
                     }
+                    val uri = FileProvider.getUriForFile(
+                        this,
+                        "$packageName.fileprovider",
+                        shareFile,
+                    )
                     val intent = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(uri, "application/pdf")
                         addFlags(
@@ -50,6 +68,40 @@ class MainActivity : FlutterActivity() {
                     result.success(false)
                 } catch (_: Exception) {
                     result.success(false)
+                }
+            } else if (call.method == "resolvePdfDisplayPath") {
+                val path = call.argument<String>("path") ?: ""
+                val fallbackName = call.argument<String>("fileName") ?: "report.pdf"
+                if (path.startsWith("content://")) {
+                    val uri = Uri.parse(path)
+                    var displayName: String? = null
+                    try {
+                        contentResolver.query(
+                            uri,
+                            arrayOf(OpenableColumns.DISPLAY_NAME),
+                            null,
+                            null,
+                            null,
+                        )?.use { cursor ->
+                            if (cursor.moveToFirst()) {
+                                val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                                if (idx >= 0) displayName = cursor.getString(idx)
+                            }
+                        }
+                    } catch (_: Exception) {}
+                    val name = displayName?.takeIf { it.isNotBlank() } ?: fallbackName
+                    val lastSeg = uri.lastPathSegment ?: ""
+                    if (lastSeg.startsWith("primary:")) {
+                        result.success("/storage/emulated/0/${lastSeg.removePrefix("primary:")}")
+                    } else if (uri.authority?.contains("downloads") == true) {
+                        result.success("/storage/emulated/0/Download/$name")
+                    } else {
+                        result.success(name)
+                    }
+                } else if (path.startsWith("/document/")) {
+                    result.success(fallbackName)
+                } else {
+                    result.success(path.ifBlank { fallbackName })
                 }
             } else {
                 result.notImplemented()
