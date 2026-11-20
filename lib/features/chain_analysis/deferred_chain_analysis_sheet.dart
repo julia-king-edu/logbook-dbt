@@ -233,6 +233,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
               hintStyle: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
+                fontStyle: FontStyle.italic,
               ),
               filled: true,
               fillColor: LogbookColors.deepTeal,

@@ -336,7 +336,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final text0 = tester.widget<Text>(find.text('0 / 6').first);
+      final text0 = tester.widget<Text>(find.textContaining('0 / 6').first);
       expect(text0.style?.color, LogbookColors.positiveGreen);
 
       // Level 3: amber
@@ -345,13 +345,13 @@ void main() {
       );
       slider.onChanged!(3.0);
       await tester.pumpAndSettle();
-      final text3 = tester.widget<Text>(find.text('3 / 6').first);
+      final text3 = tester.widget<Text>(find.textContaining('3 / 6').first);
       expect(text3.style?.color, LogbookColors.amber);
 
       // Level 4: coral and crisis overlay
       slider.onChanged!(4.0);
       await tester.pumpAndSettle();
-      final text4 = tester.widget<Text>(find.text('4 / 6').first);
+      final text4 = tester.widget<Text>(find.textContaining('4 / 6').first);
       expect(text4.style?.color, LogbookColors.coral);
     });
 
@@ -396,7 +396,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Kopfschmerz'), findsOneWidget);
-      expect(find.text('Extrem stark'), findsOneWidget);
+      expect(find.textContaining('Extrem stark'), findsOneWidget);
       final scoreText = tester.widget<Text>(find.text('4 / 4'));
       expect(scoreText.style?.color, LogbookColors.coral);
     });

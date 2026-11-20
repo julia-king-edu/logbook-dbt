@@ -153,8 +153,7 @@ class LogbookPdfReport {
       case LogItemType.toggle:
         return val == true ? _checkMarker : _crossMarker;
       case LogItemType.number:
-        final unitStr = item.unit.isNotEmpty ? ' ${item.unit}' : '';
-        return '$val$unitStr';
+        return item.formatNumberValue(val);
       case LogItemType.text:
         return val.toString();
       case LogItemType.entityGroup:
@@ -563,7 +562,9 @@ class LogbookPdfReport {
           l10n.fluidIntakeLabel,
           List.generate(7, (i) {
             final log = dailyLogsByWeekday[i + 1];
-            return log == null || log.fluidIntakeMl <= 0
+            return log == null ||
+                    (log.fluidIntakeMl <= 0 &&
+                        log.customValues['_fluid_set'] != true)
                 ? ''
                 : '${log.fluidIntakeMl} ml';
           }),

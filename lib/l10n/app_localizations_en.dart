@@ -513,7 +513,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeScale => 'Scale slider';
 
   @override
-  String get typeToggle => 'Toggle switch';
+  String get typeToggle => 'Yes/No selection';
 
   @override
   String get typeNumber => 'Number input';
@@ -698,7 +698,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyGoalHeader => 'Daily goal';
   @override
-  String get dailyGoalHint => 'What do you want to achieve or focus on today?';
+  String dailyGoalHint(String weekday) => 'Daily goal for $weekday';
 
   @override
   String get dailyGoalAchievedLabel => 'Daily goal achieved?';
@@ -764,4 +764,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationGoalChannelDescription =>
       'Reminders to set your daily goal.';
+
+  @override
+  String get unitLabel => 'Unit (optional)';
+
+  @override
+  String get unitHint => 'e.g. ml, kg, \$';
+
+  @override
+  String get unitPrefixLabel => 'Display unit before value (e.g. \$400)';
+
+  @override
+  String get numberRangeLabel => 'Number range (optional)';
+
+  @override
+  String get placeholderTextLabel => 'Placeholder text (optional)';
+
+  @override
+  String get placeholderTextHint => 'e.g. What happened?';
+
+  @override
+  String get numberMinLabel => 'Min';
+
+  @override
+  String get numberMaxLabel => 'Max';
+
+  @override
+  String get unitPreLabel => 'pre';
+
+  @override
+  String get unitPostLabel => 'post';
+
+  @override
+  String get numberStepsLabel => 'Quick +/- buttons (optional)';
+
+  @override
+  String get numberStepsHint => 'e.g. -100, -10, 10, 100';
+
+  @override
+  String get invalidNumberRange =>
+      'Please enter valid integers with minimum < maximum.';
+
+  @override
+  String get invalidNumberSteps =>
+      'Quick buttons must be comma-separated non-zero integers (e.g. -10, 10).';
+
+  @override
+  String get invalidPhoneNumber =>
+      'Please enter a valid phone number (at least 3 digits).';
 }

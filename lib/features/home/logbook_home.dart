@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
@@ -1729,6 +1730,9 @@ class _LogbookHomeState extends State<LogbookHome> {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.phone,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[\d+\-\s()/]')),
+          ],
           autofocus: true,
           decoration: InputDecoration(
             hintText: hintText,
@@ -1746,7 +1750,19 @@ class _LogbookHomeState extends State<LogbookHome> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            onPressed: () {
+              final trimmed = controller.text.trim();
+              if (trimmed.isNotEmpty) {
+                final digitCount =
+                    trimmed.replaceAll(RegExp(r'\D'), '').length;
+                if (!RegExp(r'^[\d+\-\s()/]+$').hasMatch(trimmed) ||
+                    digitCount < 3) {
+                  showAppSnackBar(context, l10n.invalidPhoneNumber);
+                  return;
+                }
+              }
+              Navigator.pop(context, trimmed);
+            },
             child: Text(l10n.save),
           ),
         ],
@@ -1936,8 +1952,11 @@ class _LogbookHomeState extends State<LogbookHome> {
                       autofocus: true,
                       decoration: InputDecoration(
                         hintText: behavior ? l10n.hintBehavior : l10n.hintSkill,
-                        hintStyle: const TextStyle(
-                            fontSize: LogbookFontSizes.textSmall),
+                        hintStyle: TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: LogbookFontSizes.textSmall,
+                          fontStyle: FontStyle.italic,
+                        ),
                         isDense: true,
                         filled: true,
                         fillColor: LogbookColors.ink,
@@ -2043,11 +2062,17 @@ class _AddCustomItemWizardDialogState
   int _step = 0; // 0: Title & Type, 1: Min/Max/Interpretation, 2: Values & Meanings
 
   final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _unitController = TextEditingController();
+  final TextEditingController _numberMinController = TextEditingController();
+  final TextEditingController _numberMaxController = TextEditingController();
+  final TextEditingController _numberStepsController = TextEditingController();
+  final TextEditingController _hintController = TextEditingController();
   LogItemType _selectedType = LogItemType.scale;
 
   int _min = 0;
   int _max = 5;
   String _interpretation = 'negative'; // 'positive', 'negative', 'neutral', 'custom'
+  bool _unitPrefix = false;
 
   final Map<int, TextEditingController> _meaningControllers = {};
   final Map<int, String> _valueColors = {};
@@ -2062,6 +2087,18 @@ class _AddCustomItemWizardDialogState
       _min = it.min;
       _max = it.max;
       _interpretation = it.interpretation;
+      _unitController.text = it.unit;
+      _unitPrefix = it.unitPrefix;
+      if (it.numberMin != null) {
+        _numberMinController.text = '${it.numberMin}';
+      }
+      if (it.numberMax != null) {
+        _numberMaxController.text = '${it.numberMax}';
+      }
+      if (it.numberSteps.isNotEmpty) {
+        _numberStepsController.text = it.numberSteps.join(', ');
+      }
+      _hintController.text = it.hintText;
       for (final e in it.valueLabels.entries) {
         _meaningControllers[e.key] = TextEditingController(text: e.value);
       }
@@ -2074,6 +2111,11 @@ class _AddCustomItemWizardDialogState
   @override
   void dispose() {
     _titleController.dispose();
+    _unitController.dispose();
+    _numberMinController.dispose();
+    _numberMaxController.dispose();
+    _numberStepsController.dispose();
+    _hintController.dispose();
     for (final c in _meaningControllers.values) {
       c.dispose();
     }
@@ -2135,7 +2177,29 @@ class _AddCustomItemWizardDialogState
               : 'neutral',
       valueLabels: labels,
       valueColors: _selectedType == LogItemType.scale ? _valueColors : const {},
-      unit: widget.initialItem?.unit ?? '',
+      unit: _selectedType == LogItemType.number
+          ? _unitController.text.trim()
+          : (widget.initialItem?.unit ?? ''),
+      unitPrefix: _selectedType == LogItemType.number
+          ? _unitPrefix
+          : (widget.initialItem?.unitPrefix ?? false),
+      numberMin: _selectedType == LogItemType.number
+          ? int.tryParse(_numberMinController.text.trim())
+          : widget.initialItem?.numberMin,
+      numberMax: _selectedType == LogItemType.number
+          ? int.tryParse(_numberMaxController.text.trim())
+          : widget.initialItem?.numberMax,
+      numberSteps: _selectedType == LogItemType.number
+          ? _numberStepsController.text
+              .split(RegExp(r'[,\s]+'))
+              .map((s) => int.tryParse(s.trim()))
+              .whereType<int>()
+              .where((v) => v != 0)
+              .toList()
+          : (widget.initialItem?.numberSteps ?? const []),
+      hintText: _selectedType == LogItemType.text
+          ? _hintController.text.trim()
+          : (widget.initialItem?.hintText ?? ''),
       enabled: widget.initialItem?.enabled ?? true,
       archived: widget.initialItem?.archived ?? false,
     );
@@ -2196,7 +2260,13 @@ class _AddCustomItemWizardDialogState
   Widget build(BuildContext context) {
     switch (_step) {
       case 1:
-        return _buildStep1ScaleParams();
+        return switch (_selectedType) {
+          LogItemType.scale => _buildStep1ScaleParams(),
+          LogItemType.toggle => _buildStep1ToggleParams(),
+          LogItemType.number => _buildStep1NumberParams(),
+          LogItemType.text => _buildStep1TextParams(),
+          LogItemType.entityGroup => _buildStep0TitleAndType(),
+        };
       case 2:
         return _buildStep2Values();
       case 0:
@@ -2276,59 +2346,6 @@ class _AddCustomItemWizardDialogState
               }
             },
           ),
-          if (_selectedType == LogItemType.toggle) ...[
-            const SizedBox(height: LogbookGaps.medium),
-            Text(
-              widget.l10n.interpretationLabel,
-              style: TextStyle(
-                color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
-              ),
-            ),
-            DropdownButton<String>(
-              value: (_interpretation == 'positive' ||
-                      _interpretation == 'negative' ||
-                      _interpretation == 'neutral')
-                  ? _interpretation
-                  : 'neutral',
-              isExpanded: true,
-              dropdownColor: LogbookColors.panel,
-              items: [
-                DropdownMenuItem(
-                  value: 'positive',
-                  child: Text(
-                    widget.l10n.interpretationPositive,
-                    style: const TextStyle(
-                      fontSize: LogbookFontSizes.textMedium,
-                    ),
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: 'negative',
-                  child: Text(
-                    widget.l10n.interpretationNegative,
-                    style: const TextStyle(
-                      fontSize: LogbookFontSizes.textMedium,
-                    ),
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: 'neutral',
-                  child: Text(
-                    widget.l10n.interpretationNeutral,
-                    style: const TextStyle(
-                      fontSize: LogbookFontSizes.textMedium,
-                    ),
-                  ),
-                ),
-              ],
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() => _interpretation = val);
-                }
-              },
-            ),
-          ],
         ],
       ),
       actions: [
@@ -2339,24 +2356,289 @@ class _AddCustomItemWizardDialogState
         FilledButton(
           onPressed: () {
             final title = _titleController.text.trim();
-            if (title.isEmpty) {
+            if (title.isEmpty || _isTitleInvalid()) {
               showAppSnackBar(context, widget.l10n.nameCannotBeBlankOrDuplicate);
               return;
             }
-            if (_isTitleInvalid()) {
-              showAppSnackBar(context, widget.l10n.nameCannotBeBlankOrDuplicate);
-              return;
-            }
-            if (_selectedType == LogItemType.scale) {
-              setState(() => _step = 1);
-            } else {
+            setState(() => _step = 1);
+          },
+          child: Text(widget.l10n.nextStep),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep1ToggleParams() {
+    return AlertDialog(
+      backgroundColor: LogbookColors.panel,
+      title: Text(
+        '${_titleController.text.trim()} – ${widget.l10n.typeToggle}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: LogbookFontSizes.textLarge,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.l10n.interpretationLabel,
+            style: TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+            ),
+          ),
+          DropdownButton<String>(
+            value: (_interpretation == 'positive' ||
+                    _interpretation == 'negative' ||
+                    _interpretation == 'neutral')
+                ? _interpretation
+                : 'neutral',
+            isExpanded: true,
+            dropdownColor: LogbookColors.panel,
+            items: [
+              DropdownMenuItem(
+                value: 'positive',
+                child: Text(
+                  widget.l10n.interpretationPositive,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                ),
+              ),
+              DropdownMenuItem(
+                value: 'negative',
+                child: Text(
+                  widget.l10n.interpretationNegative,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                ),
+              ),
+              DropdownMenuItem(
+                value: 'neutral',
+                child: Text(
+                  widget.l10n.interpretationNeutral,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                ),
+              ),
+            ],
+            onChanged: (val) {
+              if (val != null) {
+                setState(() => _interpretation = val);
+              }
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => setState(() => _step = 0),
+          child: Text(widget.l10n.back),
+        ),
+        FilledButton(
+          onPressed: _finish,
+          child: Text(
+            widget.initialItem != null ? widget.l10n.save : widget.l10n.add,
+          ),
+        ),
+      ],
+    );
+  }
+
+  bool _validateNumberParams() {
+    final minText = _numberMinController.text.trim();
+    final maxText = _numberMaxController.text.trim();
+    final minVal = minText.isEmpty ? null : int.tryParse(minText);
+    final maxVal = maxText.isEmpty ? null : int.tryParse(maxText);
+    if ((minText.isNotEmpty && minVal == null) ||
+        (maxText.isNotEmpty && maxVal == null) ||
+        (minVal != null && maxVal != null && minVal >= maxVal)) {
+      showAppSnackBar(context, widget.l10n.invalidNumberRange);
+      return false;
+    }
+
+    final stepsText = _numberStepsController.text.trim();
+    if (stepsText.isNotEmpty) {
+      final parts = stepsText.split(',').map((s) => s.trim()).toList();
+      final valid = parts.every((p) {
+        final v = int.tryParse(p);
+        return p.isNotEmpty && v != null && v != 0;
+      });
+      if (!valid) {
+        showAppSnackBar(context, widget.l10n.invalidNumberSteps);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Widget _buildStep1NumberParams() {
+    return AlertDialog(
+      backgroundColor: LogbookColors.panel,
+      title: Text(
+        '${_titleController.text.trim()} – ${widget.l10n.typeNumber}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: LogbookFontSizes.textLarge,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _unitController,
+                    decoration: InputDecoration(
+                      labelText: widget.l10n.unitLabel,
+                      hintText: widget.l10n.unitHint,
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: LogbookGaps.small),
+                Text(
+                  widget.l10n.unitPreLabel,
+                  style: TextStyle(
+                    color: _unitPrefix
+                        ? LogbookColors.aqua
+                        : LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                    fontWeight:
+                        _unitPrefix ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                Switch(
+                  value: !_unitPrefix,
+                  activeThumbColor: LogbookColors.aqua,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onChanged: (isPost) => setState(() => _unitPrefix = !isPost),
+                ),
+                Text(
+                  widget.l10n.unitPostLabel,
+                  style: TextStyle(
+                    color: !_unitPrefix
+                        ? LogbookColors.aqua
+                        : LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                    fontWeight:
+                        !_unitPrefix ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: LogbookGaps.medium),
+            Text(
+              widget.l10n.numberRangeLabel,
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+            const SizedBox(height: LogbookGaps.small),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _numberMinController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[-\d]')),
+                    ],
+                    decoration: InputDecoration(
+                      hintText: widget.l10n.numberMinLabel,
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: LogbookGaps.medium),
+                Expanded(
+                  child: TextField(
+                    controller: _numberMaxController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[-\d]')),
+                    ],
+                    decoration: InputDecoration(
+                      hintText: widget.l10n.numberMaxLabel,
+                      isDense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: LogbookGaps.medium),
+            TextField(
+              controller: _numberStepsController,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[\d,\s-]')),
+              ],
+              decoration: InputDecoration(
+                labelText: widget.l10n.numberStepsLabel,
+                hintText: widget.l10n.numberStepsHint,
+                isDense: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => setState(() => _step = 0),
+          child: Text(widget.l10n.back),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_validateNumberParams()) {
               _finish();
             }
           },
           child: Text(
-            _selectedType == LogItemType.scale
-                ? widget.l10n.nextStep
-                : widget.l10n.add,
+            widget.initialItem != null ? widget.l10n.save : widget.l10n.add,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStep1TextParams() {
+    return AlertDialog(
+      backgroundColor: LogbookColors.panel,
+      title: Text(
+        '${_titleController.text.trim()} – ${widget.l10n.typeText}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: LogbookFontSizes.textLarge,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _hintController,
+            decoration: InputDecoration(
+              labelText: widget.l10n.placeholderTextLabel,
+              hintText: widget.l10n.placeholderTextHint,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => setState(() => _step = 0),
+          child: Text(widget.l10n.back),
+        ),
+        FilledButton(
+          onPressed: _finish,
+          child: Text(
+            widget.initialItem != null ? widget.l10n.save : widget.l10n.add,
           ),
         ),
       ],
@@ -2570,7 +2852,11 @@ class _AddCustomItemWizardDialogState
                         controller: _meaningControllers[v],
                         decoration: InputDecoration(
                           hintText: '$v: ${widget.l10n.substantiveMeaningHint}',
-                          hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                          hintStyle: TextStyle(
+                            color: LogbookColors.muted,
+                            fontSize: LogbookFontSizes.textSmall,
+                            fontStyle: FontStyle.italic,
+                          ),
                           isDense: true,
                           filled: true,
                           fillColor: LogbookColors.ink.withValues(alpha: .3),

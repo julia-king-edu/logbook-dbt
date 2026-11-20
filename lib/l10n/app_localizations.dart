@@ -275,7 +275,7 @@ abstract class AppLocalizations {
   String get openPdfAction;
   String get dailyGoalTab;
   String get dailyGoalHeader;
-  String get dailyGoalHint;
+  String dailyGoalHint(String weekday);
   String get dailyGoalAchievedLabel;
   String get dailyGoalNotSet;
   String get defaultTabTitle;
@@ -295,6 +295,21 @@ abstract class AppLocalizations {
   String get notificationGoalBody;
   String get notificationGoalChannelName;
   String get notificationGoalChannelDescription;
+  String get unitLabel;
+  String get unitHint;
+  String get unitPrefixLabel;
+  String get numberRangeLabel;
+  String get placeholderTextLabel;
+  String get placeholderTextHint;
+  String get numberMinLabel;
+  String get numberMaxLabel;
+  String get unitPreLabel;
+  String get unitPostLabel;
+  String get numberStepsLabel;
+  String get numberStepsHint;
+  String get invalidNumberRange;
+  String get invalidNumberSteps;
+  String get invalidPhoneNumber;
 }
 
 class _AppLocalizationsDelegate

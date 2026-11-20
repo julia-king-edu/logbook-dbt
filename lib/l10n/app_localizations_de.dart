@@ -5,7 +5,7 @@ import 'skills/skills_localizations_de.dart';
 class AppLocalizationsDe extends AppLocalizations {
   const AppLocalizationsDe();
   @override
-  String get navLog => 'Tagebuch';
+  String get navLog => 'Protokoll';
 
   @override
   String get navCurve => 'Kurve';
@@ -14,7 +14,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSkills => 'Skills';
 
   @override
-  String get navReview => 'Rückblick';
+  String get navReview => 'Übersicht';
 
   @override
   String get navSetup => 'Einstellungen';
@@ -97,7 +97,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   // 1. Reflection
   @override
-  String get whatHappenedHeader => '1. Tagesreflexion';
+  String get whatHappenedHeader => '1. Reflexion';
 
   @override
   String get pleasantEventsLabel => 'Angenehme Ereignisse';
@@ -246,7 +246,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   // Tension Curve
   @override
-  String get tensionLabel => 'Spannung';
+  String get tensionLabel => 'Spannungskurve';
 
   @override
   String get highTensionBanner =>
@@ -267,10 +267,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hochspannung um $time ($tension/10).';
 
   @override
-  String get loggedTension => 'Erfasste Spannung';
+  String get loggedTension => 'Spannung (< 7)';
 
   @override
-  String get groundingThreshold => 'Hochspannungs-Schwelle';
+  String get groundingThreshold => 'Hochspannung (≥ 7)';
 
   @override
   String get exportVectorPdfTooltip => 'Wochenprotokoll und Spannungskurven als PDF exportieren';
@@ -515,7 +515,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get typeScale => 'Skala-Schieberegler';
 
   @override
-  String get typeToggle => 'Ja/Nein Schalter';
+  String get typeToggle => 'Ja/Nein-Auswahl';
 
   @override
   String get typeNumber => 'Zahlenfeld';
@@ -696,12 +696,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get openPdfAction => 'Öffnen';
   @override
-  String get dailyGoalTab => 'Ziel';
+  String get dailyGoalTab => 'Ziele';
 
   @override
-  String get dailyGoalHeader => 'Tagesziel';
+  String get dailyGoalHeader => 'Tagesziele';
   @override
-  String get dailyGoalHint => 'Was möchtest du heute erreichen oder umsetzen?';
+  String dailyGoalHint(String weekday) => 'Tagesziel für $weekday';
 
   @override
   String get dailyGoalAchievedLabel => 'Tagesziel erreicht?';
@@ -767,4 +767,52 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notificationGoalChannelDescription =>
       'Erinnerungen, dein Tagesziel festzulegen.';
+
+  @override
+  String get unitLabel => 'Einheit (optional)';
+
+  @override
+  String get unitHint => 'z. B. ml, kg, €';
+
+  @override
+  String get unitPrefixLabel => 'Einheit vor dem Wert anzeigen';
+
+  @override
+  String get numberRangeLabel => 'Zahlenbereich (optional)';
+
+  @override
+  String get placeholderTextLabel => 'Platzhaltertext (optional)';
+
+  @override
+  String get placeholderTextHint => 'z. B. Was ist passiert?';
+
+  @override
+  String get numberMinLabel => 'Minimum';
+
+  @override
+  String get numberMaxLabel => 'Maximum';
+
+  @override
+  String get unitPreLabel => 'vor';
+
+  @override
+  String get unitPostLabel => 'nach';
+
+  @override
+  String get numberStepsLabel => '+/- Tooltips (optional)';
+
+  @override
+  String get numberStepsHint => 'z. B. -100, -10, 10, 100';
+
+  @override
+  String get invalidNumberRange =>
+      'Bitte gültige ganze Zahlen mit Minimum < Maximum eingeben.';
+
+  @override
+  String get invalidNumberSteps =>
+      'Tooltips müssen kommagetrennte, ganze Zahlen != 0 sein (z. B. -10, 10).';
+
+  @override
+  String get invalidPhoneNumber =>
+      'Bitte eine gültige Telefonnummer (mindestens 3 Ziffern) eingeben.';
 }

@@ -110,7 +110,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('1. Tagesreflexion'), findsOneWidget);
+      expect(find.text('1. Reflexion'), findsOneWidget);
       expect(find.text('Angenehme Ereignisse'), findsOneWidget);
       expect(find.text('Unangenehme Ereignisse'), findsOneWidget);
       expect(find.text('Selbstwirksamer Moment'), findsOneWidget);

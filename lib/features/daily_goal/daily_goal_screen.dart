@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -120,21 +119,6 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     );
   }
 
-  double _measureNeededRowHeight({
-    required String text,
-    required double fieldWidth,
-    required TextDirection textDirection,
-  }) {
-    const style = TextStyle(fontSize: LogbookFontSizes.textMedium);
-    final tp = TextPainter(
-      text: TextSpan(text: text.isEmpty ? ' ' : text, style: style),
-      textDirection: textDirection,
-      maxLines: null,
-    )..layout(maxWidth: math.max(60.0, fieldWidth - 24));
-    // Text height + vertical input padding + breathing room
-    return math.max(48.0, tp.height + 22.0);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -145,57 +129,11 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     final canAdvance = monday.isBefore(currentMonday);
     final sunday = monday.add(const Duration(days: 6));
     final weekdays = l10n.matrixWeekdays;
-    final textDir = Directionality.of(context);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final screenPadding = LogbookInsets.screen;
-        final cardPadding = LogbookInsets.card;
-        final availableWidth = constraints.maxWidth - screenPadding.horizontal;
-        final fieldWidth =
-            availableWidth - cardPadding.horizontal - 48 - 34 - LogbookGaps.small * 2;
-
-        // Reserve height for screen padding, week selector, gap, card padding + header, and 6 row gaps
-        const selectorHeight = 56.0;
-        const headerHeight = 28.0;
-        final chromeHeight =
-            screenPadding.vertical +
-            selectorHeight +
-            LogbookGaps.section +
-            cardPadding.vertical +
-            headerHeight +
-            LogbookGaps.medium +
-            LogbookGaps.small * 6 +
-            4.0;
-        final availableForRows =
-            math.max(0.0, constraints.maxHeight - chromeHeight);
-
-        final neededHeights = List<double>.generate(7, (i) {
-          final k = dayKeyFromDate(monday.add(Duration(days: i)));
-          final text = _controllers[k]?.text ?? _logsByDayKey[k]?.dailyGoal ?? '';
-          return _measureNeededRowHeight(
-            text: text,
-            fieldWidth: fieldWidth,
-            textDirection: textDir,
-          );
-        });
-        final totalNeeded = neededHeights.fold<double>(0, (a, b) => a + b);
-        final needsScroll =
-            _showSettings ||
-            !constraints.hasBoundedHeight ||
-            totalNeeded > availableForRows;
-
-        final rowHeights = needsScroll
-            ? neededHeights
-            : List<double>.generate(7, (i) {
-                final extraPerRow = (availableForRows - totalNeeded) / 7;
-                return neededHeights[i] + math.max(0.0, extraPerRow);
-              });
-
-        final content = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
+    return ListView(
+      padding: LogbookInsets.screen,
+      children: [
+        Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: LogbookPaddings.padSmall,
                 vertical: LogbookPaddings.padTiny,
@@ -360,102 +298,95 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                               text: _logsByDayKey[k]?.dailyGoal ?? '',
                             ),
                           );
-                          final rowHeight = rowHeights[i];
-
-                          return SizedBox(
-                            height: rowHeight,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Container(
-                                  width: 48,
-                                  alignment: Alignment.center,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 4),
-                                  decoration: BoxDecoration(
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 48,
+                                alignment: Alignment.center,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: isToday
+                                      ? LogbookColors.aqua
+                                          .withValues(alpha: .16)
+                                      : LogbookColors.panel,
+                                  borderRadius: BorderRadius.circular(
+                                    LogbookRadii.small,
+                                  ),
+                                  border: Border.all(
                                     color: isToday
                                         ? LogbookColors.aqua
-                                            .withValues(alpha: .16)
-                                        : LogbookColors.panel,
-                                    borderRadius: BorderRadius.circular(
-                                      LogbookRadii.small,
-                                    ),
-                                    border: Border.all(
-                                      color: isToday
-                                          ? LogbookColors.aqua
-                                          : LogbookColors.panelLight,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        weekdays[i],
-                                        style: TextStyle(
-                                          color: isToday
-                                              ? LogbookColors.aqua
-                                              : LogbookColors.mint,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: LogbookFontSizes.textSmall,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
-                                        style: TextStyle(
-                                          color: LogbookColors.muted,
-                                          fontSize: LogbookFontSizes.textTiny,
-                                        ),
-                                      ),
-                                    ],
+                                        : LogbookColors.panelLight,
                                   ),
                                 ),
-                                const SizedBox(width: LogbookGaps.small),
-                                Expanded(
-                                  child: TextField(
-                                    controller: controller,
-                                    expands: true,
-                                    maxLines: null,
-                                    minLines: null,
-                                    textAlignVertical: TextAlignVertical.top,
-                                    style: const TextStyle(
-                                      fontSize: LogbookFontSizes.textMedium,
-                                    ),
-                                    decoration: InputDecoration(
-                                      hintText: l10n.dailyGoalHint,
-                                      isDense: true,
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 10,
-                                      ),
-                                      filled: true,
-                                      fillColor: LogbookColors.panel,
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          LogbookRadii.small,
-                                        ),
-                                        borderSide: BorderSide(
-                                          color: LogbookColors.panelLight,
-                                        ),
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          LogbookRadii.small,
-                                        ),
-                                        borderSide: BorderSide(
-                                          color: LogbookColors.panelLight,
-                                        ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      weekdays[i],
+                                      style: TextStyle(
+                                        color: isToday
+                                            ? LogbookColors.aqua
+                                            : LogbookColors.mint,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: LogbookFontSizes.textSmall,
                                       ),
                                     ),
-                                    onChanged: (text) => _onGoalChanged(k, text),
+                                    Text(
+                                      '${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
+                                      style: TextStyle(
+                                        color: LogbookColors.muted,
+                                        fontSize: LogbookFontSizes.textTiny,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: LogbookGaps.small),
+                              Expanded(
+                                child: TextField(
+                                  controller: controller,
+                                  minLines: 1,
+                                  maxLines: null,
+                                  style: const TextStyle(
+                                    fontSize: LogbookFontSizes.textMedium,
                                   ),
+                                  decoration: InputDecoration(
+                                    hintText: l10n.dailyGoalHint(
+                                      l10n.formatWeekday(dayDate.weekday),
+                                    ),
+                                    isDense: true,
+                                    contentPadding:
+                                        const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    filled: true,
+                                    fillColor: LogbookColors.panel,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        LogbookRadii.small,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: LogbookColors.panelLight,
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        LogbookRadii.small,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: LogbookColors.panelLight,
+                                      ),
+                                    ),
+                                  ),
+                                  onChanged: (text) => _onGoalChanged(k, text),
                                 ),
-                                const SizedBox(width: LogbookGaps.small),
-                                Center(
-                                  child: _GoalStatusBox(achieved: achieved),
-                                ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: LogbookGaps.small),
+                              _GoalStatusBox(achieved: achieved),
+                            ],
                           );
                         },
                       ),
@@ -466,19 +397,6 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
               ),
             ],
           ],
-        );
-
-        if (needsScroll || _showSettings) {
-          return SingleChildScrollView(
-            padding: screenPadding,
-            child: content,
-          );
-        }
-        return Padding(
-          padding: screenPadding,
-          child: content,
-        );
-      },
     );
   }
 }

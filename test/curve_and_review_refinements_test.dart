@@ -99,8 +99,8 @@ void main() {
       expect(find.text('Export local PDF report'), findsNothing);
 
       // Verify legend is present
-      expect(find.text('Erfasste Spannung'), findsOneWidget);
-      expect(find.text('Hochspannungs-Schwelle'), findsOneWidget);
+      expect(find.text('Spannung (< 7)'), findsOneWidget);
+      expect(find.text('Hochspannung (≥ 7)'), findsOneWidget);
     });
 
     testWidgets('ReviewScreen has only week selector export button and no offline export section', (tester) async {

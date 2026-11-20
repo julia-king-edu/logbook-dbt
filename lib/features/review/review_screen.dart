@@ -408,7 +408,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
           maxLines: 3,
           decoration: InputDecoration(
             hintText: l10n.customEntryOption,
-            hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+            hintStyle: TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+              fontStyle: FontStyle.italic,
+            ),
             isDense: true,
             filled: true,
             fillColor: LogbookColors.panel,
@@ -477,7 +481,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
           maxLines: 3,
           decoration: InputDecoration(
             hintText: l10n.customEntryOption,
-            hintStyle: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+            hintStyle: TextStyle(
+              color: LogbookColors.muted,
+              fontSize: LogbookFontSizes.textSmall,
+              fontStyle: FontStyle.italic,
+            ),
             isDense: true,
             filled: true,
             fillColor: LogbookColors.panel,
@@ -680,8 +688,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       case LogItemType.toggle:
         return val == true ? '✓' : '✗';
       case LogItemType.number:
-        final unitStr = item.unit.isNotEmpty ? ' ${item.unit}' : '';
-        return '$val$unitStr';
+        return item.formatNumberValue(val);
       case LogItemType.text:
         return '';
       case LogItemType.entityGroup:
@@ -901,7 +908,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
       rows.add(
         _MatrixMetricRow(
           title: l10n.fluidIntakeLabel,
-          valueForLog: (log) => log == null || log.fluidIntakeMl <= 0
+          valueForLog: (log) =>
+              log == null ||
+                  (log.fluidIntakeMl <= 0 &&
+                      log.customValues['_fluid_set'] != true)
               ? ''
               : '${log.fluidIntakeMl} ml',
         ),

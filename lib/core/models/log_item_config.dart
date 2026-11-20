@@ -15,6 +15,11 @@ class LogItemConfig {
     this.min = 0,
     this.max = 5,
     this.unit = '',
+    this.unitPrefix = false,
+    this.numberMin,
+    this.numberMax,
+    this.numberSteps = const [],
+    this.hintText = '',
     this.enabled = true,
     this.archived = false,
     this.interpretation = 'neutral',
@@ -30,7 +35,23 @@ class LogItemConfig {
   final int min;
   final int max;
   final String unit;
+  final bool unitPrefix;
+  final int? numberMin;
+  final int? numberMax;
+  final List<int> numberSteps;
+  final String hintText;
   final bool enabled;
+
+  /// Formats a numeric value with its configured [unit] and [unitPrefix] rule.
+  String formatNumberValue(Object? val) {
+    final raw = val?.toString() ?? '';
+    final trimmedUnit = unit.trim();
+    if (raw.isEmpty || trimmedUnit.isEmpty) return raw;
+    if (unitPrefix) {
+      return trimmedUnit.length > 1 ? '$trimmedUnit $raw' : '$trimmedUnit$raw';
+    }
+    return trimmedUnit.length > 1 ? '$raw $trimmedUnit' : '$raw$trimmedUnit';
+  }
   final bool archived;
   final String interpretation; // 'positive', 'negative', 'neutral', 'custom'
   final Map<int, String> valueLabels;
@@ -45,6 +66,11 @@ class LogItemConfig {
     int? min,
     int? max,
     String? unit,
+    bool? unitPrefix,
+    int? numberMin,
+    int? numberMax,
+    List<int>? numberSteps,
+    String? hintText,
     bool? enabled,
     bool? archived,
     String? interpretation,
@@ -60,6 +86,11 @@ class LogItemConfig {
       min: min ?? this.min,
       max: max ?? this.max,
       unit: unit ?? this.unit,
+      unitPrefix: unitPrefix ?? this.unitPrefix,
+      numberMin: numberMin ?? this.numberMin,
+      numberMax: numberMax ?? this.numberMax,
+      numberSteps: numberSteps ?? this.numberSteps,
+      hintText: hintText ?? this.hintText,
       enabled: enabled ?? this.enabled,
       archived: archived ?? this.archived,
       interpretation: interpretation ?? this.interpretation,
@@ -77,6 +108,11 @@ class LogItemConfig {
     'min': min,
     'max': max,
     'unit': unit,
+    'unitPrefix': unitPrefix,
+    if (numberMin != null) 'numberMin': numberMin,
+    if (numberMax != null) 'numberMax': numberMax,
+    if (numberSteps.isNotEmpty) 'numberSteps': numberSteps,
+    if (hintText.isNotEmpty) 'hintText': hintText,
     'enabled': enabled,
     'archived': archived,
     'interpretation': interpretation,
@@ -112,6 +148,14 @@ class LogItemConfig {
       min: (json['min'] as num?)?.toInt() ?? 0,
       max: (json['max'] as num?)?.toInt() ?? 5,
       unit: (json['unit'] as String?) ?? '',
+      unitPrefix: (json['unitPrefix'] as bool?) ?? false,
+      numberMin: (json['numberMin'] as num?)?.toInt(),
+      numberMax: (json['numberMax'] as num?)?.toInt(),
+      numberSteps: (json['numberSteps'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          const [],
+      hintText: (json['hintText'] as String?) ?? '',
       enabled: (json['enabled'] as bool?) ?? true,
       archived: (json['archived'] as bool?) ?? false,
       interpretation: (json['interpretation'] as String?) ?? 'neutral',

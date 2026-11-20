@@ -9,7 +9,7 @@ void main() {
     test('resolves German for de locale', () {
       final l10n = AppLocalizations.lookupAppLocalizations(const Locale('de'));
       expect(l10n, isA<AppLocalizationsDe>());
-      expect(l10n.navLog, 'Tagebuch');
+      expect(l10n.navLog, 'Protokoll');
       expect(l10n.distressLabel, 'Not / Elend');
     });
 

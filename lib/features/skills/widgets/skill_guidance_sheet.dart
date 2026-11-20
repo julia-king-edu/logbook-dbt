@@ -2471,7 +2471,10 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
                 onSubmitted: (_) => _addLeafThought(),
                 decoration: InputDecoration(
                   hintText: l10n.skills.leavesOnStreamHint,
-                  hintStyle: TextStyle(color: LogbookColors.muted),
+                  hintStyle: TextStyle(
+                    color: LogbookColors.muted,
+                    fontStyle: FontStyle.italic,
+                  ),
                   filled: true,
                   fillColor: LogbookColors.deepTeal,
                   border: OutlineInputBorder(

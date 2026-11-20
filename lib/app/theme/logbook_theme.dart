@@ -253,5 +253,11 @@ ThemeData buildLogbookTheme({
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: palette.ink,
     ),
+    inputDecorationTheme: InputDecorationTheme(
+      hintStyle: TextStyle(
+        color: palette.muted,
+        fontStyle: FontStyle.italic,
+      ),
+    ),
   );
 }
