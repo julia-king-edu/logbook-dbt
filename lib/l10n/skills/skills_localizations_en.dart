@@ -644,7 +644,7 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get whatMakesDifferenceIntro =>
-      'Consciously check what is different today compared to back then (“Am I in the wrong movie?”). What differences exist in these areas?';
+      'Consciously check what is different today compared to back then ("Is an old emotional network active?"). What differences exist in these areas?';
 
   @override
   String get whatMakesDifferenceTodayHeader => 'Area';

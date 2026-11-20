@@ -643,7 +643,7 @@ class SkillsLocalizationsDe extends SkillsLocalizations {
 
   @override
   String get whatMakesDifferenceIntro =>
-      'Prüfe bewusst, was heute anders ist als damals („Bin ich im falschen Film?“). Welche Unterschiede gibt es in diesen Bereichen?';
+      'Prüfe bewusst, was heute anders ist als damals ("Ist ein altes Gefühlsnetzwerk aktiv?"). Welche Unterschiede gibt es in diesen Bereichen?';
 
   @override
   String get whatMakesDifferenceTodayHeader => 'Bereich';
