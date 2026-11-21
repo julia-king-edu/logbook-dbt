@@ -7,7 +7,6 @@ environment:
   sdk: ^3.12.0
 
 dependencies:
-  archive: ^4.6.0
   drift: ^2.35.4
   cryptography: ^2.7.0
   file_picker: ^10.3.10

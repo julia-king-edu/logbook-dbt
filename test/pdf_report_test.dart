@@ -51,7 +51,6 @@ void main() {
     config.targetBehaviors
       ..clear()
       ..addAll(['Selbstverletzung', 'Impulsives Essen']);
-    config.hydrationTracked = true;
     config.layoutItems.addAll([
       const LogItemConfig(
         id: 'custom_sleep_note',

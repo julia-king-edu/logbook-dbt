@@ -504,7 +504,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                                   color: LogbookColors.ink
                                                       .withValues(alpha: .92),
                                                   borderRadius:
-                                                      BorderRadius.circular(8),
+                                                      BorderRadius.circular(
+                                                        LogbookRadii.small,
+                                                      ),
                                                   border: Border.all(
                                                     color: _previewTension! >= 7
                                                         ? LogbookColors.coral
@@ -849,7 +851,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(LogbookRadii.small),
                     onTap: () {
                       if (isSelected) {
                         _deletePointForHour(_selectedHour);
@@ -864,7 +866,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                         color: isSelected
                             ? accent.withValues(alpha: .22)
                             : LogbookColors.ink,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(LogbookRadii.small),
                         border: Border.all(
                           color: isSelected ? accent : LogbookColors.panelLight,
                         ),

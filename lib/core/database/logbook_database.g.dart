@@ -52,33 +52,6 @@ class $LogbookSettingsTable extends LogbookSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('["Gedankenstopp"]'),
   );
-  static const VerificationMeta _hydrationTrackedMeta = const VerificationMeta(
-    'hydrationTracked',
-  );
-  @override
-  late final GeneratedColumn<bool> hydrationTracked = GeneratedColumn<bool>(
-    'hydration_tracked',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("hydration_tracked" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
-  static const VerificationMeta _sleepHoursMeta = const VerificationMeta(
-    'sleepHours',
-  );
-  @override
-  late final GeneratedColumn<int> sleepHours = GeneratedColumn<int>(
-    'sleep_hours',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(7),
-  );
   static const VerificationMeta _crisisPopupWindowMinutesMeta =
       const VerificationMeta('crisisPopupWindowMinutes');
   @override
@@ -177,6 +150,17 @@ class $LogbookSettingsTable extends LogbookSettings
         requiredDuringInsert: false,
         defaultValue: const Constant('{}'),
       );
+  static const VerificationMeta _checkInTimesJsonMeta = const VerificationMeta(
+    'checkInTimesJson',
+  );
+  @override
+  late final GeneratedColumn<String> checkInTimesJson = GeneratedColumn<String>(
+    'check_in_times_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _dailyGoalMorningTimesMeta =
       const VerificationMeta('dailyGoalMorningTimes');
   @override
@@ -258,8 +242,6 @@ class $LogbookSettingsTable extends LogbookSettings
     dayStartHour,
     targetBehaviors,
     skills,
-    hydrationTracked,
-    sleepHours,
     crisisPopupWindowMinutes,
     showCrisisContacts,
     trustedContactNumber,
@@ -268,6 +250,7 @@ class $LogbookSettingsTable extends LogbookSettings
     themeMode,
     logLayoutJson,
     skillsLibraryJson,
+    checkInTimesJson,
     dailyGoalMorningTimes,
     dailyGoalEveningTimes,
     curveReminderTimes,
@@ -312,21 +295,6 @@ class $LogbookSettingsTable extends LogbookSettings
       context.handle(
         _skillsMeta,
         skills.isAcceptableOrUnknown(data['skills']!, _skillsMeta),
-      );
-    }
-    if (data.containsKey('hydration_tracked')) {
-      context.handle(
-        _hydrationTrackedMeta,
-        hydrationTracked.isAcceptableOrUnknown(
-          data['hydration_tracked']!,
-          _hydrationTrackedMeta,
-        ),
-      );
-    }
-    if (data.containsKey('sleep_hours')) {
-      context.handle(
-        _sleepHoursMeta,
-        sleepHours.isAcceptableOrUnknown(data['sleep_hours']!, _sleepHoursMeta),
       );
     }
     if (data.containsKey('crisis_popup_window_minutes')) {
@@ -395,6 +363,15 @@ class $LogbookSettingsTable extends LogbookSettings
         skillsLibraryJson.isAcceptableOrUnknown(
           data['skills_library_json']!,
           _skillsLibraryJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('check_in_times_json')) {
+      context.handle(
+        _checkInTimesJsonMeta,
+        checkInTimesJson.isAcceptableOrUnknown(
+          data['check_in_times_json']!,
+          _checkInTimesJsonMeta,
         ),
       );
     }
@@ -471,14 +448,6 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}skills'],
       )!,
-      hydrationTracked: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}hydration_tracked'],
-      )!,
-      sleepHours: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sleep_hours'],
-      )!,
       crisisPopupWindowMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}crisis_popup_window_minutes'],
@@ -511,6 +480,10 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}skills_library_json'],
       )!,
+      checkInTimesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}check_in_times_json'],
+      ),
       dailyGoalMorningTimes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}daily_goal_morning_times'],
@@ -549,8 +522,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final int dayStartHour;
   final String targetBehaviors;
   final String skills;
-  final bool hydrationTracked;
-  final int sleepHours;
   final int crisisPopupWindowMinutes;
   final bool showCrisisContacts;
   final String trustedContactNumber;
@@ -559,6 +530,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String themeMode;
   final String logLayoutJson;
   final String skillsLibraryJson;
+  final String? checkInTimesJson;
   final String dailyGoalMorningTimes;
   final String dailyGoalEveningTimes;
   final String curveReminderTimes;
@@ -570,8 +542,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.dayStartHour,
     required this.targetBehaviors,
     required this.skills,
-    required this.hydrationTracked,
-    required this.sleepHours,
     required this.crisisPopupWindowMinutes,
     required this.showCrisisContacts,
     required this.trustedContactNumber,
@@ -580,6 +550,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.themeMode,
     required this.logLayoutJson,
     required this.skillsLibraryJson,
+    this.checkInTimesJson,
     required this.dailyGoalMorningTimes,
     required this.dailyGoalEveningTimes,
     required this.curveReminderTimes,
@@ -594,8 +565,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['day_start_hour'] = Variable<int>(dayStartHour);
     map['target_behaviors'] = Variable<String>(targetBehaviors);
     map['skills'] = Variable<String>(skills);
-    map['hydration_tracked'] = Variable<bool>(hydrationTracked);
-    map['sleep_hours'] = Variable<int>(sleepHours);
     map['crisis_popup_window_minutes'] = Variable<int>(
       crisisPopupWindowMinutes,
     );
@@ -608,6 +577,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['theme_mode'] = Variable<String>(themeMode);
     map['log_layout_json'] = Variable<String>(logLayoutJson);
     map['skills_library_json'] = Variable<String>(skillsLibraryJson);
+    if (!nullToAbsent || checkInTimesJson != null) {
+      map['check_in_times_json'] = Variable<String>(checkInTimesJson);
+    }
     map['daily_goal_morning_times'] = Variable<String>(dailyGoalMorningTimes);
     map['daily_goal_evening_times'] = Variable<String>(dailyGoalEveningTimes);
     map['curve_reminder_times'] = Variable<String>(curveReminderTimes);
@@ -623,8 +595,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       dayStartHour: Value(dayStartHour),
       targetBehaviors: Value(targetBehaviors),
       skills: Value(skills),
-      hydrationTracked: Value(hydrationTracked),
-      sleepHours: Value(sleepHours),
       crisisPopupWindowMinutes: Value(crisisPopupWindowMinutes),
       showCrisisContacts: Value(showCrisisContacts),
       trustedContactNumber: Value(trustedContactNumber),
@@ -635,6 +605,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       themeMode: Value(themeMode),
       logLayoutJson: Value(logLayoutJson),
       skillsLibraryJson: Value(skillsLibraryJson),
+      checkInTimesJson: checkInTimesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(checkInTimesJson),
       dailyGoalMorningTimes: Value(dailyGoalMorningTimes),
       dailyGoalEveningTimes: Value(dailyGoalEveningTimes),
       curveReminderTimes: Value(curveReminderTimes),
@@ -654,8 +627,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       dayStartHour: serializer.fromJson<int>(json['dayStartHour']),
       targetBehaviors: serializer.fromJson<String>(json['targetBehaviors']),
       skills: serializer.fromJson<String>(json['skills']),
-      hydrationTracked: serializer.fromJson<bool>(json['hydrationTracked']),
-      sleepHours: serializer.fromJson<int>(json['sleepHours']),
       crisisPopupWindowMinutes: serializer.fromJson<int>(
         json['crisisPopupWindowMinutes'],
       ),
@@ -670,6 +641,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       themeMode: serializer.fromJson<String>(json['themeMode']),
       logLayoutJson: serializer.fromJson<String>(json['logLayoutJson']),
       skillsLibraryJson: serializer.fromJson<String>(json['skillsLibraryJson']),
+      checkInTimesJson: serializer.fromJson<String?>(json['checkInTimesJson']),
       dailyGoalMorningTimes: serializer.fromJson<String>(
         json['dailyGoalMorningTimes'],
       ),
@@ -692,8 +664,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'dayStartHour': serializer.toJson<int>(dayStartHour),
       'targetBehaviors': serializer.toJson<String>(targetBehaviors),
       'skills': serializer.toJson<String>(skills),
-      'hydrationTracked': serializer.toJson<bool>(hydrationTracked),
-      'sleepHours': serializer.toJson<int>(sleepHours),
       'crisisPopupWindowMinutes': serializer.toJson<int>(
         crisisPopupWindowMinutes,
       ),
@@ -704,6 +674,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'themeMode': serializer.toJson<String>(themeMode),
       'logLayoutJson': serializer.toJson<String>(logLayoutJson),
       'skillsLibraryJson': serializer.toJson<String>(skillsLibraryJson),
+      'checkInTimesJson': serializer.toJson<String?>(checkInTimesJson),
       'dailyGoalMorningTimes': serializer.toJson<String>(dailyGoalMorningTimes),
       'dailyGoalEveningTimes': serializer.toJson<String>(dailyGoalEveningTimes),
       'curveReminderTimes': serializer.toJson<String>(curveReminderTimes),
@@ -718,8 +689,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     int? dayStartHour,
     String? targetBehaviors,
     String? skills,
-    bool? hydrationTracked,
-    int? sleepHours,
     int? crisisPopupWindowMinutes,
     bool? showCrisisContacts,
     String? trustedContactNumber,
@@ -728,6 +697,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     String? themeMode,
     String? logLayoutJson,
     String? skillsLibraryJson,
+    Value<String?> checkInTimesJson = const Value.absent(),
     String? dailyGoalMorningTimes,
     String? dailyGoalEveningTimes,
     String? curveReminderTimes,
@@ -739,8 +709,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     dayStartHour: dayStartHour ?? this.dayStartHour,
     targetBehaviors: targetBehaviors ?? this.targetBehaviors,
     skills: skills ?? this.skills,
-    hydrationTracked: hydrationTracked ?? this.hydrationTracked,
-    sleepHours: sleepHours ?? this.sleepHours,
     crisisPopupWindowMinutes:
         crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
     showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
@@ -750,6 +718,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     themeMode: themeMode ?? this.themeMode,
     logLayoutJson: logLayoutJson ?? this.logLayoutJson,
     skillsLibraryJson: skillsLibraryJson ?? this.skillsLibraryJson,
+    checkInTimesJson: checkInTimesJson.present
+        ? checkInTimesJson.value
+        : this.checkInTimesJson,
     dailyGoalMorningTimes: dailyGoalMorningTimes ?? this.dailyGoalMorningTimes,
     dailyGoalEveningTimes: dailyGoalEveningTimes ?? this.dailyGoalEveningTimes,
     curveReminderTimes: curveReminderTimes ?? this.curveReminderTimes,
@@ -767,12 +738,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ? data.targetBehaviors.value
           : this.targetBehaviors,
       skills: data.skills.present ? data.skills.value : this.skills,
-      hydrationTracked: data.hydrationTracked.present
-          ? data.hydrationTracked.value
-          : this.hydrationTracked,
-      sleepHours: data.sleepHours.present
-          ? data.sleepHours.value
-          : this.sleepHours,
       crisisPopupWindowMinutes: data.crisisPopupWindowMinutes.present
           ? data.crisisPopupWindowMinutes.value
           : this.crisisPopupWindowMinutes,
@@ -795,6 +760,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       skillsLibraryJson: data.skillsLibraryJson.present
           ? data.skillsLibraryJson.value
           : this.skillsLibraryJson,
+      checkInTimesJson: data.checkInTimesJson.present
+          ? data.checkInTimesJson.value
+          : this.checkInTimesJson,
       dailyGoalMorningTimes: data.dailyGoalMorningTimes.present
           ? data.dailyGoalMorningTimes.value
           : this.dailyGoalMorningTimes,
@@ -821,8 +789,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('dayStartHour: $dayStartHour, ')
           ..write('targetBehaviors: $targetBehaviors, ')
           ..write('skills: $skills, ')
-          ..write('hydrationTracked: $hydrationTracked, ')
-          ..write('sleepHours: $sleepHours, ')
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
           ..write('showCrisisContacts: $showCrisisContacts, ')
           ..write('trustedContactNumber: $trustedContactNumber, ')
@@ -831,6 +797,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson, ')
           ..write('skillsLibraryJson: $skillsLibraryJson, ')
+          ..write('checkInTimesJson: $checkInTimesJson, ')
           ..write('dailyGoalMorningTimes: $dailyGoalMorningTimes, ')
           ..write('dailyGoalEveningTimes: $dailyGoalEveningTimes, ')
           ..write('curveReminderTimes: $curveReminderTimes, ')
@@ -847,8 +814,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     dayStartHour,
     targetBehaviors,
     skills,
-    hydrationTracked,
-    sleepHours,
     crisisPopupWindowMinutes,
     showCrisisContacts,
     trustedContactNumber,
@@ -857,6 +822,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     themeMode,
     logLayoutJson,
     skillsLibraryJson,
+    checkInTimesJson,
     dailyGoalMorningTimes,
     dailyGoalEveningTimes,
     curveReminderTimes,
@@ -872,8 +838,6 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.dayStartHour == this.dayStartHour &&
           other.targetBehaviors == this.targetBehaviors &&
           other.skills == this.skills &&
-          other.hydrationTracked == this.hydrationTracked &&
-          other.sleepHours == this.sleepHours &&
           other.crisisPopupWindowMinutes == this.crisisPopupWindowMinutes &&
           other.showCrisisContacts == this.showCrisisContacts &&
           other.trustedContactNumber == this.trustedContactNumber &&
@@ -882,6 +846,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.themeMode == this.themeMode &&
           other.logLayoutJson == this.logLayoutJson &&
           other.skillsLibraryJson == this.skillsLibraryJson &&
+          other.checkInTimesJson == this.checkInTimesJson &&
           other.dailyGoalMorningTimes == this.dailyGoalMorningTimes &&
           other.dailyGoalEveningTimes == this.dailyGoalEveningTimes &&
           other.curveReminderTimes == this.curveReminderTimes &&
@@ -895,8 +860,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<int> dayStartHour;
   final Value<String> targetBehaviors;
   final Value<String> skills;
-  final Value<bool> hydrationTracked;
-  final Value<int> sleepHours;
   final Value<int> crisisPopupWindowMinutes;
   final Value<bool> showCrisisContacts;
   final Value<String> trustedContactNumber;
@@ -905,6 +868,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String> themeMode;
   final Value<String> logLayoutJson;
   final Value<String> skillsLibraryJson;
+  final Value<String?> checkInTimesJson;
   final Value<String> dailyGoalMorningTimes;
   final Value<String> dailyGoalEveningTimes;
   final Value<String> curveReminderTimes;
@@ -916,8 +880,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.dayStartHour = const Value.absent(),
     this.targetBehaviors = const Value.absent(),
     this.skills = const Value.absent(),
-    this.hydrationTracked = const Value.absent(),
-    this.sleepHours = const Value.absent(),
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
     this.trustedContactNumber = const Value.absent(),
@@ -926,6 +888,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
     this.skillsLibraryJson = const Value.absent(),
+    this.checkInTimesJson = const Value.absent(),
     this.dailyGoalMorningTimes = const Value.absent(),
     this.dailyGoalEveningTimes = const Value.absent(),
     this.curveReminderTimes = const Value.absent(),
@@ -938,8 +901,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.dayStartHour = const Value.absent(),
     this.targetBehaviors = const Value.absent(),
     this.skills = const Value.absent(),
-    this.hydrationTracked = const Value.absent(),
-    this.sleepHours = const Value.absent(),
     this.crisisPopupWindowMinutes = const Value.absent(),
     this.showCrisisContacts = const Value.absent(),
     this.trustedContactNumber = const Value.absent(),
@@ -948,6 +909,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.themeMode = const Value.absent(),
     this.logLayoutJson = const Value.absent(),
     this.skillsLibraryJson = const Value.absent(),
+    this.checkInTimesJson = const Value.absent(),
     this.dailyGoalMorningTimes = const Value.absent(),
     this.dailyGoalEveningTimes = const Value.absent(),
     this.curveReminderTimes = const Value.absent(),
@@ -960,8 +922,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<int>? dayStartHour,
     Expression<String>? targetBehaviors,
     Expression<String>? skills,
-    Expression<bool>? hydrationTracked,
-    Expression<int>? sleepHours,
     Expression<int>? crisisPopupWindowMinutes,
     Expression<bool>? showCrisisContacts,
     Expression<String>? trustedContactNumber,
@@ -970,6 +930,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? themeMode,
     Expression<String>? logLayoutJson,
     Expression<String>? skillsLibraryJson,
+    Expression<String>? checkInTimesJson,
     Expression<String>? dailyGoalMorningTimes,
     Expression<String>? dailyGoalEveningTimes,
     Expression<String>? curveReminderTimes,
@@ -982,8 +943,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (dayStartHour != null) 'day_start_hour': dayStartHour,
       if (targetBehaviors != null) 'target_behaviors': targetBehaviors,
       if (skills != null) 'skills': skills,
-      if (hydrationTracked != null) 'hydration_tracked': hydrationTracked,
-      if (sleepHours != null) 'sleep_hours': sleepHours,
       if (crisisPopupWindowMinutes != null)
         'crisis_popup_window_minutes': crisisPopupWindowMinutes,
       if (showCrisisContacts != null)
@@ -996,6 +955,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (themeMode != null) 'theme_mode': themeMode,
       if (logLayoutJson != null) 'log_layout_json': logLayoutJson,
       if (skillsLibraryJson != null) 'skills_library_json': skillsLibraryJson,
+      if (checkInTimesJson != null) 'check_in_times_json': checkInTimesJson,
       if (dailyGoalMorningTimes != null)
         'daily_goal_morning_times': dailyGoalMorningTimes,
       if (dailyGoalEveningTimes != null)
@@ -1013,8 +973,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<int>? dayStartHour,
     Value<String>? targetBehaviors,
     Value<String>? skills,
-    Value<bool>? hydrationTracked,
-    Value<int>? sleepHours,
     Value<int>? crisisPopupWindowMinutes,
     Value<bool>? showCrisisContacts,
     Value<String>? trustedContactNumber,
@@ -1023,6 +981,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String>? themeMode,
     Value<String>? logLayoutJson,
     Value<String>? skillsLibraryJson,
+    Value<String?>? checkInTimesJson,
     Value<String>? dailyGoalMorningTimes,
     Value<String>? dailyGoalEveningTimes,
     Value<String>? curveReminderTimes,
@@ -1035,8 +994,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       dayStartHour: dayStartHour ?? this.dayStartHour,
       targetBehaviors: targetBehaviors ?? this.targetBehaviors,
       skills: skills ?? this.skills,
-      hydrationTracked: hydrationTracked ?? this.hydrationTracked,
-      sleepHours: sleepHours ?? this.sleepHours,
       crisisPopupWindowMinutes:
           crisisPopupWindowMinutes ?? this.crisisPopupWindowMinutes,
       showCrisisContacts: showCrisisContacts ?? this.showCrisisContacts,
@@ -1046,6 +1003,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       themeMode: themeMode ?? this.themeMode,
       logLayoutJson: logLayoutJson ?? this.logLayoutJson,
       skillsLibraryJson: skillsLibraryJson ?? this.skillsLibraryJson,
+      checkInTimesJson: checkInTimesJson ?? this.checkInTimesJson,
       dailyGoalMorningTimes:
           dailyGoalMorningTimes ?? this.dailyGoalMorningTimes,
       dailyGoalEveningTimes:
@@ -1071,12 +1029,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     }
     if (skills.present) {
       map['skills'] = Variable<String>(skills.value);
-    }
-    if (hydrationTracked.present) {
-      map['hydration_tracked'] = Variable<bool>(hydrationTracked.value);
-    }
-    if (sleepHours.present) {
-      map['sleep_hours'] = Variable<int>(sleepHours.value);
     }
     if (crisisPopupWindowMinutes.present) {
       map['crisis_popup_window_minutes'] = Variable<int>(
@@ -1107,6 +1059,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     }
     if (skillsLibraryJson.present) {
       map['skills_library_json'] = Variable<String>(skillsLibraryJson.value);
+    }
+    if (checkInTimesJson.present) {
+      map['check_in_times_json'] = Variable<String>(checkInTimesJson.value);
     }
     if (dailyGoalMorningTimes.present) {
       map['daily_goal_morning_times'] = Variable<String>(
@@ -1140,8 +1095,6 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('dayStartHour: $dayStartHour, ')
           ..write('targetBehaviors: $targetBehaviors, ')
           ..write('skills: $skills, ')
-          ..write('hydrationTracked: $hydrationTracked, ')
-          ..write('sleepHours: $sleepHours, ')
           ..write('crisisPopupWindowMinutes: $crisisPopupWindowMinutes, ')
           ..write('showCrisisContacts: $showCrisisContacts, ')
           ..write('trustedContactNumber: $trustedContactNumber, ')
@@ -1150,6 +1103,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('themeMode: $themeMode, ')
           ..write('logLayoutJson: $logLayoutJson, ')
           ..write('skillsLibraryJson: $skillsLibraryJson, ')
+          ..write('checkInTimesJson: $checkInTimesJson, ')
           ..write('dailyGoalMorningTimes: $dailyGoalMorningTimes, ')
           ..write('dailyGoalEveningTimes: $dailyGoalEveningTimes, ')
           ..write('curveReminderTimes: $curveReminderTimes, ')
@@ -3367,8 +3321,6 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<int> dayStartHour,
       Value<String> targetBehaviors,
       Value<String> skills,
-      Value<bool> hydrationTracked,
-      Value<int> sleepHours,
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
       Value<String> trustedContactNumber,
@@ -3377,6 +3329,7 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String> themeMode,
       Value<String> logLayoutJson,
       Value<String> skillsLibraryJson,
+      Value<String?> checkInTimesJson,
       Value<String> dailyGoalMorningTimes,
       Value<String> dailyGoalEveningTimes,
       Value<String> curveReminderTimes,
@@ -3390,8 +3343,6 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<int> dayStartHour,
       Value<String> targetBehaviors,
       Value<String> skills,
-      Value<bool> hydrationTracked,
-      Value<int> sleepHours,
       Value<int> crisisPopupWindowMinutes,
       Value<bool> showCrisisContacts,
       Value<String> trustedContactNumber,
@@ -3400,6 +3351,7 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String> themeMode,
       Value<String> logLayoutJson,
       Value<String> skillsLibraryJson,
+      Value<String?> checkInTimesJson,
       Value<String> dailyGoalMorningTimes,
       Value<String> dailyGoalEveningTimes,
       Value<String> curveReminderTimes,
@@ -3434,16 +3386,6 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get skills => $composableBuilder(
     column: $table.skills,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get hydrationTracked => $composableBuilder(
-    column: $table.hydrationTracked,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get sleepHours => $composableBuilder(
-    column: $table.sleepHours,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3484,6 +3426,11 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get skillsLibraryJson => $composableBuilder(
     column: $table.skillsLibraryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get checkInTimesJson => $composableBuilder(
+    column: $table.checkInTimesJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3547,16 +3494,6 @@ class $$LogbookSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get hydrationTracked => $composableBuilder(
-    column: $table.hydrationTracked,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get sleepHours => $composableBuilder(
-    column: $table.sleepHours,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get crisisPopupWindowMinutes => $composableBuilder(
     column: $table.crisisPopupWindowMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -3594,6 +3531,11 @@ class $$LogbookSettingsTableOrderingComposer
 
   ColumnOrderings<String> get skillsLibraryJson => $composableBuilder(
     column: $table.skillsLibraryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get checkInTimesJson => $composableBuilder(
+    column: $table.checkInTimesJson,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3653,16 +3595,6 @@ class $$LogbookSettingsTableAnnotationComposer
   GeneratedColumn<String> get skills =>
       $composableBuilder(column: $table.skills, builder: (column) => column);
 
-  GeneratedColumn<bool> get hydrationTracked => $composableBuilder(
-    column: $table.hydrationTracked,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get sleepHours => $composableBuilder(
-    column: $table.sleepHours,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<int> get crisisPopupWindowMinutes => $composableBuilder(
     column: $table.crisisPopupWindowMinutes,
     builder: (column) => column,
@@ -3698,6 +3630,11 @@ class $$LogbookSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get skillsLibraryJson => $composableBuilder(
     column: $table.skillsLibraryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get checkInTimesJson => $composableBuilder(
+    column: $table.checkInTimesJson,
     builder: (column) => column,
   );
 
@@ -3771,8 +3708,6 @@ class $$LogbookSettingsTableTableManager
                 Value<int> dayStartHour = const Value.absent(),
                 Value<String> targetBehaviors = const Value.absent(),
                 Value<String> skills = const Value.absent(),
-                Value<bool> hydrationTracked = const Value.absent(),
-                Value<int> sleepHours = const Value.absent(),
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
                 Value<String> trustedContactNumber = const Value.absent(),
@@ -3781,6 +3716,7 @@ class $$LogbookSettingsTableTableManager
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
                 Value<String> skillsLibraryJson = const Value.absent(),
+                Value<String?> checkInTimesJson = const Value.absent(),
                 Value<String> dailyGoalMorningTimes = const Value.absent(),
                 Value<String> dailyGoalEveningTimes = const Value.absent(),
                 Value<String> curveReminderTimes = const Value.absent(),
@@ -3792,8 +3728,6 @@ class $$LogbookSettingsTableTableManager
                 dayStartHour: dayStartHour,
                 targetBehaviors: targetBehaviors,
                 skills: skills,
-                hydrationTracked: hydrationTracked,
-                sleepHours: sleepHours,
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
                 trustedContactNumber: trustedContactNumber,
@@ -3802,6 +3736,7 @@ class $$LogbookSettingsTableTableManager
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
                 skillsLibraryJson: skillsLibraryJson,
+                checkInTimesJson: checkInTimesJson,
                 dailyGoalMorningTimes: dailyGoalMorningTimes,
                 dailyGoalEveningTimes: dailyGoalEveningTimes,
                 curveReminderTimes: curveReminderTimes,
@@ -3815,8 +3750,6 @@ class $$LogbookSettingsTableTableManager
                 Value<int> dayStartHour = const Value.absent(),
                 Value<String> targetBehaviors = const Value.absent(),
                 Value<String> skills = const Value.absent(),
-                Value<bool> hydrationTracked = const Value.absent(),
-                Value<int> sleepHours = const Value.absent(),
                 Value<int> crisisPopupWindowMinutes = const Value.absent(),
                 Value<bool> showCrisisContacts = const Value.absent(),
                 Value<String> trustedContactNumber = const Value.absent(),
@@ -3825,6 +3758,7 @@ class $$LogbookSettingsTableTableManager
                 Value<String> themeMode = const Value.absent(),
                 Value<String> logLayoutJson = const Value.absent(),
                 Value<String> skillsLibraryJson = const Value.absent(),
+                Value<String?> checkInTimesJson = const Value.absent(),
                 Value<String> dailyGoalMorningTimes = const Value.absent(),
                 Value<String> dailyGoalEveningTimes = const Value.absent(),
                 Value<String> curveReminderTimes = const Value.absent(),
@@ -3836,8 +3770,6 @@ class $$LogbookSettingsTableTableManager
                 dayStartHour: dayStartHour,
                 targetBehaviors: targetBehaviors,
                 skills: skills,
-                hydrationTracked: hydrationTracked,
-                sleepHours: sleepHours,
                 crisisPopupWindowMinutes: crisisPopupWindowMinutes,
                 showCrisisContacts: showCrisisContacts,
                 trustedContactNumber: trustedContactNumber,
@@ -3846,6 +3778,7 @@ class $$LogbookSettingsTableTableManager
                 themeMode: themeMode,
                 logLayoutJson: logLayoutJson,
                 skillsLibraryJson: skillsLibraryJson,
+                checkInTimesJson: checkInTimesJson,
                 dailyGoalMorningTimes: dailyGoalMorningTimes,
                 dailyGoalEveningTimes: dailyGoalEveningTimes,
                 curveReminderTimes: curveReminderTimes,

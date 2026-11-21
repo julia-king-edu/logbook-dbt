@@ -24,9 +24,6 @@ class LogbookSettings extends Table {
       text().withDefault(const Constant('["Selbstverletzung"]'))();
   TextColumn get skills =>
       text().withDefault(const Constant('["Gedankenstopp"]'))();
-  BoolColumn get hydrationTracked =>
-      boolean().withDefault(const Constant(false))();
-  IntColumn get sleepHours => integer().withDefault(const Constant(7))();
   IntColumn get crisisPopupWindowMinutes =>
       integer().withDefault(const Constant(90))();
   BoolColumn get showCrisisContacts =>
@@ -40,6 +37,7 @@ class LogbookSettings extends Table {
   TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
   TextColumn get skillsLibraryJson =>
       text().withDefault(const Constant('{}'))();
+  TextColumn get checkInTimesJson => text().nullable()();
   TextColumn get dailyGoalMorningTimes =>
       text().withDefault(const Constant('["06:00"]'))();
   TextColumn get dailyGoalEveningTimes =>
@@ -122,7 +120,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -204,6 +202,11 @@ class LogbookDatabase extends _$LogbookDatabase {
         await m.addColumn(logbookSettings, logbookSettings.userName);
         await m.addColumn(logbookSettings, logbookSettings.userNamePrompted);
       }
+      if (from < 13) {
+        await m.addColumn(logbookSettings, logbookSettings.checkInTimesJson);
+        await m.dropColumn(logbookSettings, 'hydration_tracked');
+        await m.dropColumn(logbookSettings, 'sleep_hours');
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -228,6 +231,11 @@ class LogbookDatabase extends _$LogbookDatabase {
     final (skills, archivedSkills, partialSkills) =
         _decodeListWithArchived(row.skills, 'Gedankenstopp');
 
+    final skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson);
+    final checkInTimes = row.checkInTimesJson != null
+        ? _decodeStringList(row.checkInTimesJson!)
+        : List<String>.from(skillsLibrary.checkInTimes);
+
     final config =
         LogbookConfig(cycle: DayCycleConfig(startHour: row.dayStartHour))
           ..targetBehaviors.clear()
@@ -242,15 +250,14 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..archivedSkills.addAll(archivedSkills)
           ..partialThoughtSkills.clear()
           ..partialThoughtSkills.addAll(partialSkills)
-          ..hydrationTracked = row.hydrationTracked
-          ..sleepHours = row.sleepHours
           ..crisisPopupWindowMinutes = row.crisisPopupWindowMinutes
           ..showCrisisContacts = row.showCrisisContacts
           ..trustedContactNumber = row.trustedContactNumber
           ..crisisHotlineNumber = row.crisisHotlineNumber
           ..languageCode = row.languageCode
           ..themeMode = row.themeMode
-          ..skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson)
+          ..skillsLibrary = skillsLibrary
+          ..checkInTimes = checkInTimes
           ..dailyGoalMorningTimes = _decodeStringList(row.dailyGoalMorningTimes)
           ..dailyGoalEveningTimes = _decodeStringList(row.dailyGoalEveningTimes)
           ..curveReminderTimes = _decodeStringList(row.curveReminderTimes)
@@ -287,8 +294,6 @@ class LogbookDatabase extends _$LogbookDatabase {
               'partial': config.partialThoughtSkills.toList(),
           }),
         ),
-        hydrationTracked: Value(config.hydrationTracked),
-        sleepHours: Value(config.sleepHours),
         crisisPopupWindowMinutes: Value(config.crisisPopupWindowMinutes),
         showCrisisContacts: Value(config.showCrisisContacts),
         trustedContactNumber: Value(config.trustedContactNumber),
@@ -299,6 +304,7 @@ class LogbookDatabase extends _$LogbookDatabase {
           jsonEncode(config.layoutItems.map((e) => e.toJson()).toList()),
         ),
         skillsLibraryJson: Value(config.skillsLibrary.encodeJson()),
+        checkInTimesJson: Value(jsonEncode(config.checkInTimes)),
         dailyGoalMorningTimes: Value(jsonEncode(config.dailyGoalMorningTimes)),
         dailyGoalEveningTimes: Value(jsonEncode(config.dailyGoalEveningTimes)),
         curveReminderTimes: Value(jsonEncode(config.curveReminderTimes)),
@@ -581,8 +587,6 @@ class LogbookDatabase extends _$LogbookDatabase {
         'skills': config.skills,
         'archivedSkills': config.archivedSkills,
         'partialThoughtSkills': config.partialThoughtSkills.toList(),
-        'hydrationTracked': config.hydrationTracked,
-        'sleepHours': config.sleepHours,
         'crisisPopupWindowMinutes': config.crisisPopupWindowMinutes,
         'showCrisisContacts': config.showCrisisContacts,
         'trustedContactNumber': config.trustedContactNumber,
@@ -590,6 +594,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         'languageCode': config.languageCode,
         'themeMode': config.themeMode,
         'skillsLibrary': config.skillsLibrary.toJson(),
+        'checkInTimes': config.checkInTimes,
         'dailyGoalMorningTimes': config.dailyGoalMorningTimes,
         'dailyGoalEveningTimes': config.dailyGoalEveningTimes,
         'curveReminderTimes': config.curveReminderTimes,
@@ -704,10 +709,8 @@ class LogbookDatabase extends _$LogbookDatabase {
     }
 
     config
-      ..hydrationTracked = rawConfig['hydrationTracked'] as bool
-          ..sleepHours = rawConfig['sleepHours'] as int
-          ..crisisPopupWindowMinutes =
-              rawConfig['crisisPopupWindowMinutes'] as int
+      ..crisisPopupWindowMinutes =
+          rawConfig['crisisPopupWindowMinutes'] as int
           ..showCrisisContacts = rawConfig['showCrisisContacts'] as bool
           ..trustedContactNumber =
               (rawConfig['trustedContactNumber'] as String?) ?? ''
@@ -720,6 +723,11 @@ class LogbookDatabase extends _$LogbookDatabase {
       config.skillsLibrary = SkillLibraryState.fromJson(
         Map<String, dynamic>.from(rawConfig['skillsLibrary'] as Map),
       );
+    }
+    if (rawConfig['checkInTimes'] is List) {
+      config.checkInTimes = List<String>.from(rawConfig['checkInTimes'] as List);
+    } else {
+      config.checkInTimes = List<String>.from(config.skillsLibrary.checkInTimes);
     }
 
     if (rawConfig['dailyGoalMorningTimes'] is List) {

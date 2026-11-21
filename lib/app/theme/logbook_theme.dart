@@ -62,7 +62,7 @@ enum LogbookThemeType {
   }
 }
 
-class LogbookPalette {
+class LogbookPalette extends ThemeExtension<LogbookPalette> {
   const LogbookPalette({
     required this.ink,
     required this.deepTeal,
@@ -184,6 +184,54 @@ class LogbookPalette {
       surface: ink,
     );
   }
+
+  @override
+  LogbookPalette copyWith({
+    Color? ink,
+    Color? deepTeal,
+    Color? panel,
+    Color? panelLight,
+    Color? aqua,
+    Color? positiveGreen,
+    Color? mint,
+    Color? amber,
+    Color? coral,
+    Color? muted,
+    Brightness? brightness,
+  }) {
+    return LogbookPalette(
+      ink: ink ?? this.ink,
+      deepTeal: deepTeal ?? this.deepTeal,
+      panel: panel ?? this.panel,
+      panelLight: panelLight ?? this.panelLight,
+      aqua: aqua ?? this.aqua,
+      positiveGreen: positiveGreen ?? this.positiveGreen,
+      mint: mint ?? this.mint,
+      amber: amber ?? this.amber,
+      coral: coral ?? this.coral,
+      muted: muted ?? this.muted,
+      brightness: brightness ?? this.brightness,
+    );
+  }
+
+  @override
+  LogbookPalette lerp(covariant ThemeExtension<LogbookPalette>? other, double t) {
+    if (other is! LogbookPalette) return this;
+    return LogbookPalette(
+      ink: Color.lerp(ink, other.ink, t) ?? ink,
+      deepTeal: Color.lerp(deepTeal, other.deepTeal, t) ?? deepTeal,
+      panel: Color.lerp(panel, other.panel, t) ?? panel,
+      panelLight: Color.lerp(panelLight, other.panelLight, t) ?? panelLight,
+      aqua: Color.lerp(aqua, other.aqua, t) ?? aqua,
+      positiveGreen:
+          Color.lerp(positiveGreen, other.positiveGreen, t) ?? positiveGreen,
+      mint: Color.lerp(mint, other.mint, t) ?? mint,
+      amber: Color.lerp(amber, other.amber, t) ?? amber,
+      coral: Color.lerp(coral, other.coral, t) ?? coral,
+      muted: Color.lerp(muted, other.muted, t) ?? muted,
+      brightness: t < 0.5 ? brightness : other.brightness,
+    );
+  }
 }
 
 abstract final class LogbookColors {
@@ -192,6 +240,9 @@ abstract final class LogbookColors {
   static void setPalette(LogbookPalette palette) {
     _current = palette;
   }
+
+  static LogbookPalette of(BuildContext context) =>
+      Theme.of(context).extension<LogbookPalette>() ?? _current;
 
   static LogbookPalette get current => _current;
 
@@ -243,6 +294,7 @@ ThemeData buildLogbookTheme({
     colorScheme: colorScheme,
     fontFamily: 'Avenir',
     useMaterial3: true,
+    extensions: <ThemeExtension<dynamic>>[palette],
     cardTheme: CardThemeData(
       color: palette.deepTeal,
       elevation: 0,

@@ -84,7 +84,7 @@ class GoalStatusSelector extends StatelessWidget {
                   builder: (color) => Text(
                     '~',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: LogbookFontSizes.textHuge,
                       fontWeight: FontWeight.w700,
                       height: 1.0,
                       color: color,
@@ -198,7 +198,7 @@ class GoalStatusBadge extends StatelessWidget {
           '~',
           style: TextStyle(
             color: color,
-            fontSize: 20,
+            fontSize: LogbookFontSizes.textHuge,
             fontWeight: FontWeight.w700,
             height: 1.0,
           ),

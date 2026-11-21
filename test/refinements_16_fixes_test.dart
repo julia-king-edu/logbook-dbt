@@ -111,20 +111,6 @@ void main() {
       expect(find.text(AppLocalizationsDe().emergencyKitTitle), findsOneWidget);
     });
 
-    testWidgets('4. Choose time for checkin saves to config and formats properly', (tester) async {
-      final config = LogbookConfig();
-      expect(config.checkInHour, 20);
-      expect(config.checkInMinute, 0);
-
-      config.checkInHour = 19;
-      config.checkInMinute = 30;
-      await database.saveConfig(config);
-
-      final loaded = await database.loadConfig();
-      expect(loaded.checkInHour, 19);
-      expect(loaded.checkInMinute, 30);
-    });
-
     testWidgets('8. Archive button next to favorites button removes skill, favorited skill cannot be archived', (tester) async {
       tester.view.physicalSize = const Size(800, 1400);
       tester.view.devicePixelRatio = 1.0;

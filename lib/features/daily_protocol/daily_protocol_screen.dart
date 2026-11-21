@@ -1460,7 +1460,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: LogbookColors.panel,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(LogbookRadii.small),
                     border: Border.all(color: LogbookColors.panelLight),
                   ),
                   child: Text(

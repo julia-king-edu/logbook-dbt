@@ -1152,10 +1152,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: LogbookFontSizes.textSmall,
-                          color: color ??
-                              (LogbookColors.brightness == Brightness.dark
-                                  ? Colors.white
-                                  : Colors.black87),
+                          color: color ?? LogbookColors.mint,
                           fontWeight: color != null
                               ? FontWeight.w700
                               : FontWeight.normal,

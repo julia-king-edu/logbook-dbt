@@ -9,6 +9,8 @@ import 'package:logbook/features/crisis/emergency_skill_kit.dart';
 import 'package:logbook/features/home/logbook_home.dart';
 import 'package:logbook/features/skills/data/predefined_skills.dart';
 import 'package:logbook/features/skills/models/skill_models.dart';
+import 'package:logbook/features/skills/skills_screen.dart';
+import 'package:logbook/features/skills/widgets/skill_guidance_sheet.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 
 void main() {
@@ -284,6 +286,102 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('archiving a skill shows snackbar that disappears after 3s',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final config = LogbookConfig();
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('en'),
+          child: SkillsScreen(config: config, database: database),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final enabledArchiveButton = find.byWidgetPredicate(
+        (w) =>
+            w is IconButton &&
+            w.icon is Icon &&
+            (w.icon as Icon).icon == Icons.archive_outlined &&
+            w.onPressed != null,
+      );
+      expect(enabledArchiveButton, findsWidgets);
+
+      await tester.ensureVisible(enabledArchiveButton.first);
+      await tester.tap(enabledArchiveButton.first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets(
+        'sensory stimuli defaults to favorites, toggles show all, and updates favorites',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      var currentState = SkillLibraryState.initial();
+      final sensorySkill = PredefinedSkills.findById('sensory_stimuli')!;
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => showSkillGuidanceSheet(
+                context,
+                skill: sensorySkill,
+                libraryState: currentState,
+                onSave: (updated) async {
+                  currentState = updated;
+                },
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final totalCount = PredefinedSkills.sensoryStimuliItems.length;
+      expect(find.text('Show all ($totalCount)'), findsOneWidget);
+      expect(
+        find.byIcon(Icons.star_rounded),
+        findsNWidgets(currentState.favoriteSenseItems.length),
+      );
+      expect(find.byIcon(Icons.star_border_rounded), findsNothing);
+
+      await tester.ensureVisible(find.text('Show all ($totalCount)'));
+      await tester.tap(find.text('Show all ($totalCount)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show favorites only'), findsOneWidget);
+      expect(find.byIcon(Icons.star_border_rounded), findsWidgets);
+
+      final beforeFavCount = currentState.favoriteSenseItems.length;
+      await tester.ensureVisible(find.byIcon(Icons.star_border_rounded).first);
+      await tester.tap(find.byIcon(Icons.star_border_rounded).first);
+      await tester.pumpAndSettle();
+      expect(currentState.favoriteSenseItems.length, beforeFavCount + 1);
+
+      await tester.ensureVisible(find.byIcon(Icons.star_rounded).first);
+      await tester.tap(find.byIcon(Icons.star_rounded).first);
+      await tester.pumpAndSettle();
+      expect(currentState.favoriteSenseItems.length, beforeFavCount);
     });
   });
 }
