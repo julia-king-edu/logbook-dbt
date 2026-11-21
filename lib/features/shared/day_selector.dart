@@ -40,15 +40,32 @@ class _DateBarWithSettingsBox extends StatelessWidget {
     required this.selectorChild,
     this.onOpenSettings,
     this.settingsExpanded = false,
+    this.trailingBoxChild,
   });
 
   final Widget selectorChild;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
+  final Widget? trailingBoxChild;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final rightChild = trailingBoxChild ??
+        (onOpenSettings != null
+            ? IconButton(
+                tooltip: l10n.navSetup,
+                onPressed: onOpenSettings,
+                icon: Icon(
+                  Icons.tune_rounded,
+                  color: settingsExpanded
+                      ? LogbookColors.aqua
+                      : LogbookColors.muted,
+                  size: 20,
+                ),
+              )
+            : null);
+
     return Row(
       children: [
         Expanded(
@@ -65,7 +82,7 @@ class _DateBarWithSettingsBox extends StatelessWidget {
             child: selectorChild,
           ),
         ),
-        if (onOpenSettings != null) ...[
+        if (rightChild != null) ...[
           const SizedBox(width: LogbookGaps.small),
           Container(
             padding: const EdgeInsets.all(LogbookPaddings.padTiny),
@@ -80,17 +97,7 @@ class _DateBarWithSettingsBox extends StatelessWidget {
                     : LogbookColors.panelLight,
               ),
             ),
-            child: IconButton(
-              tooltip: l10n.navSetup,
-              onPressed: onOpenSettings,
-              icon: Icon(
-                Icons.tune_rounded,
-                color: settingsExpanded
-                    ? LogbookColors.aqua
-                    : LogbookColors.muted,
-                size: 20,
-              ),
-            ),
+            child: rightChild,
           ),
         ],
       ],
@@ -209,14 +216,14 @@ class WeekSelector extends StatelessWidget {
     required this.onChanged,
     this.onOpenSettings,
     this.settingsExpanded = false,
-    this.trailingAction,
+    this.trailingBoxChild,
   });
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
-  final Widget? trailingAction;
+  final Widget? trailingBoxChild;
 
   DateTime get _selectedMonday {
     final d = _dateOnly(date);
@@ -245,6 +252,7 @@ class WeekSelector extends StatelessWidget {
     return _DateBarWithSettingsBox(
       onOpenSettings: onOpenSettings,
       settingsExpanded: settingsExpanded,
+      trailingBoxChild: trailingBoxChild,
       selectorChild: Row(
         children: [
           IconButton(
@@ -304,7 +312,6 @@ class WeekSelector extends StatelessWidget {
                   : LogbookColors.muted.withValues(alpha: .4),
             ),
           ),
-          ?trailingAction,
         ],
       ),
     );

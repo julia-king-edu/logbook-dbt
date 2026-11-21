@@ -119,10 +119,10 @@ class ReviewScreen extends StatefulWidget {
   }
 
   @override
-  State<ReviewScreen> createState() => _ReviewScreenState();
+  State<ReviewScreen> createState() => ReviewScreenState();
 }
 
-class _ReviewScreenState extends State<ReviewScreen> {
+class ReviewScreenState extends State<ReviewScreen> {
   late DateTime selectedWeek = widget.initialWeek ?? DateTime.now();
 
   final mostPleasantWeeklyController = TextEditingController();
@@ -637,11 +637,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           });
         }
       },
-      settingsExpanded: _showSettings,
-      onOpenSettings: widget.settingsBuilder != null
-          ? () => setState(() => _showSettings = !_showSettings)
-          : null,
-      trailingAction: IconButton(
+      trailingBoxChild: IconButton(
         tooltip: l10n.exportVectorPdfTooltip,
         onPressed: exportReview,
         icon: Icon(

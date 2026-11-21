@@ -123,7 +123,7 @@ void main() {
       expect(find.text('Offline-Export'), findsNothing);
       expect(find.text('Offline export'), findsNothing);
 
-      // The only export button is the PDF icon button in the week selector
+      // The only export button is the PDF icon button next to the week selector
       expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
     });
 

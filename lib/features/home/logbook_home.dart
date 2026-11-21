@@ -442,8 +442,6 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 3,
-                    settingsBuilder: (expanded, onClose) =>
-                        _buildInlineSettings(l10n, 'review', expanded, onClose),
                   ),
                   SkillsScreen(
                     config: config,
@@ -504,6 +502,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'emergency_kit_fab',
         onPressed: () => showEmergencySkillKit(
           context,
           showContacts: config.showCrisisContacts,
