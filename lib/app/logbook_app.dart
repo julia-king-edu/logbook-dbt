@@ -48,6 +48,8 @@ class _LogbookAppState extends State<LogbookApp> {
   String? _languageCode;
   String _themeMode = 'system_material_you';
   bool _initialized = false;
+  bool _isFirstBoot = false;
+  bool _didResolveInitialMaterialYou = false;
 
   @override
   void initState() {
@@ -58,6 +60,8 @@ class _LogbookAppState extends State<LogbookApp> {
 
   Future<void> _loadInitialSettings() async {
     final db = await database;
+    final existingRow = await db.select(db.logbookSettings).getSingleOrNull();
+    _isFirstBoot = existingRow == null;
     final config = await db.loadConfig();
     final langCode =
         config.languageCode ??
@@ -123,7 +127,29 @@ class _LogbookAppState extends State<LogbookApp> {
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
-        final themeType = LogbookThemeType.fromString(_themeMode);
+        final supportsMaterialYou =
+            lightDynamic != null || darkDynamic != null;
+        if (_initialized && _isFirstBoot && !_didResolveInitialMaterialYou) {
+          _didResolveInitialMaterialYou = true;
+          if (!supportsMaterialYou && _themeMode == 'system_material_you') {
+            _themeMode = 'system_regular';
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              final db = await database;
+              final config = await db.loadConfig();
+              if (config.themeMode == 'system_material_you') {
+                config.themeMode = 'system_regular';
+                await db.saveConfig(config);
+              }
+            });
+          }
+        }
+        final effectiveMode =
+            (_isFirstBoot &&
+                !supportsMaterialYou &&
+                _themeMode == 'system_material_you')
+            ? 'system_regular'
+            : _themeMode;
+        final themeType = LogbookThemeType.fromString(effectiveMode);
 
         final lightTheme = buildLogbookTheme(
           type: themeType.resolve(Brightness.light),

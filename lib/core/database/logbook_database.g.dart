@@ -123,7 +123,7 @@ class $LogbookSettingsTable extends LogbookSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('dark'),
+    defaultValue: const Constant('system_material_you'),
   );
   static const VerificationMeta _logLayoutJsonMeta = const VerificationMeta(
     'logLayoutJson',

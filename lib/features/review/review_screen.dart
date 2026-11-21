@@ -17,6 +17,7 @@ import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../reports/logbook_pdf_report.dart';
 import '../shared/app_snackbar.dart';
+import '../shared/day_selector.dart';
 import '../shared/goal_status_widgets.dart';
 
 class HourlyTensionAverage {
@@ -34,6 +35,8 @@ class ReviewScreen extends StatefulWidget {
     required this.config,
     required this.database,
     this.initialWeek,
+    this.date,
+    this.onDateChanged,
     this.isActive = true,
     this.settingsBuilder,
   });
@@ -41,6 +44,8 @@ class ReviewScreen extends StatefulWidget {
   final LogbookConfig config;
   final LogbookDatabase database;
   final DateTime? initialWeek;
+  final DateTime? date;
+  final ValueChanged<DateTime>? onDateChanged;
   final bool isActive;
   final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
@@ -159,9 +164,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return '${actualHour.toString().padLeft(2, '0')}:00';
   }
 
+  DateTime get _effectiveDate => widget.date ?? selectedWeek;
+
   DateTime get selectedMonday {
-    final monday = selectedWeek.subtract(
-      Duration(days: selectedWeek.weekday - 1),
+    final monday = _effectiveDate.subtract(
+      Duration(days: _effectiveDate.weekday - 1),
     );
     return DateTime(monday.year, monday.month, monday.day);
   }
@@ -619,126 +626,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Widget _weekSelector(AppLocalizations l10n) {
-    final monday = selectedMonday;
-    final sunday = monday.add(const Duration(days: 6));
-    final label =
-        '${monday.day}.${monday.month}.${monday.year} - ${sunday.day}.${sunday.month}.${sunday.year}';
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: LogbookPaddings.padSmall,
-        vertical: LogbookPaddings.padTiny,
-      ),
-      decoration: BoxDecoration(
-        color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(LogbookRadii.card),
-        border: Border.all(color: LogbookColors.panelLight),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(
-              Icons.chevron_left_rounded,
-              color: _showSettings
-                  ? LogbookColors.muted.withValues(alpha: .4)
-                  : LogbookColors.mint,
-            ),
-            onPressed: _showSettings
-                ? null
-                : () => setState(() {
-                      selectedWeek =
-                          selectedWeek.subtract(const Duration(days: 7));
-                    }),
-          ),
-          Expanded(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
-            ),
-          ),
-          Builder(
-            builder: (context) {
-              final now = DateTime.now();
-              final today = DateTime(now.year, now.month, now.day);
-              final currentMonday =
-                  today.subtract(Duration(days: today.weekday - 1));
-              final canAdvance = selectedMonday.isBefore(currentMonday);
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (canAdvance && !_showSettings)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          backgroundColor:
-                              LogbookColors.aqua.withValues(alpha: .15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(LogbookRadii.small),
-                          ),
-                        ),
-                        onPressed: () => setState(() {
-                          selectedWeek = today;
-                        }),
-                        child: Text(
-                          l10n.jumpToToday,
-                          style: TextStyle(
-                            color: LogbookColors.aqua,
-                            fontSize: LogbookFontSizes.textSmall,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.chevron_right_rounded,
-                      color: (!_showSettings && canAdvance)
-                          ? LogbookColors.mint
-                          : LogbookColors.muted.withValues(alpha: .4),
-                    ),
-                    onPressed: (!_showSettings && canAdvance)
-                        ? () => setState(() {
-                              final next =
-                                  selectedWeek.add(const Duration(days: 7));
-                              selectedWeek =
-                                  next.isAfter(today) ? today : next;
-                            })
-                        : null,
-                  ),
-                ],
-              );
-            },
-          ),
-          IconButton(
-            tooltip: l10n.exportVectorPdfTooltip,
-            onPressed: exportReview,
-            icon: Icon(
-              Icons.picture_as_pdf_outlined,
-              color: LogbookColors.mint,
-            ),
-          ),
-          if (widget.settingsBuilder != null)
-            IconButton(
-              tooltip: l10n.navSetup,
-              onPressed: () => setState(() => _showSettings = !_showSettings),
-              icon: Icon(
-                Icons.tune_rounded,
-                color: _showSettings ? LogbookColors.aqua : LogbookColors.muted,
-                size: 20,
-              ),
-            ),
-        ],
+    return WeekSelector(
+      date: _effectiveDate,
+      onChanged: (newDate) {
+        if (widget.onDateChanged != null) {
+          widget.onDateChanged!(newDate);
+        } else {
+          setState(() {
+            selectedWeek = newDate;
+          });
+        }
+      },
+      settingsExpanded: _showSettings,
+      onOpenSettings: widget.settingsBuilder != null
+          ? () => setState(() => _showSettings = !_showSettings)
+          : null,
+      trailingAction: IconButton(
+        tooltip: l10n.exportVectorPdfTooltip,
+        onPressed: exportReview,
+        icon: Icon(
+          Icons.picture_as_pdf_outlined,
+          color: LogbookColors.mint,
+        ),
       ),
     );
   }

@@ -438,6 +438,9 @@ class _LogbookHomeState extends State<LogbookHome> {
                   ReviewScreen(
                     config: config,
                     database: widget.database,
+                    date: selectedDate,
+                    onDateChanged: (date) =>
+                        setState(() => selectedDate = date),
                     isActive: selectedTab == 3,
                     settingsBuilder: (expanded, onClose) =>
                         _buildInlineSettings(l10n, 'review', expanded, onClose),

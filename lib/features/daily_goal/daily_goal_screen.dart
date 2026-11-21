@@ -9,6 +9,7 @@ import '../../core/models/logbook_config.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../notifications/local_check_in_service.dart';
+import '../shared/day_selector.dart';
 import '../shared/goal_status_widgets.dart';
 import '../shared/tab_notification_card.dart';
 
@@ -172,110 +173,19 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     final monday = _selectedMonday;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final currentMonday = today.subtract(Duration(days: today.weekday - 1));
-    final canAdvance = monday.isBefore(currentMonday);
-    final sunday = monday.add(const Duration(days: 6));
     final weekdays = l10n.matrixWeekdays;
 
     return ListView(
       padding: LogbookInsets.screen,
       children: [
-        Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: LogbookPaddings.padSmall,
-                vertical: LogbookPaddings.padTiny,
-              ),
-              decoration: BoxDecoration(
-                color: LogbookColors.deepTeal,
-                borderRadius: BorderRadius.circular(LogbookRadii.card),
-                border: Border.all(color: LogbookColors.panelLight),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: _showSettings
-                        ? null
-                        : () => widget.onDateChanged(
-                              monday.subtract(const Duration(days: 7)),
-                            ),
-                    icon: Icon(
-                      Icons.chevron_left_rounded,
-                      color: _showSettings
-                          ? LogbookColors.muted.withValues(alpha: .4)
-                          : LogbookColors.mint,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      '${monday.day}.${monday.month}. - ${sunday.day}.${sunday.month}.${sunday.year}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: LogbookFontSizes.textMedium,
-                      ),
-                    ),
-                  ),
-                  if (canAdvance && !_showSettings)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          backgroundColor:
-                              LogbookColors.aqua.withValues(alpha: .15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(LogbookRadii.small),
-                          ),
-                        ),
-                        onPressed: () => widget.onDateChanged(today),
-                        child: Text(
-                          l10n.jumpToToday,
-                          style: TextStyle(
-                            color: LogbookColors.aqua,
-                            fontSize: LogbookFontSizes.textSmall,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  IconButton(
-                    onPressed: (!_showSettings && canAdvance)
-                        ? () {
-                            final next = monday.add(const Duration(days: 7));
-                            widget.onDateChanged(
-                              next.isAfter(today) ? today : next,
-                            );
-                          }
-                        : null,
-                    icon: Icon(
-                      Icons.chevron_right_rounded,
-                      color: (!_showSettings && canAdvance)
-                          ? LogbookColors.mint
-                          : LogbookColors.muted.withValues(alpha: .4),
-                    ),
-                  ),
-                  if (widget.config != null || widget.settingsBuilder != null)
-                    IconButton(
-                      tooltip: l10n.navSetup,
-                      onPressed: () =>
-                          setState(() => _showSettings = !_showSettings),
-                      icon: Icon(
-                        Icons.tune_rounded,
-                        color: _showSettings
-                            ? LogbookColors.aqua
-                            : LogbookColors.muted,
-                        size: 20,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        WeekSelector(
+          date: widget.date,
+          onChanged: widget.onDateChanged,
+          settingsExpanded: _showSettings,
+          onOpenSettings: (widget.config != null || widget.settingsBuilder != null)
+              ? () => setState(() => _showSettings = !_showSettings)
+              : null,
+        ),
             if (widget.config != null)
               TabNotificationCard(
                 expanded: _showSettings,

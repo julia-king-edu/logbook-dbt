@@ -33,7 +33,8 @@ class LogbookSettings extends Table {
   TextColumn get crisisHotlineNumber =>
       text().withDefault(const Constant(''))();
   TextColumn get languageCode => text().nullable()();
-  TextColumn get themeMode => text().withDefault(const Constant('dark'))();
+  TextColumn get themeMode =>
+      text().withDefault(const Constant('system_material_you'))();
   TextColumn get logLayoutJson => text().withDefault(const Constant('[]'))();
   TextColumn get skillsLibraryJson =>
       text().withDefault(const Constant('{}'))();

@@ -340,6 +340,13 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
       opacity = ((1.0 - progress) / 0.15).clamp(0.0, 1.0);
     }
 
+    final isDark = LogbookColors.brightness == Brightness.dark;
+    final leafBg = Color.lerp(
+      isDark ? const Color(0xFF174A3B) : const Color(0xFFE1F3EA),
+      isDark ? LogbookColors.panel : LogbookColors.deepTeal,
+      0.22,
+    )!.withValues(alpha: .94);
+
     return Positioned(
       top: top,
       left: left,
@@ -349,14 +356,14 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
           constraints: const BoxConstraints(maxWidth: 180),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: LogbookColors.panel.withValues(alpha: .92),
+            color: leafBg,
             borderRadius: BorderRadius.circular(LogbookRadii.large),
             border: Border.all(
               color: LogbookColors.positiveGreen.withValues(alpha: .8),
             ),
             boxShadow: [
               BoxShadow(
-                color: LogbookColors.ink.withValues(alpha: .3),
+                color: LogbookColors.ink.withValues(alpha: .25),
                 blurRadius: 6,
                 offset: const Offset(0, 3),
               ),
@@ -438,12 +445,7 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                LogbookColors.ink,
-                LogbookColors.deepTeal,
-                LogbookColors.panel,
-                LogbookColors.ink,
-              ],
+              colors: _streamGradientColors(),
             ),
             border: Border.all(color: LogbookColors.panelLight),
           ),
@@ -452,6 +454,12 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
             builder: (context, child) {
               final nowMs = DateTime.now().millisecondsSinceEpoch;
               _activeStreamLeaves.removeWhere((l) => nowMs - l.createdAtMs > 14000);
+              final isDark = LogbookColors.brightness == Brightness.dark;
+              final promptColor = Color.lerp(
+                isDark ? const Color(0xFF93C5D8) : const Color(0xFF2B6072),
+                LogbookColors.muted,
+                0.25,
+              )!.withValues(alpha: .85);
 
               return LayoutBuilder(
                 builder: (context, constraints) {
@@ -467,7 +475,7 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
                           child: Text(
                             l10n.skills.leavesEmptyPrompt,
                             style: TextStyle(
-                              color: LogbookColors.muted.withValues(alpha: .7),
+                              color: promptColor,
                               fontSize: LogbookFontSizes.textMedium,
                               height: 1.4,
                             ),
@@ -486,6 +494,24 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
         ),
       ],
     );
+  }
+
+  List<Color> _streamGradientColors() {
+    final isDark = LogbookColors.brightness == Brightness.dark;
+    if (isDark) {
+      return [
+        Color.lerp(const Color(0xFF041B26), LogbookColors.ink, 0.18)!,
+        Color.lerp(const Color(0xFF093344), LogbookColors.deepTeal, 0.18)!,
+        Color.lerp(const Color(0xFF0D465A), LogbookColors.panel, 0.18)!,
+        Color.lerp(const Color(0xFF05212E), LogbookColors.ink, 0.18)!,
+      ];
+    }
+    return [
+      Color.lerp(const Color(0xFFD8EEF5), LogbookColors.ink, 0.18)!,
+      Color.lerp(const Color(0xFFBEE3EE), LogbookColors.deepTeal, 0.18)!,
+      Color.lerp(const Color(0xFFA7D8E8), LogbookColors.panel, 0.18)!,
+      Color.lerp(const Color(0xFFCDEAF2), LogbookColors.ink, 0.18)!,
+    ];
   }
 
   // ---------------------------------------------------------------------------
@@ -513,8 +539,14 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
 class _StreamWaterPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    final isDark = LogbookColors.brightness == Brightness.dark;
+    final rippleColor = Color.lerp(
+      isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+      LogbookColors.aqua,
+      0.25,
+    )!;
     final paint = Paint()
-      ..color = LogbookColors.aqua.withValues(alpha: .18)
+      ..color = rippleColor.withValues(alpha: isDark ? .22 : .20)
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
 
