@@ -236,6 +236,42 @@ class $LogbookSettingsTable extends LogbookSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _curveLockModeMeta = const VerificationMeta(
+    'curveLockMode',
+  );
+  @override
+  late final GeneratedColumn<String> curveLockMode = GeneratedColumn<String>(
+    'curve_lock_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('on_if_entry'),
+  );
+  static const VerificationMeta _goalsLockModeMeta = const VerificationMeta(
+    'goalsLockMode',
+  );
+  @override
+  late final GeneratedColumn<String> goalsLockMode = GeneratedColumn<String>(
+    'goals_lock_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('empty_unlocked'),
+  );
+  static const VerificationMeta _logLockModeMeta = const VerificationMeta(
+    'logLockMode',
+  );
+  @override
+  late final GeneratedColumn<String> logLockMode = GeneratedColumn<String>(
+    'log_lock_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('past_days'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -257,6 +293,9 @@ class $LogbookSettingsTable extends LogbookSettings
     defaultTab,
     userName,
     userNamePrompted,
+    curveLockMode,
+    goalsLockMode,
+    logLockMode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -423,6 +462,33 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('curve_lock_mode')) {
+      context.handle(
+        _curveLockModeMeta,
+        curveLockMode.isAcceptableOrUnknown(
+          data['curve_lock_mode']!,
+          _curveLockModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('goals_lock_mode')) {
+      context.handle(
+        _goalsLockModeMeta,
+        goalsLockMode.isAcceptableOrUnknown(
+          data['goals_lock_mode']!,
+          _goalsLockModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('log_lock_mode')) {
+      context.handle(
+        _logLockModeMeta,
+        logLockMode.isAcceptableOrUnknown(
+          data['log_lock_mode']!,
+          _logLockModeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -508,6 +574,18 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.bool,
         data['${effectivePrefix}user_name_prompted'],
       )!,
+      curveLockMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}curve_lock_mode'],
+      )!,
+      goalsLockMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goals_lock_mode'],
+      )!,
+      logLockMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}log_lock_mode'],
+      )!,
     );
   }
 
@@ -537,6 +615,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String defaultTab;
   final String userName;
   final bool userNamePrompted;
+  final String curveLockMode;
+  final String goalsLockMode;
+  final String logLockMode;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -557,6 +638,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.defaultTab,
     required this.userName,
     required this.userNamePrompted,
+    required this.curveLockMode,
+    required this.goalsLockMode,
+    required this.logLockMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -586,6 +670,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['default_tab'] = Variable<String>(defaultTab);
     map['user_name'] = Variable<String>(userName);
     map['user_name_prompted'] = Variable<bool>(userNamePrompted);
+    map['curve_lock_mode'] = Variable<String>(curveLockMode);
+    map['goals_lock_mode'] = Variable<String>(goalsLockMode);
+    map['log_lock_mode'] = Variable<String>(logLockMode);
     return map;
   }
 
@@ -614,6 +701,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       defaultTab: Value(defaultTab),
       userName: Value(userName),
       userNamePrompted: Value(userNamePrompted),
+      curveLockMode: Value(curveLockMode),
+      goalsLockMode: Value(goalsLockMode),
+      logLockMode: Value(logLockMode),
     );
   }
 
@@ -654,6 +744,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       defaultTab: serializer.fromJson<String>(json['defaultTab']),
       userName: serializer.fromJson<String>(json['userName']),
       userNamePrompted: serializer.fromJson<bool>(json['userNamePrompted']),
+      curveLockMode: serializer.fromJson<String>(json['curveLockMode']),
+      goalsLockMode: serializer.fromJson<String>(json['goalsLockMode']),
+      logLockMode: serializer.fromJson<String>(json['logLockMode']),
     );
   }
   @override
@@ -681,6 +774,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'defaultTab': serializer.toJson<String>(defaultTab),
       'userName': serializer.toJson<String>(userName),
       'userNamePrompted': serializer.toJson<bool>(userNamePrompted),
+      'curveLockMode': serializer.toJson<String>(curveLockMode),
+      'goalsLockMode': serializer.toJson<String>(goalsLockMode),
+      'logLockMode': serializer.toJson<String>(logLockMode),
     };
   }
 
@@ -704,6 +800,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     String? defaultTab,
     String? userName,
     bool? userNamePrompted,
+    String? curveLockMode,
+    String? goalsLockMode,
+    String? logLockMode,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -727,6 +826,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     defaultTab: defaultTab ?? this.defaultTab,
     userName: userName ?? this.userName,
     userNamePrompted: userNamePrompted ?? this.userNamePrompted,
+    curveLockMode: curveLockMode ?? this.curveLockMode,
+    goalsLockMode: goalsLockMode ?? this.goalsLockMode,
+    logLockMode: logLockMode ?? this.logLockMode,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -779,6 +881,15 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       userNamePrompted: data.userNamePrompted.present
           ? data.userNamePrompted.value
           : this.userNamePrompted,
+      curveLockMode: data.curveLockMode.present
+          ? data.curveLockMode.value
+          : this.curveLockMode,
+      goalsLockMode: data.goalsLockMode.present
+          ? data.goalsLockMode.value
+          : this.goalsLockMode,
+      logLockMode: data.logLockMode.present
+          ? data.logLockMode.value
+          : this.logLockMode,
     );
   }
 
@@ -803,13 +914,16 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('curveReminderTimes: $curveReminderTimes, ')
           ..write('defaultTab: $defaultTab, ')
           ..write('userName: $userName, ')
-          ..write('userNamePrompted: $userNamePrompted')
+          ..write('userNamePrompted: $userNamePrompted, ')
+          ..write('curveLockMode: $curveLockMode, ')
+          ..write('goalsLockMode: $goalsLockMode, ')
+          ..write('logLockMode: $logLockMode')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     dayStartHour,
     targetBehaviors,
@@ -829,7 +943,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     defaultTab,
     userName,
     userNamePrompted,
-  );
+    curveLockMode,
+    goalsLockMode,
+    logLockMode,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -852,7 +969,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.curveReminderTimes == this.curveReminderTimes &&
           other.defaultTab == this.defaultTab &&
           other.userName == this.userName &&
-          other.userNamePrompted == this.userNamePrompted);
+          other.userNamePrompted == this.userNamePrompted &&
+          other.curveLockMode == this.curveLockMode &&
+          other.goalsLockMode == this.goalsLockMode &&
+          other.logLockMode == this.logLockMode);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -875,6 +995,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String> defaultTab;
   final Value<String> userName;
   final Value<bool> userNamePrompted;
+  final Value<String> curveLockMode;
+  final Value<String> goalsLockMode;
+  final Value<String> logLockMode;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -895,6 +1018,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.defaultTab = const Value.absent(),
     this.userName = const Value.absent(),
     this.userNamePrompted = const Value.absent(),
+    this.curveLockMode = const Value.absent(),
+    this.goalsLockMode = const Value.absent(),
+    this.logLockMode = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -916,6 +1042,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.defaultTab = const Value.absent(),
     this.userName = const Value.absent(),
     this.userNamePrompted = const Value.absent(),
+    this.curveLockMode = const Value.absent(),
+    this.goalsLockMode = const Value.absent(),
+    this.logLockMode = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -937,6 +1066,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? defaultTab,
     Expression<String>? userName,
     Expression<bool>? userNamePrompted,
+    Expression<String>? curveLockMode,
+    Expression<String>? goalsLockMode,
+    Expression<String>? logLockMode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -965,6 +1097,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (defaultTab != null) 'default_tab': defaultTab,
       if (userName != null) 'user_name': userName,
       if (userNamePrompted != null) 'user_name_prompted': userNamePrompted,
+      if (curveLockMode != null) 'curve_lock_mode': curveLockMode,
+      if (goalsLockMode != null) 'goals_lock_mode': goalsLockMode,
+      if (logLockMode != null) 'log_lock_mode': logLockMode,
     });
   }
 
@@ -988,6 +1123,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String>? defaultTab,
     Value<String>? userName,
     Value<bool>? userNamePrompted,
+    Value<String>? curveLockMode,
+    Value<String>? goalsLockMode,
+    Value<String>? logLockMode,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -1012,6 +1150,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       defaultTab: defaultTab ?? this.defaultTab,
       userName: userName ?? this.userName,
       userNamePrompted: userNamePrompted ?? this.userNamePrompted,
+      curveLockMode: curveLockMode ?? this.curveLockMode,
+      goalsLockMode: goalsLockMode ?? this.goalsLockMode,
+      logLockMode: logLockMode ?? this.logLockMode,
     );
   }
 
@@ -1085,6 +1226,15 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (userNamePrompted.present) {
       map['user_name_prompted'] = Variable<bool>(userNamePrompted.value);
     }
+    if (curveLockMode.present) {
+      map['curve_lock_mode'] = Variable<String>(curveLockMode.value);
+    }
+    if (goalsLockMode.present) {
+      map['goals_lock_mode'] = Variable<String>(goalsLockMode.value);
+    }
+    if (logLockMode.present) {
+      map['log_lock_mode'] = Variable<String>(logLockMode.value);
+    }
     return map;
   }
 
@@ -1109,7 +1259,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('curveReminderTimes: $curveReminderTimes, ')
           ..write('defaultTab: $defaultTab, ')
           ..write('userName: $userName, ')
-          ..write('userNamePrompted: $userNamePrompted')
+          ..write('userNamePrompted: $userNamePrompted, ')
+          ..write('curveLockMode: $curveLockMode, ')
+          ..write('goalsLockMode: $goalsLockMode, ')
+          ..write('logLockMode: $logLockMode')
           ..write(')'))
         .toString();
   }
@@ -3336,6 +3489,9 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String> defaultTab,
       Value<String> userName,
       Value<bool> userNamePrompted,
+      Value<String> curveLockMode,
+      Value<String> goalsLockMode,
+      Value<String> logLockMode,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -3358,6 +3514,9 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String> defaultTab,
       Value<String> userName,
       Value<bool> userNamePrompted,
+      Value<String> curveLockMode,
+      Value<String> goalsLockMode,
+      Value<String> logLockMode,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -3461,6 +3620,21 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<bool> get userNamePrompted => $composableBuilder(
     column: $table.userNamePrompted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get curveLockMode => $composableBuilder(
+    column: $table.curveLockMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goalsLockMode => $composableBuilder(
+    column: $table.goalsLockMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logLockMode => $composableBuilder(
+    column: $table.logLockMode,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3568,6 +3742,21 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.userNamePrompted,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get curveLockMode => $composableBuilder(
+    column: $table.curveLockMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalsLockMode => $composableBuilder(
+    column: $table.goalsLockMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logLockMode => $composableBuilder(
+    column: $table.logLockMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -3665,6 +3854,21 @@ class $$LogbookSettingsTableAnnotationComposer
     column: $table.userNamePrompted,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get curveLockMode => $composableBuilder(
+    column: $table.curveLockMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get goalsLockMode => $composableBuilder(
+    column: $table.goalsLockMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get logLockMode => $composableBuilder(
+    column: $table.logLockMode,
+    builder: (column) => column,
+  );
 }
 
 class $$LogbookSettingsTableTableManager
@@ -3723,6 +3927,9 @@ class $$LogbookSettingsTableTableManager
                 Value<String> defaultTab = const Value.absent(),
                 Value<String> userName = const Value.absent(),
                 Value<bool> userNamePrompted = const Value.absent(),
+                Value<String> curveLockMode = const Value.absent(),
+                Value<String> goalsLockMode = const Value.absent(),
+                Value<String> logLockMode = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3743,6 +3950,9 @@ class $$LogbookSettingsTableTableManager
                 defaultTab: defaultTab,
                 userName: userName,
                 userNamePrompted: userNamePrompted,
+                curveLockMode: curveLockMode,
+                goalsLockMode: goalsLockMode,
+                logLockMode: logLockMode,
               ),
           createCompanionCallback:
               ({
@@ -3765,6 +3975,9 @@ class $$LogbookSettingsTableTableManager
                 Value<String> defaultTab = const Value.absent(),
                 Value<String> userName = const Value.absent(),
                 Value<bool> userNamePrompted = const Value.absent(),
+                Value<String> curveLockMode = const Value.absent(),
+                Value<String> goalsLockMode = const Value.absent(),
+                Value<String> logLockMode = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3785,6 +3998,9 @@ class $$LogbookSettingsTableTableManager
                 defaultTab: defaultTab,
                 userName: userName,
                 userNamePrompted: userNamePrompted,
+                curveLockMode: curveLockMode,
+                goalsLockMode: goalsLockMode,
+                logLockMode: logLockMode,
               ),
           withReferenceMapper: (p0) => p0
               .map(

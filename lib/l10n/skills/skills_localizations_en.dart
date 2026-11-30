@@ -9,39 +9,39 @@ class SkillsLocalizationsEn extends SkillsLocalizations {
 
   @override
   String get chainSubtitle =>
-      'Your skill chain. Tap a skill to open instructions.';
+      'Tap a skill to open instructions.';
 
   @override
   String get chainEmergencySubtitle =>
-      'Your skill chain. Tap a skill to open instructions:';
+      'Tap a skill to open instructions:';
 
   @override
-  String get crisisCategoryTitle => 'High-Stress Skills (> 70%)';
+  String get crisisCategoryTitle => 'High-Stress (> 70%)';
 
   @override
   String get crisisCategorySubtitle =>
-      'Fast physiological & sensory regulation';
+      'Skills for acute high tension';
 
   @override
   String get stressToleranceCategoryTitle => 'Crisis Coping';
 
   @override
   String get stressToleranceCategorySubtitle =>
-      'Distress tolerance, grounding, orientation, and problem solving';
+      'Skills for meaningful action in difficult situations';
 
   @override
-  String get emotionCategoryTitle => 'Emotion Regulation Skills';
+  String get emotionCategoryTitle => 'Emotion Regulation';
 
   @override
   String get emotionCategorySubtitle =>
-      'Understand, care for, and change emotions';
+      'Skills for understanding and managing emotions';
 
   @override
   String get mindfulnessCategoryTitle => 'Mindfulness Exercises';
 
   @override
   String get mindfulnessCategorySubtitle =>
-      'Increases presence, concentration, and self-awareness.';
+      'Skills for increasing presence and self-awareness.';
 
   @override
   String get emptyCategory =>

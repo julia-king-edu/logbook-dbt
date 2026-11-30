@@ -340,34 +340,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepSituationQuestion =>
-      'What was happening just before the tension rose?';
+      'What happened?';
 
   @override
   String get stepThoughtsTitle => 'Thoughts';
 
   @override
-  String get stepThoughtsQuestion => 'What thoughts or images showed up?';
+  String get stepThoughtsQuestion => 'What did you think?';
 
   @override
   String get stepFeelingsTitle => 'Feelings';
 
   @override
   String get stepFeelingsQuestion =>
-      'What feelings, body sensations, or urges did you notice?';
+      'How did you feel?';
 
   @override
   String get stepBehaviorTitle => 'Behavior';
 
   @override
   String get stepBehaviorQuestion =>
-      'What did you do next, which skills did you try?';
+      'What actions did you take?';
 
   @override
   String get stepConsequencesTitle => 'Consequences';
 
   @override
   String get stepConsequencesQuestion =>
-      'What are the short- and long-term consequences of your behavior?';
+      'Short-term? Long-term?';
 
   @override
   String get analysisInputHint => 'Enter here...';
@@ -413,6 +413,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crisisSafetySection => 'Crisis safety';
+
+  @override
+  String get curveLockSection => 'Curve lock';
+
+  @override
+  String get curveLockSubtitle =>
+      'Protects past days from accidental edits.';
+
+  @override
+  String get curveLockAllOff => 'Lock nothing';
+
+  @override
+  String get curveLockAllOffDesc => 'Does not lock any days.';
+
+  @override
+  String get curveLockOnIfEntry => 'Past days with entries';
+
+  @override
+  String get curveLockOnIfEntryDesc =>
+      'Locks past days that have at least one entry.';
+
+  @override
+  String get curveLockAllOn => 'Past days';
+
+  @override
+  String get curveLockAllOnDesc =>
+      'Locks all past days.';
+
+  @override
+  String get curveLockLockedTooltip => 'Tap to unlock';
+
+  @override
+  String get curveLockUnlockedTooltip =>
+      'Tap to lock';
+
+  @override
+  String get curveLockOpenTooltip => 'Unlocked';
+
+  @override
+  String get goalsLockSection => 'Goals lock';
+
+  @override
+  String get goalsLockSubtitle =>
+      'Protects past goals from accidental edits.';
+
+  @override
+  String get goalsLockStrict => 'Past days & weeks';
+
+  @override
+  String get goalsLockStrictDesc =>
+      'Locks all past daily and weekly goals.';
+
+  @override
+  String get goalsLockEmptyUnlocked => 'Filled past days & weeks';
+
+  @override
+  String get goalsLockEmptyUnlockedDesc =>
+      'Locks all past daily and weekly goals with entries.';
+
+  @override
+  String get goalsLockPastWeeksOnly => 'Other weeks';
+
+  @override
+  String get goalsLockPastWeeksOnlyDesc =>
+      'Locks all goals outside the current week.';
+
+  @override
+  String get goalsLockPastWeeksEmptyUnlocked => 'Filled other weeks';
+
+  @override
+  String get goalsLockPastWeeksEmptyUnlockedDesc =>
+      'Locks all filled goals outside the current week.';
+
+  @override
+  String get goalsLockAllOff => 'Lock nothing';
+
+  @override
+  String get goalsLockAllOffDesc => 'Does not lock any goals.';
+
+  @override
+  String get logLockSection => 'Log lock';
+
+  @override
+  String get logLockSubtitle =>
+      'Protects past logs from accidental edits.';
+
+  @override
+  String get logLockPastDays => 'All past days';
+
+  @override
+  String get logLockPastDaysDesc => 'Locks all past daily logs.';
+
+  @override
+  String get logLockAllOff => 'Lock nothing';
+
+  @override
+  String get logLockAllOffDesc => 'Does not lock any daily logs.';
+
+  @override
+  String get lockPageLockedTooltip => 'Tap to unlock';
+
+  @override
+  String get lockPageUnlockedTooltip => 'Tap to lock';
+
+  @override
+  String get lockPageOpenTooltip => 'Unlocked';
 
   @override
   String get popupRecencyWindow => 'Time window for skills popup';
@@ -581,7 +687,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   // PDF Export
   @override
-  String get pdfWeeklyProtocolTitle => 'DBT Weekly Protocol';
+  String get pdfWeeklyProtocolTitle => 'Weekly Protocol';
 
   @override
   String pdfWeekOf(int day, int month, int year) =>
@@ -600,7 +706,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pdfHourlyPointsLogged(int count) =>
-      '$count hourly ${count == 1 ? 'point' : 'points'} logged. Crisis analyses for values at 7 or higher are be displayed, if available.';
+      '$count ${count == 1 ? 'tension point' : ' tension points'} logged.';
 
   @override
   String get pdfNoPointsLogged => 'No tension points logged.';
@@ -615,7 +721,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get globalSettingsTitle => 'Global Settings';
 
   @override
-  String tabSettingsTitle(String tabName) => '$tabName Settings';
+  String get goalsSettingsTitle => 'Goal Settings';
+
+  @override
+  String get curveSettingsTitle => 'Curve Settings';
+
+  @override
+  String get logSettingsTitle => 'Log Settings';
 
   @override
   String get notificationsSectionTitle => 'Notifications';
@@ -624,7 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noNotificationsConfigured =>
-      'No reminders set. Tap + to add a reminder.';
+      'No reminders set.';
 
   @override
   String get deleteNotificationTooltip => 'Delete reminder';
@@ -665,9 +777,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchSkillsHint => 'Search skills...';
-
-  @override
-  String get favoritesFilterLabel => 'Favorites';
 
   @override
   String get noMatchingSkills => 'No matching skills found.';

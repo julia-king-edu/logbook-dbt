@@ -50,6 +50,20 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   bool _weeklyGoalsExpanded = DateTime.now().weekday == DateTime.monday;
   bool _isLoading = true;
   bool _showSettings = false;
+  final Set<int> _lockedWeeklyIndices = {};
+  final Set<int> _lockedDailyDayKeys = {};
+  bool _overrideUnlocked = false;
+
+  bool get _hasAnyRuleLock =>
+      _lockedWeeklyIndices.isNotEmpty || _lockedDailyDayKeys.isNotEmpty;
+
+  bool get _isLockIconLocked => _hasAnyRuleLock && !_overrideUnlocked;
+
+  bool _isWeeklyLocked(int index) =>
+      !_overrideUnlocked && _lockedWeeklyIndices.contains(index);
+
+  bool _isDailyLocked(int dayKey) =>
+      !_overrideUnlocked && _lockedDailyDayKeys.contains(dayKey);
 
   DateTime get _selectedMonday {
     final d = DateTime(widget.date.year, widget.date.month, widget.date.day);
@@ -76,6 +90,8 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     if (oldMonday != _selectedMonday ||
         (!oldWidget.isActive && widget.isActive)) {
       _loadWeek();
+    } else if (oldWidget.config?.goalsLockMode != widget.config?.goalsLockMode) {
+      setState(_recomputeGoalLocks);
     }
   }
 
@@ -125,7 +141,55 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
       }
     }
 
-    setState(() => _isLoading = false);
+    setState(() {
+      _recomputeGoalLocks();
+      _isLoading = false;
+    });
+  }
+
+  void _recomputeGoalLocks() {
+    _lockedWeeklyIndices.clear();
+    _lockedDailyDayKeys.clear();
+    _overrideUnlocked = false;
+
+    final mode =
+        widget.config?.goalsLockMode ?? LogbookConfig.goalsLockEmptyUnlocked;
+    if (mode == LogbookConfig.goalsLockAllOff) return;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final currentMonday = today.subtract(Duration(days: today.weekday - 1));
+    final monday = _selectedMonday;
+    final isCurrentWeek = monday == currentMonday;
+
+    for (var i = 0; i < 3; i++) {
+      final isEmpty = _weeklyGoals[i].text.trim().isEmpty;
+      final locked = switch (mode) {
+        LogbookConfig.goalsLockStrict => !isCurrentWeek,
+        LogbookConfig.goalsLockEmptyUnlocked => !isCurrentWeek && !isEmpty,
+        LogbookConfig.goalsLockPastWeeksOnly => !isCurrentWeek,
+        LogbookConfig.goalsLockPastWeeksEmptyUnlocked =>
+          !isCurrentWeek && !isEmpty,
+        _ => false,
+      };
+      if (locked) _lockedWeeklyIndices.add(i);
+    }
+
+    for (var i = 0; i < 7; i++) {
+      final dayDate = monday.add(Duration(days: i));
+      final k = dayKeyFromDate(dayDate);
+      final isPastDay = dayDate.isBefore(today);
+      final isEmpty = (_logsByDayKey[k]?.dailyGoal ?? '').trim().isEmpty;
+      final locked = switch (mode) {
+        LogbookConfig.goalsLockStrict => isPastDay,
+        LogbookConfig.goalsLockEmptyUnlocked => isPastDay && !isEmpty,
+        LogbookConfig.goalsLockPastWeeksOnly => !isCurrentWeek,
+        LogbookConfig.goalsLockPastWeeksEmptyUnlocked =>
+          !isCurrentWeek && !isEmpty,
+        _ => false,
+      };
+      if (locked) _lockedDailyDayKeys.add(k);
+    }
   }
 
   void _onWeeklyGoalChanged(int index, String text) {
@@ -182,6 +246,10 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
           date: widget.date,
           onChanged: widget.onDateChanged,
           settingsExpanded: _showSettings,
+          isLocked: _isLockIconLocked,
+          canToggleLock: _hasAnyRuleLock,
+          onToggleLock: () =>
+              setState(() => _overrideUnlocked = !_overrideUnlocked),
           onOpenSettings: (widget.config != null || widget.settingsBuilder != null)
               ? () => setState(() => _showSettings = !_showSettings)
               : null,
@@ -261,73 +329,95 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                     if (_weeklyGoalsExpanded) ...[
                       const SizedBox(height: LogbookGaps.medium),
                       for (var i = 0; i < 3; i++) ...[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: LogbookColors.panel,
-                                borderRadius: BorderRadius.circular(
-                                  LogbookRadii.small,
-                                ),
-                                border: Border.all(
-                                  color: LogbookColors.panelLight,
-                                ),
-                              ),
-                              child: Text(
-                                '${i + 1}',
-                                style: TextStyle(
-                                  color: LogbookColors.mint,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: LogbookFontSizes.textSmall,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: LogbookGaps.small),
-                            Expanded(
-                              child: TextField(
-                                controller: _weeklyControllers[i],
-                                minLines: 1,
-                                maxLines: null,
-                                style: const TextStyle(
-                                  fontSize: LogbookFontSizes.textMedium,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: l10n.weeklyGoalHint(i + 1),
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  filled: true,
-                                  fillColor: LogbookColors.panel,
-                                  border: OutlineInputBorder(
+                        Builder(
+                          builder: (context) {
+                            final locked = _isWeeklyLocked(i);
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: LogbookColors.panel,
                                     borderRadius: BorderRadius.circular(
                                       LogbookRadii.small,
                                     ),
-                                    borderSide: BorderSide(
+                                    border: Border.all(
                                       color: LogbookColors.panelLight,
                                     ),
                                   ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      LogbookRadii.small,
-                                    ),
-                                    borderSide: BorderSide(
-                                      color: LogbookColors.panelLight,
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: TextStyle(
+                                      color: LogbookColors.mint,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: LogbookFontSizes.textSmall,
                                     ),
                                   ),
                                 ),
-                                onChanged: (text) =>
-                                    _onWeeklyGoalChanged(i, text),
-                              ),
-                            ),
-                            const SizedBox(width: LogbookGaps.small),
-                            GoalStatusBadge(status: _weeklyGoals[i].status),
-                          ],
+                                const SizedBox(width: LogbookGaps.small),
+                                Expanded(
+                                  child: wrapLockedTextOpacity(
+                                    enabled: locked,
+                                    child: TextField(
+                                      controller: _weeklyControllers[i],
+                                      readOnly: locked,
+                                      minLines: 1,
+                                      maxLines: null,
+                                      style: const TextStyle(
+                                        fontSize: LogbookFontSizes.textMedium,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: l10n.weeklyGoalHint(i + 1),
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        filled: !locked,
+                                        fillColor: LogbookColors.panel,
+                                        border: locked
+                                            ? InputBorder.none
+                                            : OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  LogbookRadii.small,
+                                                ),
+                                                borderSide: BorderSide(
+                                                  color:
+                                                      LogbookColors.panelLight,
+                                                ),
+                                              ),
+                                        enabledBorder: locked
+                                            ? InputBorder.none
+                                            : OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  LogbookRadii.small,
+                                                ),
+                                                borderSide: BorderSide(
+                                                  color:
+                                                      LogbookColors.panelLight,
+                                                ),
+                                              ),
+                                        focusedBorder:
+                                            locked ? InputBorder.none : null,
+                                      ),
+                                      onChanged: locked
+                                          ? null
+                                          : (text) =>
+                                              _onWeeklyGoalChanged(i, text),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: LogbookGaps.small),
+                                GoalStatusBadge(status: _weeklyGoals[i].status),
+                              ],
+                            );
+                          },
                         ),
                         if (i < 2) const SizedBox(height: LogbookGaps.small),
                       ],
@@ -366,6 +456,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                           final dayDate = monday.add(Duration(days: i));
                           final k = dayKeyFromDate(dayDate);
                           final isToday = dayDate == today;
+                          final locked = _isDailyLocked(k);
                           final goalStatus =
                               _logsByDayKey[k]?.effectiveDailyGoalStatus;
                           final controller = _controllers.putIfAbsent(
@@ -420,46 +511,62 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                 ),
                               ),
                               const SizedBox(width: LogbookGaps.small),
-                              Expanded(
-                                child: TextField(
-                                  controller: controller,
-                                  minLines: 1,
-                                  maxLines: null,
-                                  style: const TextStyle(
-                                    fontSize: LogbookFontSizes.textMedium,
+                                Expanded(
+                                  child: wrapLockedTextOpacity(
+                                    enabled: locked,
+                                    child: TextField(
+                                      controller: controller,
+                                      readOnly: locked,
+                                      minLines: 1,
+                                      maxLines: null,
+                                      style: const TextStyle(
+                                        fontSize: LogbookFontSizes.textMedium,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: l10n.dailyGoalHint(
+                                          l10n.formatWeekday(dayDate.weekday),
+                                        ),
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        filled: !locked,
+                                        fillColor: LogbookColors.panel,
+                                        border: locked
+                                            ? InputBorder.none
+                                            : OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  LogbookRadii.small,
+                                                ),
+                                                borderSide: BorderSide(
+                                                  color:
+                                                      LogbookColors.panelLight,
+                                                ),
+                                              ),
+                                        enabledBorder: locked
+                                            ? InputBorder.none
+                                            : OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                  LogbookRadii.small,
+                                                ),
+                                                borderSide: BorderSide(
+                                                  color:
+                                                      LogbookColors.panelLight,
+                                                ),
+                                              ),
+                                        focusedBorder:
+                                            locked ? InputBorder.none : null,
+                                      ),
+                                      onChanged: locked
+                                          ? null
+                                          : (text) => _onGoalChanged(k, text),
+                                    ),
                                   ),
-                                  decoration: InputDecoration(
-                                    hintText: l10n.dailyGoalHint(
-                                      l10n.formatWeekday(dayDate.weekday),
-                                    ),
-                                    isDense: true,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 10,
-                                    ),
-                                    filled: true,
-                                    fillColor: LogbookColors.panel,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        LogbookRadii.small,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: LogbookColors.panelLight,
-                                      ),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        LogbookRadii.small,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: LogbookColors.panelLight,
-                                      ),
-                                    ),
-                                  ),
-                                  onChanged: (text) => _onGoalChanged(k, text),
                                 ),
-                              ),
                               const SizedBox(width: LogbookGaps.small),
                               GoalStatusBadge(status: goalStatus),
                             ],

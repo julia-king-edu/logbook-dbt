@@ -31,6 +31,7 @@ void main() {
   setUp(() {
     database = LogbookDatabase(NativeDatabase.memory());
     config = LogbookConfig();
+    config.logLockMode = LogbookConfig.logLockAllOff;
     config.skills.clear();
     config.skills.add('Gedankenstopp');
     config.targetBehaviors.clear();

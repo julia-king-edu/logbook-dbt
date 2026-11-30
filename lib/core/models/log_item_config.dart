@@ -144,9 +144,13 @@ class LogItemConfig {
       return const {};
     }
 
+    final rawSection = json['section'] as String;
+    final normalizedSection =
+        rawSection == 'problemBehaviors' ? 'problemBehavior' : rawSection;
+
     return LogItemConfig(
       id: json['id'] as String,
-      section: json['section'] as String,
+      section: normalizedSection,
       type: LogItemType.values.byName(json['type'] as String),
       titleKey: (json['titleKey'] as String?) ?? '',
       customTitle: json['customTitle'] as String?,
@@ -192,13 +196,16 @@ class LogItemConfig {
       case 'sleepQuality':
         return l10n.sleepQualityLabel;
       case 'newWaysGroup':
-        return l10n.newWaysHeader;
+        return l10n.newWaysHeader.replaceFirst(RegExp(r'^\d+\.\s*'), '');
       case 'skillsApplied':
         return l10n.skillsAppliedLabel;
       case 'therapyTrust':
         return l10n.therapyTrustLabel;
       case 'problemBehaviorsGroup':
-        return l10n.problemBehaviorHeader;
+        return l10n.problemBehaviorHeader.replaceFirst(
+          RegExp(r'^\d+\.\s*'),
+          '',
+        );
       case 'pleasantActivities':
         return l10n.pleasantActivitiesLabel;
       case 'exercise':
@@ -366,7 +373,7 @@ class LogItemConfig {
     // 4. Problemverhalten
     LogItemConfig(
       id: 'problem_behaviors_group',
-      section: 'problemBehaviors',
+      section: 'problemBehavior',
       type: LogItemType.entityGroup,
       titleKey: 'problemBehaviorsGroup',
     ),

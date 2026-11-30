@@ -212,64 +212,66 @@ class LogbookPdfReport {
       ),
     ];
 
-    if (_isItemActive(config, 'pleasant_events')) {
-      table1Rows.add(
-        _table1Row([
-          l10n.pleasantEventsLabel,
-          ...List.generate(
-            7,
-            (i) => dailyLogsByWeekday[i + 1]?.pleasantEvents ?? '',
-          ),
-        ]),
-      );
-    }
-    if (_isItemActive(config, 'difficult_events')) {
-      table1Rows.add(
-        _table1Row([
-          l10n.difficultEventsLabel,
-          ...List.generate(
-            7,
-            (i) => dailyLogsByWeekday[i + 1]?.difficultEvents ?? '',
-          ),
-        ]),
-      );
-    }
-    if (_isItemActive(config, 'self_efficacy')) {
-      table1Rows.add(
-        _table1Row([
-          l10n.selfEfficacyLabel,
-          ...List.generate(
-            7,
-            (i) => dailyLogsByWeekday[i + 1]?.selfEfficacyMoment ?? '',
-          ),
-        ]),
-      );
-    }
-    for (final section in [
+    for (final section in const [
       'whatHappened',
       'symptoms',
       'newWays',
       'problemBehavior',
       'dailyProtocol',
     ]) {
-      for (final custom in _activeCustomItemsForSection(
-        config,
-        section,
-        textOnly: true,
+      for (final item in config.layoutItems.where(
+        (e) =>
+            e.section == section &&
+            !e.archived &&
+            e.enabled &&
+            e.type == LogItemType.text,
       )) {
-        table1Rows.add(
-          _table1Row([
-            custom.localizedTitle(l10n),
-            ...List.generate(
-              7,
-              (i) => _formatCustomItemValue(
-                custom,
-                dailyLogsByWeekday[i + 1],
-                l10n,
-              ),
-            ),
-          ]),
-        );
+        switch (item.id) {
+          case 'pleasant_events':
+            table1Rows.add(
+              _table1Row([
+                l10n.pleasantEventsLabel,
+                ...List.generate(
+                  7,
+                  (i) => dailyLogsByWeekday[i + 1]?.pleasantEvents ?? '',
+                ),
+              ]),
+            );
+          case 'difficult_events':
+            table1Rows.add(
+              _table1Row([
+                l10n.difficultEventsLabel,
+                ...List.generate(
+                  7,
+                  (i) => dailyLogsByWeekday[i + 1]?.difficultEvents ?? '',
+                ),
+              ]),
+            );
+          case 'self_efficacy':
+            table1Rows.add(
+              _table1Row([
+                l10n.selfEfficacyLabel,
+                ...List.generate(
+                  7,
+                  (i) => dailyLogsByWeekday[i + 1]?.selfEfficacyMoment ?? '',
+                ),
+              ]),
+            );
+          default:
+            table1Rows.add(
+              _table1Row([
+                item.localizedTitle(l10n),
+                ...List.generate(
+                  7,
+                  (i) => _formatCustomItemValue(
+                    item,
+                    dailyLogsByWeekday[i + 1],
+                    l10n,
+                  ),
+                ),
+              ]),
+            );
+        }
       }
     }
 
@@ -278,234 +280,285 @@ class LogbookPdfReport {
       1: const pw.FlexColumnWidth(3.6),
       for (var i = 2; i <= 8; i++) i: const pw.FlexColumnWidth(0.55),
     };
+    final table2UnifiedWidths = <int, pw.TableColumnWidth>{
+      0: const pw.FlexColumnWidth(6.2),
+      for (var i = 1; i <= 7; i++) i: const pw.FlexColumnWidth(0.55),
+    };
+
+    final defaultIds = LogItemConfig.defaultLayout().map((d) => d.id).toSet();
 
     final symptomRows = <pw.TableRow>[];
-    if (_isItemActive(config, 'distress')) {
-      symptomRows.add(
-        _table2Row(
-          '',
-          '${l10n.distressLabel} (${l10n.distressScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.distress),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'self_compassion')) {
-      symptomRows.add(
-        _table2Row(
-          '',
-          '${l10n.selfCompassionLabel} (${l10n.distressScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(
-              dailyLogsByWeekday[i + 1],
-              (l) => l.selfCompassion,
-            ),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'suicidal_ideation')) {
-      final suicidalMaxLabel = l10n.yes.toLowerCase() == 'ja'
-          ? '6 = aktive Handlung'
-          : '6 = concrete action';
-      symptomRows.add(
-        _table2Row(
-          '',
-          '${l10n.suicidalIdeationLabel} (${l10n.suicidalIdeationLevel(0)} - $suicidalMaxLabel)\u00B9',
-          List.generate(
-            7,
-            (i) => _dailyValue(
-              dailyLogsByWeekday[i + 1],
-              (l) => l.suicidalIdeation,
-            ),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'dissociation')) {
-      symptomRows.add(
-        _table2Row(
-          '',
-          '${l10n.dissociationLabel} (${l10n.dissociationScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.dissociation),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'sleep_quality')) {
-      symptomRows.add(
-        _table2Row(
-          '',
-          '${l10n.sleepQualityLabel} (${l10n.sleepQualityScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.sleepQuality),
-          ),
-        ),
-      );
-    }
-    for (final custom in _activeCustomItemsForSection(
-      config,
-      'symptoms',
-      textOnly: false,
+    for (final item in config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'symptoms',
     )) {
-      symptomRows.add(
-        _table2Row(
-          '',
-          custom.localizedTitle(l10n),
-          List.generate(
-            7,
-            (i) => _formatCustomItemValue(
-              custom,
-              dailyLogsByWeekday[i + 1],
-              l10n,
+      switch (item.id) {
+        case 'distress':
+          symptomRows.add(
+            _table2UnifiedRow(
+              '${l10n.distressLabel} (${l10n.distressScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.distress),
+              ),
             ),
-          ),
-        ),
-      );
-    }
-
-    final newWaysSkillGroups = <List<pw.TableRow>>[];
-    if (_isItemActive(config, 'new_ways_group')) {
-      final newWaysPrefix = _stripNumberPrefix(l10n.newWaysHeader);
-      for (final skill in config.skills) {
-        newWaysSkillGroups.add([
-          _table2Row(
-            '$newWaysPrefix: $skill',
-            l10n.thoughtOfIt,
-            List.generate(7, (i) {
-              final log = dailyLogsByWeekday[i + 1];
-              if (log == null) return '';
-              final item = log.newWaysData[skill];
-              if (item is! Map || item['thought'] == null) return '';
-              return _markerForGoalStatus(item['thought']);
-            }),
-          ),
-          _table2Row(
-            '',
-            '${l10n.triedIt} (${l10n.triedItScale})',
-            List.generate(7, (i) {
-              final log = dailyLogsByWeekday[i + 1];
-              if (log == null) return '';
-              final item = log.newWaysData[skill];
-              if (item is! Map || item['tried'] == null) return '';
-              return '${item['tried']}';
-            }),
-          ),
-        ]);
+          );
+        case 'self_compassion':
+          symptomRows.add(
+            _table2UnifiedRow(
+              '${l10n.selfCompassionLabel} (${l10n.distressScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.selfCompassion,
+                ),
+              ),
+            ),
+          );
+        case 'suicidal_ideation':
+          final suicidalMaxLabel = l10n.yes.toLowerCase() == 'ja'
+              ? '6 = aktive Handlung'
+              : '6 = concrete action';
+          symptomRows.add(
+            _table2UnifiedRow(
+              '${l10n.suicidalIdeationLabel} (${l10n.suicidalIdeationLevel(0)} - $suicidalMaxLabel)\u00B9',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.suicidalIdeation,
+                ),
+              ),
+            ),
+          );
+        case 'dissociation':
+          symptomRows.add(
+            _table2UnifiedRow(
+              '${l10n.dissociationLabel} (${l10n.dissociationScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.dissociation,
+                ),
+              ),
+            ),
+          );
+        case 'sleep_quality':
+          symptomRows.add(
+            _table2UnifiedRow(
+              '${l10n.sleepQualityLabel} (${l10n.sleepQualityScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.sleepQuality,
+                ),
+              ),
+            ),
+          );
+        default:
+          if (item.type != LogItemType.text && !defaultIds.contains(item.id)) {
+            symptomRows.add(
+              _table2UnifiedRow(
+                item.localizedTitle(l10n),
+                List.generate(
+                  7,
+                  (i) => _formatCustomItemValue(
+                    item,
+                    dailyLogsByWeekday[i + 1],
+                    l10n,
+                  ),
+                ),
+              ),
+            );
+          }
       }
     }
-    final newWaysExtraRows = <pw.TableRow>[];
-    if (_isItemActive(config, 'skills_applied')) {
-      newWaysExtraRows.add(
-        _table2Row(
-          '',
-          '${l10n.skillsAppliedLabel} (${l10n.triedItScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(
-              dailyLogsByWeekday[i + 1],
-              (l) => l.skillsApplied,
-            ),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'therapy_trust')) {
-      newWaysExtraRows.add(
-        _table2Row(
-          '',
-          '${l10n.therapyTrustLabel} (${l10n.therapyTrustScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(
-              dailyLogsByWeekday[i + 1],
-              (l) => l.therapyTrust,
-            ),
-          ),
-        ),
-      );
-    }
-    for (final custom in _activeCustomItemsForSection(
-      config,
-      'newWays',
-      textOnly: false,
-    )) {
-      newWaysExtraRows.add(
-        _table2Row(
-          '',
-          custom.localizedTitle(l10n),
-          List.generate(
-            7,
-            (i) => _formatCustomItemValue(
-              custom,
-              dailyLogsByWeekday[i + 1],
-              l10n,
-            ),
-          ),
-        ),
-      );
+
+    final newWaysBlocks = <({bool grouped, List<pw.TableRow> rows})>[];
+    final pendingNewWaysGrouped = <pw.TableRow>[];
+    final pendingNewWaysUnified = <pw.TableRow>[];
+    void flushNewWaysGrouped() {
+      if (pendingNewWaysGrouped.isNotEmpty) {
+        newWaysBlocks.add((
+          grouped: true,
+          rows: List<pw.TableRow>.from(pendingNewWaysGrouped),
+        ));
+        pendingNewWaysGrouped.clear();
+      }
     }
 
-    final problemRows = <pw.TableRow>[];
-    if (_isItemActive(config, 'problem_behaviors_group')) {
-      final problemPrefix = _stripNumberPrefix(l10n.problemBehaviorHeader);
-      for (final behavior in config.targetBehaviors) {
-        problemRows.add(
-          _table2Row(
-            '$problemPrefix: $behavior',
-            '${l10n.urgeLabel} (${l10n.therapyTrustScale})',
-            List.generate(7, (i) {
-              final log = dailyLogsByWeekday[i + 1];
-              if (log == null) return '';
-              final item = log.problemBehaviorsData[behavior];
-              if (item is! Map || item['urge'] == null) return '';
-              return '${item['urge']}';
-            }),
-          ),
-        );
-        problemRows.add(
-          _table2Row(
-            '',
-            l10n.actionTakenLabel,
-            List.generate(7, (i) {
-              final log = dailyLogsByWeekday[i + 1];
-              if (log == null) return '';
-              final item = log.problemBehaviorsData[behavior];
-              if (item is! Map || item['action'] == null) return '';
-              return _markerForGoalStatus(item['action']);
-            }),
-            interpretation: 'negative',
+    void flushNewWaysUnified() {
+      if (pendingNewWaysUnified.isNotEmpty) {
+        newWaysBlocks.add((
+          grouped: false,
+          rows: List<pw.TableRow>.from(pendingNewWaysUnified),
+        ));
+        pendingNewWaysUnified.clear();
+      }
+    }
+
+    for (final item in config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'newWays',
+    )) {
+      switch (item.id) {
+        case 'new_ways_group':
+          flushNewWaysUnified();
+          final newWaysPrefix = _stripNumberPrefix(l10n.newWaysHeader);
+          for (final skill in config.skills) {
+            pendingNewWaysGrouped.addAll([
+              _table2Row(
+                '$newWaysPrefix: $skill',
+                l10n.thoughtOfIt,
+                List.generate(7, (i) {
+                  final log = dailyLogsByWeekday[i + 1];
+                  if (log == null) return '';
+                  final data = log.newWaysData[skill];
+                  if (data is! Map || data['thought'] == null) return '';
+                  return _markerForGoalStatus(data['thought']);
+                }),
+              ),
+              _table2Row(
+                '',
+                '${l10n.triedIt} (${l10n.triedItScale})',
+                List.generate(7, (i) {
+                  final log = dailyLogsByWeekday[i + 1];
+                  if (log == null) return '';
+                  final data = log.newWaysData[skill];
+                  if (data is! Map || data['tried'] == null) return '';
+                  return '${data['tried']}';
+                }),
+              ),
+            ]);
+          }
+        case 'skills_applied':
+          flushNewWaysGrouped();
+          pendingNewWaysUnified.add(
+            _table2UnifiedRow(
+              '${l10n.skillsAppliedLabel} (${l10n.triedItScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.skillsApplied,
+                ),
+              ),
+            ),
+          );
+        case 'therapy_trust':
+          flushNewWaysGrouped();
+          pendingNewWaysUnified.add(
+            _table2UnifiedRow(
+              '${l10n.therapyTrustLabel} (${l10n.therapyTrustScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.therapyTrust,
+                ),
+              ),
+            ),
+          );
+        default:
+          if (item.type != LogItemType.text && !defaultIds.contains(item.id)) {
+            flushNewWaysGrouped();
+            pendingNewWaysUnified.add(
+              _table2UnifiedRow(
+                item.localizedTitle(l10n),
+                List.generate(
+                  7,
+                  (i) => _formatCustomItemValue(
+                    item,
+                    dailyLogsByWeekday[i + 1],
+                    l10n,
+                  ),
+                ),
+              ),
+            );
+          }
+      }
+    }
+    flushNewWaysGrouped();
+    flushNewWaysUnified();
+
+    final problemBlocks = <({bool grouped, List<pw.TableRow> rows})>[];
+    final pendingProblemGrouped = <pw.TableRow>[];
+    final pendingProblemUnified = <pw.TableRow>[];
+    void flushProblemGrouped() {
+      if (pendingProblemGrouped.isNotEmpty) {
+        problemBlocks.add((
+          grouped: true,
+          rows: List<pw.TableRow>.from(pendingProblemGrouped),
+        ));
+        pendingProblemGrouped.clear();
+      }
+    }
+
+    void flushProblemUnified() {
+      if (pendingProblemUnified.isNotEmpty) {
+        problemBlocks.add((
+          grouped: false,
+          rows: List<pw.TableRow>.from(pendingProblemUnified),
+        ));
+        pendingProblemUnified.clear();
+      }
+    }
+
+    for (final item in config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'problemBehavior',
+    )) {
+      if (item.id == 'problem_behaviors_group') {
+        flushProblemUnified();
+        final problemPrefix = _stripNumberPrefix(l10n.problemBehaviorHeader);
+        for (final behavior in config.targetBehaviors) {
+          pendingProblemGrouped.addAll([
+            _table2Row(
+              '$problemPrefix: $behavior',
+              '${l10n.urgeLabel} (${l10n.therapyTrustScale})',
+              List.generate(7, (i) {
+                final log = dailyLogsByWeekday[i + 1];
+                if (log == null) return '';
+                final data = log.problemBehaviorsData[behavior];
+                if (data is! Map || data['urge'] == null) return '';
+                return '${data['urge']}';
+              }),
+            ),
+            _table2Row(
+              '',
+              l10n.actionTakenLabel,
+              List.generate(7, (i) {
+                final log = dailyLogsByWeekday[i + 1];
+                if (log == null) return '';
+                final data = log.problemBehaviorsData[behavior];
+                if (data is! Map || data['action'] == null) return '';
+                return _markerForGoalStatus(data['action']);
+              }),
+              interpretation: 'negative',
+            ),
+          ]);
+        }
+      } else if (item.type != LogItemType.text &&
+          !defaultIds.contains(item.id)) {
+        flushProblemGrouped();
+        pendingProblemUnified.add(
+          _table2UnifiedRow(
+            item.localizedTitle(l10n),
+            List.generate(
+              7,
+              (i) => _formatCustomItemValue(
+                item,
+                dailyLogsByWeekday[i + 1],
+                l10n,
+              ),
+            ),
+            interpretation: item.interpretation,
           ),
         );
       }
     }
-    for (final custom in _activeCustomItemsForSection(
-      config,
-      'problemBehavior',
-      textOnly: false,
-    )) {
-      problemRows.add(
-        _table2Row(
-          '',
-          custom.localizedTitle(l10n),
-          List.generate(
-            7,
-            (i) => _formatCustomItemValue(
-              custom,
-              dailyLogsByWeekday[i + 1],
-              l10n,
-            ),
-          ),
-          interpretation: custom.interpretation,
-        ),
-      );
-    }
+    flushProblemGrouped();
+    flushProblemUnified();
 
     final dailyRows = <pw.TableRow>[];
     for (final custom in _activeCustomItemsForSection(
@@ -514,8 +567,7 @@ class LogbookPdfReport {
       textOnly: false,
     )) {
       dailyRows.add(
-        _table2Row(
-          '',
+        _table2UnifiedRow(
           custom.localizedTitle(l10n),
           List.generate(
             7,
@@ -528,95 +580,88 @@ class LogbookPdfReport {
         ),
       );
     }
-    if (_isItemActive(config, 'pleasant_activities')) {
-      dailyRows.add(
-        _table2Row(
-          '',
-          '${l10n.pleasantActivitiesLabel} (${l10n.pleasantActivitiesScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(
-              dailyLogsByWeekday[i + 1],
-              (l) => l.pleasantActivities,
-            ),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'exercise')) {
-      dailyRows.add(
-        _table2Row(
-          '',
-          '${l10n.exerciseLabel} (${l10n.exerciseScale})',
-          List.generate(
-            7,
-            (i) => _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.exercise),
-          ),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'therapy_tasks')) {
-      dailyRows.add(
-        _table2Row(
-          '',
-          l10n.therapyTasksLabel,
-          List.generate(7, (i) {
-            final log = dailyLogsByWeekday[i + 1];
-            return _markerForGoalStatus(log?.effectiveTherapyTasksStatus);
-          }),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'fluid_intake')) {
-      dailyRows.add(
-        _table2Row(
-          '',
-          l10n.fluidIntakeLabel,
-          List.generate(7, (i) {
-            final log = dailyLogsByWeekday[i + 1];
-            return log == null ||
-                    (log.fluidIntakeMl <= 0 &&
-                        log.customValues['_fluid_set'] != true)
-                ? ''
-                : '${log.fluidIntakeMl} ml';
-          }),
-        ),
-      );
-    }
-    if (_isItemActive(config, 'menstruation')) {
-      dailyRows.add(
-        _table2Row(
-          '',
-          l10n.menstruationLabel,
-          List.generate(7, (i) {
-            final log = dailyLogsByWeekday[i + 1];
-            if (log == null || log.menstruation == null) return '';
-            return log.menstruation! ? _checkMarker : _crossMarker;
-          }),
-          interpretation: 'neutral',
-        ),
-      );
-    }
-    for (final custom in _activeCustomItemsForSection(
-      config,
-      'dailyProtocol',
-      textOnly: false,
+    for (final item in config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'dailyProtocol',
     )) {
-      dailyRows.add(
-        _table2Row(
-          '',
-          custom.localizedTitle(l10n),
-          List.generate(
-            7,
-            (i) => _formatCustomItemValue(
-              custom,
-              dailyLogsByWeekday[i + 1],
-              l10n,
+      switch (item.id) {
+        case 'pleasant_activities':
+          dailyRows.add(
+            _table2UnifiedRow(
+              '${l10n.pleasantActivitiesLabel} (${l10n.pleasantActivitiesScale})',
+              List.generate(
+                7,
+                (i) => _dailyValue(
+                  dailyLogsByWeekday[i + 1],
+                  (l) => l.pleasantActivities,
+                ),
+              ),
             ),
-          ),
-          interpretation: custom.interpretation,
-        ),
-      );
+          );
+        case 'exercise':
+          dailyRows.add(
+            _table2UnifiedRow(
+              '${l10n.exerciseLabel} (${l10n.exerciseScale})',
+              List.generate(
+                7,
+                (i) =>
+                    _dailyValue(dailyLogsByWeekday[i + 1], (l) => l.exercise),
+              ),
+            ),
+          );
+        case 'therapy_tasks':
+          dailyRows.add(
+            _table2UnifiedRow(
+              l10n.therapyTasksLabel,
+              List.generate(7, (i) {
+                final log = dailyLogsByWeekday[i + 1];
+                return _markerForGoalStatus(log?.effectiveTherapyTasksStatus);
+              }),
+            ),
+          );
+        case 'fluid_intake':
+          dailyRows.add(
+            _table2UnifiedRow(
+              l10n.fluidIntakeLabel,
+              List.generate(7, (i) {
+                final log = dailyLogsByWeekday[i + 1];
+                return log == null ||
+                        (log.fluidIntakeMl <= 0 &&
+                            log.customValues['_fluid_set'] != true)
+                    ? ''
+                    : '${log.fluidIntakeMl} ml';
+              }),
+            ),
+          );
+        case 'menstruation':
+          dailyRows.add(
+            _table2UnifiedRow(
+              l10n.menstruationLabel,
+              List.generate(7, (i) {
+                final log = dailyLogsByWeekday[i + 1];
+                if (log == null || log.menstruation == null) return '';
+                return log.menstruation! ? _checkMarker : _crossMarker;
+              }),
+              interpretation: 'neutral',
+            ),
+          );
+        default:
+          if (item.type != LogItemType.text && !defaultIds.contains(item.id)) {
+            dailyRows.add(
+              _table2UnifiedRow(
+                item.localizedTitle(l10n),
+                List.generate(
+                  7,
+                  (i) => _formatCustomItemValue(
+                    item,
+                    dailyLogsByWeekday[i + 1],
+                    l10n,
+                  ),
+                ),
+                interpretation: item.interpretation,
+              ),
+            );
+          }
+      }
     }
 
     final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
@@ -664,7 +709,7 @@ class LogbookPdfReport {
                 ),
                 child: pw.Text(
                   '${l10n.pdfMostPleasantWeek} ${dailyLogsByWeekday[7]?.mostPleasantWeekly ?? ''}',
-                  style: const pw.TextStyle(fontSize: 6.5),
+                  style: const pw.TextStyle(fontSize: 7.5),
                 ),
               ),
               pw.Padding(
@@ -674,7 +719,7 @@ class LogbookPdfReport {
                 ),
                 child: pw.Text(
                   '${l10n.pdfMostUnpleasantWeek} ${dailyLogsByWeekday[7]?.mostUnpleasantWeekly ?? ''}',
-                  style: const pw.TextStyle(fontSize: 6.5),
+                  style: const pw.TextStyle(fontSize: 7.5),
                 ),
               ),
             ],
@@ -685,7 +730,7 @@ class LogbookPdfReport {
       // Table 2 Header
       pw.Table(
         border: tableBorder,
-        columnWidths: table2Widths,
+        columnWidths: table2UnifiedWidths,
         children: [
           _table2HeaderRow(weekdays, teal, headerBg),
         ],
@@ -694,42 +739,47 @@ class LogbookPdfReport {
         pw.SizedBox(height: 4),
         pw.Table(
           border: tableBorder,
-          columnWidths: table2Widths,
+          columnWidths: table2UnifiedWidths,
           children: symptomRows,
         ),
       ],
-      if (newWaysSkillGroups.isNotEmpty || newWaysExtraRows.isNotEmpty) ...[
-        pw.SizedBox(height: 4),
-        for (var idx = 0; idx < newWaysSkillGroups.length; idx++) ...[
-          pw.Table(
-            border: tableBorder,
-            columnWidths: table2Widths,
-            children: newWaysSkillGroups[idx],
-          ),
-          if (idx < newWaysSkillGroups.length - 1 ||
-              newWaysExtraRows.isNotEmpty)
-            pw.Container(height: 0.7, color: PdfColors.grey700),
+      for (final sectionBlocks in [newWaysBlocks, problemBlocks])
+        if (sectionBlocks.isNotEmpty) ...[
+          pw.SizedBox(height: 4),
+          for (var idx = 0; idx < sectionBlocks.length; idx++)
+            pw.Table(
+              border: idx == 0
+                  ? tableBorder
+                  : const pw.TableBorder(
+                      left: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+                      right: pw.BorderSide(
+                        color: PdfColors.grey500,
+                        width: 0.6,
+                      ),
+                      bottom: pw.BorderSide(
+                        color: PdfColors.grey500,
+                        width: 0.6,
+                      ),
+                      horizontalInside: pw.BorderSide(
+                        color: PdfColors.grey500,
+                        width: 0.6,
+                      ),
+                      verticalInside: pw.BorderSide(
+                        color: PdfColors.grey500,
+                        width: 0.6,
+                      ),
+                    ),
+              columnWidths: sectionBlocks[idx].grouped
+                  ? table2Widths
+                  : table2UnifiedWidths,
+              children: sectionBlocks[idx].rows,
+            ),
         ],
-        if (newWaysExtraRows.isNotEmpty)
-          pw.Table(
-            border: tableBorder,
-            columnWidths: table2Widths,
-            children: newWaysExtraRows,
-          ),
-      ],
-      if (problemRows.isNotEmpty) ...[
-        pw.SizedBox(height: 4),
-        pw.Table(
-          border: tableBorder,
-          columnWidths: table2Widths,
-          children: problemRows,
-        ),
-      ],
       if (dailyRows.isNotEmpty) ...[
         pw.SizedBox(height: 4),
         pw.Table(
           border: tableBorder,
-          columnWidths: table2Widths,
+          columnWidths: table2UnifiedWidths,
           children: dailyRows,
         ),
       ],
@@ -739,7 +789,7 @@ class LogbookPdfReport {
         pw.SizedBox(height: 3),
         pw.Text(
           '\u00B9 ${List.generate(7, (i) => _pdfSafe(l10n.suicidalIdeationLevel(i))).join(', ')}',
-          style: pw.TextStyle(color: muted, fontSize: 6.2),
+          style: pw.TextStyle(color: muted, fontSize: 7.2),
         ),
       ],
     ];
@@ -782,7 +832,7 @@ class LogbookPdfReport {
         pw.Text(
           _pdfSafe(l10n.weeklyGoalHeader),
           style: pw.TextStyle(
-            fontSize: 9.5,
+            fontSize: 10.5,
             fontWeight: pw.FontWeight.bold,
             color: teal,
           ),
@@ -815,7 +865,7 @@ class LogbookPdfReport {
         pw.Text(
           _pdfSafe(l10n.dailyGoalHeader),
           style: pw.TextStyle(
-            fontSize: 9.5,
+            fontSize: 10.5,
             fontWeight: pw.FontWeight.bold,
             color: teal,
           ),
@@ -892,7 +942,7 @@ class LogbookPdfReport {
           _pdfSafe(col1),
           textAlign: pw.TextAlign.center,
           style: pw.TextStyle(
-            fontSize: 7.5,
+            fontSize: 8.5,
             fontWeight: pw.FontWeight.bold,
             color: teal,
           ),
@@ -903,7 +953,7 @@ class LogbookPdfReport {
         child: pw.Text(
           _pdfSafe(col2),
           style: pw.TextStyle(
-            fontSize: 7.5,
+            fontSize: 8.5,
             fontWeight: pw.FontWeight.bold,
             color: teal,
           ),
@@ -915,7 +965,7 @@ class LogbookPdfReport {
           _pdfSafe(col3),
           textAlign: pw.TextAlign.center,
           style: pw.TextStyle(
-            fontSize: 7.5,
+            fontSize: 8.5,
             fontWeight: pw.FontWeight.bold,
             color: teal,
           ),
@@ -934,14 +984,14 @@ class LogbookPdfReport {
         padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
         child: pw.Text(
           _pdfSafe(label),
-          style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold),
+          style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold),
         ),
       ),
       pw.Padding(
         padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
         child: pw.Text(
           _pdfSafe(goalText),
-          style: const pw.TextStyle(fontSize: 7.5),
+          style: const pw.TextStyle(fontSize: 8.5),
         ),
       ),
       pw.Padding(
@@ -976,7 +1026,7 @@ class LogbookPdfReport {
             child: pw.Text(
               _pdfSafe(title),
               style: pw.TextStyle(
-                fontSize: 8,
+                fontSize: 9,
                 fontWeight: pw.FontWeight.bold,
                 color: teal,
               ),
@@ -1046,7 +1096,7 @@ class LogbookPdfReport {
                         pw.Text(
                           l10n.pdfTensionScaleLabel,
                           style: pw.TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: pw.FontWeight.bold,
                             color: teal,
                           ),
@@ -1055,7 +1105,7 @@ class LogbookPdfReport {
                           points.isEmpty
                               ? l10n.pdfNoPointsLogged
                               : l10n.pdfHourlyPointsLogged(points.length),
-                          style: pw.TextStyle(fontSize: 8.5, color: muted),
+                          style: pw.TextStyle(fontSize: 9.5, color: muted),
                         ),
                       ],
                     ),
@@ -1088,7 +1138,7 @@ class LogbookPdfReport {
                                         (index) => pw.Text(
                                           '${10 - index}',
                                           style: pw.TextStyle(
-                                            fontSize: 7.5,
+                                            fontSize: 8.5,
                                             color: muted,
                                           ),
                                         ),
@@ -1144,7 +1194,7 @@ class LogbookPdfReport {
                                                 child: pw.Text(
                                                   label,
                                                   style: pw.TextStyle(
-                                                    fontSize: 7.5,
+                                                    fontSize: 8.5,
                                                     color: muted,
                                                   ),
                                                 ),
@@ -1157,7 +1207,7 @@ class LogbookPdfReport {
                                                 child: pw.Text(
                                                   label,
                                                   style: pw.TextStyle(
-                                                    fontSize: 7.5,
+                                                    fontSize: 8.5,
                                                     color: muted,
                                                   ),
                                                 ),
@@ -1172,7 +1222,7 @@ class LogbookPdfReport {
                                                   child: pw.Text(
                                                     label,
                                                     style: pw.TextStyle(
-                                                      fontSize: 7.5,
+                                                      fontSize: 8.5,
                                                       color: muted,
                                                     ),
                                                   ),
@@ -1272,7 +1322,7 @@ class LogbookPdfReport {
                           _pdfSafe(columns[i].$1),
                           textAlign: pw.TextAlign.center,
                           style: pw.TextStyle(
-                            fontSize: 8.5,
+                            fontSize: 9.5,
                             fontWeight: pw.FontWeight.bold,
                             color: teal,
                           ),
@@ -1281,7 +1331,7 @@ class LogbookPdfReport {
                         pw.Text(
                           _pdfSafe(columns[i].$2),
                           textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(fontSize: 6.2, color: muted),
+                          style: pw.TextStyle(fontSize: 7.2, color: muted),
                         ),
                       ],
                     ),
@@ -1338,7 +1388,7 @@ class LogbookPdfReport {
                                       : null,
                                   child: pw.Text(
                                     cellTexts[i],
-                                    style: const pw.TextStyle(fontSize: 7.2),
+                                    style: const pw.TextStyle(fontSize: 8.2),
                                   ),
                                 ),
                               );
@@ -1399,13 +1449,13 @@ class LogbookPdfReport {
               ),
             ),
             pw.SizedBox(height: 2),
-            pw.Text(subtitle, style: pw.TextStyle(color: muted, fontSize: 9)),
+            pw.Text(subtitle, style: pw.TextStyle(color: muted, fontSize: 10)),
           ],
         ),
         pw.Text(
           '${l10n.pdfDayCycle}\n${config.cycle.startLabel} - ${config.cycle.endLabel}',
           textAlign: pw.TextAlign.right,
-          style: pw.TextStyle(color: muted, fontSize: 8.5),
+          style: pw.TextStyle(color: muted, fontSize: 9.5),
         ),
       ],
     ),
@@ -1513,7 +1563,7 @@ class LogbookPdfReport {
                     pw.Expanded(
                       child: pw.Text(
                         _pdfSafe(cleanText),
-                        style: const pw.TextStyle(fontSize: 6.5),
+                        style: const pw.TextStyle(fontSize: 7.5),
                       ),
                     ),
                   if (cleanText.isNotEmpty) pw.SizedBox(width: 3),
@@ -1526,7 +1576,7 @@ class LogbookPdfReport {
                     ? pw.TextAlign.center
                     : pw.TextAlign.left,
                 style: pw.TextStyle(
-                  fontSize: header ? 7 : 6.5,
+                  fontSize: header ? 8 : 7.5,
                   fontWeight: header || isLabel
                       ? pw.FontWeight.bold
                       : pw.FontWeight.normal,
@@ -1546,11 +1596,7 @@ class LogbookPdfReport {
     children: [
       pw.Padding(
         padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        child: pw.Text('', style: const pw.TextStyle(fontSize: 7)),
-      ),
-      pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        child: pw.Text('', style: const pw.TextStyle(fontSize: 7)),
+        child: pw.Text('', style: const pw.TextStyle(fontSize: 8)),
       ),
       ...weekdays.map(
         (day) => pw.Padding(
@@ -1559,7 +1605,7 @@ class LogbookPdfReport {
             day,
             textAlign: pw.TextAlign.center,
             style: pw.TextStyle(
-              fontSize: 7,
+              fontSize: 8,
               fontWeight: pw.FontWeight.bold,
               color: teal,
             ),
@@ -1569,29 +1615,11 @@ class LogbookPdfReport {
     ],
   );
 
-  static pw.TableRow _table2Row(
-    String groupTitle,
-    String metricLabel,
+  static List<pw.Widget> _table2DayCells(
     List<String> dayValues, {
     String interpretation = 'positive',
-  }) => pw.TableRow(
-    children: [
-      pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
-        child: pw.Text(
-          _pdfSafe(groupTitle),
-          style: pw.TextStyle(fontSize: 6.5, fontWeight: pw.FontWeight.bold),
-        ),
-      ),
-      pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
-        child: pw.Text(
-          _pdfSafe(metricLabel),
-          textAlign: pw.TextAlign.right,
-          style: const pw.TextStyle(fontSize: 6.5),
-        ),
-      ),
-      ...dayValues.map(
+  }) => dayValues
+      .map(
         (val) => pw.Padding(
           padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
           child: val == _checkMarker ||
@@ -1610,10 +1638,53 @@ class LogbookPdfReport {
               : pw.Text(
                   val,
                   textAlign: pw.TextAlign.center,
-                  style: const pw.TextStyle(fontSize: 6.5),
+                  style: const pw.TextStyle(fontSize: 7.5),
                 ),
         ),
+      )
+      .toList();
+
+  static pw.TableRow _table2UnifiedRow(
+    String metricLabel,
+    List<String> dayValues, {
+    String interpretation = 'positive',
+  }) => pw.TableRow(
+    children: [
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
+        child: pw.Text(
+          _pdfSafe(metricLabel),
+          textAlign: pw.TextAlign.right,
+          style: const pw.TextStyle(fontSize: 7.5),
+        ),
       ),
+      ..._table2DayCells(dayValues, interpretation: interpretation),
+    ],
+  );
+
+  static pw.TableRow _table2Row(
+    String groupTitle,
+    String metricLabel,
+    List<String> dayValues, {
+    String interpretation = 'positive',
+  }) => pw.TableRow(
+    children: [
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
+        child: pw.Text(
+          _pdfSafe(groupTitle),
+          style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold),
+        ),
+      ),
+      pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2.5),
+        child: pw.Text(
+          _pdfSafe(metricLabel),
+          textAlign: pw.TextAlign.right,
+          style: const pw.TextStyle(fontSize: 7.5),
+        ),
+      ),
+      ..._table2DayCells(dayValues, interpretation: interpretation),
     ],
   );
 }

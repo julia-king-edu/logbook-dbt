@@ -172,8 +172,15 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     };
 
     final localWidgets = switch (tabKey) {
-      'curve' => <Widget>[_curveSafetySettings(l10n)],
+      'goal' => <Widget>[_goalsLockSettings(l10n)],
+      'curve' => <Widget>[
+          _curveLockSettings(l10n),
+          const SizedBox(height: LogbookGaps.section),
+          _curveSafetySettings(l10n),
+        ],
       'log' => <Widget>[
+          _logLockSettings(l10n),
+          const SizedBox(height: LogbookGaps.section),
           _layoutCard(l10n),
           const SizedBox(height: LogbookGaps.section),
           _setupGroup(
@@ -189,11 +196,13 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     };
 
     final localTitle = switch (tabKey) {
-      'curve' => l10n.tabSettingsTitle(l10n.navCurve),
-      'log' => l10n.tabSettingsTitle(l10n.navLog),
+      'goal' => l10n.goalsSettingsTitle,
+      'curve' => l10n.curveSettingsTitle,
+      'log' => l10n.logSettingsTitle,
       _ => '',
     };
     final localIcon = switch (tabKey) {
+      'goal' => Icons.flag_outlined,
       'curve' => Icons.show_chart_rounded,
       'log' => Icons.waves_rounded,
       _ => Icons.tune_rounded,
@@ -1146,6 +1155,206 @@ extension _LogbookSetupPanel on _LogbookHomeState {
       }
     }
   }
+
+  Widget _curveLockSettings(AppLocalizations l10n) => _lockSettingsCard(
+    title: l10n.curveLockSection,
+    subtitle: l10n.curveLockSubtitle,
+    currentMode: config.curveLockMode,
+    options: [
+      (
+        LogbookConfig.curveLockAllOn,
+        l10n.curveLockAllOn,
+        l10n.curveLockAllOnDesc,
+      ),
+      (
+        LogbookConfig.curveLockOnIfEntry,
+        l10n.curveLockOnIfEntry,
+        l10n.curveLockOnIfEntryDesc,
+      ),
+      (
+        LogbookConfig.curveLockAllOff,
+        l10n.curveLockAllOff,
+        l10n.curveLockAllOffDesc,
+      ),
+    ],
+    onSelect: (mode) async {
+      _updateState(() => config.curveLockMode = mode);
+      await _saveConfig();
+    },
+  );
+
+  Widget _goalsLockSettings(AppLocalizations l10n) => _lockSettingsCard(
+    title: l10n.goalsLockSection,
+    subtitle: l10n.goalsLockSubtitle,
+    currentMode: config.goalsLockMode,
+    options: [
+      (
+        LogbookConfig.goalsLockStrict,
+        l10n.goalsLockStrict,
+        l10n.goalsLockStrictDesc,
+      ),
+      (
+        LogbookConfig.goalsLockEmptyUnlocked,
+        l10n.goalsLockEmptyUnlocked,
+        l10n.goalsLockEmptyUnlockedDesc,
+      ),
+      (
+        LogbookConfig.goalsLockPastWeeksOnly,
+        l10n.goalsLockPastWeeksOnly,
+        l10n.goalsLockPastWeeksOnlyDesc,
+      ),
+      (
+        LogbookConfig.goalsLockPastWeeksEmptyUnlocked,
+        l10n.goalsLockPastWeeksEmptyUnlocked,
+        l10n.goalsLockPastWeeksEmptyUnlockedDesc,
+      ),
+      (
+        LogbookConfig.goalsLockAllOff,
+        l10n.goalsLockAllOff,
+        l10n.goalsLockAllOffDesc,
+      ),
+    ],
+    onSelect: (mode) async {
+      _updateState(() => config.goalsLockMode = mode);
+      await _saveConfig();
+    },
+  );
+
+  Widget _logLockSettings(AppLocalizations l10n) => _lockSettingsCard(
+    title: l10n.logLockSection,
+    subtitle: l10n.logLockSubtitle,
+    currentMode: config.logLockMode,
+    options: [
+      (
+        LogbookConfig.logLockPastDays,
+        l10n.logLockPastDays,
+        l10n.logLockPastDaysDesc,
+      ),
+      (
+        LogbookConfig.logLockAllOff,
+        l10n.logLockAllOff,
+        l10n.logLockAllOffDesc,
+      ),
+    ],
+    onSelect: (mode) async {
+      _updateState(() => config.logLockMode = mode);
+      await _saveConfig();
+    },
+  );
+
+  Widget _lockSettingsCard({
+    required String title,
+    required String subtitle,
+    required String currentMode,
+    required List<(String, String, String)> options,
+    required Future<void> Function(String mode) onSelect,
+  }) => Container(
+    padding: LogbookInsets.card,
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
+            const SizedBox(width: LogbookGaps.small),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textLarge,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: LogbookGaps.tiny),
+        Text(
+          subtitle,
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: LogbookFontSizes.textSmall,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: LogbookGaps.small),
+        for (int i = 0; i < options.length; i++) ...[
+          if (i > 0) const SizedBox(height: LogbookGaps.tiny),
+          _curveLockOptionTile(
+            title: options[i].$2,
+            subtitle: options[i].$3,
+            selected: currentMode == options[i].$1,
+            onTap: () async {
+              if (currentMode == options[i].$1) return;
+              await onSelect(options[i].$1);
+            },
+          ),
+        ],
+      ],
+    ),
+  );
+
+  Widget _curveLockOptionTile({
+    required String title,
+    required String subtitle,
+    required bool selected,
+    required VoidCallback onTap,
+  }) => InkWell(
+    borderRadius: BorderRadius.circular(LogbookRadii.medium),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: selected
+            ? LogbookColors.aqua.withValues(alpha: .14)
+            : LogbookColors.panel,
+        borderRadius: BorderRadius.circular(LogbookRadii.medium),
+        border: Border.all(
+          color: selected ? LogbookColors.aqua : LogbookColors.panelLight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_off_rounded,
+            size: 18,
+            color: selected ? LogbookColors.aqua : LogbookColors.muted,
+          ),
+          const SizedBox(width: LogbookGaps.small),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: LogbookColors.mint,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textTiny,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _curveSafetySettings(AppLocalizations l10n) => Container(
     padding: LogbookInsets.card,

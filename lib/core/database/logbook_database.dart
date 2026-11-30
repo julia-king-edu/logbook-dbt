@@ -50,6 +50,12 @@ class LogbookSettings extends Table {
   TextColumn get userName => text().withDefault(const Constant(''))();
   BoolColumn get userNamePrompted =>
       boolean().withDefault(const Constant(false))();
+  TextColumn get curveLockMode =>
+      text().withDefault(const Constant('on_if_entry'))();
+  TextColumn get goalsLockMode =>
+      text().withDefault(const Constant('empty_unlocked'))();
+  TextColumn get logLockMode =>
+      text().withDefault(const Constant('past_days'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -121,7 +127,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -208,6 +214,30 @@ class LogbookDatabase extends _$LogbookDatabase {
         await m.dropColumn(logbookSettings, 'hydration_tracked');
         await m.dropColumn(logbookSettings, 'sleep_hours');
       }
+      if (from < 15) {
+        final cols = await customSelect(
+          'PRAGMA table_info(logbook_settings)',
+        ).get();
+        final colNames = cols.map((row) => row.data['name'] as String).toSet();
+        if (!colNames.contains('check_in_times_json')) {
+          await m.addColumn(logbookSettings, logbookSettings.checkInTimesJson);
+        }
+        if (!colNames.contains('curve_lock_mode')) {
+          await m.addColumn(logbookSettings, logbookSettings.curveLockMode);
+        }
+        if (!colNames.contains('goals_lock_mode')) {
+          await m.addColumn(logbookSettings, logbookSettings.goalsLockMode);
+        }
+        if (!colNames.contains('log_lock_mode')) {
+          await m.addColumn(logbookSettings, logbookSettings.logLockMode);
+        }
+        if (colNames.contains('hydration_tracked')) {
+          await m.dropColumn(logbookSettings, 'hydration_tracked');
+        }
+        if (colNames.contains('sleep_hours')) {
+          await m.dropColumn(logbookSettings, 'sleep_hours');
+        }
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -264,7 +294,10 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..curveReminderTimes = _decodeStringList(row.curveReminderTimes)
           ..defaultTab = row.defaultTab
           ..userName = row.userName
-          ..userNamePrompted = row.userNamePrompted;
+          ..userNamePrompted = row.userNamePrompted
+          ..curveLockMode = row.curveLockMode
+          ..goalsLockMode = row.goalsLockMode
+          ..logLockMode = row.logLockMode;
 
     final layout = _decodeLayout(row.logLayoutJson);
     config.layoutItems
@@ -312,6 +345,9 @@ class LogbookDatabase extends _$LogbookDatabase {
         defaultTab: Value(config.defaultTab),
         userName: Value(config.userName),
         userNamePrompted: Value(config.userNamePrompted),
+        curveLockMode: Value(config.curveLockMode),
+        goalsLockMode: Value(config.goalsLockMode),
+        logLockMode: Value(config.logLockMode),
       ),
     );
   }
@@ -602,6 +638,9 @@ class LogbookDatabase extends _$LogbookDatabase {
         'defaultTab': config.defaultTab,
         'userName': config.userName,
         'userNamePrompted': config.userNamePrompted,
+        'curveLockMode': config.curveLockMode,
+        'goalsLockMode': config.goalsLockMode,
+        'logLockMode': config.logLockMode,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
       },
       'dailyLogs': dailyLogs.values
@@ -718,7 +757,16 @@ class LogbookDatabase extends _$LogbookDatabase {
           ..crisisHotlineNumber =
               (rawConfig['crisisHotlineNumber'] as String?) ?? ''
           ..languageCode = rawConfig['languageCode'] as String?
-          ..themeMode = (rawConfig['themeMode'] as String?) ?? 'system_material_you';
+          ..themeMode = (rawConfig['themeMode'] as String?) ?? 'system_material_you'
+          ..curveLockMode =
+              (rawConfig['curveLockMode'] as String?) ??
+              LogbookConfig.curveLockOnIfEntry
+          ..goalsLockMode =
+              (rawConfig['goalsLockMode'] as String?) ??
+              LogbookConfig.goalsLockEmptyUnlocked
+          ..logLockMode =
+              (rawConfig['logLockMode'] as String?) ??
+              LogbookConfig.logLockPastDays;
 
     if (rawConfig['skillsLibrary'] is Map) {
       config.skillsLibrary = SkillLibraryState.fromJson(

@@ -36,6 +36,7 @@ void main() {
   setUp(() async {
     database = LogbookDatabase(NativeDatabase.memory());
     config = await database.loadConfig();
+    config.logLockMode = LogbookConfig.logLockAllOff;
   });
 
   tearDown(() async {

@@ -339,35 +339,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stepSituationQuestion =>
-      'Was geschah unmittelbar bevor die Anspannung stieg?';
+      'Was ist passiert?';
 
   @override
   String get stepThoughtsTitle => 'Gedanken';
 
   @override
   String get stepThoughtsQuestion =>
-      'Welche Gedanken oder inneren Bilder tauchten auf?';
+      'Was habe ich gedacht?';
 
   @override
   String get stepFeelingsTitle => 'Gefühle';
 
   @override
   String get stepFeelingsQuestion =>
-      'Welche Gefühle, Körpersignale oder Handlungsimpulse hast du bemerkt?';
+      'Wie habe ich mich gefühlt?';
 
   @override
   String get stepBehaviorTitle => 'Verhalten';
 
   @override
   String get stepBehaviorQuestion =>
-      'Was hast du danach getan, welche Skills hast du angewandt?';
+      'Wie habe ich mich verhalten?';
 
   @override
   String get stepConsequencesTitle => 'Konsequenzen';
 
   @override
   String get stepConsequencesQuestion =>
-      'Was sind die kurz- und langfristigen Konsequenzen deines Verhaltens?';
+      'Kurzfristig? Langfristig?';
 
   @override
   String get analysisInputHint => 'Hier eintragen...';
@@ -413,6 +413,114 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get crisisSafetySection => 'Krisensicherheit';
+
+  @override
+  String get curveLockSection => 'Kurvensperre';
+
+  @override
+  String get curveLockSubtitle =>
+      'Schützt vergangene Tage vor versehentlichen Änderungen.';
+
+  @override
+  String get curveLockAllOff => 'Nichts sperren';
+
+  @override
+  String get curveLockAllOffDesc => 'Sperrt keine Tage.';
+
+  @override
+  String get curveLockOnIfEntry => 'Vergangene Tage mit Einträgen';
+
+  @override
+  String get curveLockOnIfEntryDesc =>
+      'Sperrt vergangene Tage mit mindestens einem Eintrag.';
+
+  @override
+  String get curveLockAllOn => 'Vergangene Tage';
+
+  @override
+  String get curveLockAllOnDesc =>
+      'Sperrt alle vergangenen Tage.';
+
+  @override
+  String get curveLockLockedTooltip => 'Kurve entsperren?';
+
+  @override
+  String get curveLockUnlockedTooltip =>
+      'Kurve sperren?';
+
+  @override
+  String get curveLockOpenTooltip => 'Nicht gesperrt';
+
+  @override
+  String get goalsLockSection => 'Zielsperre';
+
+  @override
+  String get goalsLockSubtitle =>
+      'Schützt vergangene Ziele vor versehentlichen Änderungen.';
+
+  @override
+  String get goalsLockStrict => 'Vergangene Tage & Wochen';
+
+  @override
+  String get goalsLockStrictDesc =>
+      'Sperrt alle vergangenen Tages- und Wochenziele.';
+  @override
+  String get goalsLockEmptyUnlocked =>
+      'Ausgefüllte vergangene Tage & Wochen';
+
+  @override
+  String get goalsLockEmptyUnlockedDesc =>
+      'Sperrt alle ausgefüllten, vergangenen Tages- und Wochenziele.';
+
+  @override
+  String get goalsLockPastWeeksOnly => 'Vergangene Wochen';
+
+  @override
+  String get goalsLockPastWeeksOnlyDesc =>
+      'Sperrt alle Ziele außerhalb der aktuellen Woche.';
+
+  @override
+  String get goalsLockPastWeeksEmptyUnlocked => 'Ausgefüllte vergangene Wochen';
+
+  @override
+  String get goalsLockPastWeeksEmptyUnlockedDesc =>
+      'Sperrt alle ausgefüllten Ziele außerhalb der aktuellen Woche.';
+
+  @override
+  String get goalsLockAllOff => 'Nichts sperren';
+
+  @override
+  String get goalsLockAllOffDesc => 'Sperrt keine Ziele.';
+
+  @override
+  String get logLockSection => 'Protokoll-Sperre';
+
+  @override
+  String get logLockSubtitle =>
+      'Schützt vergangene Protokolle vor versehentlichen Änderungen.';
+
+  @override
+  String get logLockPastDays => 'Vergangene Tage';
+
+  @override
+  String get logLockPastDaysDesc =>
+      'Sperrt alle vergangenen Tagesprotokolle.';
+
+  @override
+  String get logLockAllOff => 'Nichts sperren';
+
+  @override
+  String get logLockAllOffDesc => 'Sperrt keine Tagesprotokolle.';
+
+  @override
+  String get lockPageLockedTooltip => 'Entsperren?';
+
+  @override
+  String get lockPageUnlockedTooltip =>
+      'Sperren?';
+
+  @override
+  String get lockPageOpenTooltip => 'Nicht gesperrt';
 
   @override
   String get popupRecencyWindow => 'Zeitfenster für Skills-Popup';
@@ -582,7 +690,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   // PDF Export
   @override
-  String get pdfWeeklyProtocolTitle => 'DBT Wochenprotokoll';
+  String get pdfWeeklyProtocolTitle => 'Wochenprotokoll';
 
   @override
   String pdfWeekOf(int day, int month, int year) =>
@@ -601,7 +709,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pdfHourlyPointsLogged(int count) =>
-      '$count stündliche ${count == 1 ? 'Punkt' : 'Punkte'} erfasst. Krisenanalysen für Werte ab 7 werden angezeigt, sofern verfügbar.';
+      '$count ${count == 1 ? 'Spannungspunkt' : 'Spannungspunkte'} erfasst.';
 
   @override
   String get pdfNoPointsLogged => 'Keine Spannungspunkte erfasst.';
@@ -616,7 +724,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get globalSettingsTitle => 'Globale Einstellungen';
 
   @override
-  String tabSettingsTitle(String tabName) => '$tabName-Einstellungen';
+  String get goalsSettingsTitle => 'Tagesziel-Einstellungen';
+
+  @override
+  String get curveSettingsTitle => 'Spannungskurven-Einstellungen';
+
+  @override
+  String get logSettingsTitle => 'Protokoll-Einstellungen';
 
   @override
   String get notificationsSectionTitle => 'Benachrichtigungen';
@@ -625,7 +739,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noNotificationsConfigured =>
-      'Keine Benachrichtigungen eingerichtet. Tippe auf +, um eine Erinnerung hinzuzufügen.';
+      'Keine Benachrichtigungen eingerichtet.';
 
   @override
   String get deleteNotificationTooltip => 'Erinnerung löschen';
@@ -669,9 +783,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchSkillsHint => 'Skills suchen...';
 
   @override
-  String get favoritesFilterLabel => 'Favoriten';
-
-  @override
   String get noMatchingSkills => 'Keine passenden Skills gefunden.';
 
   @override
@@ -705,7 +816,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyGoalNotSet => 'Kein Tagesziel festgelegt.';
 
   @override
-  String get defaultTabTitle => 'Start-Tab beim Öffnen';
+  String get defaultTabTitle => 'Tab bei App-Start';
 
   @override
   String remindersActiveSummary(int count) =>

@@ -313,3 +313,22 @@ ThemeData buildLogbookTheme({
     ),
   );
 }
+
+const double kLockedControlOpacity = 0.5;
+const double kLockedTextOpacity = 1.0;
+
+/// Softly dims interactive controls when [enabled] is true.
+Widget wrapLockedOpacity({
+  required bool enabled,
+  required Widget child,
+  double opacity = kLockedControlOpacity,
+}) =>
+    enabled ? Opacity(opacity: opacity, child: child) : child;
+
+/// Softly dims locked text fields independently from controls.
+Widget wrapLockedTextOpacity({
+  required bool enabled,
+  required Widget child,
+  double opacity = kLockedTextOpacity,
+}) =>
+    enabled ? Opacity(opacity: opacity, child: child) : child;

@@ -129,6 +129,9 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.defaultTab = saved.defaultTab;
       config.userName = saved.userName;
       config.userNamePrompted = saved.userNamePrompted;
+      config.curveLockMode = saved.curveLockMode;
+      config.goalsLockMode = saved.goalsLockMode;
+      config.logLockMode = saved.logLockMode;
       selectedTab = _tabIndexForKey(pendingPayload ?? saved.defaultTab);
       isLoading = false;
     });

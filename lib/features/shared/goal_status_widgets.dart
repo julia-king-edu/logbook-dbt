@@ -51,7 +51,9 @@ class GoalStatusSelector extends StatelessWidget {
             ),
           ),
           const SizedBox(width: LogbookGaps.small),
-          Row(
+          wrapLockedOpacity(
+            enabled: !enabled,
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               _GoalStatusButton(
@@ -108,6 +110,7 @@ class GoalStatusSelector extends StatelessWidget {
                     Icon(Icons.check_rounded, size: 20, color: color),
               ),
             ],
+            ),
           ),
         ],
       ),
@@ -177,18 +180,11 @@ class GoalStatusBadge extends StatelessWidget {
       null => null,
     };
 
-    return Container(
+    return SizedBox(
       width: 34,
       height: 34,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color != null
-            ? color.withValues(alpha: .16)
-            : LogbookColors.panel,
-        borderRadius: BorderRadius.circular(LogbookRadii.small),
-        border: Border.all(color: color ?? LogbookColors.panelLight),
-      ),
-      child: switch (status) {
+      child: Center(
+        child: switch (status) {
         GoalStatus.achieved => Icon(
           Icons.check_rounded,
           color: color,
@@ -209,7 +205,8 @@ class GoalStatusBadge extends StatelessWidget {
           size: 20,
         ),
         null => null,
-      },
+        },
+      ),
     );
   }
 }

@@ -48,4 +48,21 @@ class LogbookConfig {
   List<String> dailyGoalEveningTimes = [];
   List<String> curveReminderTimes = ['10:00', '17:00'];
   String defaultTab = 'curve';
+  String curveLockMode = curveLockOnIfEntry;
+  String goalsLockMode = goalsLockEmptyUnlocked;
+  String logLockMode = logLockPastDays;
+
+  static const String curveLockAllOff = 'all_off';
+  static const String curveLockOnIfEntry = 'on_if_entry';
+  static const String curveLockAllOn = 'all_on';
+
+  static const String goalsLockStrict = 'strict';
+  static const String goalsLockEmptyUnlocked = 'empty_unlocked';
+  static const String goalsLockPastWeeksOnly = 'past_weeks_only';
+  static const String goalsLockPastWeeksEmptyUnlocked =
+      'past_weeks_empty_unlocked';
+  static const String goalsLockAllOff = 'all_off';
+
+  static const String logLockPastDays = 'past_days';
+  static const String logLockAllOff = 'all_off';
 }

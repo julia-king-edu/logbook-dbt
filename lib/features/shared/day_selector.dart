@@ -41,16 +41,24 @@ class _DateBarWithSettingsBox extends StatelessWidget {
     this.onOpenSettings,
     this.settingsExpanded = false,
     this.trailingBoxChild,
+    this.isLocked,
+    this.canToggleLock = false,
+    this.onToggleLock,
   });
 
   final Widget selectorChild;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
   final Widget? trailingBoxChild;
+  final bool? isLocked;
+  final bool canToggleLock;
+  final VoidCallback? onToggleLock;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final showLockBox = isLocked != null;
+    final locked = isLocked ?? false;
     final rightChild = trailingBoxChild ??
         (onOpenSettings != null
             ? IconButton(
@@ -82,6 +90,35 @@ class _DateBarWithSettingsBox extends StatelessWidget {
             child: selectorChild,
           ),
         ),
+        if (showLockBox) ...[
+          const SizedBox(width: LogbookGaps.small),
+          Container(
+            padding: const EdgeInsets.all(LogbookPaddings.padTiny),
+            decoration: BoxDecoration(
+              color: locked ? LogbookColors.panel : LogbookColors.deepTeal,
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
+              border: Border.all(
+                color: locked ? LogbookColors.amber : LogbookColors.panelLight,
+              ),
+            ),
+            child: IconButton(
+              tooltip: !canToggleLock
+                  ? l10n.lockPageOpenTooltip
+                  : (locked
+                      ? l10n.lockPageLockedTooltip
+                      : l10n.lockPageUnlockedTooltip),
+              onPressed:
+                  (canToggleLock && !settingsExpanded) ? onToggleLock : null,
+              icon: Icon(
+                locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                color: !canToggleLock
+                    ? LogbookColors.muted
+                    : (locked ? LogbookColors.amber : LogbookColors.mint),
+                size: 20,
+              ),
+            ),
+          ),
+        ],
         if (rightChild != null) ...[
           const SizedBox(width: LogbookGaps.small),
           Container(
@@ -113,12 +150,18 @@ class DaySelector extends StatelessWidget {
     required this.onChanged,
     this.onOpenSettings,
     this.settingsExpanded = false,
+    this.isLocked,
+    this.canToggleLock = false,
+    this.onToggleLock,
   });
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
+  final bool? isLocked;
+  final bool canToggleLock;
+  final VoidCallback? onToggleLock;
 
   bool get _isTodayOrFuture {
     final now = DateTime.now();
@@ -143,6 +186,9 @@ class DaySelector extends StatelessWidget {
     return _DateBarWithSettingsBox(
       onOpenSettings: onOpenSettings,
       settingsExpanded: settingsExpanded,
+      isLocked: isLocked,
+      canToggleLock: canToggleLock,
+      onToggleLock: onToggleLock,
       selectorChild: Row(
         children: [
           IconButton(
@@ -217,6 +263,9 @@ class WeekSelector extends StatelessWidget {
     this.onOpenSettings,
     this.settingsExpanded = false,
     this.trailingBoxChild,
+    this.isLocked,
+    this.canToggleLock = false,
+    this.onToggleLock,
   });
 
   final DateTime date;
@@ -224,6 +273,9 @@ class WeekSelector extends StatelessWidget {
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
   final Widget? trailingBoxChild;
+  final bool? isLocked;
+  final bool canToggleLock;
+  final VoidCallback? onToggleLock;
 
   DateTime get _selectedMonday {
     final d = _dateOnly(date);
@@ -253,6 +305,9 @@ class WeekSelector extends StatelessWidget {
       onOpenSettings: onOpenSettings,
       settingsExpanded: settingsExpanded,
       trailingBoxChild: trailingBoxChild,
+      isLocked: isLocked,
+      canToggleLock: canToggleLock,
+      onToggleLock: onToggleLock,
       selectorChild: Row(
         children: [
           IconButton(

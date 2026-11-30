@@ -78,10 +78,12 @@ void main() {
       // Add tension points with high tension >= 7 to trigger crisis banner
       final now = DateTime.now();
       final dayKey = now.year * 10000 + now.month * 100 + now.day;
+      final currentCycleHour =
+          (now.hour - config.cycle.startHour + 24) % 24;
       await database.saveTensionPoint(
         dayKey,
         TensionPoint(
-          hour: 14,
+          hour: currentCycleHour,
           tension: 8,
           loggedAt: now,
         ),

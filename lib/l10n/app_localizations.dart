@@ -176,6 +176,38 @@ abstract class AppLocalizations {
   String get hintBehavior;
   String get hintSkill;
   String get crisisSafetySection;
+  String get curveLockSection;
+  String get curveLockSubtitle;
+  String get curveLockAllOff;
+  String get curveLockAllOffDesc;
+  String get curveLockOnIfEntry;
+  String get curveLockOnIfEntryDesc;
+  String get curveLockAllOn;
+  String get curveLockAllOnDesc;
+  String get curveLockLockedTooltip;
+  String get curveLockUnlockedTooltip;
+  String get curveLockOpenTooltip;
+  String get goalsLockSection;
+  String get goalsLockSubtitle;
+  String get goalsLockStrict;
+  String get goalsLockStrictDesc;
+  String get goalsLockEmptyUnlocked;
+  String get goalsLockEmptyUnlockedDesc;
+  String get goalsLockPastWeeksOnly;
+  String get goalsLockPastWeeksOnlyDesc;
+  String get goalsLockPastWeeksEmptyUnlocked;
+  String get goalsLockPastWeeksEmptyUnlockedDesc;
+  String get goalsLockAllOff;
+  String get goalsLockAllOffDesc;
+  String get logLockSection;
+  String get logLockSubtitle;
+  String get logLockPastDays;
+  String get logLockPastDaysDesc;
+  String get logLockAllOff;
+  String get logLockAllOffDesc;
+  String get lockPageLockedTooltip;
+  String get lockPageUnlockedTooltip;
+  String get lockPageOpenTooltip;
   String get popupRecencyWindow;
   String get minutesUnit;
   String get showContactsSwitch;
@@ -245,7 +277,9 @@ abstract class AppLocalizations {
   // Setup & Customizer additions
   String get editItem;
   String get globalSettingsTitle;
-  String tabSettingsTitle(String tabName);
+  String get goalsSettingsTitle;
+  String get curveSettingsTitle;
+  String get logSettingsTitle;
 
   // Notifications & Backup sections
   String get notificationsSectionTitle;
@@ -264,7 +298,6 @@ abstract class AppLocalizations {
   String get nowButton;
   String editCrisisAnalysis(String hourLabel);
   String get searchSkillsHint;
-  String get favoritesFilterLabel;
   String get noMatchingSkills;
   String get startSkillChain;
   String skillChainStepOf(int step, int total);

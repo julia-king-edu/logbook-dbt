@@ -677,11 +677,6 @@ class ReviewScreenState extends State<ReviewScreen> {
     ),
   );
 
-  bool _isItemActive(String id) {
-    final item = widget.config.layoutItems.where((e) => e.id == id).firstOrNull;
-    return item == null || (!item.archived && item.enabled);
-  }
-
   List<LogItemConfig> _activeCustomItemsForSection(String section) {
     return widget.config.layoutItems
         .where(
@@ -743,13 +738,27 @@ class ReviewScreenState extends State<ReviewScreen> {
     }
   }
 
+  _MatrixMetricRow _customMatrixRow(
+    LogItemConfig custom,
+    AppLocalizations l10n,
+  ) => _MatrixMetricRow(
+    title: custom.localizedTitle(l10n),
+    valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
+    colorForLog: custom.type == LogItemType.toggle
+        ? (log) => _colorForGoalStatus(
+            log?.customValues[custom.id],
+            interpretation: custom.interpretation,
+          )
+        : null,
+  );
+
   Widget _matrix(Map<int, DailyProtocolLog> logs, AppLocalizations l10n) {
     final days = l10n.matrixWeekdays;
     final monday = selectedMonday;
-    final rows = <_MatrixMetricRow>[];
+    final defaultIds = LogItemConfig.defaultLayout().map((d) => d.id).toSet();
 
     // 0. Tagesziel
-    rows.add(
+    final goalRows = <_MatrixMetricRow>[
       _MatrixMetricRow(
         title: l10n.dailyGoalAchievedLabel,
         valueForLog: (log) => switch (log?.effectiveDailyGoalStatus) {
@@ -765,314 +774,312 @@ class ReviewScreenState extends State<ReviewScreen> {
           null => null,
         },
       ),
-    );
+    ];
 
     // 1. What happened? (Free text fields are omitted from weekly matrix)
-    for (final custom in _activeCustomItemsForSection('whatHappened')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: custom.localizedTitle(l10n),
-          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
-          colorForLog: custom.type == LogItemType.toggle
-              ? (log) => _colorForGoalStatus(
-                  log?.customValues[custom.id],
-                  interpretation: custom.interpretation,
-                )
-              : null,
-        ),
-      );
-    }
+    final whatHappenedRows = <_MatrixMetricRow>[
+      for (final custom in _activeCustomItemsForSection('whatHappened'))
+        _customMatrixRow(custom, l10n),
+    ];
 
     // 2. Symptome
-    if (_isItemActive('distress')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.distressLabel,
-          valueForLog: (log) =>
-              log?.distress == null ? '' : '${log!.distress}',
-        ),
-      );
-    }
-    if (_isItemActive('self_compassion')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.selfCompassionLabel,
-          valueForLog: (log) =>
-              log?.selfCompassion == null ? '' : '${log!.selfCompassion}',
-        ),
-      );
-    }
-    if (_isItemActive('suicidal_ideation')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.suicidalIdeationLabel,
-          valueForLog: (log) =>
-              log?.suicidalIdeation == null ? '' : '${log!.suicidalIdeation}',
-        ),
-      );
-    }
-    if (_isItemActive('dissociation')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.dissociationLabel,
-          valueForLog: (log) =>
-              log?.dissociation == null ? '' : '${log!.dissociation}',
-        ),
-      );
-    }
-    if (_isItemActive('sleep_quality')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.sleepQualityLabel,
-          valueForLog: (log) =>
-              log?.sleepQuality == null ? '' : '${log!.sleepQuality}',
-        ),
-      );
-    }
-    for (final custom in _activeCustomItemsForSection('symptoms')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: custom.localizedTitle(l10n),
-          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
-          colorForLog: custom.type == LogItemType.toggle
-              ? (log) => _colorForGoalStatus(
-                  log?.customValues[custom.id],
-                  interpretation: custom.interpretation,
-                )
-              : null,
-        ),
-      );
+    final symptomRows = <_MatrixMetricRow>[];
+    for (final item in widget.config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'symptoms',
+    )) {
+      switch (item.id) {
+        case 'distress':
+          symptomRows.add(
+            _MatrixMetricRow(
+              title: l10n.distressLabel,
+              valueForLog: (log) =>
+                  log?.distress == null ? '' : '${log!.distress}',
+            ),
+          );
+        case 'self_compassion':
+          symptomRows.add(
+            _MatrixMetricRow(
+              title: l10n.selfCompassionLabel,
+              valueForLog: (log) =>
+                  log?.selfCompassion == null ? '' : '${log!.selfCompassion}',
+            ),
+          );
+        case 'suicidal_ideation':
+          symptomRows.add(
+            _MatrixMetricRow(
+              title: l10n.suicidalIdeationLabel,
+              valueForLog: (log) => log?.suicidalIdeation == null
+                  ? ''
+                  : '${log!.suicidalIdeation}',
+            ),
+          );
+        case 'dissociation':
+          symptomRows.add(
+            _MatrixMetricRow(
+              title: l10n.dissociationLabel,
+              valueForLog: (log) =>
+                  log?.dissociation == null ? '' : '${log!.dissociation}',
+            ),
+          );
+        case 'sleep_quality':
+          symptomRows.add(
+            _MatrixMetricRow(
+              title: l10n.sleepQualityLabel,
+              valueForLog: (log) =>
+                  log?.sleepQuality == null ? '' : '${log!.sleepQuality}',
+            ),
+          );
+        default:
+          if (item.type != LogItemType.text && !defaultIds.contains(item.id)) {
+            symptomRows.add(_customMatrixRow(item, l10n));
+          }
+      }
     }
 
     // 3. Neue Wege
-    if (_isItemActive('new_ways_group')) {
-      for (final skill in widget.config.skills) {
-        rows.add(
-          _MatrixMetricRow(
-            title: '$skill: ${l10n.thoughtOfIt}',
-            valueForLog: (log) {
-              if (log == null) return '';
-              final item = log.newWaysData[skill];
-              if (item is! Map || item['thought'] == null) return '';
-              return _symbolForGoalStatus(item['thought']);
-            },
-            colorForLog: (log) {
-              if (log == null) return null;
-              final item = log.newWaysData[skill];
-              if (item is! Map || item['thought'] == null) return null;
-              return _colorForGoalStatus(item['thought']);
-            },
-          ),
-        );
-        rows.add(
-          _MatrixMetricRow(
-            title: '$skill: ${l10n.triedIt}',
-            valueForLog: (log) {
-              if (log == null) return '';
-              final item = log.newWaysData[skill];
-              if (item is! Map || item['tried'] == null) return '';
-              return '${item['tried']}';
-            },
-          ),
-        );
+    final newWaysRows = <_MatrixMetricRow>[];
+    for (final item in widget.config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'newWays',
+    )) {
+      switch (item.id) {
+        case 'new_ways_group':
+          for (final skill in widget.config.skills) {
+            newWaysRows.add(
+              _MatrixMetricRow(
+                title: '$skill: ${l10n.thoughtOfIt}',
+                valueForLog: (log) {
+                  if (log == null) return '';
+                  final data = log.newWaysData[skill];
+                  if (data is! Map || data['thought'] == null) return '';
+                  return _symbolForGoalStatus(data['thought']);
+                },
+                colorForLog: (log) {
+                  if (log == null) return null;
+                  final data = log.newWaysData[skill];
+                  if (data is! Map || data['thought'] == null) return null;
+                  return _colorForGoalStatus(data['thought']);
+                },
+              ),
+            );
+            newWaysRows.add(
+              _MatrixMetricRow(
+                title: '$skill: ${l10n.triedIt}',
+                valueForLog: (log) {
+                  if (log == null) return '';
+                  final data = log.newWaysData[skill];
+                  if (data is! Map || data['tried'] == null) return '';
+                  return '${data['tried']}';
+                },
+              ),
+            );
+          }
+        case 'skills_applied':
+          newWaysRows.add(
+            _MatrixMetricRow(
+              title: l10n.skillsAppliedLabel,
+              valueForLog: (log) =>
+                  log?.skillsApplied == null ? '' : '${log!.skillsApplied}',
+            ),
+          );
+        case 'therapy_trust':
+          newWaysRows.add(
+            _MatrixMetricRow(
+              title: l10n.therapyTrustLabel,
+              valueForLog: (log) =>
+                  log?.therapyTrust == null ? '' : '${log!.therapyTrust}',
+            ),
+          );
+        default:
+          if (item.type != LogItemType.text && !defaultIds.contains(item.id)) {
+            newWaysRows.add(_customMatrixRow(item, l10n));
+          }
       }
-    }
-    if (_isItemActive('skills_applied')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.skillsAppliedLabel,
-          valueForLog: (log) =>
-              log?.skillsApplied == null ? '' : '${log!.skillsApplied}',
-        ),
-      );
-    }
-    if (_isItemActive('therapy_trust')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.therapyTrustLabel,
-          valueForLog: (log) =>
-              log?.therapyTrust == null ? '' : '${log!.therapyTrust}',
-        ),
-      );
-    }
-    for (final custom in _activeCustomItemsForSection('newWays')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: custom.localizedTitle(l10n),
-          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
-          colorForLog: custom.type == LogItemType.toggle
-              ? (log) => _colorForGoalStatus(
-                  log?.customValues[custom.id],
-                  interpretation: custom.interpretation,
-                )
-              : null,
-        ),
-      );
     }
 
     // 4. Problemverhalten
-    if (_isItemActive('problem_behaviors_group')) {
-      for (final behavior in widget.config.targetBehaviors) {
-        rows.add(
-          _MatrixMetricRow(
-            title: '$behavior: ${l10n.urgeLabel}',
-            valueForLog: (log) {
-              if (log == null) return '';
-              final item = log.problemBehaviorsData[behavior];
-              if (item is! Map || item['urge'] == null) return '';
-              return '${item['urge']}';
-            },
-          ),
-        );
-        rows.add(
-          _MatrixMetricRow(
-            title: '$behavior: ${l10n.actionTakenLabel}',
-            valueForLog: (log) {
-              if (log == null) return '';
-              final item = log.problemBehaviorsData[behavior];
-              if (item is! Map || item['action'] == null) return '';
-              return _symbolForGoalStatus(item['action']);
-            },
-            colorForLog: (log) {
-              if (log == null) return null;
-              final item = log.problemBehaviorsData[behavior];
-              if (item is! Map || item['action'] == null) return null;
-              return _colorForGoalStatus(
-                item['action'],
-                interpretation: 'negative',
-              );
-            },
-          ),
-        );
+    final problemRows = <_MatrixMetricRow>[];
+    for (final item in widget.config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'problemBehavior',
+    )) {
+      if (item.id == 'problem_behaviors_group') {
+        for (final behavior in widget.config.targetBehaviors) {
+          problemRows.add(
+            _MatrixMetricRow(
+              title: '$behavior: ${l10n.urgeLabel}',
+              valueForLog: (log) {
+                if (log == null) return '';
+                final data = log.problemBehaviorsData[behavior];
+                if (data is! Map || data['urge'] == null) return '';
+                return '${data['urge']}';
+              },
+            ),
+          );
+          problemRows.add(
+            _MatrixMetricRow(
+              title: '$behavior: ${l10n.actionTakenLabel}',
+              valueForLog: (log) {
+                if (log == null) return '';
+                final data = log.problemBehaviorsData[behavior];
+                if (data is! Map || data['action'] == null) return '';
+                return _symbolForGoalStatus(data['action']);
+              },
+              colorForLog: (log) {
+                if (log == null) return null;
+                final data = log.problemBehaviorsData[behavior];
+                if (data is! Map || data['action'] == null) return null;
+                return _colorForGoalStatus(
+                  data['action'],
+                  interpretation: 'negative',
+                );
+              },
+            ),
+          );
+        }
+      } else if (item.type != LogItemType.text &&
+          !defaultIds.contains(item.id)) {
+        problemRows.add(_customMatrixRow(item, l10n));
       }
-    }
-    for (final custom in _activeCustomItemsForSection('problemBehavior')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: custom.localizedTitle(l10n),
-          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
-          colorForLog: custom.type == LogItemType.toggle
-              ? (log) => _colorForGoalStatus(
-                  log?.customValues[custom.id],
-                  interpretation: custom.interpretation,
-                )
-              : null,
-        ),
-      );
     }
 
     // 5. Tagesprotokoll
-    if (_isItemActive('pleasant_activities')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.pleasantActivitiesLabel,
-          valueForLog: (log) => log?.pleasantActivities == null
-              ? ''
-              : '${log!.pleasantActivities}',
-        ),
-      );
+    final dailyRows = <_MatrixMetricRow>[];
+    for (final item in widget.config.layoutItems.where(
+      (i) => !i.archived && i.enabled && i.section == 'dailyProtocol',
+    )) {
+      switch (item.id) {
+        case 'pleasant_activities':
+          dailyRows.add(
+            _MatrixMetricRow(
+              title: l10n.pleasantActivitiesLabel,
+              valueForLog: (log) => log?.pleasantActivities == null
+                  ? ''
+                  : '${log!.pleasantActivities}',
+            ),
+          );
+        case 'exercise':
+          dailyRows.add(
+            _MatrixMetricRow(
+              title: l10n.exerciseLabel,
+              valueForLog: (log) =>
+                  log?.exercise == null ? '' : '${log!.exercise}',
+              colorForLog: (log) =>
+                  log != null && log.exercise == 6 ? LogbookColors.amber : null,
+            ),
+          );
+        case 'therapy_tasks':
+          dailyRows.add(
+            _MatrixMetricRow(
+              title: l10n.therapyTasksLabel,
+              valueForLog: (log) =>
+                  _symbolForGoalStatus(log?.effectiveTherapyTasksStatus),
+              colorForLog: (log) =>
+                  _colorForGoalStatus(log?.effectiveTherapyTasksStatus),
+            ),
+          );
+        case 'fluid_intake':
+          dailyRows.add(
+            _MatrixMetricRow(
+              title: l10n.fluidIntakeLabel,
+              valueForLog: (log) =>
+                  log == null ||
+                      (log.fluidIntakeMl <= 0 &&
+                          log.customValues['_fluid_set'] != true)
+                  ? ''
+                  : '${log.fluidIntakeMl} ml',
+            ),
+          );
+        case 'menstruation':
+          dailyRows.add(
+            _MatrixMetricRow(
+              title: l10n.menstruationLabel,
+              valueForLog: (log) => log?.menstruation == null
+                  ? ''
+                  : (log!.menstruation! ? '✓' : '✗'),
+            ),
+          );
+        default:
+          if (item.type != LogItemType.text && !defaultIds.contains(item.id)) {
+            dailyRows.add(_customMatrixRow(item, l10n));
+          }
+      }
     }
-    if (_isItemActive('exercise')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.exerciseLabel,
-          valueForLog: (log) =>
-              log?.exercise == null ? '' : '${log!.exercise}',
-          colorForLog: (log) =>
-              log != null && log.exercise == 6 ? LogbookColors.amber : null,
-        ),
-      );
+
+    final nonEmptySections = [
+      goalRows,
+      whatHappenedRows,
+      symptomRows,
+      newWaysRows,
+      problemRows,
+      dailyRows,
+    ].where((s) => s.isNotEmpty).toList();
+
+    final rows = <_MatrixMetricRow>[];
+    for (var s = 0; s < nonEmptySections.length; s++) {
+      if (s > 0) rows.add(const _MatrixMetricRow.gap());
+      rows.addAll(nonEmptySections[s]);
     }
-    if (_isItemActive('therapy_tasks')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.therapyTasksLabel,
-          valueForLog: (log) =>
-              _symbolForGoalStatus(log?.effectiveTherapyTasksStatus),
-          colorForLog: (log) =>
-              _colorForGoalStatus(log?.effectiveTherapyTasksStatus),
-        ),
-      );
-    }
-    if (_isItemActive('fluid_intake')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.fluidIntakeLabel,
-          valueForLog: (log) =>
-              log == null ||
-                  (log.fluidIntakeMl <= 0 &&
-                      log.customValues['_fluid_set'] != true)
-              ? ''
-              : '${log.fluidIntakeMl} ml',
-        ),
-      );
-    }
-    if (_isItemActive('menstruation')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: l10n.menstruationLabel,
-          valueForLog: (log) => log?.menstruation == null
-              ? ''
-              : (log!.menstruation! ? '✓' : '✗'),
-        ),
-      );
-    }
-    for (final custom in _activeCustomItemsForSection('dailyProtocol')) {
-      rows.add(
-        _MatrixMetricRow(
-          title: custom.localizedTitle(l10n),
-          valueForLog: (log) => _formatCustomItemValue(custom, log, l10n),
-          colorForLog: custom.type == LogItemType.toggle
-              ? (log) => _colorForGoalStatus(
-                  log?.customValues[custom.id],
-                  interpretation: custom.interpretation,
-                )
-              : null,
-        ),
-      );
-    }
+
+    final metricRowCount = rows.where((r) => !r.isGap).length;
 
     final dataRows = rows
         .map(
-          (row) => DataRow(
-            cells: [
-              DataCell(
-                Text(
-                  row.title,
-                  style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                ),
-              ),
-              ...List.generate(
-                7,
-                (index) {
-                  final dayDate = monday.add(Duration(days: index));
-                  final k = dayKeyFromDate(dayDate);
-                  final log = logs[k];
-                  final val = row.valueForLog(log);
-                  final color = row.colorForLog?.call(log);
-                  return DataCell(
-                    Center(
-                      child: Text(
-                        val,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: LogbookFontSizes.textSmall,
-                          color: color ?? LogbookColors.mint,
-                          fontWeight: color != null
-                              ? FontWeight.w700
-                              : FontWeight.normal,
+          (row) => row.isGap
+              ? DataRow(
+                  color: WidgetStatePropertyAll(
+                    LogbookColors.panel.withValues(alpha: 0.55),
+                  ),
+                  cells: List.generate(
+                    8,
+                    (_) => const DataCell(SizedBox(height: 8)),
+                  ),
+                )
+              : DataRow(
+                  cells: [
+                    DataCell(
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 30),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            row.title,
+                            style: const TextStyle(
+                              fontSize: LogbookFontSizes.textSmall,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-            ],
-          ),
+                    ...List.generate(
+                      7,
+                      (index) {
+                        final dayDate = monday.add(Duration(days: index));
+                        final k = dayKeyFromDate(dayDate);
+                        final log = logs[k];
+                        final val = row.valueForLog(log);
+                        final color = row.colorForLog?.call(log);
+                        return DataCell(
+                          Center(
+                            child: Text(
+                              val,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: LogbookFontSizes.textSmall,
+                                color: color ?? LogbookColors.mint,
+                                fontWeight: color != null
+                                    ? FontWeight.w700
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
         )
         .toList();
 
-    if (rows.length > 8) {
+    if (metricRowCount > 8) {
       dataRows.add(
         DataRow(
           color: WidgetStatePropertyAll(LogbookColors.panelLight),
@@ -1110,8 +1117,8 @@ class ReviewScreenState extends State<ReviewScreen> {
       scrollDirection: Axis.horizontal,
       child: DataTable(
         columnSpacing: 14,
-        dataRowMinHeight: 30,
-        dataRowMaxHeight: 38,
+        dataRowMinHeight: 8,
+        dataRowMaxHeight: 40,
         headingRowHeight: 38,
         headingRowColor: WidgetStatePropertyAll(LogbookColors.panelLight),
         columns: [
@@ -1452,8 +1459,17 @@ class _MatrixMetricRow {
     required this.title,
     required this.valueForLog,
     this.colorForLog,
-  });
+  }) : isGap = false;
 
+  const _MatrixMetricRow.gap()
+    : isGap = true,
+      title = '',
+      valueForLog = _emptyValue,
+      colorForLog = null;
+
+  static String _emptyValue(DailyProtocolLog? _) => '';
+
+  final bool isGap;
   final String title;
   final String Function(DailyProtocolLog? log) valueForLog;
   final Color? Function(DailyProtocolLog? log)? colorForLog;

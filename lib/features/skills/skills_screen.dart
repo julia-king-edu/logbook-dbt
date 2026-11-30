@@ -31,7 +31,6 @@ class SkillsScreen extends StatefulWidget {
 class _SkillsScreenState extends State<SkillsScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  bool _favoritesOnly = false;
 
   SkillLibraryState get _libraryState => widget.config.skillsLibrary;
 
@@ -61,9 +60,6 @@ class _SkillsScreenState extends State<SkillsScreen> {
         customSkills: _libraryState.customSkills,
       );
       if (s == null) continue;
-      if (_favoritesOnly && !_libraryState.skillskette.contains(s.id)) {
-        continue;
-      }
       if (q.isNotEmpty) {
         final name = s.localizedName(l10n).toLowerCase();
         final desc = s.localizedDescription(l10n).toLowerCase();
@@ -77,7 +73,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isFiltering = _searchQuery.trim().isNotEmpty || _favoritesOnly;
+    final isFiltering = _searchQuery.trim().isNotEmpty;
     final crisisSkills = _filteredSkillsForCategory(SkillCategory.crisis, l10n);
     final stressToleranceSkills =
         _filteredSkillsForCategory(SkillCategory.stressTolerance, l10n);
@@ -96,71 +92,37 @@ class _SkillsScreenState extends State<SkillsScreen> {
       children: [
         _buildSkillsketteSection(l10n),
         const SizedBox(height: LogbookGaps.medium),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value),
-                decoration: InputDecoration(
-                  hintText: l10n.searchSkillsHint,
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    size: 18,
-                    color: LogbookColors.muted,
-                  ),
-                  suffixIcon: _searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
-                          },
-                        )
-                      : null,
-                  isDense: true,
-                  filled: true,
-                  fillColor: LogbookColors.deepTeal,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(LogbookRadii.card),
-                    borderSide: BorderSide(color: LogbookColors.panelLight),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(LogbookRadii.card),
-                    borderSide: BorderSide(color: LogbookColors.panelLight),
-                  ),
-                ),
-              ),
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _searchQuery = value),
+          decoration: InputDecoration(
+            hintText: l10n.searchSkillsHint,
+            prefixIcon: Icon(
+              Icons.search_rounded,
+              size: 18,
+              color: LogbookColors.muted,
             ),
-            const SizedBox(width: LogbookGaps.small),
-            FilterChip(
-              selected: _favoritesOnly,
-              onSelected: (selected) =>
-                  setState(() => _favoritesOnly = selected),
-              avatar: Icon(
-                _favoritesOnly
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-                size: 16,
-                color: _favoritesOnly ? LogbookColors.aqua : LogbookColors.muted,
-              ),
-              label: Text(
-                l10n.favoritesFilterLabel,
-                style: TextStyle(
-                  fontSize: LogbookFontSizes.textSmall,
-                  color:
-                      _favoritesOnly ? LogbookColors.mint : LogbookColors.muted,
-                ),
-              ),
-              backgroundColor: LogbookColors.deepTeal,
-              selectedColor: LogbookColors.aqua.withValues(alpha: .18),
-              side: BorderSide(
-                color: _favoritesOnly
-                    ? LogbookColors.aqua
-                    : LogbookColors.panelLight,
-              ),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                    },
+                  )
+                : null,
+            isDense: true,
+            filled: true,
+            fillColor: LogbookColors.deepTeal,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
+              borderSide: BorderSide(color: LogbookColors.panelLight),
             ),
-          ],
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
+              borderSide: BorderSide(color: LogbookColors.panelLight),
+            ),
+          ),
         ),
         const SizedBox(height: LogbookGaps.section),
         if (!anyVisible)

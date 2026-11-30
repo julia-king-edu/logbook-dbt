@@ -50,13 +50,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   int? _previewHour;
   int? _previewTension;
   bool _showSettings = false;
+  bool _canToggleLock = false;
+  bool _isLocked = false;
 
   @override
   void initState() {
     super.initState();
     _selectedHour =
         (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
-    _loadData();
+    _loadData(resetLock: true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
   }
 
@@ -73,15 +75,18 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       _showSettings = false;
     }
     if (oldWidget.date != widget.date) {
-      _loadData();
+      _loadData(resetLock: true);
+    }
+    if (oldWidget.config.curveLockMode != widget.config.curveLockMode) {
+      _resetLockState();
     }
     if (!oldWidget.isActive && widget.isActive) {
-      _loadData();
+      _loadData(resetLock: true);
       WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
     }
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData({bool resetLock = false}) async {
     final requestedDayKey = _dayKey;
     final saved = await widget.database.loadTensionPoints(requestedDayKey);
     final allAnalyses = await widget.database.loadCrisisAnalyses();
@@ -97,6 +102,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         }
       }
       safetyShownHours.clear();
+      if (resetLock) {
+        _resetLockState();
+      }
     });
   }
 
@@ -116,6 +124,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       (10 - localPosition.dy / size.height * 9).round().clamp(1, 10);
 
   void _setPointForHour(int hour, int tension) {
+    if (_isLocked) return;
     final point = TensionPoint(
       hour: hour,
       tension: tension,
@@ -147,6 +156,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   }
 
   void _deletePointForHour(int hour) {
+    if (_isLocked) return;
     final removed = points.where((point) => point.hour == hour).toList();
     if (removed.isEmpty) return;
     setState(() => points.removeWhere((point) => point.hour == hour));
@@ -161,6 +171,20 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     return widget.date.year == now.year &&
         widget.date.month == now.month &&
         widget.date.day == now.day;
+  }
+
+  void _resetLockState() {
+    final defaultLocked = _isViewingToday
+        ? false
+        : switch (widget.config.curveLockMode) {
+            LogbookConfig.curveLockAllOff => false,
+            LogbookConfig.curveLockAllOn => true,
+            _ => points.isNotEmpty,
+          };
+    _canToggleLock = defaultLocked;
+    _isLocked = defaultLocked;
+    _previewHour = null;
+    _previewTension = null;
   }
 
   void _selectHour(int hour, double chartWidth) {
@@ -194,6 +218,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   }
 
   void addPoint(Offset localPosition, Size size) {
+    if (_isLocked) return;
     final hour = _hourFromOffset(localPosition, size);
     final tension = _tensionFromOffset(localPosition, size);
     _setPointForHour(hour, tension);
@@ -217,6 +242,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   }
 
   void deletePoint(Offset localPosition, Size size) {
+    if (_isLocked) return;
     final hour = (localPosition.dx / size.width * 24).round().clamp(0, 23);
     final removed = points.where((point) => point.hour == hour).toList();
     if (removed.isEmpty) return;
@@ -248,6 +274,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           onChanged: widget.onDateChanged,
           onOpenSettings: () => setState(() => _showSettings = !_showSettings),
           settingsExpanded: _showSettings,
+          isLocked: _isLocked,
+          canToggleLock: _canToggleLock,
+          onToggleLock: () {
+            setState(() {
+              _isLocked = !_isLocked;
+              _previewHour = null;
+              _previewTension = null;
+            });
+          },
         ),
         TabNotificationCard(
           expanded: _showSettings,
@@ -275,9 +310,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
             color: LogbookColors.deepTeal,
             borderRadius: BorderRadius.circular(LogbookRadii.card),
             border: Border.all(
-              color: highTension
-                  ? LogbookColors.coral.withValues(alpha: .5)
-                  : LogbookColors.panelLight,
+              color: LogbookColors.panelLight,
             ),
           ),
           child: Column(
@@ -353,7 +386,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                       children: [
                                         GestureDetector(
                                           behavior: HitTestBehavior.opaque,
-                                          onTapDown: (details) {
+                                          onTapDown: _isLocked
+                                              ? null
+                                              : (details) {
                                             final size = Size(chartWidth, 260);
                                             final tappedHour = _hourFromOffset(
                                               details.localPosition,
@@ -379,7 +414,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               details.localPosition,
                                               size,
                                             );
-                                            if (tappedHour == _selectedHour) {
+                                            if (!_isLocked &&
+                                                tappedHour == _selectedHour) {
                                               addPoint(
                                                 details.localPosition,
                                                 size,
@@ -398,7 +434,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               _previewTension = null;
                                             });
                                           },
-                                          onVerticalDragStart: (details) {
+                                          onVerticalDragStart: _isLocked
+                                              ? null
+                                              : (details) {
                                             final size = Size(chartWidth, 260);
                                             setState(() {
                                               _previewHour = _hourFromOffset(
@@ -412,7 +450,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               );
                                             });
                                           },
-                                          onVerticalDragUpdate: (details) {
+                                          onVerticalDragUpdate: _isLocked
+                                              ? null
+                                              : (details) {
                                             final size = Size(chartWidth, 260);
                                             setState(() {
                                               _previewTension =
@@ -422,7 +462,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               );
                                             });
                                           },
-                                          onVerticalDragEnd: (_) {
+                                          onVerticalDragEnd: _isLocked
+                                              ? null
+                                              : (_) {
                                             if (_previewHour != null &&
                                                 _previewTension != null) {
                                               _setPointForHour(
@@ -431,13 +473,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               );
                                             }
                                           },
-                                          onVerticalDragCancel: () {
+                                          onVerticalDragCancel: _isLocked
+                                              ? null
+                                              : () {
                                             setState(() {
                                               _previewHour = null;
                                               _previewTension = null;
                                             });
                                           },
-                                          onLongPressStart: (details) {
+                                          onLongPressStart: _isLocked
+                                              ? null
+                                              : (details) {
                                             final size = Size(chartWidth, 260);
                                             setState(() {
                                               _previewHour = _hourFromOffset(
@@ -451,7 +497,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               );
                                             });
                                           },
-                                          onLongPressMoveUpdate: (details) {
+                                          onLongPressMoveUpdate: _isLocked
+                                              ? null
+                                              : (details) {
                                             final size = Size(chartWidth, 260);
                                             setState(() {
                                               _previewHour = _hourFromOffset(
@@ -465,7 +513,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                               );
                                             });
                                           },
-                                          onLongPressEnd: (_) {
+                                          onLongPressEnd: _isLocked
+                                              ? null
+                                              : (_) {
                                             if (_previewHour != null &&
                                                 _previewTension != null) {
                                               _setPointForHour(
@@ -477,7 +527,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                                           child: CustomPaint(
                                             painter: TensionCurvePainter(
                                               points: points,
-                                              selectedHour: _selectedHour,
+                                              selectedHour: _isLocked
+                                                  ? null
+                                                  : _selectedHour,
                                               previewHour: _previewHour,
                                               previewTension: _previewTension,
                                             ),
@@ -593,7 +645,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         ),
         const SizedBox(height: LogbookGaps.small),
         _legend(l10n),
-        if (highTension) ...[
+        if (_isViewingToday && crisisPoints.any(_isRecentCrisisPoint)) ...[
           const SizedBox(height: LogbookGaps.small),
           Container(
             padding: LogbookInsets.cardTight,
@@ -639,6 +691,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
               ],
             ),
           ),
+        ],
+        if (highTension) ...[
           const SizedBox(height: LogbookGaps.small),
           Column(
             children: crisisPoints.map((point) {
@@ -653,8 +707,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    OutlinedButton.icon(
-                      onPressed: () async {
+                    wrapLockedOpacity(
+                      enabled: _isLocked,
+                      child: OutlinedButton.icon(
+                      onPressed: _isLocked
+                          ? null
+                          : () async {
                         await showDeferredChainAnalysisSheet(
                           context,
                           database: widget.database,
@@ -684,11 +742,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                         ),
                       ),
                     ),
+                    ),
                     if (hasAnswers) ...[
                       const SizedBox(height: LogbookGaps.tiny),
                       InkWell(
                         borderRadius: BorderRadius.circular(LogbookRadii.card),
-                        onTap: () async {
+                        onTap: _isLocked
+                            ? null
+                            : () async {
                           await showDeferredChainAnalysisSheet(
                             context,
                             database: widget.database,
@@ -829,19 +890,26 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   ),
                 ),
               if (currentTension != null)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _deletePointForHour(_selectedHour),
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    size: 18,
-                    color: LogbookColors.muted,
+                wrapLockedOpacity(
+                  enabled: _isLocked,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _isLocked
+                        ? null
+                        : () => _deletePointForHour(_selectedHour),
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: LogbookColors.muted,
+                    ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 6),
-          Row(
+          wrapLockedOpacity(
+            enabled: _isLocked,
+            child: Row(
             children: List.generate(10, (index) {
               final level = index + 1;
               final isSelected = currentTension == level;
@@ -852,7 +920,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(LogbookRadii.small),
-                    onTap: () {
+                    onTap: _isLocked
+                        ? null
+                        : () {
                       if (isSelected) {
                         _deletePointForHour(_selectedHour);
                       } else {
@@ -865,10 +935,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? accent.withValues(alpha: .22)
-                            : LogbookColors.ink,
+                            : (_isLocked
+                                ? Colors.transparent
+                                : LogbookColors.ink),
                         borderRadius: BorderRadius.circular(LogbookRadii.small),
                         border: Border.all(
-                          color: isSelected ? accent : LogbookColors.panelLight,
+                          color: isSelected
+                              ? accent
+                              : (_isLocked
+                                  ? Colors.transparent
+                                  : LogbookColors.panelLight),
                         ),
                       ),
                       child: Text(
@@ -885,6 +961,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                 ),
               );
             }),
+            ),
           ),
         ],
       ),
