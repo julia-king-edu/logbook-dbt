@@ -3,6 +3,15 @@
 All notable changes to **DBT Logbook** are documented in this file, reconstructed from the repository's git history.
 Version numbering follows [Semantic Versioning](https://semver.org/): pre-`1.0.0` covers initial MVP milestones (`w1`–`w4` and feature stabilization), and `1.0.0` marks the first complete, end-to-end functional release.
 
+## [3.2.2] - 2026-12-01
+### Changed
+- Swapped active vs. locked/read-only textbox styling across Log, Goals, and Review: active inputs use transparent fill with `panelLight` border, while locked/never-editable fields and non-editable goal badges use `LogbookColors.lockedFieldFill` (6% darker than `panel` in light theme) with the same `panelLight` border.
+- Aligned weekly goal number labels and daily goal weekday/date columns (`width: 48`) and matched vertical spacing between goal textboxes.
+- Added central `kHintTextOpacity` (`0.65`) in `logbook_theme.dart` to control hint/sample text opacity.
+
+### Fixed
+- Fixed Weekly Completeness (*Vollständigkeit der Woche*) Log evaluation to match `new_ways_group` and `problem_behaviors_group` by ID and exclude all archived items (such as archived `menstruation`) when determining complete (`✓`) vs. partial (`~`) days.
+
 ## [3.2.0] - 2026-12-01
 ### Added
 - Inline Review layout customization in Review Settings with drag-to-reorder, archiving (collapsed by default), and per-block settings dialogs (`Weekly Goals`, `Events of the week`, `Days since last behavior`).
