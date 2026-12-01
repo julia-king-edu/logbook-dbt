@@ -1057,4 +1057,69 @@ void main() {
     expect(find.byIcon(Icons.check_rounded), findsAtLeastNWidgets(1));
     expect(find.byIcon(Icons.close_rounded), findsAtLeastNWidgets(5));
   });
+
+  testWidgets(
+      'Review completeness marks Log as complete (check) when all non-archived items are filled',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final monday = DateTime(2026, 11, 2);
+    final monKey = dayKeyFromDate(monday);
+
+    await tester.runAsync(() async {
+      await database.saveDailyLog(
+        DailyProtocolLog(
+          dayKey: monKey,
+          pleasantEvents: 'Sun',
+          difficultEvents: 'Rain',
+          selfEfficacyMoment: 'Calm',
+          distress: 3,
+          selfCompassion: 4,
+          suicidalIdeation: 0,
+          dissociation: 1,
+          sleepQuality: 4,
+          skillsApplied: 3,
+          therapyTrust: 5,
+          pleasantActivities: 2,
+          exercise: 1,
+          therapyTasksStatus: GoalStatus.achieved,
+          fluidIntakeMl: 1500,
+          newWaysData: const {
+            'Gedankenstopp': {'thought': 'yes', 'tried': 3},
+          },
+          problemBehaviorsData: const {
+            'Selbstverletzung': {'urge': 1, 'action': 'no'},
+          },
+        ),
+      );
+    });
+
+    final config = LogbookConfig();
+    final idx = config.layoutItems.indexWhere((e) => e.id == 'menstruation');
+    config.layoutItems[idx] = config.layoutItems[idx].copyWith(archived: true);
+    config.reviewLayout
+      ..clear()
+      ..add(const ReviewBlockConfig(id: ReviewBlockConfig.completenessSummary));
+
+    await tester.pumpWidget(
+      wrap(
+        ReviewScreen(
+          database: database,
+          config: config,
+          date: monday,
+          onDateChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    // Monday has all non-archived items filled (menstruation is archived & null),
+    // so Log row should show a check icon, not '~'.
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.text('~'), findsNothing);
+  });
 }

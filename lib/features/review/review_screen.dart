@@ -1203,7 +1203,7 @@ class ReviewScreenState extends State<ReviewScreen> {
 
       for (final item in widget.config.layoutItems) {
         if (item.archived || !item.enabled) continue;
-        if (item.section == 'newWays') {
+        if (item.id == 'new_ways_group') {
           for (final skill in widget.config.skills) {
             total++;
             final data = log.newWaysData[skill];
@@ -1214,7 +1214,7 @@ class ReviewScreenState extends State<ReviewScreen> {
           }
           continue;
         }
-        if (item.section == 'problemBehaviors') {
+        if (item.id == 'problem_behaviors_group') {
           for (final behavior in widget.config.targetBehaviors) {
             total++;
             final data = log.problemBehaviorsData[behavior];
