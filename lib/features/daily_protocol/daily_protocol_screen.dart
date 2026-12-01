@@ -438,7 +438,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
             : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         filled: true,
-        fillColor: Colors.transparent,
+        fillColor: LogbookColors.lockedFieldFill,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LogbookRadii.medium),
           borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -490,7 +490,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   decoration: InputDecoration(
                     hintText: l10n.pleasantEventsHint,
                     hintStyle: TextStyle(
-                      color: LogbookColors.muted,
+                      color: LogbookColors.muted.withValues(
+                        alpha: kHintTextOpacity,
+                      ),
                       fontSize: LogbookFontSizes.textSmall,
                       fontStyle: FontStyle.italic,
                     ),
@@ -500,10 +502,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       vertical: 10,
                     ),
                     filled: true,
-                    fillColor: LogbookColors.panel,
+                    fillColor: Colors.transparent,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(color: LogbookColors.panelLight),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                      borderSide: BorderSide(color: LogbookColors.panelLight),
                     ),
                   ),
                   onChanged: (text) {
@@ -542,7 +548,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   decoration: InputDecoration(
                     hintText: l10n.difficultEventsHint,
                     hintStyle: TextStyle(
-                      color: LogbookColors.muted,
+                      color: LogbookColors.muted.withValues(
+                        alpha: kHintTextOpacity,
+                      ),
                       fontSize: LogbookFontSizes.textSmall,
                       fontStyle: FontStyle.italic,
                     ),
@@ -552,10 +560,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       vertical: 10,
                     ),
                     filled: true,
-                    fillColor: LogbookColors.panel,
+                    fillColor: Colors.transparent,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(color: LogbookColors.panelLight),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                      borderSide: BorderSide(color: LogbookColors.panelLight),
                     ),
                   ),
                   onChanged: (text) {
@@ -594,7 +606,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   decoration: InputDecoration(
                     hintText: l10n.selfEfficacyHint,
                     hintStyle: TextStyle(
-                      color: LogbookColors.muted,
+                      color: LogbookColors.muted.withValues(
+                        alpha: kHintTextOpacity,
+                      ),
                       fontSize: LogbookFontSizes.textSmall,
                       fontStyle: FontStyle.italic,
                     ),
@@ -604,10 +618,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       vertical: 10,
                     ),
                     filled: true,
-                    fillColor: LogbookColors.panel,
+                    fillColor: Colors.transparent,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                      borderSide: BorderSide.none,
+                      borderSide: BorderSide(color: LogbookColors.panelLight),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                      borderSide: BorderSide(color: LogbookColors.panelLight),
                     ),
                   ),
                   onChanged: (text) {
@@ -1258,12 +1276,22 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                           hintText: '≥ 0',
                           isDense: true,
                           filled: true,
-                          fillColor: LogbookColors.panel,
+                          fillColor: Colors.transparent,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
                               LogbookRadii.small,
                             ),
-                            borderSide: BorderSide.none,
+                            borderSide: BorderSide(
+                              color: LogbookColors.panelLight,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              LogbookRadii.small,
+                            ),
+                            borderSide: BorderSide(
+                              color: LogbookColors.panelLight,
+                            ),
                           ),
                         ),
                         onChanged: (text) {
@@ -1439,10 +1467,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                     horizontal: 12,
                     vertical: 10,
                   ),
-                  fillColor: LogbookColors.panel,
+                  fillColor: Colors.transparent,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                    borderSide: BorderSide.none,
+                    borderSide: BorderSide(color: LogbookColors.panelLight),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                    borderSide: BorderSide(color: LogbookColors.panelLight),
                   ),
                 ),
                 onChanged: (text) {
@@ -1572,11 +1604,20 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         hintText: rangeHint,
                         isDense: true,
                         filled: true,
-                        fillColor: LogbookColors.panel,
+                        fillColor: Colors.transparent,
                         border: OutlineInputBorder(
                           borderRadius:
                               BorderRadius.circular(LogbookRadii.medium),
-                          borderSide: BorderSide.none,
+                          borderSide: BorderSide(
+                            color: LogbookColors.panelLight,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(LogbookRadii.medium),
+                          borderSide: BorderSide(
+                            color: LogbookColors.panelLight,
+                          ),
                         ),
                       ),
                     onChanged: (text) {

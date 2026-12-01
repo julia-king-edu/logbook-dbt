@@ -281,7 +281,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
             vertical: 10,
           ),
           filled: true,
-          fillColor: Colors.transparent,
+          fillColor: LogbookColors.lockedFieldFill,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(LogbookRadii.small),
             borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -472,16 +472,16 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Container(
-                                  width: 34,
+                                  width: 48,
                                   height: 34,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: LogbookColors.panel,
+                                    color: Colors.transparent,
                                     borderRadius: BorderRadius.circular(
                                       LogbookRadii.small,
                                     ),
                                     border: Border.all(
-                                      color: LogbookColors.panelLight,
+                                      color: Colors.transparent,
                                     ),
                                   ),
                                   child: Text(
@@ -489,7 +489,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                     style: TextStyle(
                                       color: LogbookColors.mint,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: LogbookFontSizes.textSmall,
+                                      fontSize: LogbookFontSizes.textMedium,
                                     ),
                                   ),
                                 ),
@@ -514,7 +514,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                               vertical: 10,
                                             ),
                                             filled: true,
-                                            fillColor: LogbookColors.panel,
+                                            fillColor: Colors.transparent,
                                             border: OutlineInputBorder(
                                               borderRadius:
                                                   BorderRadius.circular(
@@ -596,24 +596,18 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                               Container(
                                 width: 48,
                                 alignment: Alignment.center,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: isToday
-                                      ? LogbookColors.aqua
-                                          .withValues(alpha: .16)
-                                      : LogbookColors.panel,
+                                  color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(
                                     LogbookRadii.small,
                                   ),
                                   border: Border.all(
-                                    color: isToday
-                                        ? LogbookColors.aqua
-                                        : LogbookColors.panelLight,
+                                    color: Colors.transparent,
                                   ),
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
                                       weekdays[i],
@@ -623,6 +617,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                             : LogbookColors.mint,
                                         fontWeight: FontWeight.w700,
                                         fontSize: LogbookFontSizes.textSmall,
+                                        height: 1.15,
                                       ),
                                     ),
                                     Text(
@@ -630,6 +625,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                       style: TextStyle(
                                         color: LogbookColors.muted,
                                         fontSize: LogbookFontSizes.textTiny,
+                                        height: 1.15,
                                       ),
                                     ),
                                   ],
@@ -662,7 +658,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                               vertical: 10,
                                             ),
                                             filled: true,
-                                            fillColor: LogbookColors.panel,
+                                            fillColor: Colors.transparent,
                                             border: OutlineInputBorder(
                                               borderRadius:
                                                   BorderRadius.circular(

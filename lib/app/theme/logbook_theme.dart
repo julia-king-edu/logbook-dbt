@@ -250,6 +250,9 @@ abstract final class LogbookColors {
   static Color get deepTeal => _current.deepTeal;
   static Color get panel => _current.panel;
   static Color get panelLight => _current.panelLight;
+  static Color get lockedFieldFill => _current.brightness == Brightness.light
+      ? Color.lerp(_current.panel, Colors.black, 0.06)!
+      : _current.panel;
   static Color get aqua => _current.aqua;
   static Color get positiveGreen => _current.positiveGreen;
   static Color get mint => _current.mint;
@@ -307,7 +310,7 @@ ThemeData buildLogbookTheme({
     ),
     inputDecorationTheme: InputDecorationTheme(
       hintStyle: TextStyle(
-        color: palette.muted,
+        color: palette.muted.withValues(alpha: kHintTextOpacity),
         fontStyle: FontStyle.italic,
       ),
     ),
@@ -316,6 +319,7 @@ ThemeData buildLogbookTheme({
 
 const double kLockedControlOpacity = 0.5;
 const double kLockedTextOpacity = 1.0;
+const double kHintTextOpacity = 0.6;
 
 /// Softly dims interactive controls when [enabled] is true.
 Widget wrapLockedOpacity({

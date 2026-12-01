@@ -766,7 +766,7 @@ void main() {
     final innerFields = tester.widgetList<TextField>(find.byType(TextField)).toList();
     for (final inner in innerFields) {
       expect(inner.enabled, isFalse);
-      expect(inner.decoration?.fillColor, Colors.transparent);
+      expect(inner.decoration?.fillColor, isNot(Colors.transparent));
       expect(inner.controller?.text, l10n.notRecorded);
     }
   });
