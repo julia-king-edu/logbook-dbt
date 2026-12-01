@@ -1,0 +1,99 @@
+Project logbook_dbt {
+  database_type: 'SQLite (SQLCipher via Drift, schemaVersion 15)'
+  Note: '''
+    Encrypted local database for the DBT Logbook app.
+    Defined in lib/core/database/logbook_database.dart.
+    Date keys (`day_key`) use integer YYYYMMDD format (e.g. 20261201),
+    computed relative to `logbook_settings.day_start_hour`.
+  '''
+}
+
+Table logbook_settings {
+  id integer [pk, note: 'Singleton settings row (always id = 1)']
+  day_start_hour integer [not null, default: 4, note: 'Hour (0..23) when a logical DBT day starts']
+  target_behaviors text [not null, default: '["Selbstverletzung"]', note: 'JSON: {"active": string[], "archived": string[], "partial"?: string[]} (legacy: string[])']
+  skills text [not null, default: '["Gedankenstopp"]', note: 'JSON: {"active": string[], "archived": string[], "partial"?: string[]} (legacy: string[])']
+  crisis_popup_window_minutes integer [not null, default: 90, note: 'Recency window for high-tension crisis popup/banner']
+  show_crisis_contacts integer [not null, default: 1, note: 'Boolean (0/1): show crisis contact buttons']
+  trusted_contact_number text [not null, default: '']
+  crisis_hotline_number text [not null, default: '']
+  language_code text [null, note: 'null | "system" | "en" | "de"']
+  theme_mode text [not null, default: 'system_material_you', note: 'system_material_you | system_regular | dark | light | material_you_light | material_you_dark']
+  log_layout_json text [not null, default: '[]', note: 'JSON array of LogItemConfig objects (section, type, order, archived, weeklyTitle, etc.)']
+  skills_library_json text [not null, default: '{}', note: 'JSON SkillLibraryState (skillskette, activeSkillIds, archivedSkillIds, customSkills, favoriteSenseItems)']
+  check_in_times_json text [null, note: 'JSON array of "HH:mm" strings for daily log reminder notifications']
+  daily_goal_morning_times text [not null, default: '["06:00"]', note: 'JSON array of "HH:mm" strings for morning goal reminders']
+  daily_goal_evening_times text [not null, default: '[]', note: 'JSON array of "HH:mm" strings for evening goal reminders']
+  curve_reminder_times text [not null, default: '["10:00","17:00"]', note: 'JSON array of "HH:mm" strings for tension curve reminders']
+  default_tab text [not null, default: 'curve', note: '"goal" | "curve" | "log" | "review" | "skills"']
+  user_name text [not null, default: '']
+  user_name_prompted integer [not null, default: 0, note: 'Boolean (0/1)']
+  curve_lock_mode text [not null, default: 'on_if_entry', note: '"all_off" | "on_if_entry" | "all_on"']
+  goals_lock_mode text [not null, default: 'empty_unlocked', note: '"strict" | "empty_unlocked" | "past_weeks_only" | "past_weeks_empty_unlocked" | "all_off"']
+  log_lock_mode text [not null, default: 'past_days', note: '"past_days" | "all_off"']
+
+  Note: 'Stores global app configuration, notification schedules, lock modes, and customized log layout.'
+}
+
+Table daily_logs {
+  day_key integer [pk, note: 'Logical DBT day in YYYYMMDD integer format']
+  daily_goal text [not null, default: '']
+  daily_goal_achieved integer [null, note: 'Legacy boolean (0/1/null); superseded by custom_values_json._dailyGoalStatus']
+  pleasant_events text [not null, default: '']
+  difficult_events text [not null, default: '']
+  self_efficacy_moment text [not null, default: '']
+  distress integer [not null, default: 0, note: '0..5 (nullable in domain model via _set_distress flag in custom_values_json)']
+  self_compassion integer [not null, default: 0, note: '0..5 (nullable in domain model via _set_selfCompassion flag)']
+  suicidal_ideation integer [not null, default: 0, note: '0..6 (nullable in domain model via _set_suicidalIdeation flag)']
+  dissociation integer [not null, default: 0, note: '0..5 (nullable in domain model via _set_dissociation flag)']
+  sleep_quality integer [not null, default: 0, note: '0..5 (nullable in domain model via _set_sleepQuality flag)']
+  new_ways_json text [not null, default: '{}', note: 'JSON map: { "<skillName>": { "thought": "yes"|"partial"|"no"|bool, "tried": int } }']
+  skills_applied integer [not null, default: 0, note: '0..7 (nullable in domain model via _set_skillsApplied flag)']
+  therapy_trust integer [not null, default: 0, note: '0..5 (nullable in domain model via _set_therapyTrust flag)']
+  problem_behaviors_json text [not null, default: '{}', note: 'JSON map: { "<behaviorName>": { "urge": int, "action": "yes"|"partial"|"no"|bool } }']
+  pleasant_activities integer [not null, default: 0, note: '0..5 (nullable in domain model via _set_pleasantActivities flag)']
+  exercise_level integer [not null, default: 0, note: '0..6 (nullable in domain model via _set_exercise flag)']
+  therapy_tasks_done integer [not null, default: 0, note: 'Legacy boolean (0/1); superseded by custom_values_json._therapyTasksStatus']
+  fluid_intake_ml integer [not null, default: 0, note: 'Milliliters; intentional entry tracked via custom_values_json._fluid_set']
+  menstruation integer [not null, default: 0, note: 'Boolean (0/1); nullability tracked via custom_values_json._set_menstruation']
+  most_pleasant_weekly text [not null, default: '', note: 'Sunday row fallback text for weekly pleasant highlight']
+  most_unpleasant_weekly text [not null, default: '', note: 'Sunday row fallback text for weekly unpleasant highlight']
+  custom_values_json text [not null, default: '{}', note: '''
+    JSON map holding:
+    - Custom log item values keyed by LogItemConfig.id
+    - Nullability flags: _set_distress, _set_selfCompassion, _set_suicidalIdeation, _set_dissociation, _set_sleepQuality, _set_skillsApplied, _set_therapyTrust, _set_pleasantActivities, _set_exercise, _set_menstruation, _fluid_set
+    - Tri-state statuses: _dailyGoalStatus, _therapyTasksStatus ("yes" | "partial" | "no")
+    - Weekly goals on Sunday rows: _weeklyGoals (JSON array of {text, status})
+    - Weekly reflection highlights on Sunday rows: _weekly_<itemId> (fallback text) and _weekly_day_<itemId> (selected day_key)
+  ''']
+
+  Note: 'One row per logical DBT day. Sunday rows also store that week’s weeklyGoals and weekly reflection highlight selections.'
+}
+
+Table tension_logs {
+  day_key integer [pk, note: 'Logical DBT day in YYYYMMDD integer format']
+  hour integer [pk, note: 'Cycle-relative hour index (0..23)']
+  tension integer [not null, note: 'Tension rating (1..10)']
+  logged_at_millis integer [not null, note: 'Unix epoch milliseconds when the point was logged']
+
+  Note: 'Hourly tension curve points; composite primary key (day_key, hour).'
+}
+
+Table crisis_analyses {
+  crisis_key text [pk, note: 'Composite string key: "<dayKey>_<hour>"']
+  day_key integer [not null, note: 'Logical DBT day in YYYYMMDD integer format']
+  hour integer [not null, note: 'Cycle-relative hour index (0..23) of the >= 7 tension point']
+  tension integer [not null, note: 'Tension level at time of analysis (>= 7)']
+  situation text [not null, default: '']
+  thoughts text [not null, default: '']
+  feelings text [not null, default: '']
+  behavior text [not null, default: '']
+  consequences text [not null, default: '']
+
+  Note: 'Behavioral crisis analyses linked to high-tension curve points (>= 7).'
+}
+
+// Logical relationships (not enforced by SQLite foreign keys)
+Ref: tension_logs.day_key > daily_logs.day_key
+Ref: crisis_analyses.day_key > daily_logs.day_key
+Ref: crisis_analyses.(day_key, hour) - tension_logs.(day_key, hour)
