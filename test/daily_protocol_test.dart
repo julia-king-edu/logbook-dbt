@@ -8,7 +8,6 @@ import 'package:logbook/core/models/daily_log.dart';
 import 'package:logbook/core/models/log_item_config.dart';
 import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
-import 'package:logbook/features/review/review_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 import 'package:logbook/l10n/app_localizations_de.dart';
 
@@ -229,22 +228,24 @@ void main() {
           ),
         );
 
-        // Render ReviewScreen for week of Sunday (2026-11-15)
+        config.logLockMode = LogbookConfig.logLockAllOff;
+        // Render DailyProtocolScreen for Sunday (2026-11-15)
         await tester.pumpWidget(
           buildTestableWidget(
-            child: ReviewScreen(
+            child: DailyProtocolScreen(
               config: config,
               database: database,
-              initialWeek: DateTime(2026, 11, 15),
+              date: DateTime(2026, 11, 15),
+              onDateChanged: (_) {},
             ),
           ),
         );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
         await tester.pumpAndSettle();
 
-        // Verify Weekly Events section is present
-        expect(find.text('Events der Woche'), findsOneWidget);
-
-        // Check dropdown for pleasant entries
+        // Check dropdowns for pleasant and difficult entries
         expect(
           find.text('Aus den Einträgen dieser Woche wählen...'),
           findsNWidgets(2),
@@ -258,20 +259,21 @@ void main() {
         await tester.tap(dropdownFinder, warnIfMissed: false);
         await tester.pumpAndSettle();
 
-        // Check that recorded weekly events appear in the dropdown menu
-        expect(find.text('Montag Kaffee im Park').last, findsOneWidget);
-        expect(find.text('Donnerstag Buch fertig gelesen').last, findsOneWidget);
+        // Check that recorded weekly events appear in the dropdown menu with weekday prefix
+        expect(find.text('(Mo) Montag Kaffee im Park').last, findsOneWidget);
+        expect(find.text('(Do) Donnerstag Buch fertig gelesen').last, findsOneWidget);
 
-        // Select 'Montag Kaffee im Park'
-        await tester.tap(find.text('Montag Kaffee im Park').last);
+        // Select '(Mo) Montag Kaffee im Park'
+        await tester.tap(find.text('(Mo) Montag Kaffee im Park').last);
         await tester.pumpAndSettle();
 
-        // Verify that the dropdown and text field below show the selected item (freetext is excluded from matrix)
-        expect(find.text('Montag Kaffee im Park'), findsNWidgets(2));
+        // Verify that the dropdown shows the selected item
+        expect(find.text('(Mo) Montag Kaffee im Park'), findsOneWidget);
 
-        // Also check that it gets persisted in Sunday's log
+        // Also check that it gets persisted in Sunday's log (both dayKey and text)
         final sundayLog = await database.loadDailyLog(20261115);
         expect(sundayLog?.mostPleasantWeekly, 'Montag Kaffee im Park');
+        expect(sundayLog?.customValues['_weekly_day_pleasant_events'], 20261109);
       },
     );
 

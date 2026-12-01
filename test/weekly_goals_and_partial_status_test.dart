@@ -158,12 +158,7 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Tagesziele')).dy),
     );
 
-    if (DateTime.now().weekday != DateTime.monday) {
-      expect(find.text('Wochenziel eins'), findsNothing);
-      await tester.tap(find.text('Wochenziele'));
-      await tester.pumpAndSettle();
-    }
-
+    // Non-current weeks open Wochenziele by default.
     expect(find.text('Wochenziel eins'), findsOneWidget);
     expect(find.text('~'), findsOneWidget);
 
@@ -219,17 +214,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Wochenziel Review'), findsOneWidget);
-    // Matrix shows amber '~' for partial daily goal, and selector also has '~'
-    expect(find.text('~'), findsNWidgets(2));
-    final matrixTilde = tester.widget<Text>(find.text('~').last);
+    // Matrix shows amber '~' for partial daily goal
+    expect(find.text('~'), findsOneWidget);
+    final matrixTilde = tester.widget<Text>(find.text('~'));
     expect(matrixTilde.style?.color, LogbookColors.amber);
-
-    // Tap partial (~) on the weekly goal selector
-    await tester.tap(find.text('~').first);
-    await tester.pumpAndSettle();
-
-    final saved = await database.loadDailyLog(sundayKey);
-    expect(saved?.weeklyGoals[0].status, GoalStatus.partial);
   });
 
   test('PDF report includes page 2 with weekly goals, daily goals, partial tilde, and notes', () async {

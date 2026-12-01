@@ -212,25 +212,26 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Distress 3 should be displayed in the DataTable
+      final matrixFinder = find.byKey(const Key('review_weekly_matrix'));
+      // Distress 3 should be displayed in the matrix
       expect(
-        find.descendant(of: find.byType(DataTable), matching: find.text('3')),
+        find.descendant(of: matrixFinder, matching: find.text('3')),
         findsOneWidget,
       );
-      // therapyTasks true should show ✓ in DataTable
+      // therapyTasks true should show ✓ in the matrix
       expect(
-        find.descendant(of: find.byType(DataTable), matching: find.text('✓')),
+        find.descendant(of: matrixFinder, matching: find.text('✓')),
         findsOneWidget,
       );
-      // menstruation false should show ✗ in DataTable
+      // menstruation false should show ✗ in the matrix
       expect(
-        find.descendant(of: find.byType(DataTable), matching: find.text('✗')),
+        find.descendant(of: matrixFinder, matching: find.text('✗')),
         findsOneWidget,
       );
 
-      // Other metrics for Monday (self-compassion, dissociation, sleep, exercise, etc.) must NOT display '0' in DataTable
+      // Other metrics for Monday (self-compassion, dissociation, sleep, exercise, etc.) must NOT display '0' in the matrix
       expect(
-        find.descendant(of: find.byType(DataTable), matching: find.text('0')),
+        find.descendant(of: matrixFinder, matching: find.text('0')),
         findsNothing,
       );
     });

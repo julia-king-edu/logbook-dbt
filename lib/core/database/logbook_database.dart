@@ -805,9 +805,16 @@ class LogbookDatabase extends _$LogbookDatabase {
       config.layoutItems
         ..clear()
         ..addAll(
-          (rawConfig['layoutItems'] as List).map(
-            (e) => LogItemConfig.fromJson(Map<String, dynamic>.from(e as Map)),
-          ),
+          (rawConfig['layoutItems'] as List)
+              .map(
+                (e) =>
+                    LogItemConfig.fromJson(Map<String, dynamic>.from(e as Map)),
+              )
+              .where(
+                (item) =>
+                    !(item.section == 'whatHappened' &&
+                        item.type != LogItemType.text),
+              ),
         );
     }
 
@@ -936,6 +943,11 @@ class LogbookDatabase extends _$LogbookDatabase {
         return decoded
             .whereType<Map>()
             .map((item) => LogItemConfig.fromJson(Map<String, dynamic>.from(item)))
+            .where(
+              (item) =>
+                  !(item.section == 'whatHappened' &&
+                      item.type != LogItemType.text),
+            )
             .toList();
       }
     } catch (_) {}

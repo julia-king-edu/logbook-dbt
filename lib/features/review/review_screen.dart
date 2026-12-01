@@ -125,13 +125,31 @@ class ReviewScreen extends StatefulWidget {
 class ReviewScreenState extends State<ReviewScreen> {
   late DateTime selectedWeek = widget.initialWeek ?? DateTime.now();
 
-  final mostPleasantWeeklyController = TextEditingController();
-  final mostUnpleasantWeeklyController = TextEditingController();
   final _patternScrollController = ScrollController();
+  final _matrixHeaderHController = ScrollController();
+  final _matrixBodyHController = ScrollController();
+  bool _syncingMatrixHScroll = false;
   bool _didInitialPatternCenter = false;
-  Timer? _debounceSave;
-  int? _lastLoadedSundayKey;
   bool _showSettings = false;
+  bool _dailyGoalsExpandedInReview = false;
+  final Set<String> _expandedWeeklyEventDetails = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _matrixHeaderHController.addListener(() {
+      if (_syncingMatrixHScroll || !_matrixBodyHController.hasClients) return;
+      _syncingMatrixHScroll = true;
+      _matrixBodyHController.jumpTo(_matrixHeaderHController.offset);
+      _syncingMatrixHScroll = false;
+    });
+    _matrixBodyHController.addListener(() {
+      if (_syncingMatrixHScroll || !_matrixHeaderHController.hasClients) return;
+      _syncingMatrixHScroll = true;
+      _matrixHeaderHController.jumpTo(_matrixBodyHController.offset);
+      _syncingMatrixHScroll = false;
+    });
+  }
 
   @override
   void didUpdateWidget(covariant ReviewScreen oldWidget) {
@@ -143,10 +161,9 @@ class ReviewScreenState extends State<ReviewScreen> {
 
   @override
   void dispose() {
-    _debounceSave?.cancel();
-    mostPleasantWeeklyController.dispose();
-    mostUnpleasantWeeklyController.dispose();
     _patternScrollController.dispose();
+    _matrixHeaderHController.dispose();
+    _matrixBodyHController.dispose();
     super.dispose();
   }
 
@@ -173,56 +190,7 @@ class ReviewScreenState extends State<ReviewScreen> {
     return DateTime(monday.year, monday.month, monday.day);
   }
 
-  Future<void> _saveWeeklyEvents(
-    int sundayKey, {
-    String? pleasant,
-    String? unpleasant,
-  }) async {
-    _debounceSave?.cancel();
-    final currentSundayLog =
-        await widget.database.loadDailyLog(sundayKey) ??
-        DailyProtocolLog(dayKey: sundayKey);
-    final updated = currentSundayLog.copyWith(
-      mostPleasantWeekly: pleasant ?? mostPleasantWeeklyController.text,
-      mostUnpleasantWeekly: unpleasant ?? mostUnpleasantWeeklyController.text,
-    );
-    await widget.database.saveDailyLog(updated);
-  }
-
-  void _debouncedSaveWeeklyEvents(int sundayKey) {
-    _debounceSave?.cancel();
-    _debounceSave = Timer(const Duration(milliseconds: 300), () {
-      _saveWeeklyEvents(sundayKey);
-    });
-  }
-
-  Future<void> _saveWeeklyGoalStatus(
-    int sundayKey,
-    int index,
-    GoalStatus? status,
-  ) async {
-    final currentSundayLog =
-        await widget.database.loadDailyLog(sundayKey) ??
-        DailyProtocolLog(dayKey: sundayKey);
-    final updatedGoals = List<WeeklyGoal>.generate(
-      3,
-      (i) => i < currentSundayLog.weeklyGoals.length
-          ? currentSundayLog.weeklyGoals[i]
-          : const WeeklyGoal(),
-    );
-    updatedGoals[index] = updatedGoals[index].copyWith(status: status);
-    await widget.database.saveDailyLog(
-      currentSundayLog.copyWith(weeklyGoals: updatedGoals),
-    );
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
   Future<void> exportReview() async {
-    final sundayDate = selectedMonday.add(const Duration(days: 6));
-    final sundayKey = dayKeyFromDate(sundayDate);
-    await _saveWeeklyEvents(sundayKey);
 
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -352,7 +320,7 @@ class ReviewScreenState extends State<ReviewScreen> {
               ),
             if (!_showSettings) ...[
               const SizedBox(height: LogbookGaps.section),
-              _buildWeeklyGoalsCard(logs, l10n),
+              _buildReadOnlyWeeklyGoalsCard(logs, l10n),
               const SizedBox(height: LogbookGaps.section),
               _section(
                 l10n.weeklyEventsSection,
@@ -374,18 +342,14 @@ class ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  Widget _buildWeeklyGoalsCard(
+  Widget _buildReadOnlyWeeklyGoalsCard(
     Map<int, DailyProtocolLog> logs,
     AppLocalizations l10n,
   ) {
     final sundayKey = dayKeyFromDate(selectedMonday.add(const Duration(days: 6)));
     final goals = logs[sundayKey]?.weeklyGoals ?? const <WeeklyGoal>[];
-    final activeEntries = <(int, WeeklyGoal)>[];
-    for (var i = 0; i < goals.length && i < 3; i++) {
-      if (goals[i].text.trim().isNotEmpty) {
-        activeEntries.add((i, goals[i]));
-      }
-    }
+    final activeGoals = goals.where((g) => g.text.trim().isNotEmpty).toList();
+    final weekdays = l10n.matrixWeekdays;
 
     return Container(
       padding: LogbookInsets.cardTight,
@@ -415,26 +379,117 @@ class ReviewScreenState extends State<ReviewScreen> {
             ],
           ),
           const SizedBox(height: LogbookGaps.small),
-          if (activeEntries.isEmpty)
-            GoalStatusSelector(
-              title: l10n.weeklyGoalsNotSet,
-              value: null,
-              enabled: false,
-              titleStyle: TextStyle(
+          if (activeGoals.isEmpty)
+            Text(
+              l10n.weeklyGoalsNotSet,
+              style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textMedium,
                 fontStyle: FontStyle.italic,
               ),
-              onChanged: (_) {},
             )
           else
-            for (final (index, goal) in activeEntries)
-              GoalStatusSelector(
-                title: goal.text.trim(),
-                value: goal.status,
-                onChanged: (status) =>
-                    _saveWeeklyGoalStatus(sundayKey, index, status),
+            for (final goal in activeGoals)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        goal.text.trim(),
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: LogbookGaps.small),
+                    GoalStatusBadge(status: goal.status),
+                  ],
+                ),
               ),
+          const SizedBox(height: LogbookGaps.tiny),
+          Divider(color: LogbookColors.panelLight, height: 12),
+          InkWell(
+            onTap: () => setState(
+              () => _dailyGoalsExpandedInReview = !_dailyGoalsExpandedInReview,
+            ),
+            borderRadius: BorderRadius.circular(LogbookRadii.small),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.flag_rounded,
+                    color: LogbookColors.muted,
+                    size: 16,
+                  ),
+                  const SizedBox(width: LogbookGaps.small),
+                  Expanded(
+                    child: Text(
+                      l10n.dailyGoalHeader,
+                      style: TextStyle(
+                        color: LogbookColors.muted,
+                        fontSize: LogbookFontSizes.textSmall,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _dailyGoalsExpandedInReview
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    color: LogbookColors.muted,
+                    size: 18,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_dailyGoalsExpandedInReview) ...[
+            const SizedBox(height: LogbookGaps.tiny),
+            for (var i = 0; i < 7; i++)
+              Builder(
+                builder: (context) {
+                  final k = dayKeyFromDate(selectedMonday.add(Duration(days: i)));
+                  final log = logs[k];
+                  final text = log?.dailyGoal.trim() ?? '';
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 30,
+                          child: Text(
+                            weekdays[i],
+                            style: TextStyle(
+                              color: LogbookColors.muted,
+                              fontSize: LogbookFontSizes.textSmall,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            text.isNotEmpty ? text : l10n.dailyGoalNotSet,
+                            style: TextStyle(
+                              fontSize: LogbookFontSizes.textSmall,
+                              color: text.isNotEmpty
+                                  ? null
+                                  : LogbookColors.muted,
+                              fontStyle: text.isNotEmpty
+                                  ? FontStyle.normal
+                                  : FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: LogbookGaps.small),
+                        GoalStatusBadge(status: log?.effectiveDailyGoalStatus),
+                      ],
+                    ),
+                  );
+                },
+              ),
+          ],
         ],
       ),
     );
@@ -446,181 +501,189 @@ class ReviewScreenState extends State<ReviewScreen> {
   ) {
     final sundayDate = selectedMonday.add(const Duration(days: 6));
     final sundayKey = dayKeyFromDate(sundayDate);
+    final sundayLog = logs[sundayKey];
+    final weekdays = l10n.matrixWeekdays;
+    final activeItems = widget.config.layoutItems
+        .where(
+          (i) =>
+              !i.archived &&
+              i.enabled &&
+              i.section == 'whatHappened' &&
+              i.type == LogItemType.text,
+        )
+        .toList();
 
-    if (_lastLoadedSundayKey != sundayKey) {
-      _lastLoadedSundayKey = sundayKey;
-      final sundayLog = logs[sundayKey];
-      final pleasant = sundayLog?.mostPleasantWeekly ?? '';
-      final unpleasant = sundayLog?.mostUnpleasantWeekly ?? '';
-      mostPleasantWeeklyController.text = pleasant;
-      mostUnpleasantWeeklyController.text = unpleasant;
+    if (activeItems.isEmpty) {
+      return Text(
+        l10n.notRecorded,
+        style: TextStyle(
+          color: LogbookColors.muted,
+          fontSize: LogbookFontSizes.textSmall,
+          fontStyle: FontStyle.italic,
+        ),
+      );
     }
 
-    final pleasantList = <String>[];
-    final difficultList = <String>[];
-    for (var i = 0; i < 7; i++) {
-      final date = selectedMonday.add(Duration(days: i));
-      final k = dayKeyFromDate(date);
-      final dayLog = logs[k];
-      if (dayLog != null) {
-        final p = dayLog.pleasantEvents.trim();
-        if (p.isNotEmpty && !pleasantList.contains(p)) {
-          pleasantList.add(p);
-        }
-        final d = dayLog.difficultEvents.trim();
-        if (d.isNotEmpty && !difficultList.contains(d)) {
-          difficultList.add(d);
+    String dailyText(DailyProtocolLog log, String id) => switch (id) {
+      'pleasant_events' => log.pleasantEvents.trim(),
+      'difficult_events' => log.difficultEvents.trim(),
+      'self_efficacy' => log.selfEfficacyMoment.trim(),
+      _ => (log.customValues[id] as String? ?? '').trim(),
+    };
+
+    String weeklyLabel(LogItemConfig item) => switch (item.id) {
+      'pleasant_events' => l10n.mostPleasantWeekLabel,
+      'difficult_events' => l10n.mostUnpleasantWeekLabel,
+      'self_efficacy' => l10n.mostSelfEfficaciousWeekLabel,
+      _ => item.weeklyTitle.trim().isNotEmpty
+          ? item.weeklyTitle.trim()
+          : l10n.weeklyHighlightFor(item.localizedTitle(l10n)),
+    };
+
+    String weeklyText(String id) {
+      final storedDayKey =
+          (sundayLog?.customValues['_weekly_day_$id'] as num?)?.toInt();
+      if (storedDayKey != null) {
+        for (var i = 0; i < 7; i++) {
+          final k = dayKeyFromDate(selectedMonday.add(Duration(days: i)));
+          if (k == storedDayKey) {
+            final dayLog = logs[k];
+            final resolved = dayLog != null ? dailyText(dayLog, id) : '';
+            if (resolved.isNotEmpty) {
+              return '(${weekdays[i]}) $resolved';
+            }
+            break;
+          }
         }
       }
+      return switch (id) {
+        'pleasant_events' => sundayLog?.mostPleasantWeekly.trim() ?? '',
+        'difficult_events' => sundayLog?.mostUnpleasantWeekly.trim() ?? '',
+        _ => (sundayLog?.customValues['_weekly_$id'] as String? ?? '').trim(),
+      };
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.mostPleasantWeekLabel,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: LogbookFontSizes.textMedium,
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.tiny),
-        if (pleasantList.isNotEmpty) ...[
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            dropdownColor: LogbookColors.panel,
-            hint: Text(
-              l10n.selectFromWeek,
-              style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-            ),
-            initialValue: pleasantList.contains(mostPleasantWeeklyController.text)
-                ? mostPleasantWeeklyController.text
-                : null,
-            items: [
-              for (final entry in pleasantList)
-                DropdownMenuItem(
-                  value: entry,
-                  child: Text(
-                    entry,
-                    style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                  ),
-                ),
-              DropdownMenuItem(
-                value: '__custom__',
-                child: Text(
-                  l10n.customEntryOption,
-                  style: TextStyle(
-                    color: LogbookColors.aqua,
-                    fontSize: LogbookFontSizes.textSmall,
-                  ),
-                ),
-              ),
-            ],
-            onChanged: (val) {
-              if (val != null && val != '__custom__') {
-                mostPleasantWeeklyController.text = val;
-                _saveWeeklyEvents(sundayKey, pleasant: val);
+        for (var idx = 0; idx < activeItems.length; idx++) ...[
+          if (idx > 0) const SizedBox(height: LogbookGaps.medium),
+          Builder(
+            builder: (context) {
+              final item = activeItems[idx];
+              final highlight = weeklyText(item.id);
+              final isExpanded = _expandedWeeklyEventDetails.contains(item.id);
+              final dailyEntries = <(String, String)>[];
+              for (var i = 0; i < 7; i++) {
+                final dayLog = logs[dayKeyFromDate(
+                  selectedMonday.add(Duration(days: i)),
+                )];
+                if (dayLog == null) continue;
+                final text = dailyText(dayLog, item.id);
+                if (text.isNotEmpty) {
+                  dailyEntries.add((weekdays[i], text));
+                }
               }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    weeklyLabel(item),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    highlight.isNotEmpty ? highlight : l10n.notRecorded,
+                    style: TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                      color: highlight.isNotEmpty ? null : LogbookColors.muted,
+                      fontStyle: highlight.isNotEmpty
+                          ? FontStyle.normal
+                          : FontStyle.italic,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  InkWell(
+                    onTap: () => setState(() {
+                      if (!_expandedWeeklyEventDetails.add(item.id)) {
+                        _expandedWeeklyEventDetails.remove(item.id);
+                      }
+                    }),
+                    borderRadius: BorderRadius.circular(LogbookRadii.small),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        children: [
+                          Text(
+                            '${l10n.dailyEntriesLabel} (${dailyEntries.length})',
+                            style: TextStyle(
+                              color: LogbookColors.muted,
+                              fontSize: LogbookFontSizes.textSmall,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            isExpanded
+                                ? Icons.expand_less_rounded
+                                : Icons.expand_more_rounded,
+                            color: LogbookColors.muted,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (isExpanded) ...[
+                    const SizedBox(height: 4),
+                    if (dailyEntries.isEmpty)
+                      Text(
+                        l10n.notRecorded,
+                        style: TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: LogbookFontSizes.textSmall,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      )
+                    else
+                      for (final (day, entry) in dailyEntries)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 30,
+                                child: Text(
+                                  day,
+                                  style: TextStyle(
+                                    color: LogbookColors.muted,
+                                    fontSize: LogbookFontSizes.textSmall,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  entry,
+                                  style: const TextStyle(
+                                    fontSize: LogbookFontSizes.textSmall,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                  ],
+                ],
+              );
             },
           ),
-          const SizedBox(height: LogbookGaps.tiny),
         ],
-        TextField(
-          controller: mostPleasantWeeklyController,
-          minLines: 1,
-          maxLines: 3,
-          decoration: InputDecoration(
-            hintText: l10n.customEntryOption,
-            hintStyle: TextStyle(
-              color: LogbookColors.muted,
-              fontSize: LogbookFontSizes.textSmall,
-              fontStyle: FontStyle.italic,
-            ),
-            isDense: true,
-            filled: true,
-            fillColor: LogbookColors.panel,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(LogbookRadii.medium),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          onChanged: (text) {
-            _debouncedSaveWeeklyEvents(sundayKey);
-          },
-        ),
-        const SizedBox(height: LogbookGaps.medium),
-        Text(
-          l10n.mostUnpleasantWeekLabel,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: LogbookFontSizes.textMedium,
-          ),
-        ),
-        const SizedBox(height: LogbookGaps.tiny),
-        if (difficultList.isNotEmpty) ...[
-          DropdownButtonFormField<String>(
-            isExpanded: true,
-            dropdownColor: LogbookColors.panel,
-            hint: Text(
-              l10n.selectFromWeek,
-              style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-            ),
-            initialValue:
-                difficultList.contains(mostUnpleasantWeeklyController.text)
-                    ? mostUnpleasantWeeklyController.text
-                    : null,
-            items: [
-              for (final entry in difficultList)
-                DropdownMenuItem(
-                  value: entry,
-                  child: Text(
-                    entry,
-                    style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
-                  ),
-                ),
-              DropdownMenuItem(
-                value: '__custom__',
-                child: Text(
-                  l10n.customEntryOption,
-                  style: TextStyle(
-                    color: LogbookColors.coral,
-                    fontSize: LogbookFontSizes.textSmall,
-                  ),
-                ),
-              ),
-            ],
-            onChanged: (val) {
-              if (val != null && val != '__custom__') {
-                mostUnpleasantWeeklyController.text = val;
-                _saveWeeklyEvents(sundayKey, unpleasant: val);
-              }
-            },
-          ),
-          const SizedBox(height: LogbookGaps.tiny),
-        ],
-        TextField(
-          controller: mostUnpleasantWeeklyController,
-          minLines: 1,
-          maxLines: 3,
-          decoration: InputDecoration(
-            hintText: l10n.customEntryOption,
-            hintStyle: TextStyle(
-              color: LogbookColors.muted,
-              fontSize: LogbookFontSizes.textSmall,
-              fontStyle: FontStyle.italic,
-            ),
-            isDense: true,
-            filled: true,
-            fillColor: LogbookColors.panel,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(LogbookRadii.medium),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          onChanged: (text) {
-            _debouncedSaveWeeklyEvents(sundayKey);
-          },
-        ),
       ],
     );
   }
@@ -1019,137 +1082,199 @@ class ReviewScreenState extends State<ReviewScreen> {
       rows.addAll(nonEmptySections[s]);
     }
 
-    final metricRowCount = rows.where((r) => !r.isGap).length;
+    return LayoutBuilder(
+      key: const Key('review_weekly_matrix'),
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 360.0;
+        final leftColWidth = (availableWidth * 0.46).clamp(110.0, 220.0);
+        const minDayColWidth = 52.0;
+        final daysTotalWidth = math.max(
+          availableWidth - leftColWidth,
+          minDayColWidth * 7,
+        );
+        final dayColWidth = daysTotalWidth / 7;
+        const headerHeight = 40.0;
+        const rowHeight = 40.0;
+        const gapHeight = 14.0;
 
-    final dataRows = rows
-        .map(
-          (row) => row.isGap
-              ? DataRow(
-                  color: WidgetStatePropertyAll(
-                    LogbookColors.panel.withValues(alpha: 0.55),
+        final dividerBorder = BorderSide(
+          color: LogbookColors.panelLight.withValues(alpha: 0.45),
+          width: 0.7,
+        );
+        final columnDividerBorder = BorderSide(
+          color: LogbookColors.panelLight.withValues(alpha: 0.7),
+          width: 0.9,
+        );
+
+        Widget buildDayHeaderCell(int index) {
+          final dayDate = monday.add(Duration(days: index));
+          return SizedBox(
+            width: dayColWidth,
+            height: headerHeight,
+            child: Center(
+              child: Text(
+                '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textTiny,
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: leftColWidth,
+                  height: headerHeight,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.centerLeft,
+                  decoration: BoxDecoration(
+                    color: LogbookColors.panelLight,
+                    border: Border(right: columnDividerBorder),
                   ),
-                  cells: List.generate(
-                    8,
-                    (_) => const DataCell(SizedBox(height: 8)),
+                  child: Text(
+                    l10n.matrixMetric,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textSmall,
+                    ),
                   ),
-                )
-              : DataRow(
-                  cells: [
-                    DataCell(
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 30),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            row.title,
-                            style: const TextStyle(
-                              fontSize: LogbookFontSizes.textSmall,
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _matrixHeaderHController,
+                    scrollDirection: Axis.horizontal,
+                    physics: const ClampingScrollPhysics(),
+                    child: Container(
+                      width: daysTotalWidth,
+                      height: headerHeight,
+                      color: LogbookColors.panelLight,
+                      child: Row(
+                        children: List.generate(7, buildDayHeaderCell),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 400),
+              child: SingleChildScrollView(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: leftColWidth,
+                      child: Column(
+                        children: rows.map((row) {
+                          if (row.isGap) {
+                            return Container(
+                              width: leftColWidth,
+                              height: gapHeight,
+                              color: LogbookColors.panel.withValues(alpha: 0.55),
+                            );
+                          }
+                          return Container(
+                            width: leftColWidth,
+                            height: rowHeight,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
                             ),
+                            alignment: Alignment.centerLeft,
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: dividerBorder,
+                                right: columnDividerBorder,
+                              ),
+                            ),
+                            child: Text(
+                              row.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: LogbookFontSizes.textSmall,
+                                height: 1.15,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        controller: _matrixBodyHController,
+                        scrollDirection: Axis.horizontal,
+                        physics: const ClampingScrollPhysics(),
+                        child: SizedBox(
+                          width: daysTotalWidth,
+                          child: Column(
+                            children: rows.map((row) {
+                              if (row.isGap) {
+                                return Container(
+                                  width: daysTotalWidth,
+                                  height: gapHeight,
+                                  color: LogbookColors.panel.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                );
+                              }
+                              return Container(
+                                width: daysTotalWidth,
+                                height: rowHeight,
+                                decoration: BoxDecoration(
+                                  border: Border(bottom: dividerBorder),
+                                ),
+                                child: Row(
+                                  children: List.generate(7, (index) {
+                                    final dayDate = monday.add(
+                                      Duration(days: index),
+                                    );
+                                    final k = dayKeyFromDate(dayDate);
+                                    final log = logs[k];
+                                    final val = row.valueForLog(log);
+                                    final color = row.colorForLog?.call(log);
+                                    return SizedBox(
+                                      width: dayColWidth,
+                                      height: rowHeight,
+                                      child: Center(
+                                        child: Text(
+                                          val,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize:
+                                                LogbookFontSizes.textSmall,
+                                            color: color ?? LogbookColors.mint,
+                                            fontWeight: color != null
+                                                ? FontWeight.w700
+                                                : FontWeight.normal,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ),
                       ),
                     ),
-                    ...List.generate(
-                      7,
-                      (index) {
-                        final dayDate = monday.add(Duration(days: index));
-                        final k = dayKeyFromDate(dayDate);
-                        final log = logs[k];
-                        final val = row.valueForLog(log);
-                        final color = row.colorForLog?.call(log);
-                        return DataCell(
-                          Center(
-                            child: Text(
-                              val,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: LogbookFontSizes.textSmall,
-                                color: color ?? LogbookColors.mint,
-                                fontWeight: color != null
-                                    ? FontWeight.w700
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
                   ],
                 ),
-        )
-        .toList();
-
-    if (metricRowCount > 8) {
-      dataRows.add(
-        DataRow(
-          color: WidgetStatePropertyAll(LogbookColors.panelLight),
-          cells: [
-            DataCell(
-              Text(
-                l10n.matrixMetric,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textSmall,
-                ),
               ),
             ),
-            ...List.generate(7, (index) {
-              final dayDate = monday.add(Duration(days: index));
-              return DataCell(
-                Center(
-                  child: Text(
-                    '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: LogbookFontSizes.textTiny,
-                    ),
-                  ),
-                ),
-              );
-            }),
           ],
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        columnSpacing: 14,
-        dataRowMinHeight: 8,
-        dataRowMaxHeight: 40,
-        headingRowHeight: 38,
-        headingRowColor: WidgetStatePropertyAll(LogbookColors.panelLight),
-        columns: [
-          DataColumn(
-            label: Text(
-              l10n.matrixMetric,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textSmall,
-              ),
-            ),
-          ),
-          ...List.generate(7, (index) {
-            final dayDate = monday.add(Duration(days: index));
-            return DataColumn(
-              headingRowAlignment: MainAxisAlignment.center,
-              label: Center(
-                child: Text(
-                  '${days[index]}\n${dayDate.day.toString().padLeft(2, '0')}.${dayDate.month.toString().padLeft(2, '0')}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textTiny,
-                  ),
-                ),
-              ),
-            );
-          }),
-        ],
-        rows: dataRows,
-      ),
+        );
+      },
     );
   }
 

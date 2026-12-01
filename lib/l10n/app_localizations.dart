@@ -355,6 +355,17 @@ abstract class AppLocalizations {
   String get allowPartialToggleLabel;
   String get allowPartialThoughtLabel;
   String get allowPartialActionLabel;
+  String get lastWeekGoalsTitle;
+  String get mostSelfEfficaciousWeekLabel;
+  String get pdfMostSelfEfficaciousWeek;
+  String weeklyHighlightFor(String title);
+  String pdfWeeklyHighlightFor(String title);
+  String get weeklyHighlightTitleLabel;
+  String get weeklyHighlightTitleHint;
+  String get deleteCustomItemTitle;
+  String deleteCustomItemConfirm(String title);
+  String get deleteAction;
+  String get dailyEntriesLabel;
 }
 
 class _AppLocalizationsDelegate

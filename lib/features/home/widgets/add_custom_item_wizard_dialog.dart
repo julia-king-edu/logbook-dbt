@@ -35,6 +35,7 @@ class AddCustomItemWizardDialogState
   final TextEditingController _numberMaxController = TextEditingController();
   final TextEditingController _numberStepsController = TextEditingController();
   final TextEditingController _hintController = TextEditingController();
+  final TextEditingController _weeklyTitleController = TextEditingController();
   LogItemType _selectedType = LogItemType.scale;
 
   int _min = 0;
@@ -69,12 +70,15 @@ class AddCustomItemWizardDialogState
         _numberStepsController.text = it.numberSteps.join(', ');
       }
       _hintController.text = it.hintText;
+      _weeklyTitleController.text = it.weeklyTitle;
       for (final e in it.valueLabels.entries) {
         _meaningControllers[e.key] = TextEditingController(text: e.value);
       }
       for (final e in it.valueColors.entries) {
         _valueColors[e.key] = e.value;
       }
+    } else if (widget.section == 'whatHappened') {
+      _selectedType = LogItemType.text;
     }
   }
 
@@ -86,6 +90,7 @@ class AddCustomItemWizardDialogState
     _numberMaxController.dispose();
     _numberStepsController.dispose();
     _hintController.dispose();
+    _weeklyTitleController.dispose();
     for (final c in _meaningControllers.values) {
       c.dispose();
     }
@@ -172,6 +177,10 @@ class AddCustomItemWizardDialogState
       hintText: _selectedType == LogItemType.text
           ? _hintController.text.trim()
           : (widget.initialItem?.hintText ?? ''),
+      weeklyTitle: (widget.initialItem?.section ?? widget.section) ==
+              'whatHappened'
+          ? _weeklyTitleController.text.trim()
+          : (widget.initialItem?.weeklyTitle ?? ''),
       enabled: widget.initialItem?.enabled ?? true,
       archived: widget.initialItem?.archived ?? false,
     );
@@ -283,27 +292,35 @@ class AddCustomItemWizardDialogState
             isExpanded: true,
             dropdownColor: LogbookColors.panel,
             items: [
-              DropdownMenuItem(
-                value: LogItemType.scale,
-                child: Text(
-                  widget.l10n.typeScale,
-                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+              if (widget.section != 'whatHappened') ...[
+                DropdownMenuItem(
+                  value: LogItemType.scale,
+                  child: Text(
+                    widget.l10n.typeScale,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
                 ),
-              ),
-              DropdownMenuItem(
-                value: LogItemType.toggle,
-                child: Text(
-                  widget.l10n.typeToggle,
-                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                DropdownMenuItem(
+                  value: LogItemType.toggle,
+                  child: Text(
+                    widget.l10n.typeToggle,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
                 ),
-              ),
-              DropdownMenuItem(
-                value: LogItemType.number,
-                child: Text(
-                  widget.l10n.typeNumber,
-                  style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+                DropdownMenuItem(
+                  value: LogItemType.number,
+                  child: Text(
+                    widget.l10n.typeNumber,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
                 ),
-              ),
+              ],
               DropdownMenuItem(
                 value: LogItemType.text,
                 child: Text(
@@ -312,16 +329,19 @@ class AddCustomItemWizardDialogState
                 ),
               ),
             ],
-            onChanged: (val) {
-              if (val != null) {
-                setState(() {
-                  _selectedType = val;
-                  if (widget.initialItem == null && val == LogItemType.toggle) {
-                    _interpretation = 'positive';
-                  }
-                });
-              }
-            },
+            onChanged: widget.section == 'whatHappened'
+                ? null
+                : (val) {
+                    if (val != null) {
+                      setState(() {
+                        _selectedType = val;
+                        if (widget.initialItem == null &&
+                            val == LogItemType.toggle) {
+                          _interpretation = 'positive';
+                        }
+                      });
+                    }
+                  },
           ),
         ],
       ),
@@ -617,6 +637,17 @@ class AddCustomItemWizardDialogState
               hintText: widget.l10n.placeholderTextHint,
             ),
           ),
+          if ((widget.initialItem?.section ?? widget.section) ==
+              'whatHappened') ...[
+            const SizedBox(height: LogbookGaps.medium),
+            TextField(
+              controller: _weeklyTitleController,
+              decoration: InputDecoration(
+                labelText: widget.l10n.weeklyHighlightTitleLabel,
+                hintText: widget.l10n.weeklyHighlightTitleHint,
+              ),
+            ),
+          ],
         ],
       ),
       actions: [

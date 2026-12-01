@@ -670,6 +670,93 @@ class LogbookPdfReport {
     final weekSubtitle =
         trimmedName.isNotEmpty ? '$trimmedName \u00B7 $weekLabel' : weekLabel;
 
+    final sundayLog = dailyLogsByWeekday[7];
+    String weeklyHighlightValue(LogItemConfig item) {
+      final storedDayKey =
+          (sundayLog?.customValues['_weekly_day_${item.id}'] as num?)?.toInt();
+      if (storedDayKey != null) {
+        for (var d = 0; d < 7; d++) {
+          final dayLog = dailyLogsByWeekday[d + 1];
+          if (dayLog != null && dayLog.dayKey == storedDayKey) {
+            final resolved = switch (item.id) {
+              'pleasant_events' => dayLog.pleasantEvents.trim(),
+              'difficult_events' => dayLog.difficultEvents.trim(),
+              'self_efficacy' => dayLog.selfEfficacyMoment.trim(),
+              _ => (dayLog.customValues[item.id] as String? ?? '').trim(),
+            };
+            if (resolved.isNotEmpty) {
+              return '(${weekdays[d]}) $resolved';
+            }
+            break;
+          }
+        }
+      }
+      return switch (item.id) {
+        'pleasant_events' => sundayLog?.mostPleasantWeekly ?? '',
+        'difficult_events' => sundayLog?.mostUnpleasantWeekly ?? '',
+        _ => (sundayLog?.customValues['_weekly_${item.id}'] as String?) ?? '',
+      };
+    }
+
+    final weeklyHighlightCells = <String>[
+      for (final item in config.layoutItems.where(
+        (i) =>
+            !i.archived &&
+            i.enabled &&
+            i.section == 'whatHappened' &&
+            i.type == LogItemType.text,
+      ))
+        switch (item.id) {
+          'pleasant_events' =>
+            '${l10n.pdfMostPleasantWeek} ${weeklyHighlightValue(item)}',
+          'difficult_events' =>
+            '${l10n.pdfMostUnpleasantWeek} ${weeklyHighlightValue(item)}',
+          'self_efficacy' =>
+            '${l10n.pdfMostSelfEfficaciousWeek} ${weeklyHighlightValue(item)}',
+          _ =>
+            '${item.weeklyTitle.trim().isNotEmpty ? '${item.weeklyTitle.trim()}:' : l10n.pdfWeeklyHighlightFor(item.localizedTitle(l10n))} ${weeklyHighlightValue(item)}',
+        },
+    ];
+
+    final weeklyHighlightTables = <pw.Widget>[];
+    for (var start = 0; start < weeklyHighlightCells.length; start += 2) {
+      final end = start + 2 > weeklyHighlightCells.length
+          ? weeklyHighlightCells.length
+          : start + 2;
+      final chunk = weeklyHighlightCells.sublist(start, end);
+      weeklyHighlightTables.add(
+        pw.Table(
+          border: const pw.TableBorder(
+            left: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+            right: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+            bottom: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+            verticalInside: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+          ),
+          columnWidths: {
+            for (var i = 0; i < chunk.length; i++)
+              i: const pw.FlexColumnWidth(1),
+          },
+          children: [
+            pw.TableRow(
+              children: [
+                for (final cellText in chunk)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 4,
+                    ),
+                    child: pw.Text(
+                      _pdfSafe(cellText),
+                      style: const pw.TextStyle(fontSize: 7.5),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return [
       _reportHeader(
         l10n.pdfWeeklyProtocolTitle,
@@ -679,53 +766,18 @@ class LogbookPdfReport {
         muted,
         l10n,
       ),
-      pw.SizedBox(height: 8),
-      // Table 1: Free text events + Sunday highlights
-      pw.Table(
-        border: tableBorder,
-        columnWidths: {
-          for (var i = 0; i <= 7; i++) i: const pw.FlexColumnWidth(1),
-        },
-        children: table1Rows,
-      ),
-      pw.Table(
-        border: pw.TableBorder(
-          left: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
-          right: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
-          bottom: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
-          verticalInside: pw.BorderSide(color: PdfColors.grey500, width: 0.6),
+      if (table1Rows.length > 1) ...[
+        pw.SizedBox(height: 8),
+        // Table 1: Free text events + Sunday highlights
+        pw.Table(
+          border: tableBorder,
+          columnWidths: {
+            for (var i = 0; i <= 7; i++) i: const pw.FlexColumnWidth(1),
+          },
+          children: table1Rows,
         ),
-        columnWidths: const {
-          0: pw.FlexColumnWidth(1),
-          1: pw.FlexColumnWidth(1),
-        },
-        children: [
-          pw.TableRow(
-            children: [
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(
-                  horizontal: 5,
-                  vertical: 4,
-                ),
-                child: pw.Text(
-                  '${l10n.pdfMostPleasantWeek} ${dailyLogsByWeekday[7]?.mostPleasantWeekly ?? ''}',
-                  style: const pw.TextStyle(fontSize: 7.5),
-                ),
-              ),
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(
-                  horizontal: 5,
-                  vertical: 4,
-                ),
-                child: pw.Text(
-                  '${l10n.pdfMostUnpleasantWeek} ${dailyLogsByWeekday[7]?.mostUnpleasantWeekly ?? ''}',
-                  style: const pw.TextStyle(fontSize: 7.5),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ...weeklyHighlightTables,
+      ],
       pw.SizedBox(height: 8),
       // Table 2 Header
       pw.Table(

@@ -20,6 +20,7 @@ class LogItemConfig {
     this.numberMax,
     this.numberSteps = const [],
     this.hintText = '',
+    this.weeklyTitle = '',
     this.enabled = true,
     this.archived = false,
     this.interpretation = 'neutral',
@@ -41,6 +42,7 @@ class LogItemConfig {
   final int? numberMax;
   final List<int> numberSteps;
   final String hintText;
+  final String weeklyTitle;
   final bool enabled;
 
   /// Formats a numeric value with its configured [unit] and [unitPrefix] rule.
@@ -73,6 +75,7 @@ class LogItemConfig {
     int? numberMax,
     List<int>? numberSteps,
     String? hintText,
+    String? weeklyTitle,
     bool? enabled,
     bool? archived,
     String? interpretation,
@@ -94,6 +97,7 @@ class LogItemConfig {
       numberMax: numberMax ?? this.numberMax,
       numberSteps: numberSteps ?? this.numberSteps,
       hintText: hintText ?? this.hintText,
+      weeklyTitle: weeklyTitle ?? this.weeklyTitle,
       enabled: enabled ?? this.enabled,
       archived: archived ?? this.archived,
       interpretation: interpretation ?? this.interpretation,
@@ -117,6 +121,7 @@ class LogItemConfig {
     if (numberMax != null) 'numberMax': numberMax,
     if (numberSteps.isNotEmpty) 'numberSteps': numberSteps,
     if (hintText.isNotEmpty) 'hintText': hintText,
+    if (weeklyTitle.isNotEmpty) 'weeklyTitle': weeklyTitle,
     'enabled': enabled,
     'archived': archived,
     'interpretation': interpretation,
@@ -165,6 +170,7 @@ class LogItemConfig {
               .toList() ??
           const [],
       hintText: (json['hintText'] as String?) ?? '',
+      weeklyTitle: (json['weeklyTitle'] as String?) ?? '',
       enabled: (json['enabled'] as bool?) ?? true,
       archived: (json['archived'] as bool?) ?? false,
       interpretation: (json['interpretation'] as String?) ?? 'neutral',

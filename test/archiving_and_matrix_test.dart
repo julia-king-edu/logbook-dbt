@@ -244,13 +244,10 @@ void main() {
       expect(find.text('Unangenehme Ereignisse'), findsNothing);
       expect(find.text('Selbstwirksamer Moment'), findsNothing);
 
-      // Verify day headers have centered alignment
-      final dataTable = tester.widget<DataTable>(find.byType(DataTable));
-      final dataColumns = dataTable.columns;
-      // The first column is metric (start aligned), remaining 7 are days (center aligned)
-      expect(dataColumns.length, 8);
-      for (var i = 1; i <= 7; i++) {
-        expect(dataColumns[i].headingRowAlignment, MainAxisAlignment.center);
+      // Verify day headers are rendered centered in the sticky header row
+      for (final day in ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']) {
+        final headerText = tester.widget<Text>(find.textContaining('$day\n').first);
+        expect(headerText.textAlign, TextAlign.center);
       }
     });
 

@@ -963,4 +963,40 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get allowPartialActionLabel =>
       '„Teilweise“ (~) bei „Handlung“ erlauben';
+
+  @override
+  String get lastWeekGoalsTitle => 'Letzte Woche';
+
+  @override
+  String get mostSelfEfficaciousWeekLabel =>
+      'Stärkster selbstwirksamer Moment der Woche';
+
+  @override
+  String get pdfMostSelfEfficaciousWeek =>
+      'Selbstwirksamster Moment der Woche:';
+
+  @override
+  String weeklyHighlightFor(String title) => '$title (Woche)';
+
+  @override
+  String pdfWeeklyHighlightFor(String title) => '$title (Woche):';
+
+  @override
+  String get weeklyHighlightTitleLabel => 'Wochentitel (optional)';
+
+  @override
+  String get weeklyHighlightTitleHint => 'z. B. Schönstes Erlebnis der Woche';
+
+  @override
+  String get deleteCustomItemTitle => 'Kategorie endgültig löschen?';
+
+  @override
+  String deleteCustomItemConfirm(String title) =>
+      'Möchtest du „$title“ wirklich endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAction => 'Löschen';
+
+  @override
+  String get dailyEntriesLabel => 'Tägliche Einträge';
 }

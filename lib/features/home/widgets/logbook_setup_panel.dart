@@ -629,23 +629,38 @@ extension _LogbookSetupPanel on _LogbookHomeState {
             ),
           )
         else
-          for (var i = 0; i < activeItems.length; i++) ...[
-            _buildCustomizerItemRow(
-              item: activeItems[i],
-              indexInSection: i,
-              totalInSection: activeItems.length,
-              secKey: secKey,
-              l10n: l10n,
-              setSheetState: setSheetState,
+          ReorderableListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            itemCount: activeItems.length,
+            onReorderItem: (oldIndex, newIndex) => _reorderItemInSection(
+              secKey,
+              oldIndex,
+              newIndex,
+              setSheetState,
             ),
-            const SizedBox(height: LogbookGaps.tiny),
-          ],
+            itemBuilder: (context, i) => Padding(
+              key: ValueKey('layout_${activeItems[i].id}'),
+              padding: const EdgeInsets.only(bottom: LogbookGaps.tiny),
+              child: _buildCustomizerItemRow(
+                item: activeItems[i],
+                indexInSection: i,
+                totalInSection: activeItems.length,
+                secKey: secKey,
+                l10n: l10n,
+                setSheetState: setSheetState,
+              ),
+            ),
+          ),
         if (archivedItems.isNotEmpty) ...[
           const SizedBox(height: LogbookGaps.small),
           InkWell(
             onTap: () {
               setSheetState(() {
-                _hideArchivedLayout = !_hideArchivedLayout;
+                if (!_expandedArchivedLayoutSections.add(secKey)) {
+                  _expandedArchivedLayoutSections.remove(secKey);
+                }
               });
             },
             borderRadius: BorderRadius.circular(LogbookRadii.small),
@@ -663,9 +678,9 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                   ),
                   const Spacer(),
                   Icon(
-                    _hideArchivedLayout
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
+                    _expandedArchivedLayoutSections.contains(secKey)
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
                     color: LogbookColors.muted,
                     size: 18,
                   ),
@@ -673,7 +688,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
               ),
             ),
           ),
-          if (!_hideArchivedLayout) ...[
+          if (_expandedArchivedLayoutSections.contains(secKey)) ...[
             const SizedBox(height: LogbookGaps.tiny),
             for (final arch in archivedItems) ...[
               _buildArchivedCustomizerItemRow(
@@ -710,35 +725,42 @@ extension _LogbookSetupPanel on _LogbookHomeState {
       ),
       child: Row(
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              InkWell(
-                onTap: indexInSection > 0
-                    ? () => _moveItemInSection(secKey, item, -1, setSheetState)
-                    : null,
-                child: Icon(
-                  Icons.arrow_drop_up_rounded,
-                  size: 20,
-                  color:
-                      indexInSection > 0
+          ReorderableDelayedDragStartListener(
+            index: indexInSection,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InkWell(
+                    onTap: indexInSection > 0
+                        ? () =>
+                              _moveItemInSection(secKey, item, -1, setSheetState)
+                        : null,
+                    child: Icon(
+                      Icons.arrow_drop_up_rounded,
+                      size: 20,
+                      color: indexInSection > 0
                           ? LogbookColors.aqua
                           : LogbookColors.muted.withValues(alpha: .3),
-                ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: indexInSection < totalInSection - 1
+                        ? () =>
+                              _moveItemInSection(secKey, item, 1, setSheetState)
+                        : null,
+                    child: Icon(
+                      Icons.arrow_drop_down_rounded,
+                      size: 20,
+                      color: indexInSection < totalInSection - 1
+                          ? LogbookColors.aqua
+                          : LogbookColors.muted.withValues(alpha: .3),
+                    ),
+                  ),
+                ],
               ),
-              InkWell(
-                onTap: indexInSection < totalInSection - 1
-                    ? () => _moveItemInSection(secKey, item, 1, setSheetState)
-                    : null,
-                child: Icon(
-                  Icons.arrow_drop_down_rounded,
-                  size: 20,
-                  color: indexInSection < totalInSection - 1
-                      ? LogbookColors.aqua
-                      : LogbookColors.muted.withValues(alpha: .3),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(width: LogbookGaps.small),
           Expanded(
@@ -763,18 +785,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
               ],
             ),
           ),
-          Switch(
-            value: item.enabled,
-            activeThumbColor: LogbookColors.aqua,
-            onChanged: (val) async {
-              setSheetState(() {
-                config.layoutItems[globalIndex] = item.copyWith(enabled: val);
-              });
-              await _saveConfig();
-              if (mounted) _updateState(() {});
-            },
-          ),
-          if (isCustom) ...[
+          if (isCustom)
             IconButton(
               icon: Icon(
                 Icons.edit_outlined,
@@ -801,23 +812,22 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                 }
               },
             ),
-            IconButton(
-              icon: Icon(
-                Icons.archive_outlined,
-                color: LogbookColors.muted,
-                size: 20,
-              ),
-              tooltip: l10n.archive,
-              onPressed: () async {
-                setSheetState(() {
-                  config.layoutItems[globalIndex] =
-                      item.copyWith(archived: true);
-                });
-                await _saveConfig();
-                if (mounted) _updateState(() {});
-              },
+          IconButton(
+            icon: Icon(
+              Icons.archive_outlined,
+              color: LogbookColors.muted,
+              size: 20,
             ),
-          ],
+            tooltip: l10n.archive,
+            onPressed: () async {
+              setSheetState(() {
+                config.layoutItems[globalIndex] =
+                    item.copyWith(archived: true);
+              });
+              await _saveConfig();
+              if (mounted) _updateState(() {});
+            },
+          ),
         ],
       ),
     );
@@ -900,12 +910,53 @@ extension _LogbookSetupPanel on _LogbookHomeState {
             onPressed: () async {
               setSheetState(() {
                 config.layoutItems[globalIndex] =
-                    item.copyWith(archived: false);
+                    item.copyWith(archived: false, enabled: true);
               });
               await _saveConfig();
               if (mounted) _updateState(() {});
             },
           ),
+          if (isCustom)
+            IconButton(
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                color: LogbookColors.coral,
+                size: 20,
+              ),
+              tooltip: l10n.deleteAction,
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    backgroundColor: LogbookColors.panel,
+                    title: Text(l10n.deleteCustomItemTitle),
+                    content: Text(
+                      l10n.deleteCustomItemConfirm(_itemTitle(item, l10n)),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: Text(l10n.cancel),
+                      ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: LogbookColors.coral,
+                        ),
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: Text(l10n.deleteAction),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  setSheetState(() {
+                    config.layoutItems.removeAt(globalIndex);
+                  });
+                  await _saveConfig();
+                  if (mounted) _updateState(() {});
+                }
+              },
+            ),
         ],
       ),
     );
@@ -926,6 +977,36 @@ extension _LogbookSetupPanel on _LogbookHomeState {
       case LogItemType.entityGroup:
         return 'Group';
     }
+  }
+
+  Future<void> _reorderItemInSection(
+    String secKey,
+    int oldIndex,
+    int newIndex,
+    StateSetter setSheetState,
+  ) async {
+    final itemsInSection = config.layoutItems
+        .where((e) => e.section == secKey && !e.archived)
+        .toList();
+    if (oldIndex < 0 || oldIndex >= itemsInSection.length) return;
+    if (newIndex < 0 || newIndex >= itemsInSection.length || oldIndex == newIndex) {
+      return;
+    }
+
+    final movedItem = itemsInSection.removeAt(oldIndex);
+    itemsInSection.insert(newIndex, movedItem);
+
+    var replaceIdx = 0;
+    setSheetState(() {
+      for (var i = 0; i < config.layoutItems.length; i++) {
+        final cur = config.layoutItems[i];
+        if (cur.section == secKey && !cur.archived) {
+          config.layoutItems[i] = itemsInSection[replaceIdx++];
+        }
+      }
+    });
+    await _saveConfig();
+    if (mounted) _updateState(() {});
   }
 
   Future<void> _moveItemInSection(

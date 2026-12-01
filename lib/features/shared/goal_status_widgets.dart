@@ -135,20 +135,18 @@ class _GoalStatusButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = enabled
+    final effectiveColor = (enabled || isSelected)
         ? activeColor
         : LogbookColors.muted.withValues(alpha: 0.45);
     return Material(
-      color: (enabled && isSelected)
+      color: isSelected
           ? activeColor.withValues(alpha: 0.22)
           : LogbookColors.panel,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(LogbookRadii.small),
         side: BorderSide(
-          color: (enabled && isSelected)
-              ? activeColor
-              : LogbookColors.panelLight,
-          width: (enabled && isSelected) ? 2 : 1,
+          color: isSelected ? activeColor : LogbookColors.panelLight,
+          width: isSelected ? 2 : 1,
         ),
       ),
       child: InkWell(

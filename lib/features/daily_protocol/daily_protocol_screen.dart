@@ -68,6 +68,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   final selfEfficacyController = TextEditingController();
   final fluidController = TextEditingController();
   final Map<String, TextEditingController> _customNumberControllers = {};
+  Map<int, DailyProtocolLog> _weekLogsForSunday = {};
 
   Timer? _debounceSave;
 
@@ -109,11 +110,16 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   Future<void> _loadLog() async {
     final requestedDayKey = dayKey;
     final log = await widget.database.loadDailyLog(requestedDayKey);
+    Map<int, DailyProtocolLog> weekLogs = {};
+    if (widget.date.weekday == DateTime.sunday) {
+      weekLogs = await widget.database.loadDailyLogs();
+    }
     if (!mounted || requestedDayKey != dayKey) return;
 
     final loaded = log ?? DailyProtocolLog(dayKey: requestedDayKey);
     setState(() {
       currentLog = loaded;
+      _weekLogsForSunday = weekLogs;
       pleasantController.text = loaded.pleasantEvents;
       difficultController.text = loaded.difficultEvents;
       selfEfficacyController.text = loaded.selfEfficacyMoment;
@@ -309,6 +315,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   Widget _buildDailyGoalCard(AppLocalizations l10n) {
     final goalText = currentLog.dailyGoal.trim();
     final hasGoal = goalText.isNotEmpty;
+    final isSunday = widget.date.weekday == DateTime.sunday;
+    final activeWeeklyGoals = <(int, WeeklyGoal)>[
+      if (isSunday)
+        for (var i = 0; i < currentLog.weeklyGoals.length && i < 3; i++)
+          if (currentLog.weeklyGoals[i].text.trim().isNotEmpty)
+            (i, currentLog.weeklyGoals[i]),
+    ];
+
     return Container(
       padding: LogbookInsets.cardTight,
       decoration: BoxDecoration(
@@ -316,41 +330,81 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         borderRadius: BorderRadius.circular(LogbookRadii.card),
         border: Border.all(color: LogbookColors.panelLight),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.flag_rounded,
-            color: LogbookColors.aqua,
-            size: 20,
-          ),
-          const SizedBox(width: LogbookGaps.small),
-          Expanded(
-            child: AbsorbPointer(
-              absorbing: _isLocked,
-              child: GoalStatusSelector(
-                title: hasGoal ? goalText : l10n.dailyGoalNotSet,
-                value: hasGoal ? currentLog.effectiveDailyGoalStatus : null,
-                enabled: hasGoal && !_isLocked,
-                titleStyle: hasGoal
-                    ? null
-                    : TextStyle(
-                        color: LogbookColors.muted,
-                        fontSize: LogbookFontSizes.textMedium,
-                        fontStyle: FontStyle.italic,
+          Row(
+            children: [
+              Icon(
+                Icons.flag_rounded,
+                color: LogbookColors.aqua,
+                size: 20,
+              ),
+              const SizedBox(width: LogbookGaps.small),
+              Expanded(
+                child: AbsorbPointer(
+                  absorbing: _isLocked,
+                  child: GoalStatusSelector(
+                    title: hasGoal ? goalText : l10n.dailyGoalNotSet,
+                    value: hasGoal ? currentLog.effectiveDailyGoalStatus : null,
+                    enabled: hasGoal && !_isLocked,
+                    titleStyle: hasGoal
+                        ? null
+                        : TextStyle(
+                            color: LogbookColors.muted,
+                            fontSize: LogbookFontSizes.textMedium,
+                            fontStyle: FontStyle.italic,
+                          ),
+                    onChanged: (status) => _update(
+                      (p) => p.copyWith(
+                        dailyGoalStatus: status,
+                        dailyGoalAchieved: switch (status) {
+                          GoalStatus.achieved => true,
+                          GoalStatus.notAchieved => false,
+                          GoalStatus.partial || null => null,
+                        },
                       ),
-                onChanged: (status) => _update(
-                (p) => p.copyWith(
-                  dailyGoalStatus: status,
-                  dailyGoalAchieved: switch (status) {
-                    GoalStatus.achieved => true,
-                    GoalStatus.notAchieved => false,
-                    GoalStatus.partial || null => null,
-                  },
+                    ),
+                  ),
                 ),
               ),
-            ),
-            ),
+            ],
           ),
+          if (activeWeeklyGoals.isNotEmpty) ...[
+            Divider(color: LogbookColors.panelLight, height: 12),
+            for (final (index, weeklyGoal) in activeWeeklyGoals)
+              Row(
+                children: [
+                  Icon(
+                    Icons.track_changes_rounded,
+                    color: LogbookColors.aqua,
+                    size: 20,
+                  ),
+                  const SizedBox(width: LogbookGaps.small),
+                  Expanded(
+                    child: AbsorbPointer(
+                      absorbing: _isLocked,
+                      child: GoalStatusSelector(
+                        title: weeklyGoal.text.trim(),
+                        value: weeklyGoal.status,
+                        enabled: !_isLocked,
+                        onChanged: (status) => _update((p) {
+                          final updated = List<WeeklyGoal>.generate(
+                            3,
+                            (i) => i < p.weeklyGoals.length
+                                ? p.weeklyGoals[i]
+                                : const WeeklyGoal(),
+                          );
+                          updated[index] =
+                              updated[index].copyWith(status: status);
+                          return p.copyWith(weeklyGoals: updated);
+                        }),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
         ],
       ),
     );
@@ -359,6 +413,29 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // ==========================================
   // SECTION 1: What happened?
   // ==========================================
+  Widget _lockedReadOnlyValue(String raw, {TextAlign textAlign = TextAlign.start}) {
+    final trimmed = raw.trim();
+    return wrapLockedTextOpacity(
+      enabled: true,
+      child: SizedBox(
+        width: textAlign == TextAlign.start ? double.infinity : null,
+        child: Padding(
+          padding: textAlign == TextAlign.start
+              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+              : const EdgeInsets.symmetric(vertical: 4),
+          child: Text(
+            trimmed.isNotEmpty ? trimmed : '---',
+            textAlign: textAlign,
+            style: TextStyle(
+              fontSize: LogbookFontSizes.textMedium,
+              color: trimmed.isNotEmpty ? null : LogbookColors.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSectionOne(AppLocalizations l10n) {
     final items = _activeItemsForSection('whatHappened');
     if (items.isEmpty) {
@@ -379,11 +456,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
               ),
               const SizedBox(height: LogbookGaps.tiny),
-              wrapLockedTextOpacity(
-                enabled: _isLocked,
-                child: TextField(
+              if (_isLocked)
+                _lockedReadOnlyValue(currentLog.pleasantEvents)
+              else
+                TextField(
                   controller: pleasantController,
-                  readOnly: _isLocked,
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
@@ -395,20 +472,20 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontStyle: FontStyle.italic,
                     ),
                     isDense: true,
-                    filled: !_isLocked,
+                    filled: true,
                     fillColor: LogbookColors.panel,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
                       borderSide: BorderSide.none,
                     ),
-                    focusedBorder: _isLocked ? InputBorder.none : null,
                   ),
                   onChanged: (text) {
-                    currentLog = currentLog.copyWith(pleasantEvents: text);
+                    setState(() {
+                      currentLog = currentLog.copyWith(pleasantEvents: text);
+                    });
                     _debouncedSave();
                   },
                 ),
-              ),
             ],
           );
         case 'difficult_events':
@@ -423,11 +500,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
               ),
               const SizedBox(height: LogbookGaps.tiny),
-              wrapLockedTextOpacity(
-                enabled: _isLocked,
-                child: TextField(
+              if (_isLocked)
+                _lockedReadOnlyValue(currentLog.difficultEvents)
+              else
+                TextField(
                   controller: difficultController,
-                  readOnly: _isLocked,
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
@@ -439,20 +516,20 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontStyle: FontStyle.italic,
                     ),
                     isDense: true,
-                    filled: !_isLocked,
+                    filled: true,
                     fillColor: LogbookColors.panel,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
                       borderSide: BorderSide.none,
                     ),
-                    focusedBorder: _isLocked ? InputBorder.none : null,
                   ),
                   onChanged: (text) {
-                    currentLog = currentLog.copyWith(difficultEvents: text);
+                    setState(() {
+                      currentLog = currentLog.copyWith(difficultEvents: text);
+                    });
                     _debouncedSave();
                   },
                 ),
-              ),
             ],
           );
         case 'self_efficacy':
@@ -467,11 +544,11 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 ),
               ),
               const SizedBox(height: LogbookGaps.tiny),
-              wrapLockedTextOpacity(
-                enabled: _isLocked,
-                child: TextField(
+              if (_isLocked)
+                _lockedReadOnlyValue(currentLog.selfEfficacyMoment)
+              else
+                TextField(
                   controller: selfEfficacyController,
-                  readOnly: _isLocked,
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
@@ -483,20 +560,21 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontStyle: FontStyle.italic,
                     ),
                     isDense: true,
-                    filled: !_isLocked,
+                    filled: true,
                     fillColor: LogbookColors.panel,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
                       borderSide: BorderSide.none,
                     ),
-                    focusedBorder: _isLocked ? InputBorder.none : null,
                   ),
                   onChanged: (text) {
-                    currentLog = currentLog.copyWith(selfEfficacyMoment: text);
+                    setState(() {
+                      currentLog =
+                          currentLog.copyWith(selfEfficacyMoment: text);
+                    });
                     _debouncedSave();
                   },
                 ),
-              ),
             ],
           );
         default:
@@ -513,9 +591,163 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             buildItem(items[i]),
+            if (widget.date.weekday == DateTime.sunday &&
+                items[i].type == LogItemType.text)
+              _buildSundayWeeklyHighlightPicker(items[i], l10n),
             if (i < items.length - 1) const SizedBox(height: LogbookGaps.medium),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildSundayWeeklyHighlightPicker(
+    LogItemConfig item,
+    AppLocalizations l10n,
+  ) {
+    final label = switch (item.id) {
+      'pleasant_events' => l10n.mostPleasantWeekLabel,
+      'difficult_events' => l10n.mostUnpleasantWeekLabel,
+      'self_efficacy' => l10n.mostSelfEfficaciousWeekLabel,
+      _ => item.weeklyTitle.trim().isNotEmpty
+          ? item.weeklyTitle.trim()
+          : l10n.weeklyHighlightFor(item.localizedTitle(l10n)),
+    };
+
+    String dailyTextFor(DailyProtocolLog log) => switch (item.id) {
+      'pleasant_events' => log.pleasantEvents.trim(),
+      'difficult_events' => log.difficultEvents.trim(),
+      'self_efficacy' => log.selfEfficacyMoment.trim(),
+      _ => (log.customValues[item.id] as String? ?? '').trim(),
+    };
+
+    final weekdays = l10n.matrixWeekdays;
+    final monday = DateTime(
+      widget.date.year,
+      widget.date.month,
+      widget.date.day,
+    ).subtract(Duration(days: widget.date.weekday - 1));
+    final options = <(int, String, String)>[];
+    for (var d = 0; d < 7; d++) {
+      final k = dayKeyFromDate(monday.add(Duration(days: d)));
+      final log = k == dayKey ? currentLog : _weekLogsForSunday[k];
+      if (log == null) continue;
+      final t = dailyTextFor(log);
+      if (t.isNotEmpty) {
+        options.add((k, weekdays[d], t));
+      }
+    }
+
+    if (options.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final storedDayKey =
+        (currentLog.customValues['_weekly_day_${item.id}'] as num?)?.toInt();
+    int? selectedDayKey;
+    if (storedDayKey != null && options.any((o) => o.$1 == storedDayKey)) {
+      selectedDayKey = storedDayKey;
+    } else {
+      final legacyText = switch (item.id) {
+        'pleasant_events' => currentLog.mostPleasantWeekly.trim(),
+        'difficult_events' => currentLog.mostUnpleasantWeekly.trim(),
+        _ =>
+          (currentLog.customValues['_weekly_${item.id}'] as String? ?? '').trim(),
+      };
+      if (legacyText.isNotEmpty) {
+        selectedDayKey = options
+            .where((o) => o.$3 == legacyText)
+            .map((o) => o.$1)
+            .firstOrNull;
+      }
+    }
+
+    final selectedOption = selectedDayKey != null
+        ? options.where((o) => o.$1 == selectedDayKey).firstOrNull
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: LogbookGaps.small),
+      child: Container(
+        padding: const EdgeInsets.only(left: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: item.id == 'difficult_events'
+                  ? LogbookColors.coral.withValues(alpha: 0.6)
+                  : LogbookColors.aqua.withValues(alpha: 0.6),
+              width: 2,
+            ),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: LogbookFontSizes.textSmall,
+                color: LogbookColors.muted,
+              ),
+            ),
+            const SizedBox(height: LogbookGaps.tiny),
+            if (_isLocked)
+              _lockedReadOnlyValue(
+                selectedOption != null
+                    ? '(${selectedOption.$2}) ${selectedOption.$3}'
+                    : '',
+              )
+            else
+              DropdownButtonFormField<int>(
+                isExpanded: true,
+                dropdownColor: LogbookColors.panel,
+                hint: Text(
+                  l10n.selectFromWeek,
+                  style: const TextStyle(fontSize: LogbookFontSizes.textSmall),
+                ),
+                initialValue: selectedDayKey,
+                items: [
+                  for (final opt in options)
+                    DropdownMenuItem<int>(
+                      value: opt.$1,
+                      child: Text(
+                        '(${opt.$2}) ${opt.$3}',
+                        style: const TextStyle(
+                          fontSize: LogbookFontSizes.textSmall,
+                        ),
+                      ),
+                    ),
+                ],
+                onChanged: (chosenKey) {
+                  if (chosenKey == null) return;
+                  final chosenText = options
+                      .where((o) => o.$1 == chosenKey)
+                      .map((o) => o.$3)
+                      .firstOrNull ??
+                      '';
+                  _update((p) {
+                    final map = Map<String, dynamic>.from(p.customValues);
+                    map['_weekly_day_${item.id}'] = chosenKey;
+                    if (item.id == 'pleasant_events') {
+                      return p.copyWith(
+                        mostPleasantWeekly: chosenText,
+                        customValues: map,
+                      );
+                    }
+                    if (item.id == 'difficult_events') {
+                      return p.copyWith(
+                        mostUnpleasantWeekly: chosenText,
+                        customValues: map,
+                      );
+                    }
+                    map['_weekly_${item.id}'] = chosenText;
+                    return p.copyWith(customValues: map);
+                  });
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -965,13 +1197,16 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       ),
                     ),
                   ),
-                  wrapLockedTextOpacity(
-                    enabled: _isLocked,
-                    child: SizedBox(
+                  if (_isLocked)
+                    _lockedReadOnlyValue(
+                      fluidController.text,
+                      textAlign: TextAlign.right,
+                    )
+                  else
+                    SizedBox(
                       width: 128,
                       child: TextField(
                         controller: fluidController,
-                        readOnly: _isLocked,
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
@@ -979,7 +1214,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         decoration: InputDecoration(
                           hintText: '≥ 0',
                           isDense: true,
-                          filled: !_isLocked,
+                          filled: true,
                           fillColor: LogbookColors.panel,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
@@ -987,7 +1222,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                             ),
                             borderSide: BorderSide.none,
                           ),
-                          focusedBorder: _isLocked ? InputBorder.none : null,
                         ),
                         onChanged: (text) {
                           final trimmed = text.trim();
@@ -1015,7 +1249,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         },
                       ),
                     ),
-                  ),
                   const SizedBox(width: LogbookGaps.small),
                   Text(
                     l10n.fluidIntakeUnit,
@@ -1141,27 +1374,35 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
               ),
             ),
             const SizedBox(height: LogbookGaps.tiny),
-            TextFormField(
-              initialValue: val?.toString() ?? '',
-              decoration: InputDecoration(
-                hintText: item.hintText.trim().isNotEmpty
-                    ? item.hintText.trim()
-                    : null,
-                filled: true,
-                isDense: true,
-                fillColor: LogbookColors.panel,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                  borderSide: BorderSide.none,
+            if (_isLocked)
+              _lockedReadOnlyValue(val?.toString() ?? '')
+            else
+              TextFormField(
+                initialValue: val?.toString() ?? '',
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: item.hintText.trim().isNotEmpty
+                      ? item.hintText.trim()
+                      : null,
+                  filled: true,
+                  isDense: true,
+                  fillColor: LogbookColors.panel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
+                onChanged: (text) {
+                  final map = Map<String, dynamic>.from(currentLog.customValues);
+                  map[item.id] = text;
+                  setState(() {
+                    currentLog = currentLog.copyWith(customValues: map);
+                  });
+                  _debouncedSave();
+                },
               ),
-              onChanged: (text) {
-                final map = Map<String, dynamic>.from(currentLog.customValues);
-                map[item.id] = text;
-                currentLog = currentLog.copyWith(customValues: map);
-                _debouncedSave();
-              },
-            ),
           ],
         );
       case LogItemType.scale:
@@ -1257,33 +1498,36 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   unitLabel,
                   const SizedBox(width: LogbookGaps.small),
                 ],
-                wrapLockedTextOpacity(
-                  enabled: _isLocked,
-                  child: SizedBox(
+                if (_isLocked)
+                  _lockedReadOnlyValue(
+                    controller.text,
+                    textAlign: TextAlign.right,
+                  )
+                else
+                  SizedBox(
                     width: 116,
                     child: TextField(
                       controller: controller,
-                      readOnly: _isLocked,
-                    keyboardType: TextInputType.numberWithOptions(
-                      signed: item.numberMin == null || item.numberMin! < 0,
-                    ),
-                    inputFormatters: [
-                      if (item.numberMin != null && item.numberMin! >= 0)
-                        FilteringTextInputFormatter.digitsOnly
-                      else
-                        FilteringTextInputFormatter.allow(RegExp(r'[-\d]')),
-                    ],
-                    decoration: InputDecoration(
-                      hintText: rangeHint,
-                      isDense: true,
-                      filled: !_isLocked,
-                      fillColor: LogbookColors.panel,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                        borderSide: BorderSide.none,
+                      keyboardType: TextInputType.numberWithOptions(
+                        signed: item.numberMin == null || item.numberMin! < 0,
                       ),
-                      focusedBorder: _isLocked ? InputBorder.none : null,
-                    ),
+                      inputFormatters: [
+                        if (item.numberMin != null && item.numberMin! >= 0)
+                          FilteringTextInputFormatter.digitsOnly
+                        else
+                          FilteringTextInputFormatter.allow(RegExp(r'[-\d]')),
+                      ],
+                      decoration: InputDecoration(
+                        hintText: rangeHint,
+                        isDense: true,
+                        filled: true,
+                        fillColor: LogbookColors.panel,
+                        border: OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius.circular(LogbookRadii.medium),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
                     onChanged: (text) {
                       final trimmed = text.trim();
                       if (trimmed == '-' &&
@@ -1336,8 +1580,9 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       FocusScope.of(context).unfocus();
                     },
                     onTapOutside: (_) {
-                      final parsed = int.tryParse(controller.text.trim());
-                      if (controller.text.trim().isNotEmpty &&
+                      final trimmed = controller.text.trim();
+                      final parsed = int.tryParse(trimmed);
+                      if (trimmed.isNotEmpty &&
                           (parsed == null ||
                               (item.numberMin != null &&
                                   parsed < item.numberMin!) ||
@@ -1352,7 +1597,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       }
                     },
                   ),
-                ),
                 ),
                 if (unitLabel != null && !item.unitPrefix) ...[
                   const SizedBox(width: LogbookGaps.small),

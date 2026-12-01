@@ -46,8 +46,10 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     (_) => TextEditingController(),
   );
   List<WeeklyGoal> _weeklyGoals = List.generate(3, (_) => const WeeklyGoal());
+  List<(int, WeeklyGoal)> _carryOverWeeklyGoals = [];
+  int? _carryOverSundayKey;
   Timer? _weeklyDebounceTimer;
-  bool _weeklyGoalsExpanded = DateTime.now().weekday == DateTime.monday;
+  bool _weeklyGoalsExpanded = true;
   bool _isLoading = true;
   bool _showSettings = false;
   final Set<int> _lockedWeeklyIndices = {};
@@ -141,7 +143,28 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
       }
     }
 
+    final prevSundayKey = dayKeyFromDate(monday.subtract(const Duration(days: 1)));
+    final prevWeekly = allLogs[prevSundayKey]?.weeklyGoals ?? const [];
+    final carryOver = <(int, WeeklyGoal)>[];
+    for (var i = 0; i < prevWeekly.length && i < 3; i++) {
+      final goal = prevWeekly[i];
+      if (goal.text.trim().isNotEmpty && goal.status == null) {
+        carryOver.add((i, goal));
+      }
+    }
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final currentMonday = today.subtract(Duration(days: today.weekday - 1));
+    final isCurrentWeek = monday == currentMonday;
+    final hasAnyWeeklyGoal = _weeklyGoals.any((g) => g.text.trim().isNotEmpty);
+
     setState(() {
+      _carryOverSundayKey = prevSundayKey;
+      _carryOverWeeklyGoals = carryOver;
+      _weeklyGoalsExpanded = !(isCurrentWeek &&
+          now.weekday != DateTime.monday &&
+          hasAnyWeeklyGoal);
       _recomputeGoalLocks();
       _isLoading = false;
     });
@@ -286,6 +309,78 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else ...[
+              if (_carryOverWeeklyGoals.isNotEmpty) ...[
+                Container(
+                  padding: LogbookInsets.cardTight,
+                  decoration: BoxDecoration(
+                    color: LogbookColors.deepTeal,
+                    borderRadius: BorderRadius.circular(LogbookRadii.card),
+                    border: Border.all(color: LogbookColors.panelLight),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.lastWeekGoalsTitle,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: LogbookFontSizes.textLarge,
+                        ),
+                      ),
+                      const SizedBox(height: LogbookGaps.small),
+                      for (var idx = 0;
+                          idx < _carryOverWeeklyGoals.length;
+                          idx++)
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.track_changes_rounded,
+                              color: LogbookColors.aqua,
+                              size: 20,
+                            ),
+                            const SizedBox(width: LogbookGaps.small),
+                            Expanded(
+                              child: GoalStatusSelector(
+                                title: _carryOverWeeklyGoals[idx].$2.text.trim(),
+                                value: _carryOverWeeklyGoals[idx].$2.status,
+                                onChanged: (status) async {
+                                  final (goalIndex, goal) =
+                                      _carryOverWeeklyGoals[idx];
+                                  setState(() {
+                                    _carryOverWeeklyGoals[idx] = (
+                                      goalIndex,
+                                      goal.copyWith(status: status),
+                                    );
+                                  });
+                                  final sundayKey = _carryOverSundayKey;
+                                  if (sundayKey == null) return;
+                                  final prevLog =
+                                      await widget.database.loadDailyLog(
+                                            sundayKey,
+                                          ) ??
+                                          DailyProtocolLog(dayKey: sundayKey);
+                                  final updated = List<WeeklyGoal>.generate(
+                                    3,
+                                    (i) => i < prevLog.weeklyGoals.length
+                                        ? prevLog.weeklyGoals[i]
+                                        : const WeeklyGoal(),
+                                  );
+                                  updated[goalIndex] =
+                                      updated[goalIndex].copyWith(status: status);
+                                  await widget.database.saveDailyLog(
+                                    prevLog.copyWith(weeklyGoals: updated),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: LogbookGaps.section),
+              ],
               Container(
                 padding: LogbookInsets.card,
                 decoration: BoxDecoration(

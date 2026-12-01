@@ -49,7 +49,7 @@ class _LogbookHomeState extends State<LogbookHome> {
   final skillController = TextEditingController();
   bool _hideArchivedBehaviors = false;
   bool _hideArchivedSkills = false;
-  bool _hideArchivedLayout = false;
+  final Set<String> _expandedArchivedLayoutSections = {};
 
   int _tabIndexForKey(String? key) {
     switch (key) {
