@@ -7,9 +7,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logbook/app/theme/logbook_theme.dart';
 import 'package:logbook/core/database/logbook_database.dart';
+import 'package:logbook/core/models/crisis_analysis.dart';
 import 'package:logbook/core/models/daily_log.dart';
 import 'package:logbook/core/models/log_item_config.dart';
 import 'package:logbook/core/models/logbook_config.dart';
+import 'package:logbook/core/models/tension_point.dart';
 import 'package:logbook/core/utils/date_key.dart';
 import 'package:logbook/features/daily_goal/daily_goal_screen.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
@@ -562,6 +564,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizationsDe();
+    // On current non-Sunday week, weeklyEvents starts collapsed; expand to inspect items.
+    await tester.tap(find.text(l10n.weeklyEventsSection));
+    await tester.pumpAndSettle();
+
     expect(find.text(l10n.mostPleasantWeekLabel), findsNothing);
     expect(find.text(l10n.mostUnpleasantWeekLabel), findsOneWidget);
     expect(find.text(l10n.mostSelfEfficaciousWeekLabel), findsOneWidget);
@@ -693,18 +699,23 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // On current non-Sunday week, Wochenziele starts collapsed; expand it first.
+    final l10n = AppLocalizationsDe();
+    expect(find.text('Wochenziel ReadOnly'), findsNothing);
+    await tester.tap(find.text(l10n.weeklyGoalHeader));
+    await tester.pumpAndSettle();
+
     // Daily goal details are collapsed by default.
     expect(find.text('Wochenziel ReadOnly'), findsOneWidget);
     expect(find.text('Montagsziel Detail'), findsNothing);
 
-    final l10n = AppLocalizationsDe();
     await tester.tap(find.text(l10n.dailyGoalHeader));
     await tester.pumpAndSettle();
     expect(find.text('Montagsziel Detail'), findsOneWidget);
   });
 
   testWidgets(
-      'Locked DailyProtocolScreen shows --- and no TextField/TextFormField for default and custom text/number fields',
+      'Locked DailyProtocolScreen shows --- in disabled transparent TextFormFields for default and custom text/number fields',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -744,9 +755,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(TextField), findsNothing);
-    expect(find.byType(TextFormField), findsNothing);
-    expect(find.text('---'), findsAtLeastNWidgets(4));
+    final fields = tester.widgetList<TextFormField>(find.byType(TextFormField)).toList();
+    expect(fields, isNotEmpty);
+    for (final field in fields) {
+      expect(field.enabled, isFalse);
+    }
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(DailyProtocolScreen)),
+    );
+    final innerFields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    for (final inner in innerFields) {
+      expect(inner.enabled, isFalse);
+      expect(inner.decoration?.fillColor, Colors.transparent);
+      expect(inner.controller?.text, l10n.notRecorded);
+    }
   });
 
   testWidgets(
@@ -794,5 +816,245 @@ void main() {
 
     expect(find.text('(Mo) Aktualisierter Montag'), findsOneWidget);
     expect(find.text('Alter Text'), findsNothing);
+  });
+
+  testWidgets(
+      'ReviewScreen respects reviewLayout order/archiving, hides daily lists when toggled off, and places Settings rightmost',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final config = LogbookConfig()
+      ..reviewCollapseIncompleteWeeklyGoals = false
+      ..reviewCollapseIncompleteWeeklyEvents = false
+      ..reviewShowDailyGoalsInWeeklyGoals = false
+      ..reviewShowDailyEntriesInWeeklyEvents = false;
+    // Archive tension_patterns and move weekly_matrix before weekly_goals.
+    config.reviewLayout
+      ..clear()
+      ..addAll([
+        const ReviewBlockConfig(id: ReviewBlockConfig.weeklyMatrix),
+        const ReviewBlockConfig(id: ReviewBlockConfig.weeklyGoals),
+        const ReviewBlockConfig(id: ReviewBlockConfig.weeklyEvents),
+        const ReviewBlockConfig(
+          id: ReviewBlockConfig.tensionPatterns,
+          archived: true,
+        ),
+      ]);
+
+    await tester.pumpWidget(
+      wrap(
+        ReviewScreen(
+          database: database,
+          config: config,
+          date: DateTime(2026, 11, 9),
+          onDateChanged: (_) {},
+          settingsBuilder: (expanded, onClose) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizationsDe();
+    // Archived block is omitted.
+    expect(find.text(l10n.tensionPatternsSection), findsNothing);
+    // Reordered blocks: weeklyMatrix appears above weeklyGoals.
+    expect(
+      tester.getTopLeft(find.text(l10n.weeklyMatrixSection)).dy,
+      lessThan(tester.getTopLeft(find.text(l10n.weeklyGoalHeader)).dy),
+    );
+    // Daily lists are completely hidden when toggled off.
+    expect(find.text(l10n.dailyGoalHeader), findsNothing);
+    expect(find.textContaining(l10n.dailyEntriesLabel), findsNothing);
+    // PDF icon is to the left of the Settings (tune) icon.
+    expect(
+      tester.getTopLeft(find.byIcon(Icons.picture_as_pdf_outlined)).dx,
+      lessThan(tester.getTopLeft(find.byIcon(Icons.tune_rounded)).dx),
+    );
+  });
+
+  test('ReviewBlockConfig defaultLayout has completeness active at bottom and new modules archived',
+      () {
+    final defaults = ReviewBlockConfig.defaultLayout();
+    expect(defaults.last.id, equals(ReviewBlockConfig.completenessSummary));
+    expect(defaults.last.archived, isFalse);
+
+    for (final id in [
+      ReviewBlockConfig.crisisSummary,
+      ReviewBlockConfig.skillsBehaviorSummary,
+      ReviewBlockConfig.daysSinceBehavior,
+    ]) {
+      expect(
+        defaults.firstWhere((b) => b.id == id).archived,
+        isTrue,
+      );
+    }
+  });
+
+  testWidgets(
+      'ReviewScreen renders crisis summary, 28-day skills/behavior summary, days since behavior, and completeness',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final threeDaysAgo = today.subtract(const Duration(days: 3));
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final threeDaysAgoKey = dayKeyFromDate(threeDaysAgo);
+    final mondayKey = dayKeyFromDate(monday);
+
+    await tester.runAsync(
+      () => database.saveDailyLog(
+        DailyProtocolLog(
+          dayKey: threeDaysAgoKey,
+          problemBehaviorsData: const {
+            'Selbstverletzung': {'urge': 4, 'action': true},
+          },
+          newWaysData: const {
+            'Gedankenstopp': {'thought': true, 'tried': 4},
+          },
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => database.saveCrisisAnalysis(
+        CrisisAnalysis(
+          crisisKey: '${mondayKey}_10',
+          dayKey: mondayKey,
+          hour: 10,
+          tension: 8,
+          situation: 'Krisen-Test-Situation',
+        ),
+      ),
+    );
+
+    final config = LogbookConfig()
+      ..reviewDaysSinceBehavior = 'Selbstverletzung';
+    config.reviewLayout
+      ..clear()
+      ..addAll([
+        const ReviewBlockConfig(id: ReviewBlockConfig.crisisSummary),
+        const ReviewBlockConfig(id: ReviewBlockConfig.skillsBehaviorSummary),
+        const ReviewBlockConfig(id: ReviewBlockConfig.daysSinceBehavior),
+        const ReviewBlockConfig(id: ReviewBlockConfig.completenessSummary),
+      ]);
+
+    await tester.pumpWidget(
+      wrap(
+        ReviewScreen(
+          database: database,
+          config: config,
+          date: monday,
+          onDateChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizationsDe();
+    expect(find.text(l10n.reviewCrisisSummaryTitle), findsOneWidget);
+    expect(find.textContaining('Krisen-Test-Situation'), findsOneWidget);
+    expect(find.text(l10n.reviewSkillsBehaviorTitle), findsOneWidget);
+    expect(find.text(l10n.reviewDaysSinceLabel('Selbstverletzung')), findsOneWidget);
+    expect(find.text('3'), findsAtLeastNWidgets(1));
+    expect(find.text(l10n.reviewCompletenessTitle), findsOneWidget);
+  });
+
+  test('LogbookDatabase persists reviewLayout order and archived flags', () async {
+    final cfg = LogbookConfig();
+    cfg.reviewLayout
+      ..clear()
+      ..addAll([
+        const ReviewBlockConfig(id: ReviewBlockConfig.completenessSummary),
+        const ReviewBlockConfig(
+          id: ReviewBlockConfig.weeklyGoals,
+          archived: true,
+        ),
+        const ReviewBlockConfig(id: ReviewBlockConfig.weeklyMatrix),
+      ]);
+    await database.saveConfig(cfg);
+    final reloaded = await database.loadConfig();
+
+    expect(
+      reloaded.reviewLayout.take(3).map((e) => (e.id, e.archived)).toList(),
+      [
+        (ReviewBlockConfig.completenessSummary, false),
+        (ReviewBlockConfig.weeklyGoals, true),
+        (ReviewBlockConfig.weeklyMatrix, false),
+      ],
+    );
+  });
+
+  testWidgets(
+      'Review completeness shows curve point counts and tri-state icons for goals and log',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final monday = DateTime(2026, 11, 2);
+    final monKey = dayKeyFromDate(monday);
+    final tueKey = dayKeyFromDate(monday.add(const Duration(days: 1)));
+
+    // Monday: 2 curve points, goal specified + evaluated, partial log
+    await tester.runAsync(() async {
+      await database.saveTensionPoint(
+        monKey,
+        TensionPoint(hour: 9, tension: 3, loggedAt: monday),
+      );
+      await database.saveTensionPoint(
+        monKey,
+        TensionPoint(hour: 14, tension: 5, loggedAt: monday),
+      );
+      await database.saveDailyLog(
+        DailyProtocolLog(
+          dayKey: monKey,
+          dailyGoal: 'Walk outside',
+          dailyGoalStatus: GoalStatus.achieved,
+          pleasantEvents: 'Sunshine',
+        ),
+      );
+      // Tuesday: 1 curve point, goal specified but NOT evaluated (~), empty log
+      await database.saveTensionPoint(
+        tueKey,
+        TensionPoint(hour: 10, tension: 4, loggedAt: monday.add(const Duration(days: 1))),
+      );
+      await database.saveDailyLog(
+        DailyProtocolLog(
+          dayKey: tueKey,
+          dailyGoal: 'Read 10 pages',
+        ),
+      );
+    });
+
+    final config = LogbookConfig();
+    config.reviewLayout
+      ..clear()
+      ..add(const ReviewBlockConfig(id: ReviewBlockConfig.completenessSummary));
+
+    await tester.pumpWidget(
+      wrap(
+        ReviewScreen(
+          database: database,
+          config: config,
+          date: monday,
+          onDateChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(5));
+    expect(find.text('~'), findsAtLeastNWidgets(2));
+    expect(find.byIcon(Icons.check_rounded), findsAtLeastNWidgets(1));
+    expect(find.byIcon(Icons.close_rounded), findsAtLeastNWidgets(5));
   });
 }

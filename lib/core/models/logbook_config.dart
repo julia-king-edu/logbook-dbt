@@ -1,6 +1,47 @@
 import '../../features/skills/models/skill_models.dart';
 import 'log_item_config.dart';
 
+class ReviewBlockConfig {
+  const ReviewBlockConfig({
+    required this.id,
+    this.archived = false,
+  });
+
+  static const String weeklyGoals = 'weekly_goals';
+  static const String weeklyEvents = 'weekly_events';
+  static const String weeklyMatrix = 'weekly_matrix';
+  static const String tensionPatterns = 'tension_patterns';
+  static const String crisisSummary = 'crisis_summary';
+  static const String skillsBehaviorSummary = 'skills_behavior_summary';
+  static const String daysSinceBehavior = 'days_since_problem_behavior';
+  static const String completenessSummary = 'completeness_summary';
+
+  static List<ReviewBlockConfig> defaultLayout() => [
+    const ReviewBlockConfig(id: weeklyGoals),
+    const ReviewBlockConfig(id: weeklyEvents),
+    const ReviewBlockConfig(id: weeklyMatrix),
+    const ReviewBlockConfig(id: tensionPatterns),
+    const ReviewBlockConfig(id: crisisSummary, archived: true),
+    const ReviewBlockConfig(id: skillsBehaviorSummary, archived: true),
+    const ReviewBlockConfig(id: daysSinceBehavior, archived: true),
+    const ReviewBlockConfig(id: completenessSummary),
+  ];
+
+  final String id;
+  final bool archived;
+
+  ReviewBlockConfig copyWith({bool? archived}) =>
+      ReviewBlockConfig(id: id, archived: archived ?? this.archived);
+
+  Map<String, dynamic> toJson() => {'id': id, 'archived': archived};
+
+  factory ReviewBlockConfig.fromJson(Map<String, dynamic> json) =>
+      ReviewBlockConfig(
+        id: json['id'] as String,
+        archived: (json['archived'] as bool?) ?? false,
+      );
+}
+
 class DayCycleConfig {
   DayCycleConfig({this.startHour = 4});
 
@@ -22,6 +63,12 @@ class LogbookConfig {
   final List<String> archivedSkills = [];
   final Set<String> partialThoughtSkills = {};
   final List<LogItemConfig> layoutItems = LogItemConfig.defaultLayout();
+  final List<ReviewBlockConfig> reviewLayout = ReviewBlockConfig.defaultLayout();
+  bool reviewCollapseIncompleteWeeklyGoals = true;
+  bool reviewCollapseIncompleteWeeklyEvents = true;
+  bool reviewShowDailyGoalsInWeeklyGoals = true;
+  bool reviewShowDailyEntriesInWeeklyEvents = true;
+  String reviewDaysSinceBehavior = '';
   int crisisPopupWindowMinutes = 90;
   bool showCrisisContacts = true;
   String trustedContactNumber = '';

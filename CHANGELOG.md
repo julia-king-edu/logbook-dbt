@@ -3,6 +3,24 @@
 All notable changes to **DBT Logbook** are documented in this file, reconstructed from the repository's git history.
 Version numbering follows [Semantic Versioning](https://semver.org/): pre-`1.0.0` covers initial MVP milestones (`w1`–`w4` and feature stabilization), and `1.0.0` marks the first complete, end-to-end functional release.
 
+## [3.2.0] - 2026-12-01
+### Added
+- Inline Review layout customization in Review Settings with drag-to-reorder, archiving (collapsed by default), and per-block settings dialogs (`Weekly Goals`, `Events of the week`, `Days since last behavior`).
+- New Review modules:
+  - **Weekly Completeness** (*Vollständigkeit der Woche*, active at bottom by default) showing tension point counts (`0` critical, `1` warning, `2+` good), tri-state Goal/Log indicators (`×` / `~` / `✓`), and hiding future days.
+  - **Crisis Analyses Summary** (archived by default).
+  - **28-Day Skills & Behavior Breakdown** (archived by default, showing `Ø Ausprobiert` / `Avg tried`).
+  - **Days Since Last Problem Behavior** counter with configurable target behavior (archived by default).
+- Review toggles to auto-collapse incomplete current-week *Weekly Goals* / *Events of the week* and to hide their daily detail lists completely.
+
+### Changed
+- Smoothed tension curve plotting in Review to match the Curve tab.
+- Unified locked/read-only text boxes across Log, Goals, and Review as disabled `TextFormField`s with transparent fill, visible `panelLight` border, and centralized `notRecorded` placeholder.
+- Left-aligned *Weekly Goals* and *Events of the week* contents, vertically centered day labels in *Tageseinträge*, and filtered Review's daily-goals dropdown to days with entered goals.
+
+### Fixed
+- Persisted `reviewLayout` and Review settings across app restarts in `LogbookHome._loadConfig()`.
+
 ## [3.1.0] - 2026-12-01
 ### Added
 - Dynamic PDF table ordering mirroring the customized Log layout, with unified first columns for non-group rows, max 2 weekly highlights per row, and omission of Table 1 when no Reflexion fields are active.

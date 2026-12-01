@@ -56,6 +56,8 @@ class LogbookSettings extends Table {
       text().withDefault(const Constant('empty_unlocked'))();
   TextColumn get logLockMode =>
       text().withDefault(const Constant('past_days'))();
+  TextColumn get reviewSettingsJson =>
+      text().withDefault(const Constant('{}'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -127,7 +129,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -238,6 +240,15 @@ class LogbookDatabase extends _$LogbookDatabase {
           await m.dropColumn(logbookSettings, 'sleep_hours');
         }
       }
+      if (from < 16) {
+        final cols = await customSelect(
+          'PRAGMA table_info("logbook_settings")',
+        ).get();
+        final colNames = cols.map((row) => row.data['name'] as String).toSet();
+        if (!colNames.contains('review_settings_json')) {
+          await m.addColumn(logbookSettings, logbookSettings.reviewSettingsJson);
+        }
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -303,6 +314,7 @@ class LogbookDatabase extends _$LogbookDatabase {
     config.layoutItems
       ..clear()
       ..addAll(layout);
+    _applyReviewSettingsJson(config, row.reviewSettingsJson);
 
     return config;
   }
@@ -348,6 +360,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         curveLockMode: Value(config.curveLockMode),
         goalsLockMode: Value(config.goalsLockMode),
         logLockMode: Value(config.logLockMode),
+        reviewSettingsJson: Value(jsonEncode(_encodeReviewSettings(config))),
       ),
     );
   }
@@ -642,6 +655,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         'goalsLockMode': config.goalsLockMode,
         'logLockMode': config.logLockMode,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
+        'reviewSettings': _encodeReviewSettings(config),
       },
       'dailyLogs': dailyLogs.values
           .map(
@@ -817,6 +831,12 @@ class LogbookDatabase extends _$LogbookDatabase {
               ),
         );
     }
+    if (rawConfig['reviewSettings'] is Map) {
+      _applyReviewSettingsMap(
+        config,
+        Map<String, dynamic>.from(rawConfig['reviewSettings'] as Map),
+      );
+    }
 
     await saveConfig(config);
 
@@ -933,6 +953,69 @@ class LogbookDatabase extends _$LogbookDatabase {
       }
     } catch (_) {}
     return [];
+  }
+
+  Map<String, dynamic> _encodeReviewSettings(LogbookConfig config) => {
+    'layout': config.reviewLayout.map((e) => e.toJson()).toList(),
+    'collapseIncompleteWeeklyGoals': config.reviewCollapseIncompleteWeeklyGoals,
+    'collapseIncompleteWeeklyEvents':
+        config.reviewCollapseIncompleteWeeklyEvents,
+    'showDailyGoalsInWeeklyGoals': config.reviewShowDailyGoalsInWeeklyGoals,
+    'showDailyEntriesInWeeklyEvents':
+        config.reviewShowDailyEntriesInWeeklyEvents,
+    'daysSinceBehavior': config.reviewDaysSinceBehavior,
+  };
+
+  void _applyReviewSettingsJson(LogbookConfig config, String raw) {
+    if (raw.isEmpty || raw == '{}') return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        _applyReviewSettingsMap(config, Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {}
+  }
+
+  void _applyReviewSettingsMap(
+    LogbookConfig config,
+    Map<String, dynamic> map,
+  ) {
+    if (map['layout'] is List) {
+      final parsed = (map['layout'] as List)
+          .whereType<Map>()
+          .map((e) => ReviewBlockConfig.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+      final knownIds = parsed.map((e) => e.id).toSet();
+      for (final def in ReviewBlockConfig.defaultLayout()) {
+        if (!knownIds.contains(def.id)) {
+          parsed.add(def);
+        }
+      }
+      if (parsed.isNotEmpty) {
+        config.reviewLayout
+          ..clear()
+          ..addAll(parsed);
+      }
+    }
+    if (map['collapseIncompleteWeeklyGoals'] is bool) {
+      config.reviewCollapseIncompleteWeeklyGoals =
+          map['collapseIncompleteWeeklyGoals'] as bool;
+    }
+    if (map['collapseIncompleteWeeklyEvents'] is bool) {
+      config.reviewCollapseIncompleteWeeklyEvents =
+          map['collapseIncompleteWeeklyEvents'] as bool;
+    }
+    if (map['showDailyGoalsInWeeklyGoals'] is bool) {
+      config.reviewShowDailyGoalsInWeeklyGoals =
+          map['showDailyGoalsInWeeklyGoals'] as bool;
+    }
+    if (map['showDailyEntriesInWeeklyEvents'] is bool) {
+      config.reviewShowDailyEntriesInWeeklyEvents =
+          map['showDailyEntriesInWeeklyEvents'] as bool;
+    }
+    if (map['daysSinceBehavior'] is String) {
+      config.reviewDaysSinceBehavior = map['daysSinceBehavior'] as String;
+    }
   }
 
   List<LogItemConfig> _decodeLayout(String raw) {

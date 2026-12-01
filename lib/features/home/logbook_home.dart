@@ -50,6 +50,7 @@ class _LogbookHomeState extends State<LogbookHome> {
   bool _hideArchivedBehaviors = false;
   bool _hideArchivedSkills = false;
   final Set<String> _expandedArchivedLayoutSections = {};
+  bool _showArchivedReviewLayout = false;
 
   int _tabIndexForKey(String? key) {
     switch (key) {
@@ -132,6 +133,24 @@ class _LogbookHomeState extends State<LogbookHome> {
       config.curveLockMode = saved.curveLockMode;
       config.goalsLockMode = saved.goalsLockMode;
       config.logLockMode = saved.logLockMode;
+      config.partialActionBehaviors
+        ..clear()
+        ..addAll(saved.partialActionBehaviors);
+      config.partialThoughtSkills
+        ..clear()
+        ..addAll(saved.partialThoughtSkills);
+      config.reviewLayout
+        ..clear()
+        ..addAll(saved.reviewLayout);
+      config.reviewCollapseIncompleteWeeklyGoals =
+          saved.reviewCollapseIncompleteWeeklyGoals;
+      config.reviewCollapseIncompleteWeeklyEvents =
+          saved.reviewCollapseIncompleteWeeklyEvents;
+      config.reviewShowDailyGoalsInWeeklyGoals =
+          saved.reviewShowDailyGoalsInWeeklyGoals;
+      config.reviewShowDailyEntriesInWeeklyEvents =
+          saved.reviewShowDailyEntriesInWeeklyEvents;
+      config.reviewDaysSinceBehavior = saved.reviewDaysSinceBehavior;
       selectedTab = _tabIndexForKey(pendingPayload ?? saved.defaultTab);
       isLoading = false;
     });
@@ -445,6 +464,8 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 3,
+                    settingsBuilder: (expanded, onClose) =>
+                        _buildInlineSettings(l10n, 'review', expanded, onClose),
                   ),
                   SkillsScreen(
                     config: config,

@@ -272,6 +272,18 @@ class $LogbookSettingsTable extends LogbookSettings
     requiredDuringInsert: false,
     defaultValue: const Constant('past_days'),
   );
+  static const VerificationMeta _reviewSettingsJsonMeta =
+      const VerificationMeta('reviewSettingsJson');
+  @override
+  late final GeneratedColumn<String> reviewSettingsJson =
+      GeneratedColumn<String>(
+        'review_settings_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('{}'),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -296,6 +308,7 @@ class $LogbookSettingsTable extends LogbookSettings
     curveLockMode,
     goalsLockMode,
     logLockMode,
+    reviewSettingsJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -489,6 +502,15 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('review_settings_json')) {
+      context.handle(
+        _reviewSettingsJsonMeta,
+        reviewSettingsJson.isAcceptableOrUnknown(
+          data['review_settings_json']!,
+          _reviewSettingsJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -586,6 +608,10 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}log_lock_mode'],
       )!,
+      reviewSettingsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_settings_json'],
+      )!,
     );
   }
 
@@ -618,6 +644,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String curveLockMode;
   final String goalsLockMode;
   final String logLockMode;
+  final String reviewSettingsJson;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -641,6 +668,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.curveLockMode,
     required this.goalsLockMode,
     required this.logLockMode,
+    required this.reviewSettingsJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -673,6 +701,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['curve_lock_mode'] = Variable<String>(curveLockMode);
     map['goals_lock_mode'] = Variable<String>(goalsLockMode);
     map['log_lock_mode'] = Variable<String>(logLockMode);
+    map['review_settings_json'] = Variable<String>(reviewSettingsJson);
     return map;
   }
 
@@ -704,6 +733,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       curveLockMode: Value(curveLockMode),
       goalsLockMode: Value(goalsLockMode),
       logLockMode: Value(logLockMode),
+      reviewSettingsJson: Value(reviewSettingsJson),
     );
   }
 
@@ -747,6 +777,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       curveLockMode: serializer.fromJson<String>(json['curveLockMode']),
       goalsLockMode: serializer.fromJson<String>(json['goalsLockMode']),
       logLockMode: serializer.fromJson<String>(json['logLockMode']),
+      reviewSettingsJson: serializer.fromJson<String>(
+        json['reviewSettingsJson'],
+      ),
     );
   }
   @override
@@ -777,6 +810,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'curveLockMode': serializer.toJson<String>(curveLockMode),
       'goalsLockMode': serializer.toJson<String>(goalsLockMode),
       'logLockMode': serializer.toJson<String>(logLockMode),
+      'reviewSettingsJson': serializer.toJson<String>(reviewSettingsJson),
     };
   }
 
@@ -803,6 +837,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     String? curveLockMode,
     String? goalsLockMode,
     String? logLockMode,
+    String? reviewSettingsJson,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -829,6 +864,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     curveLockMode: curveLockMode ?? this.curveLockMode,
     goalsLockMode: goalsLockMode ?? this.goalsLockMode,
     logLockMode: logLockMode ?? this.logLockMode,
+    reviewSettingsJson: reviewSettingsJson ?? this.reviewSettingsJson,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -890,6 +926,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       logLockMode: data.logLockMode.present
           ? data.logLockMode.value
           : this.logLockMode,
+      reviewSettingsJson: data.reviewSettingsJson.present
+          ? data.reviewSettingsJson.value
+          : this.reviewSettingsJson,
     );
   }
 
@@ -917,7 +956,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('userNamePrompted: $userNamePrompted, ')
           ..write('curveLockMode: $curveLockMode, ')
           ..write('goalsLockMode: $goalsLockMode, ')
-          ..write('logLockMode: $logLockMode')
+          ..write('logLockMode: $logLockMode, ')
+          ..write('reviewSettingsJson: $reviewSettingsJson')
           ..write(')'))
         .toString();
   }
@@ -946,6 +986,7 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     curveLockMode,
     goalsLockMode,
     logLockMode,
+    reviewSettingsJson,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -972,7 +1013,8 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.userNamePrompted == this.userNamePrompted &&
           other.curveLockMode == this.curveLockMode &&
           other.goalsLockMode == this.goalsLockMode &&
-          other.logLockMode == this.logLockMode);
+          other.logLockMode == this.logLockMode &&
+          other.reviewSettingsJson == this.reviewSettingsJson);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -998,6 +1040,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String> curveLockMode;
   final Value<String> goalsLockMode;
   final Value<String> logLockMode;
+  final Value<String> reviewSettingsJson;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -1021,6 +1064,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.curveLockMode = const Value.absent(),
     this.goalsLockMode = const Value.absent(),
     this.logLockMode = const Value.absent(),
+    this.reviewSettingsJson = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1045,6 +1089,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.curveLockMode = const Value.absent(),
     this.goalsLockMode = const Value.absent(),
     this.logLockMode = const Value.absent(),
+    this.reviewSettingsJson = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -1069,6 +1114,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? curveLockMode,
     Expression<String>? goalsLockMode,
     Expression<String>? logLockMode,
+    Expression<String>? reviewSettingsJson,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1100,6 +1146,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (curveLockMode != null) 'curve_lock_mode': curveLockMode,
       if (goalsLockMode != null) 'goals_lock_mode': goalsLockMode,
       if (logLockMode != null) 'log_lock_mode': logLockMode,
+      if (reviewSettingsJson != null)
+        'review_settings_json': reviewSettingsJson,
     });
   }
 
@@ -1126,6 +1174,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String>? curveLockMode,
     Value<String>? goalsLockMode,
     Value<String>? logLockMode,
+    Value<String>? reviewSettingsJson,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -1153,6 +1202,7 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       curveLockMode: curveLockMode ?? this.curveLockMode,
       goalsLockMode: goalsLockMode ?? this.goalsLockMode,
       logLockMode: logLockMode ?? this.logLockMode,
+      reviewSettingsJson: reviewSettingsJson ?? this.reviewSettingsJson,
     );
   }
 
@@ -1235,6 +1285,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (logLockMode.present) {
       map['log_lock_mode'] = Variable<String>(logLockMode.value);
     }
+    if (reviewSettingsJson.present) {
+      map['review_settings_json'] = Variable<String>(reviewSettingsJson.value);
+    }
     return map;
   }
 
@@ -1262,7 +1315,8 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('userNamePrompted: $userNamePrompted, ')
           ..write('curveLockMode: $curveLockMode, ')
           ..write('goalsLockMode: $goalsLockMode, ')
-          ..write('logLockMode: $logLockMode')
+          ..write('logLockMode: $logLockMode, ')
+          ..write('reviewSettingsJson: $reviewSettingsJson')
           ..write(')'))
         .toString();
   }
@@ -3492,6 +3546,7 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String> curveLockMode,
       Value<String> goalsLockMode,
       Value<String> logLockMode,
+      Value<String> reviewSettingsJson,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -3517,6 +3572,7 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String> curveLockMode,
       Value<String> goalsLockMode,
       Value<String> logLockMode,
+      Value<String> reviewSettingsJson,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -3635,6 +3691,11 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get logLockMode => $composableBuilder(
     column: $table.logLockMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewSettingsJson => $composableBuilder(
+    column: $table.reviewSettingsJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3757,6 +3818,11 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.logLockMode,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get reviewSettingsJson => $composableBuilder(
+    column: $table.reviewSettingsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -3869,6 +3935,11 @@ class $$LogbookSettingsTableAnnotationComposer
     column: $table.logLockMode,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get reviewSettingsJson => $composableBuilder(
+    column: $table.reviewSettingsJson,
+    builder: (column) => column,
+  );
 }
 
 class $$LogbookSettingsTableTableManager
@@ -3930,6 +4001,7 @@ class $$LogbookSettingsTableTableManager
                 Value<String> curveLockMode = const Value.absent(),
                 Value<String> goalsLockMode = const Value.absent(),
                 Value<String> logLockMode = const Value.absent(),
+                Value<String> reviewSettingsJson = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -3953,6 +4025,7 @@ class $$LogbookSettingsTableTableManager
                 curveLockMode: curveLockMode,
                 goalsLockMode: goalsLockMode,
                 logLockMode: logLockMode,
+                reviewSettingsJson: reviewSettingsJson,
               ),
           createCompanionCallback:
               ({
@@ -3978,6 +4051,7 @@ class $$LogbookSettingsTableTableManager
                 Value<String> curveLockMode = const Value.absent(),
                 Value<String> goalsLockMode = const Value.absent(),
                 Value<String> logLockMode = const Value.absent(),
+                Value<String> reviewSettingsJson = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -4001,6 +4075,7 @@ class $$LogbookSettingsTableTableManager
                 curveLockMode: curveLockMode,
                 goalsLockMode: goalsLockMode,
                 logLockMode: logLockMode,
+                reviewSettingsJson: reviewSettingsJson,
               ),
           withReferenceMapper: (p0) => p0
               .map(

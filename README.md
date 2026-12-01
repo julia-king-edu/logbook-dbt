@@ -17,10 +17,10 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
   - Tracks qualitative events (pleasant events, difficult events, self-efficacy moments), core metrics (distress, self-compassion, suicidal ideation, dissociation, sleep quality, therapy trust, pleasant activities, exercise), *Neue Wege* acceptance states, problem behaviors (urge & action), applied skills, hydration (mL), and weekly highlights.
   - Customizable log layout and archivable custom problem behaviors & *Neue Wege* skills.
 - **Weekly Review & Vector PDF Export**:
-  - 7-day *Wochenprotokoll* matrix view and averaged hourly tension pattern comparison.
+  - Customizable, reorderable, and archivable Review modules: **Weekly Goals**, **Events of the week**, 7-day *Wochenprotokoll* matrix, smoothed hourly tension pattern comparison, **Weekly Completeness** (*Vollständigkeit der Woche*), **Crisis Analyses Summary**, **28-Day Skills & Behavior Breakdown**, and **Days Since Last Problem Behavior** counter.
   - Multi-page **A4 landscape vector PDF** export containing the weekly protocol matrix (with daily goals & achievement checkmarks) and 7 daily tension-curve pages with chain analyses.
 - **Skills Library & *Skillskette***:
-  - Built-in DBT skills library with search, favorites, custom user-defined skills, interactive sensory exercises (with timers and safety warnings), and a **4-slot *Skillskette*** (guided skill chain).
+  - Built-in DBT skills library with search, custom user-defined skills, interactive sensory exercises (with timers and safety warnings), and a **5-slot *Skillskette*** (guided skill chain).
 - **Crisis Safety & Deferred Chain Analysis**:
   - High tension (`>= 7/10`) or elevated suicidal ideation triggers a calm safety sheet with grounding prompts and configurable trusted/hotline contacts.
   - Enqueues a **Deferred 5-Step Chain Analysis** (*Situation → Thoughts → Feelings → Behavior → Consequences*) so you are never forced to write long reflections during acute distress.
@@ -55,7 +55,7 @@ Logbook is built with Flutter for native mobile and desktop platforms:
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart SDK `^3.13.7`)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart SDK `^3.12.0`)
 - Platform build tools for your target OS (Android Studio / Xcode / Linux CMake & GTK / Visual Studio)
 
 ### Build & Run from Source
@@ -93,9 +93,9 @@ flutter test
 
 ### Tech Stack & Architecture
 
-- **Framework**: Flutter (Dart `^3.13.7`) with Material 3 and `dynamic_color`.
+- **Framework**: Flutter (Dart `^3.12.0`) with Material 3 and `dynamic_color`.
 - **State Management**: Lightweight `StatefulWidget` + `InheritedWidget` (`LogbookAppController`) + `FutureBuilder`—no external state-management framework required.
-- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 11` with incremental migrations `1 → 11`) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`).
+- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 16` with incremental migrations `1 → 16`) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`). See [database_schema.dbml.txt](database_schema.dbml.txt) and [CHANGELOG.md](CHANGELOG.md).
   - Core tables: `LogbookSettings`, `DailyLogs`, `TensionLogs`, `CrisisAnalyses`.
 - **Encrypted Backups**: `LogbookBackupService` derives a 256-bit key via `HKDF-SHA256` from the user's password and encrypts a JSON database snapshot using `AES-256-GCM` (`cryptography` package), saved/loaded via `file_picker` as `logbook-aes-gcm-v1` `.logbook` files.
 - **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package to render A4 landscape vector tables and daily tension plots directly from `DailyProtocolLog`, `TensionPoint`, and `CrisisAnalysis` models.
@@ -111,7 +111,7 @@ lib/
 │   ├── logbook_app.dart              # Root app, locale/theme controller, DB initialization
 │   └── theme/                        # Theme tokens, dimensions, Material You & dark/light palettes
 ├── core/
-│   ├── database/                     # Drift schema, migrations (v1–v11), SQLCipher opener
+│   ├── database/                     # Drift schema, migrations (v1–v16), SQLCipher opener
 │   ├── models/                       # DailyProtocolLog, TensionPoint, CrisisAnalysis, LogbookConfig
 │   └── utils/                        # Date-key helpers (YYYYMMDD)
 ├── features/

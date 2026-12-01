@@ -730,6 +730,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logSettingsTitle => 'Log Settings';
 
   @override
+  String get reviewSettingsTitle => 'Review Settings';
+
+  @override
   String get notificationsSectionTitle => 'Notifications';
   @override
   String get addNotification => 'Add reminder';
@@ -764,7 +767,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reset => 'Reset';
 
   @override
-  String get notRecorded => 'Not recorded';
+  String get notRecorded => '';
 
   @override
   String get jumpToToday => 'Today';
@@ -964,11 +967,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mostSelfEfficaciousWeekLabel =>
-      'Strongest self-efficacy moment of the week';
+      'Self-efficacious moment of the week';
 
   @override
   String get pdfMostSelfEfficaciousWeek =>
-      'Most self-efficacious moment of the week:';
+      'Self-efficacious moment of the week:';
 
   @override
   String weeklyHighlightFor(String title) => '$title (week)';
@@ -994,4 +997,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyEntriesLabel => 'Daily entries';
+
+  @override
+  String get reviewBehaviorSection => 'Display & behavior';
+
+  @override
+  String get reviewCollapseIncompleteGoals =>
+      'Start weekly goals collapsed during current week';
+
+  @override
+  String get reviewCollapseIncompleteEvents =>
+      'Start events of the week collapsed during current week';
+
+  @override
+  String get reviewShowDailyGoals => 'Show daily goals under weekly goals';
+
+  @override
+  String get reviewShowDailyEntries =>
+      'Show daily entries under events of the week';
+
+  @override
+  String get customizeReviewLayoutTitle => 'Customize review';
+
+  @override
+  String get reviewCrisisSummaryTitle => 'Weekly crisis analyses';
+
+  @override
+  String get reviewSkillsBehaviorTitle => 'Skills & behavior';
+
+  @override
+  String get reviewCompletenessTitle => 'Weekly completeness';
+
+  @override
+  String get reviewDaysSinceTitle => 'Days since problem behavior';
+
+  @override
+  String reviewDaysSinceLabel(String behavior) =>
+      'Days without $behavior';
+
+  @override
+  String get reviewSelectBehaviorLabel => 'Select problem behavior';
+
+  @override
+  String get reviewNoBehaviorActionYet => 'No action recorded yet';
+
+  @override
+  String get review28DaysSubtitle => 'Last 4 weeks (28 days)';
+
+  @override
+  String get reviewCurveLabel => 'Curve';
+
+  @override
+  String get reviewLogLabel => 'Log';
+
+  @override
+  String get reviewThoughtDays => 'Thought of';
+
+  @override
+  String get reviewTriedDays => 'Tried';
+
+  @override
+  String get reviewAvgHelpfulness => 'Avg tried';
+
+  @override
+  String get reviewAvgUrge => 'Avg urge';
+
+  @override
+  String get reviewActionDays => 'Action';
 }

@@ -280,6 +280,7 @@ abstract class AppLocalizations {
   String get goalsSettingsTitle;
   String get curveSettingsTitle;
   String get logSettingsTitle;
+  String get reviewSettingsTitle;
 
   // Notifications & Backup sections
   String get notificationsSectionTitle;
@@ -366,6 +367,27 @@ abstract class AppLocalizations {
   String deleteCustomItemConfirm(String title);
   String get deleteAction;
   String get dailyEntriesLabel;
+  String get reviewBehaviorSection;
+  String get reviewCollapseIncompleteGoals;
+  String get reviewCollapseIncompleteEvents;
+  String get reviewShowDailyGoals;
+  String get reviewShowDailyEntries;
+  String get customizeReviewLayoutTitle;
+  String get reviewCrisisSummaryTitle;
+  String get reviewSkillsBehaviorTitle;
+  String get reviewCompletenessTitle;
+  String get reviewDaysSinceTitle;
+  String reviewDaysSinceLabel(String behavior);
+  String get reviewSelectBehaviorLabel;
+  String get reviewNoBehaviorActionYet;
+  String get review28DaysSubtitle;
+  String get reviewCurveLabel;
+  String get reviewLogLabel;
+  String get reviewThoughtDays;
+  String get reviewTriedDays;
+  String get reviewAvgHelpfulness;
+  String get reviewAvgUrge;
+  String get reviewActionDays;
 }
 
 class _AppLocalizationsDelegate

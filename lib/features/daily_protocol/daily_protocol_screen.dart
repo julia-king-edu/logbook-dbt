@@ -415,24 +415,43 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // ==========================================
   Widget _lockedReadOnlyValue(String raw, {TextAlign textAlign = TextAlign.start}) {
     final trimmed = raw.trim();
-    return wrapLockedTextOpacity(
-      enabled: true,
-      child: SizedBox(
-        width: textAlign == TextAlign.start ? double.infinity : null,
-        child: Padding(
-          padding: textAlign == TextAlign.start
-              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
-              : const EdgeInsets.symmetric(vertical: 4),
-          child: Text(
-            trimmed.isNotEmpty ? trimmed : '---',
-            textAlign: textAlign,
-            style: TextStyle(
-              fontSize: LogbookFontSizes.textMedium,
-              color: trimmed.isNotEmpty ? null : LogbookColors.muted,
-            ),
-          ),
+    final emptyText = AppLocalizations.of(context).notRecorded;
+    final isNumberAlign = textAlign != TextAlign.start;
+    final field = TextFormField(
+      key: ValueKey('locked_${currentLog.dayKey}_${textAlign.name}_$trimmed'),
+      initialValue: trimmed.isNotEmpty ? trimmed : emptyText,
+      readOnly: true,
+      enabled: false,
+      minLines: 1,
+      maxLines: isNumberAlign ? 1 : 3,
+      textAlign: textAlign,
+      style: TextStyle(
+        fontSize: LogbookFontSizes.textMedium,
+        height: 1.35,
+        color: trimmed.isNotEmpty
+            ? Theme.of(context).colorScheme.onSurface
+            : LogbookColors.muted,
+      ),
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: isNumberAlign
+            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
+            : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        filled: true,
+        fillColor: Colors.transparent,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LogbookRadii.medium),
+          borderSide: BorderSide(color: LogbookColors.panelLight),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(LogbookRadii.medium),
+          borderSide: BorderSide(color: LogbookColors.panelLight),
         ),
       ),
+    );
+    return wrapLockedTextOpacity(
+      enabled: true,
+      child: isNumberAlign ? SizedBox(width: 116, child: field) : field,
     );
   }
 
@@ -464,6 +483,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
+                  style: const TextStyle(
+                    fontSize: LogbookFontSizes.textMedium,
+                    height: 1.35,
+                  ),
                   decoration: InputDecoration(
                     hintText: l10n.pleasantEventsHint,
                     hintStyle: TextStyle(
@@ -472,6 +495,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontStyle: FontStyle.italic,
                     ),
                     isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     filled: true,
                     fillColor: LogbookColors.panel,
                     border: OutlineInputBorder(
@@ -508,6 +535,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
+                  style: const TextStyle(
+                    fontSize: LogbookFontSizes.textMedium,
+                    height: 1.35,
+                  ),
                   decoration: InputDecoration(
                     hintText: l10n.difficultEventsHint,
                     hintStyle: TextStyle(
@@ -516,6 +547,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontStyle: FontStyle.italic,
                     ),
                     isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     filled: true,
                     fillColor: LogbookColors.panel,
                     border: OutlineInputBorder(
@@ -552,6 +587,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
+                  style: const TextStyle(
+                    fontSize: LogbookFontSizes.textMedium,
+                    height: 1.35,
+                  ),
                   decoration: InputDecoration(
                     hintText: l10n.selfEfficacyHint,
                     hintStyle: TextStyle(
@@ -560,6 +599,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       fontStyle: FontStyle.italic,
                     ),
                     isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     filled: true,
                     fillColor: LogbookColors.panel,
                     border: OutlineInputBorder(
@@ -1382,12 +1425,20 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
+                style: const TextStyle(
+                  fontSize: LogbookFontSizes.textMedium,
+                  height: 1.35,
+                ),
                 decoration: InputDecoration(
                   hintText: item.hintText.trim().isNotEmpty
                       ? item.hintText.trim()
                       : null,
                   filled: true,
                   isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   fillColor: LogbookColors.panel,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(LogbookRadii.medium),

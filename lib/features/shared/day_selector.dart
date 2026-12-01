@@ -59,20 +59,19 @@ class _DateBarWithSettingsBox extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final showLockBox = isLocked != null;
     final locked = isLocked ?? false;
-    final rightChild = trailingBoxChild ??
-        (onOpenSettings != null
-            ? IconButton(
-                tooltip: l10n.navSetup,
-                onPressed: onOpenSettings,
-                icon: Icon(
-                  Icons.tune_rounded,
-                  color: settingsExpanded
-                      ? LogbookColors.aqua
-                      : LogbookColors.muted,
-                  size: 20,
-                ),
-              )
-            : null);
+    final settingsButton = onOpenSettings != null
+        ? IconButton(
+            tooltip: l10n.navSetup,
+            onPressed: onOpenSettings,
+            icon: Icon(
+              Icons.tune_rounded,
+              color: settingsExpanded
+                  ? LogbookColors.aqua
+                  : LogbookColors.muted,
+              size: 20,
+            ),
+          )
+        : null;
 
     return Row(
       children: [
@@ -118,8 +117,19 @@ class _DateBarWithSettingsBox extends StatelessWidget {
               ),
             ),
           ),
+        ] else if (trailingBoxChild != null) ...[
+          const SizedBox(width: LogbookGaps.small),
+          Container(
+            padding: const EdgeInsets.all(LogbookPaddings.padTiny),
+            decoration: BoxDecoration(
+              color: LogbookColors.deepTeal,
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
+              border: Border.all(color: LogbookColors.panelLight),
+            ),
+            child: trailingBoxChild,
+          ),
         ],
-        if (rightChild != null) ...[
+        if (settingsButton != null) ...[
           const SizedBox(width: LogbookGaps.small),
           Container(
             padding: const EdgeInsets.all(LogbookPaddings.padTiny),
@@ -134,7 +144,7 @@ class _DateBarWithSettingsBox extends StatelessWidget {
                     : LogbookColors.panelLight,
               ),
             ),
-            child: rightChild,
+            child: settingsButton,
           ),
         ],
       ],
