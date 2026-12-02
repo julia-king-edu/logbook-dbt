@@ -259,36 +259,39 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
     final emptyText = AppLocalizations.of(context).notRecorded;
     return wrapLockedTextOpacity(
       enabled: true,
-      child: TextFormField(
-        key: ValueKey(
-          'goal_locked_${dayKeyFromDate(_selectedMonday)}_${trimmed.hashCode}',
-        ),
-        initialValue: trimmed.isNotEmpty ? trimmed : emptyText,
-        readOnly: true,
-        enabled: false,
-        minLines: 1,
-        maxLines: null,
-        style: TextStyle(
-          fontSize: LogbookFontSizes.textMedium,
-          color: trimmed.isNotEmpty
-              ? Theme.of(context).colorScheme.onSurface
-              : LogbookColors.muted,
-        ),
-        decoration: InputDecoration(
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 10,
+      child: LockedStripedBackground(
+        borderRadius: LogbookRadii.small,
+        child: TextFormField(
+          key: ValueKey(
+            'goal_locked_${dayKeyFromDate(_selectedMonday)}_${trimmed.hashCode}',
           ),
-          filled: true,
-          fillColor: LogbookColors.lockedFieldFill,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(LogbookRadii.small),
-            borderSide: BorderSide(color: LogbookColors.panelLight),
+          initialValue: trimmed.isNotEmpty ? trimmed : emptyText,
+          readOnly: true,
+          enabled: false,
+          minLines: 1,
+          maxLines: null,
+          style: TextStyle(
+            fontSize: LogbookFontSizes.textMedium,
+            color: trimmed.isNotEmpty
+                ? Theme.of(context).colorScheme.onSurface
+                : LogbookColors.muted,
           ),
-          disabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(LogbookRadii.small),
-            borderSide: BorderSide(color: LogbookColors.panelLight),
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            filled: true,
+            fillColor: Colors.transparent,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LogbookRadii.small),
+              borderSide: BorderSide(color: LogbookColors.panelLight),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(LogbookRadii.small),
+              borderSide: BorderSide(color: LogbookColors.panelLight),
+            ),
           ),
         ),
       ),
@@ -514,7 +517,8 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                               vertical: 10,
                                             ),
                                             filled: true,
-                                            fillColor: Colors.transparent,
+                                            fillColor:
+                                                LogbookColors.editableFieldFill,
                                             border: OutlineInputBorder(
                                               borderRadius:
                                                   BorderRadius.circular(
@@ -658,7 +662,8 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
                                               vertical: 10,
                                             ),
                                             filled: true,
-                                            fillColor: Colors.transparent,
+                                            fillColor:
+                                                LogbookColors.editableFieldFill,
                                             border: OutlineInputBorder(
                                               borderRadius:
                                                   BorderRadius.circular(

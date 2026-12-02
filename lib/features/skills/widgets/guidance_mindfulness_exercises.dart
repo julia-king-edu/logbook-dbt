@@ -415,12 +415,18 @@ extension _GuidanceMindfulnessExercises on _SkillGuidanceSheetState {
                 decoration: InputDecoration(
                   hintText: l10n.skills.leavesOnStreamHint,
                   hintStyle: TextStyle(
-                    color: LogbookColors.muted,
+                    color: LogbookColors.muted.withValues(
+                      alpha: kHintTextOpacity,
+                    ),
                     fontStyle: FontStyle.italic,
                   ),
                   filled: true,
-                  fillColor: LogbookColors.deepTeal,
+                  fillColor: LogbookColors.editableFieldFill,
                   border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(LogbookRadii.card),
+                    borderSide: BorderSide(color: LogbookColors.panelLight),
+                  ),
+                  enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(LogbookRadii.card),
                     borderSide: BorderSide(color: LogbookColors.panelLight),
                   ),

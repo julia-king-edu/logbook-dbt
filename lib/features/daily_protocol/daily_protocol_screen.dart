@@ -438,7 +438,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
             ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
             : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         filled: true,
-        fillColor: LogbookColors.lockedFieldFill,
+        fillColor: Colors.transparent,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LogbookRadii.medium),
           borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -449,9 +449,13 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         ),
       ),
     );
+    final boxed = LockedStripedBackground(
+      borderRadius: LogbookRadii.medium,
+      child: field,
+    );
     return wrapLockedTextOpacity(
       enabled: true,
-      child: isNumberAlign ? SizedBox(width: 116, child: field) : field,
+      child: isNumberAlign ? SizedBox(width: 116, child: boxed) : boxed,
     );
   }
 
@@ -502,7 +506,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       vertical: 10,
                     ),
                     filled: true,
-                    fillColor: Colors.transparent,
+                    fillColor: LogbookColors.editableFieldFill,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
                       borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -560,7 +564,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       vertical: 10,
                     ),
                     filled: true,
-                    fillColor: Colors.transparent,
+                    fillColor: LogbookColors.editableFieldFill,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
                       borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -618,7 +622,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                       vertical: 10,
                     ),
                     filled: true,
-                    fillColor: Colors.transparent,
+                    fillColor: LogbookColors.editableFieldFill,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
                       borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -1276,7 +1280,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                           hintText: '≥ 0',
                           isDense: true,
                           filled: true,
-                          fillColor: Colors.transparent,
+                          fillColor: LogbookColors.editableFieldFill,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
                               LogbookRadii.small,
@@ -1467,7 +1471,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                     horizontal: 12,
                     vertical: 10,
                   ),
-                  fillColor: Colors.transparent,
+                  fillColor: LogbookColors.editableFieldFill,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(LogbookRadii.medium),
                     borderSide: BorderSide(color: LogbookColors.panelLight),
@@ -1604,7 +1608,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
                         hintText: rangeHint,
                         isDense: true,
                         filled: true,
-                        fillColor: Colors.transparent,
+                        fillColor: LogbookColors.editableFieldFill,
                         border: OutlineInputBorder(
                           borderRadius:
                               BorderRadius.circular(LogbookRadii.medium),

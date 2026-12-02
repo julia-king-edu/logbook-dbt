@@ -113,7 +113,7 @@ class _SkillsScreenState extends State<SkillsScreen> {
                 : null,
             isDense: true,
             filled: true,
-            fillColor: LogbookColors.deepTeal,
+            fillColor: LogbookColors.editableFieldFill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(LogbookRadii.card),
               borderSide: BorderSide(color: LogbookColors.panelLight),

@@ -1,0 +1,124 @@
+# Technical Changelog
+
+Detailed engineering changelog for **DBT Logbook**, documenting architectural changes, database/schema updates, serialization keys, UI widgets, theme tokens, and test coverage across releases. For user-facing release notes, see [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## [3.2.3] - 2026-12-02 (Working Tree)
+
+### Theme & Styling Architecture (`lib/app/theme/`)
+- **`lib/app/theme/logbook_theme.dart`**:
+  - Reorganized into five documented sections placing all tunable constants and palettes at the top:
+    1. *Tunable Visual Constants*: `kLockedControlOpacity` (`0.5`), `kLockedTextOpacity` (`1.0`), `kHintTextOpacity` (`0.6`), `kEditableFieldFillOpacity` (`0.15`), `kNeverEditableFieldFillOpacity` (`0.75`), `kLightLockedFieldDarkenAmount` (`0.06`), `kLockedStripeOpacity1` (`0.15`), `kLockedStripeOpacity2` (`0.75`), `kLockedStripeAngleDegrees` (`67.5`), `kLockedStripeWidth` (`8.0`).
+    2. *Color Palettes & Theme Modes*: `LogbookThemeType` and `LogbookPalette` (`dark`, `light`, `materialYouLight`, `materialYouDark`).
+    3. *Static Color Accessors*: `LogbookColors` with derived getters `lockedFieldFill`, `editableFieldFill`, and `neverEditableFieldFill`.
+    4. *Theme Builder*: `buildLogbookTheme` applying `kHintTextOpacity` to `InputDecorationTheme.hintStyle`.
+    5. *Shared Locked / Striped UI Helpers*: Added `LockedStripedBackground` (`ClipRRect` + `CustomPaint`) and `_DiagonalStripesPainter` (arbitrary-angle diagonal band rendering via canvas rotation and diagonal bounding coverage), plus `wrapLockedOpacity` and `wrapLockedTextOpacity`.
+- **`lib/app/theme/app_dimensions.dart`**:
+  - Reorganized into primitive tunable scales (`LogbookFontSizes`, `LogbookPaddings`, `LogbookRadii`, `LogbookDurations`) and derived spacing/inset groupings (`LogbookGaps`, `LogbookInsets`).
+
+### Feature Field Visuals
+- **Log (`lib/features/daily_protocol/daily_protocol_screen.dart`)**:
+  - Wrapped `_lockedReadOnlyValue`'s disabled `TextFormField` in `LockedStripedBackground(borderRadius: LogbookRadii.medium)` with `fillColor: Colors.transparent` and `OutlineInputBorder(borderSide: BorderSide(color: LogbookColors.panelLight))`.
+  - Updated active `TextField`/`TextFormField`s (default Reflexion fields, `fluidIntakeMl`, custom `LogItemType.text` and `LogItemType.number`) to `fillColor: LogbookColors.editableFieldFill` with `LogbookColors.panelLight` `border` and `enabledBorder`, and `kHintTextOpacity` on custom `hintStyle`s.
+- **Goals (`lib/features/daily_goal/daily_goal_screen.dart`)**:
+  - Wrapped `_lockedGoalField`'s disabled `TextFormField` in `LockedStripedBackground(borderRadius: LogbookRadii.small)` with `fillColor: Colors.transparent` and `LogbookColors.panelLight` borders.
+  - Updated unlocked weekly and daily `TextField`s to `fillColor: LogbookColors.editableFieldFill`.
+- **Review (`lib/features/review/review_screen.dart`)**:
+  - Updated `_readOnlyBoxedField` to use solid `fillColor: LogbookColors.neverEditableFieldFill` (no stripes) with `LogbookColors.panelLight` `border` and `disabledBorder`.
+- **Skills (`lib/features/skills/`)**:
+  - Updated `skills_screen.dart` search `TextField`, `guidance_emotion_exercises.dart` Pros/Cons matrix `TextField`s, and `guidance_mindfulness_exercises.dart` *Leaves on a Stream* `TextField` to use `LogbookColors.editableFieldFill` and `kHintTextOpacity`.
+- **Tests (`test/log_layout_ordering_test.dart`)**:
+  - Updated locked `DailyProtocolScreen` widget test to verify `LockedStripedBackground` widgets, `enabled == false`, `Colors.transparent` inner fill, and `l10n.notRecorded` placeholder text.
+
+---
+
+## [3.2.2] - 2026-12-01 (`4d48621`, `13175ea`, `6162d75`)
+
+### UI & Layout Refinements
+- **`lib/app/theme/logbook_theme.dart`**:
+  - Added `LogbookColors.lockedFieldFill` darkening `panel` by 6% (`Color.lerp(..., Colors.black, 0.06)`) when `Brightness.light` is active.
+- **`lib/features/daily_goal/daily_goal_screen.dart`**:
+  - Extracted `_lockedGoalField` (`TextFormField` with `readOnly: true`, `enabled: false`, `initialValue` falling back to `AppLocalizations.of(context).notRecorded`) for locked weekly and daily goals.
+  - Standardized weekly goal number container to `width: 48` (matching daily weekday/date column width) and removed `vertical: 6` padding + tightened `height: 1.15` on the 2-line weekday/date label so row heights and vertical gaps match *Wochenziele*.
+  - Updated weekly goal index badges and non-today weekday/date badges to `LogbookColors.lockedFieldFill`.
+- **`lib/features/review/review_screen.dart`**:
+  - Added `fontSize` parameter to `_readOnlyBoxedField`, defaulting `emptyFallback` to `AppLocalizations.of(context).notRecorded`.
+  - Applied `_readOnlyBoxedField` to *Wochenziele* → *Tagesziele* and *Events der Woche* → *Tageseinträge*, centering weekday labels (`CrossAxisAlignment.center`) in *Tageseinträge*.
+
+### Bug Fixes
+- **`lib/features/review/review_screen.dart` (`_buildCompletenessSummary`)**:
+  - Fixed `logCompleteness` checks to match `item.id == 'new_ways_group'` and `item.id == 'problem_behaviors_group'` (previously checked `item.section == 'newWays'` which skipped `skills_applied` / `therapy_trust`, and `item.section == 'problemBehaviors'` typo instead of `'problemBehavior'`).
+  - Added test in `test/log_layout_ordering_test.dart` verifying `Icons.check_rounded` when all non-archived items are filled and `menstruation` is archived.
+
+---
+
+## [3.2.0] - 2026-12-01 (`d669d1f`)
+
+### Data Model & Persistence
+- **`lib/core/models/logbook_config.dart`**:
+  - Extended `ReviewBlockConfig` with `crisisSummary`, `skillsBehaviorSummary`, `daysSinceBehavior` (`days_since_problem_behavior`), and `completenessSummary`; updated `ReviewBlockConfig.defaultLayout()` so `completenessSummary` is active at the bottom and the other three new blocks start with `archived: true`.
+  - Added `reviewDaysSinceBehavior` and review collapse/detail flags (`reviewCollapseIncompleteWeeklyGoals`, `reviewCollapseIncompleteWeeklyEvents`, `reviewShowDailyGoalsInWeeklyGoals`, `reviewShowDailyEntriesInWeeklyEvents`) to `LogbookConfig`.
+- **`lib/core/database/logbook_database.dart` (`schemaVersion = 16`)**:
+  - Persisted `reviewSettingsJson` (`_encodeReviewSettings`, `_applyReviewSettingsJson`, `_applyReviewSettingsMap`) including `layout`, `collapseIncompleteWeeklyGoals`, `collapseIncompleteWeeklyEvents`, `showDailyGoalsInWeeklyGoals`, `showDailyEntriesInWeeklyEvents`, and `daysSinceBehavior`.
+- **`lib/features/home/logbook_home.dart`**:
+  - Fixed `_loadConfig()` to copy `reviewLayout`, all `review*` settings, `partialActionBehaviors`, and `partialThoughtSkills` from `saved` into `config` so Review customizations persist across app restarts.
+
+### Review Screen & Settings
+- **`lib/features/home/widgets/logbook_setup_panel.dart`**:
+  - Moved Review layout customization inline into Review Settings (`_reviewLayoutSettingsCard`) with `ReorderableListView.builder`, `ReorderableDelayedDragStartListener`, collapsed-by-default archived section (`_showArchivedReviewLayout`), per-block `Icons.edit_outlined` buttons (active for `weekly_goals`, `weekly_events`, `days_since_problem_behavior`; disabled otherwise), and `_showReviewBlockSettingsDialog`.
+- **`lib/features/review/review_screen.dart`**:
+  - Implemented `_buildCrisisSummary`, `_buildSkillsBehaviorSummary` (28-day window; updated skill summary label `reviewAvgHelpfulness` to `Ø Ausprobiert` / `Avg tried` and removed separate `Probiert` count), `_buildDaysSinceBehavior`, and `_buildCompletenessSummary` (curve point counts `0`/`1`/`2+` colored `coral`/`amber`/`positiveGreen`, tri-state `GoalStatus` cells for Goals/Log, blank future days).
+  - Left-aligned `ExpansionTile` bodies (`expandedCrossAxisAlignment: CrossAxisAlignment.stretch`, `expandedAlignment: Alignment.centerLeft`), filtered *Tagesziele* dropdown to days with non-empty goals, and smoothed tension curve rendering to match the Curve tab.
+- **Localization (`lib/l10n/app_localizations*.dart`)**:
+  - Added localization keys for all new Review modules, metrics, and block settings; restored missing `reviewAvgHelpfulness` getter in `app_localizations_en.dart`.
+
+---
+
+## [3.1.0] - 2026-12-01 (`a8e9f12`, `acd2e56`, `30e7a5a`)
+
+- **Database Schema Documentation**: Added [database_schema.dbml.txt](database_schema.dbml.txt) describing Drift tables (`LogbookSettings`, `CrisisAnalyses`, `DailyLogs`, `TensionLogs`) in DBML.
+- **Dynamic PDF Export (`lib/features/reports/logbook_pdf_report.dart`)**: Table generation mirrors `config.layoutItems` order, omits Table 1 when no `whatHappened` text items are active, caps weekly highlight rows at 2 per row, and formats day-linked highlights with `(Weekday)` prefix.
+- **Reflexion & Weekly Highlights**: Restricted `whatHappened` custom items to `LogItemType.text` (stripping legacy non-text items in `LogbookDatabase._decodeLayout`), added `weeklyTitle` to `LogItemConfig`, and replaced Sunday weekly highlight text fields with day-key (`_weekly_day_<id>`) dropdown selectors in `DailyProtocolScreen`.
+- **Read-Only Review & Sticky Matrix**: Made Review 100% read-only; added sticky left metric column and horizontally-synced top weekday/date header (`_matrixBodyHController` / `_matrixHeaderHController`) with half-height section gap rows.
+- **Goals & Lock Modes**: Added `goalsLockPastWeeksEmptyUnlocked`, *Last Week* carry-over evaluation card on `DailyGoalScreen`, homogenized lock mode strings, and `ReorderableDelayedDragStartListener` drag handles + archive/delete flows in `LogbookSetupPanel`.
+
+---
+
+## [3.0.0] - 2026-11-30 (`9abd2a0`)
+
+- Implemented independent per-tab locking (`curveLockMode`, `goalsLockMode`, `logLockMode`) persisted in `LogbookSettings` (`schemaVersion = 15`), with per-tab temporary unlock toggles and `kLockedControlOpacity` / `wrapLockedOpacity` visual indicators; fixed PDF export layout.
+
+---
+
+## [2.2.0] - 2026-11-21 (`f33cdb3`, `40d0a10`, `3cc9141`)
+
+- Separated tab settings from the date selector, harmonized date navigation across tabs, replaced the Review settings icon with a direct PDF export action, and cleaned up shared widgets/codebase structure.
+
+---
+
+## [2.1.0] - 2026-11-20 (`34e056d`, `a87ec0c`, `0b4e2c1`, `ee26521`, `27b3aaf`, `8e7c788`, `79ae3fa`, `a423def`)
+
+- Added `userName` & `userNamePrompted` persistence and PDF header rendering; custom value labels/colors (`valueColors`, `interpretation`); `GoalStatus.partial` (`~`) across goals, `therapyTasks`, and configurable `partialThoughtSkills` / `partialActionBehaviors`; expanded *Skillskette* to 5 slots and updated skills catalog copy.
+
+---
+
+## [2.0.0] - 2026-11-19 (`4bd0d76`, `4fe032b`, `457b958`, `5ce8239`)
+
+- Added `DailyGoalScreen` (*Tagesziel* & *Wochenziele*), refactored inline per-tab settings (`LogbookSetupPanel`), updated `en`/`de` localizations and `README.md`, and fixed Android local notification icon resource.
+
+---
+
+## [1.0.0] - 2026-11-14 (`38a7d2b`, `42e7ae7`)
+
+- First complete functional release integrating Tension Curve, Deferred Chain Analysis, Daily Protocol with custom items, Weekly Review matrix, Skills Library, `LogbookPdfReport`, AES-256-GCM `.logbook` backup/restore (`LogbookBackupService`), and persistent visibility settings (`38a7d2b`).
+
+---
+
+## [0.1.0] – [0.5.0] - 2026-11-08 to 2026-11-12
+
+- **`0.5.0` (2026-11-12)**: UI polish, PDF export and Android notification delivery fixes.
+- **`0.4.0` (2026-11-11, `4797de0`)**: Set Tension Curve as default launch tab; copy & minor UI fixes.
+- **`0.3.0` (2026-11-10)**: Added Skills tab with guided exercises, app icons, and Dark/Light/Material You themes.
+- **`0.2.0` (2026-11-09)**: Added English/German `AppLocalizations`, reworked Daily Log UI, custom categories, and `app_dimensions.dart`.
+- **`0.1.0` (2026-11-08)**: Initial Flutter/Drift/SQLCipher project setup and core `w1`–`w4` feature milestones.

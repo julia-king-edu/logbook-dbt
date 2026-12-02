@@ -1,7 +1,51 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 export 'app_dimensions.dart';
 
+// =============================================================================
+// 1. TUNABLE VISUAL CONSTANTS (Opacities, Field Fills & Stripe Pattern)
+// =============================================================================
+
+/// Opacity applied to interactive controls when a tab/entry is locked.
+const double kLockedControlOpacity = 0.5;
+
+/// Opacity applied to text inside locked read-only fields.
+const double kLockedTextOpacity = 1.0;
+
+/// Opacity applied to muted hint/sample text (e.g. "Wochenziel 1") in inputs.
+const double kHintTextOpacity = 0.6;
+
+/// Solid background fill opacity for unlocked editable text fields
+/// (0.0 = fully transparent, 1.0 = full [LogbookColors.lockedFieldFill]).
+const double kEditableFieldFillOpacity = 0.15;
+
+/// Solid background fill opacity for never-editable read-only boxes
+/// (e.g. Review Weekly Goals & Events).
+const double kNeverEditableFieldFillOpacity = 0.75;
+
+/// Amount by which [LogbookColors.panel] is darkened for locked/read-only fills
+/// when a light theme is active.
+const double kLightLockedFieldDarkenAmount = 0.06;
+
+/// First alternating stripe opacity for locked editable fields.
+const double kLockedStripeOpacity1 = 0.15;
+
+/// Second alternating stripe opacity for locked editable fields.
+const double kLockedStripeOpacity2 = 0.75;
+
+/// Angle (in degrees) of the diagonal stripes on locked editable fields.
+const double kLockedStripeAngleDegrees = 67.5;
+
+/// Width (in logical pixels) of each diagonal stripe band.
+const double kLockedStripeWidth = 8.0;
+
+// =============================================================================
+// 2. COLOR PALETTES & THEME MODES
+// =============================================================================
+
+/// User-selectable theme modes persisted in settings.
 enum LogbookThemeType {
   systemRegular,
   systemMaterialYou,
@@ -62,6 +106,7 @@ enum LogbookThemeType {
   }
 }
 
+/// Semantic color palette extension for Logbook themes.
 class LogbookPalette extends ThemeExtension<LogbookPalette> {
   const LogbookPalette({
     required this.ink,
@@ -88,6 +133,8 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
   final Color coral;
   final Color muted;
   final Brightness brightness;
+
+  // --- Static Built-in Palettes ---
 
   static const dark = LogbookPalette(
     ink: Color(0xFF071C24),
@@ -116,6 +163,8 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
     muted: Color(0xFF5A7574),
     brightness: Brightness.light,
   );
+
+  // --- Dynamic Material You Palettes ---
 
   static LogbookPalette materialYouLight(ColorScheme? dynamicLight) {
     final scheme =
@@ -234,6 +283,11 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
   }
 }
 
+// =============================================================================
+// 3. STATIC COLOR ACCESSORS
+// =============================================================================
+
+/// Global accessors for the active [LogbookPalette] and derived field fills.
 abstract final class LogbookColors {
   static LogbookPalette _current = LogbookPalette.dark;
 
@@ -250,9 +304,15 @@ abstract final class LogbookColors {
   static Color get deepTeal => _current.deepTeal;
   static Color get panel => _current.panel;
   static Color get panelLight => _current.panelLight;
+
   static Color get lockedFieldFill => _current.brightness == Brightness.light
-      ? Color.lerp(_current.panel, Colors.black, 0.06)!
+      ? Color.lerp(_current.panel, Colors.black, kLightLockedFieldDarkenAmount)!
       : _current.panel;
+  static Color get editableFieldFill =>
+      lockedFieldFill.withValues(alpha: kEditableFieldFillOpacity);
+  static Color get neverEditableFieldFill =>
+      lockedFieldFill.withValues(alpha: kNeverEditableFieldFillOpacity);
+
   static Color get aqua => _current.aqua;
   static Color get positiveGreen => _current.positiveGreen;
   static Color get mint => _current.mint;
@@ -262,6 +322,12 @@ abstract final class LogbookColors {
   static Brightness get brightness => _current.brightness;
 }
 
+// =============================================================================
+// 4. THEME BUILDER
+// =============================================================================
+
+/// Builds a [ThemeData] configured with the resolved [LogbookPalette] and
+/// shared component defaults (cards, dialogs, bottom sheets, input hints).
 ThemeData buildLogbookTheme({
   LogbookThemeType type = LogbookThemeType.dark,
   Brightness? brightness,
@@ -317,9 +383,83 @@ ThemeData buildLogbookTheme({
   );
 }
 
-const double kLockedControlOpacity = 0.5;
-const double kLockedTextOpacity = 1.0;
-const double kHintTextOpacity = 0.6;
+// =============================================================================
+// 5. SHARED LOCKED / STRIPED UI HELPERS
+// =============================================================================
+
+/// Paints a clipped diagonal alternating-stripe pattern behind locked fields
+/// using [LogbookColors.lockedFieldFill].
+class LockedStripedBackground extends StatelessWidget {
+  const LockedStripedBackground({
+    super.key,
+    required this.borderRadius,
+    required this.child,
+    this.baseColor,
+  });
+
+  final double borderRadius;
+  final Widget child;
+  final Color? baseColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = baseColor ?? LogbookColors.lockedFieldFill;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: CustomPaint(
+        painter: _DiagonalStripesPainter(
+          color1: color.withValues(alpha: kLockedStripeOpacity1),
+          color2: color.withValues(alpha: kLockedStripeOpacity2),
+          angleDegrees: kLockedStripeAngleDegrees,
+          stripeWidth: kLockedStripeWidth,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _DiagonalStripesPainter extends CustomPainter {
+  const _DiagonalStripesPainter({
+    required this.color1,
+    required this.color2,
+    required this.angleDegrees,
+    required this.stripeWidth,
+  });
+
+  final Color color1;
+  final Color color2;
+  final double angleDegrees;
+  final double stripeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final width = stripeWidth > 0 ? stripeWidth : 1.0;
+    final diag = math.sqrt(size.width * size.width + size.height * size.height);
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(angleDegrees * math.pi / 180.0);
+
+    final paint1 = Paint()..color = color1;
+    final paint2 = Paint()..color = color2;
+    var index = 0;
+    for (var x = -diag; x < diag; x += width) {
+      final paint = index.isEven ? paint1 : paint2;
+      if (paint.color.a > 0) {
+        canvas.drawRect(Rect.fromLTWH(x, -diag, width, diag * 2), paint);
+      }
+      index++;
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DiagonalStripesPainter oldDelegate) =>
+      color1 != oldDelegate.color1 ||
+      color2 != oldDelegate.color2 ||
+      angleDegrees != oldDelegate.angleDegrees ||
+      stripeWidth != oldDelegate.stripeWidth;
+}
 
 /// Softly dims interactive controls when [enabled] is true.
 Widget wrapLockedOpacity({

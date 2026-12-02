@@ -437,7 +437,7 @@ class ReviewScreenState extends State<ReviewScreen> {
           vertical: 10,
         ),
         filled: true,
-        fillColor: LogbookColors.lockedFieldFill,
+        fillColor: LogbookColors.neverEditableFieldFill,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(LogbookRadii.medium),
           borderSide: BorderSide(color: LogbookColors.panelLight),

@@ -764,9 +764,10 @@ void main() {
       tester.element(find.byType(DailyProtocolScreen)),
     );
     final innerFields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(find.byType(LockedStripedBackground), findsAtLeastNWidgets(4));
     for (final inner in innerFields) {
       expect(inner.enabled, isFalse);
-      expect(inner.decoration?.fillColor, isNot(Colors.transparent));
+      expect(inner.decoration?.fillColor, Colors.transparent);
       expect(inner.controller?.text, l10n.notRecorded);
     }
   });

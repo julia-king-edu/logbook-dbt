@@ -519,13 +519,13 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
         decoration: InputDecoration(
           hintText: l10n.skills.prosConsEmptyHint,
           hintStyle: TextStyle(
-            color: LogbookColors.muted.withValues(alpha: .6),
+            color: LogbookColors.muted.withValues(alpha: kHintTextOpacity),
             fontSize: LogbookFontSizes.textTiny,
           ),
           isDense: true,
           contentPadding: const EdgeInsets.all(8),
           filled: true,
-          fillColor: LogbookColors.panel,
+          fillColor: LogbookColors.editableFieldFill,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(LogbookRadii.small),
             borderSide: BorderSide(color: accent.withValues(alpha: .35)),
