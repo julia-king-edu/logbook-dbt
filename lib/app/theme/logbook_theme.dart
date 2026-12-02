@@ -19,27 +19,27 @@ const double kHintTextOpacity = 0.6;
 
 /// Solid background fill opacity for unlocked editable text fields
 /// (0.0 = fully transparent, 1.0 = full [LogbookColors.lockedFieldFill]).
-const double kEditableFieldFillOpacity = 0.15;
+const double kEditableFieldFillOpacity = 0;
 
 /// Solid background fill opacity for never-editable read-only boxes
 /// (e.g. Review Weekly Goals & Events).
-const double kNeverEditableFieldFillOpacity = 0.75;
+const double kNeverEditableFieldFillOpacity = 1;
 
 /// Amount by which [LogbookColors.panel] is darkened for locked/read-only fills
 /// when a light theme is active.
 const double kLightLockedFieldDarkenAmount = 0.06;
 
 /// First alternating stripe opacity for locked editable fields.
-const double kLockedStripeOpacity1 = 0.15;
+const double kLockedStripeOpacity1 = kEditableFieldFillOpacity;
 
 /// Second alternating stripe opacity for locked editable fields.
-const double kLockedStripeOpacity2 = 0.75;
+const double kLockedStripeOpacity2 = kNeverEditableFieldFillOpacity;
 
 /// Angle (in degrees) of the diagonal stripes on locked editable fields.
-const double kLockedStripeAngleDegrees = 67.5;
+const double kLockedStripeAngleDegrees = 60;
 
 /// Width (in logical pixels) of each diagonal stripe band.
-const double kLockedStripeWidth = 8.0;
+const double kLockedStripeWidth = 10.0;
 
 // =============================================================================
 // 2. COLOR PALETTES & THEME MODES
