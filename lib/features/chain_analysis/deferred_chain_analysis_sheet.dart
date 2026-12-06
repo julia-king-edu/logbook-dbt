@@ -13,6 +13,7 @@ Future<void> showDeferredChainAnalysisSheet(
   required int hour,
   required int tension,
   required String trigger,
+  DateTime? occurredAt,
 }) async {
   final saved = await database.loadCrisisAnalysis(crisisKey);
   if (!context.mounted) return;
@@ -28,6 +29,7 @@ Future<void> showDeferredChainAnalysisSheet(
       dayKey: dayKey,
       hour: hour,
       tension: tension,
+      occurredAt: occurredAt,
       trigger: trigger,
       initialAnswers: saved?.answers ?? const ['', '', '', '', ''],
     ),
@@ -43,6 +45,7 @@ class _ChainAnalysisWizard extends StatefulWidget {
     required this.tension,
     required this.trigger,
     required this.initialAnswers,
+    this.occurredAt,
   });
 
   final LogbookDatabase database;
@@ -50,6 +53,7 @@ class _ChainAnalysisWizard extends StatefulWidget {
   final int dayKey;
   final int hour;
   final int tension;
+  final DateTime? occurredAt;
   final String trigger;
   final List<String> initialAnswers;
 
@@ -100,6 +104,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
           dayKey: widget.dayKey,
           hour: widget.hour,
           tension: widget.tension,
+          occurredAt: widget.occurredAt,
           situation: answers[0].text.trim(),
           thoughts: answers[1].text.trim(),
           feelings: answers[2].text.trim(),

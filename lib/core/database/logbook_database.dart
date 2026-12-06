@@ -14,6 +14,7 @@ import '../models/logbook_config.dart';
 import '../models/crisis_analysis.dart';
 import '../models/daily_log.dart';
 import '../models/tension_point.dart';
+import '../utils/date_key.dart';
 
 part 'logbook_database.g.dart';
 
@@ -65,8 +66,7 @@ class LogbookSettings extends Table {
 
 class CrisisAnalyses extends Table {
   TextColumn get crisisKey => text()();
-  IntColumn get dayKey => integer()();
-  IntColumn get hour => integer()();
+  IntColumn get occurredAtMillis => integer()();
   IntColumn get tension => integer()();
   TextColumn get situation => text().withDefault(const Constant(''))();
   TextColumn get thoughts => text().withDefault(const Constant(''))();
@@ -78,33 +78,41 @@ class CrisisAnalyses extends Table {
   Set<Column<Object>> get primaryKey => {crisisKey};
 }
 
+class WeeklyReviews extends Table {
+  IntColumn get weekMondayKey => integer()();
+  TextColumn get weeklyGoalsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get highlightsJson => text().withDefault(const Constant('{}'))();
+  TextColumn get mostPleasantWeekly =>
+      text().withDefault(const Constant(''))();
+  TextColumn get mostUnpleasantWeekly =>
+      text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {weekMondayKey};
+}
+
 class DailyLogs extends Table {
   IntColumn get dayKey => integer()();
   TextColumn get dailyGoal => text().withDefault(const Constant(''))();
-  BoolColumn get dailyGoalAchieved => boolean().nullable()();
+  TextColumn get dailyGoalStatus => text().nullable()();
   TextColumn get pleasantEvents => text().withDefault(const Constant(''))();
   TextColumn get difficultEvents => text().withDefault(const Constant(''))();
   TextColumn get selfEfficacyMoment => text().withDefault(const Constant(''))();
-  IntColumn get distress => integer().withDefault(const Constant(0))();
-  IntColumn get selfCompassion => integer().withDefault(const Constant(0))();
-  IntColumn get suicidalIdeation => integer().withDefault(const Constant(0))();
-  IntColumn get dissociation => integer().withDefault(const Constant(0))();
-  IntColumn get sleepQuality => integer().withDefault(const Constant(0))();
+  IntColumn get distress => integer().nullable()();
+  IntColumn get selfCompassion => integer().nullable()();
+  IntColumn get suicidalIdeation => integer().nullable()();
+  IntColumn get dissociation => integer().nullable()();
+  IntColumn get sleepQuality => integer().nullable()();
   TextColumn get newWaysJson => text().withDefault(const Constant('{}'))();
-  IntColumn get skillsApplied => integer().withDefault(const Constant(0))();
-  IntColumn get therapyTrust => integer().withDefault(const Constant(0))();
+  IntColumn get skillsApplied => integer().nullable()();
+  IntColumn get therapyTrust => integer().nullable()();
   TextColumn get problemBehaviorsJson =>
       text().withDefault(const Constant('{}'))();
-  IntColumn get pleasantActivities => integer().withDefault(const Constant(0))();
-  IntColumn get exerciseLevel => integer().withDefault(const Constant(0))();
-  BoolColumn get therapyTasksDone =>
-      boolean().withDefault(const Constant(false))();
-  IntColumn get fluidIntakeMl => integer().withDefault(const Constant(0))();
-  BoolColumn get menstruation =>
-      boolean().withDefault(const Constant(false))();
-  TextColumn get mostPleasantWeekly => text().withDefault(const Constant(''))();
-  TextColumn get mostUnpleasantWeekly =>
-      text().withDefault(const Constant(''))();
+  IntColumn get pleasantActivities => integer().nullable()();
+  IntColumn get exerciseLevel => integer().nullable()();
+  TextColumn get therapyTasksStatus => text().nullable()();
+  IntColumn get fluidIntakeMl => integer().nullable()();
+  BoolColumn get menstruation => boolean().nullable()();
   TextColumn get customValuesJson =>
       text().withDefault(const Constant('{}'))();
 
@@ -113,23 +121,28 @@ class DailyLogs extends Table {
 }
 
 class TensionLogs extends Table {
-  IntColumn get dayKey => integer()();
-  IntColumn get hour => integer()();
+  IntColumn get occurredAtMillis => integer()();
   IntColumn get tension => integer()();
   IntColumn get loggedAtMillis => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {dayKey, hour};
+  Set<Column<Object>> get primaryKey => {occurredAtMillis};
 }
 
 @DriftDatabase(
-  tables: [LogbookSettings, CrisisAnalyses, DailyLogs, TensionLogs],
+  tables: [
+    LogbookSettings,
+    CrisisAnalyses,
+    WeeklyReviews,
+    DailyLogs,
+    TensionLogs,
+  ],
 )
 class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -162,11 +175,17 @@ class LogbookDatabase extends _$LogbookDatabase {
         await m.addColumn(dailyLogs, dailyLogs.problemBehaviorsJson);
         await m.addColumn(dailyLogs, dailyLogs.pleasantActivities);
         await m.addColumn(dailyLogs, dailyLogs.exerciseLevel);
-        await m.addColumn(dailyLogs, dailyLogs.therapyTasksDone);
+        await customStatement(
+          'ALTER TABLE daily_logs ADD COLUMN therapy_tasks_done INTEGER NOT NULL DEFAULT 0',
+        );
         await m.addColumn(dailyLogs, dailyLogs.fluidIntakeMl);
         await m.addColumn(dailyLogs, dailyLogs.menstruation);
-        await m.addColumn(dailyLogs, dailyLogs.mostPleasantWeekly);
-        await m.addColumn(dailyLogs, dailyLogs.mostUnpleasantWeekly);
+        await customStatement(
+          "ALTER TABLE daily_logs ADD COLUMN most_pleasant_weekly TEXT NOT NULL DEFAULT ''",
+        );
+        await customStatement(
+          "ALTER TABLE daily_logs ADD COLUMN most_unpleasant_weekly TEXT NOT NULL DEFAULT ''",
+        );
         await m.addColumn(dailyLogs, dailyLogs.customValuesJson);
       }
       if (from < 7) {
@@ -195,7 +214,9 @@ class LogbookDatabase extends _$LogbookDatabase {
           logbookSettings.dailyGoalEveningTimes,
         );
         await m.addColumn(dailyLogs, dailyLogs.dailyGoal);
-        await m.addColumn(dailyLogs, dailyLogs.dailyGoalAchieved);
+        await customStatement(
+          'ALTER TABLE daily_logs ADD COLUMN daily_goal_achieved INTEGER',
+        );
       }
       if (from < 11) {
         await m.addColumn(
@@ -249,6 +270,284 @@ class LogbookDatabase extends _$LogbookDatabase {
           await m.addColumn(logbookSettings, logbookSettings.reviewSettingsJson);
         }
       }
+      if (from < 17) {
+        final settingsRows = await customSelect(
+          'SELECT day_start_hour FROM logbook_settings LIMIT 1',
+        ).get();
+        final dayStartHour = settingsRows.isNotEmpty
+            ? (settingsRows.first.data['day_start_hour'] as int? ?? 4)
+            : 4;
+
+        final tensionCols = await customSelect(
+          'PRAGMA table_info("tension_logs")',
+        ).get();
+        final tensionColNames =
+            tensionCols.map((row) => row.data['name'] as String).toSet();
+        if (tensionColNames.contains('day_key')) {
+          await customStatement('''
+            CREATE TABLE tension_logs_new (
+              occurred_at_millis INTEGER NOT NULL PRIMARY KEY,
+              tension INTEGER NOT NULL,
+              logged_at_millis INTEGER NOT NULL
+            )
+          ''');
+          final oldTension = await customSelect(
+            'SELECT day_key, hour, tension, logged_at_millis FROM tension_logs',
+          ).get();
+          for (final row in oldTension) {
+            final realTime = dateFromDayKey(row.data['day_key'] as int).add(
+              Duration(hours: dayStartHour + (row.data['hour'] as int)),
+            );
+            await customStatement(
+              'INSERT OR REPLACE INTO tension_logs_new (occurred_at_millis, tension, logged_at_millis) VALUES (?, ?, ?)',
+              [
+                realTime.millisecondsSinceEpoch,
+                row.data['tension'] as int,
+                row.data['logged_at_millis'] as int,
+              ],
+            );
+          }
+          await customStatement('DROP TABLE tension_logs');
+          await customStatement(
+            'ALTER TABLE tension_logs_new RENAME TO tension_logs',
+          );
+        }
+
+        final crisisCols = await customSelect(
+          'PRAGMA table_info("crisis_analyses")',
+        ).get();
+        final crisisColNames =
+            crisisCols.map((row) => row.data['name'] as String).toSet();
+        if (!crisisColNames.contains('occurred_at_millis')) {
+          await customStatement(
+            'ALTER TABLE crisis_analyses ADD COLUMN occurred_at_millis INTEGER',
+          );
+        }
+        final oldAnalyses = await customSelect(
+          'SELECT crisis_key, day_key, hour FROM crisis_analyses WHERE occurred_at_millis IS NULL',
+        ).get();
+        for (final row in oldAnalyses) {
+          final realTime = dateFromDayKey(row.data['day_key'] as int).add(
+            Duration(hours: dayStartHour + (row.data['hour'] as int)),
+          );
+          await customStatement(
+            'UPDATE crisis_analyses SET occurred_at_millis = ? WHERE crisis_key = ?',
+            [
+              realTime.millisecondsSinceEpoch,
+              row.data['crisis_key'] as String,
+            ],
+          );
+        }
+      }
+      if (from < 18) {
+        final settingsRows = await customSelect(
+          'SELECT day_start_hour FROM logbook_settings LIMIT 1',
+        ).get();
+        final dayStartHour = settingsRows.isNotEmpty
+            ? (settingsRows.first.data['day_start_hour'] as int? ?? 4)
+            : 4;
+
+        await customStatement('''
+          CREATE TABLE IF NOT EXISTS weekly_reviews (
+            week_monday_key INTEGER NOT NULL PRIMARY KEY,
+            weekly_goals_json TEXT NOT NULL DEFAULT '[]',
+            highlights_json TEXT NOT NULL DEFAULT '{}',
+            most_pleasant_weekly TEXT NOT NULL DEFAULT '',
+            most_unpleasant_weekly TEXT NOT NULL DEFAULT ''
+          )
+        ''');
+
+        final dailyCols = await customSelect(
+          'PRAGMA table_info("daily_logs")',
+        ).get();
+        final dailyColNames =
+            dailyCols.map((row) => row.data['name'] as String).toSet();
+        if (dailyColNames.contains('daily_goal_achieved')) {
+          await customStatement('''
+            CREATE TABLE daily_logs_new (
+              day_key INTEGER NOT NULL PRIMARY KEY,
+              daily_goal TEXT NOT NULL DEFAULT '',
+              daily_goal_status TEXT,
+              pleasant_events TEXT NOT NULL DEFAULT '',
+              difficult_events TEXT NOT NULL DEFAULT '',
+              self_efficacy_moment TEXT NOT NULL DEFAULT '',
+              distress INTEGER,
+              self_compassion INTEGER,
+              suicidal_ideation INTEGER,
+              dissociation INTEGER,
+              sleep_quality INTEGER,
+              new_ways_json TEXT NOT NULL DEFAULT '{}',
+              skills_applied INTEGER,
+              therapy_trust INTEGER,
+              problem_behaviors_json TEXT NOT NULL DEFAULT '{}',
+              pleasant_activities INTEGER,
+              exercise_level INTEGER,
+              therapy_tasks_status TEXT,
+              fluid_intake_ml INTEGER,
+              menstruation INTEGER,
+              custom_values_json TEXT NOT NULL DEFAULT '{}'
+            )
+          ''');
+
+          final oldDailyRows = await customSelect(
+            'SELECT * FROM daily_logs',
+          ).get();
+          for (final row in oldDailyRows) {
+            final data = row.data;
+            final dayKey = data['day_key'] as int;
+            final customMap = _decodeMap(
+              data['custom_values_json'] as String? ?? '{}',
+            );
+            final recordedRaw = customMap.remove('_recorded');
+            final Set<String>? recorded = recordedRaw is List
+                ? recordedRaw.map((e) => e.toString()).toSet()
+                : null;
+            bool wasRecorded(String key) =>
+                recorded == null ? true : recorded.contains(key);
+
+            final goalStatus =
+                GoalStatus.fromValue(customMap.remove('_dailyGoalStatus')) ??
+                GoalStatus.fromValue(data['daily_goal_achieved']);
+            final tasksStatus =
+                GoalStatus.fromValue(customMap.remove('_therapyTasksStatus')) ??
+                (wasRecorded('therapyTasks')
+                    ? GoalStatus.fromValue(data['therapy_tasks_done'])
+                    : null);
+
+            final weeklyGoalsRaw = customMap.remove('_weeklyGoals');
+            final highlightsMap = <String, dynamic>{};
+            final keysToRemove = <String>[];
+            for (final k in customMap.keys) {
+              if (k.startsWith('_weekly_')) {
+                highlightsMap[k] = customMap[k];
+                keysToRemove.add(k);
+              }
+            }
+            for (final k in keysToRemove) {
+              customMap.remove(k);
+            }
+            final pleasantWeekly =
+                (data['most_pleasant_weekly'] as String?) ?? '';
+            final unpleasantWeekly =
+                (data['most_unpleasant_weekly'] as String?) ?? '';
+            final hasWeekly =
+                (weeklyGoalsRaw is List && weeklyGoalsRaw.isNotEmpty) ||
+                highlightsMap.isNotEmpty ||
+                pleasantWeekly.isNotEmpty ||
+                unpleasantWeekly.isNotEmpty;
+            if (hasWeekly) {
+              final d = dateFromDayKey(dayKey);
+              final mondayKey = dayKeyFromDate(
+                d.subtract(Duration(days: d.weekday - 1)),
+              );
+              await customStatement(
+                'INSERT OR REPLACE INTO weekly_reviews (week_monday_key, weekly_goals_json, highlights_json, most_pleasant_weekly, most_unpleasant_weekly) VALUES (?, ?, ?, ?, ?)',
+                [
+                  mondayKey,
+                  jsonEncode(weeklyGoalsRaw is List ? weeklyGoalsRaw : const []),
+                  jsonEncode(highlightsMap),
+                  pleasantWeekly,
+                  unpleasantWeekly,
+                ],
+              );
+            }
+
+            await customStatement(
+              '''
+              INSERT INTO daily_logs_new (
+                day_key, daily_goal, daily_goal_status, pleasant_events,
+                difficult_events, self_efficacy_moment, distress,
+                self_compassion, suicidal_ideation, dissociation,
+                sleep_quality, new_ways_json, skills_applied, therapy_trust,
+                problem_behaviors_json, pleasant_activities, exercise_level,
+                therapy_tasks_status, fluid_intake_ml, menstruation,
+                custom_values_json
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ''',
+              [
+                dayKey,
+                data['daily_goal'] ?? '',
+                goalStatus?.storageValue,
+                data['pleasant_events'] ?? '',
+                data['difficult_events'] ?? '',
+                data['self_efficacy_moment'] ?? '',
+                wasRecorded('distress') ? data['distress'] : null,
+                wasRecorded('selfCompassion') ? data['self_compassion'] : null,
+                wasRecorded('suicidalIdeation')
+                    ? data['suicidal_ideation']
+                    : null,
+                wasRecorded('dissociation') ? data['dissociation'] : null,
+                wasRecorded('sleepQuality') ? data['sleep_quality'] : null,
+                data['new_ways_json'] ?? '{}',
+                wasRecorded('skillsApplied') ? data['skills_applied'] : null,
+                wasRecorded('therapyTrust') ? data['therapy_trust'] : null,
+                data['problem_behaviors_json'] ?? '{}',
+                wasRecorded('pleasantActivities')
+                    ? data['pleasant_activities']
+                    : null,
+                wasRecorded('exercise') ? data['exercise_level'] : null,
+                tasksStatus?.storageValue,
+                data['fluid_intake_ml'],
+                wasRecorded('menstruation') ? data['menstruation'] : null,
+                jsonEncode(customMap),
+              ],
+            );
+          }
+
+          await customStatement('DROP TABLE daily_logs');
+          await customStatement(
+            'ALTER TABLE daily_logs_new RENAME TO daily_logs',
+          );
+        }
+
+        final crisisCols = await customSelect(
+          'PRAGMA table_info("crisis_analyses")',
+        ).get();
+        final crisisColNames =
+            crisisCols.map((row) => row.data['name'] as String).toSet();
+        if (crisisColNames.contains('day_key')) {
+          await customStatement('''
+            CREATE TABLE crisis_analyses_new (
+              crisis_key TEXT NOT NULL PRIMARY KEY,
+              occurred_at_millis INTEGER NOT NULL,
+              tension INTEGER NOT NULL,
+              situation TEXT NOT NULL DEFAULT '',
+              thoughts TEXT NOT NULL DEFAULT '',
+              feelings TEXT NOT NULL DEFAULT '',
+              behavior TEXT NOT NULL DEFAULT '',
+              consequences TEXT NOT NULL DEFAULT ''
+            )
+          ''');
+          final oldAnalyses = await customSelect(
+            'SELECT * FROM crisis_analyses',
+          ).get();
+          for (final row in oldAnalyses) {
+            final d = row.data;
+            final existingMillis = d['occurred_at_millis'] as int?;
+            final millis = existingMillis ??
+                dateFromDayKey(d['day_key'] as int)
+                    .add(Duration(hours: dayStartHour + (d['hour'] as int)))
+                    .millisecondsSinceEpoch;
+            await customStatement(
+              'INSERT OR REPLACE INTO crisis_analyses_new (crisis_key, occurred_at_millis, tension, situation, thoughts, feelings, behavior, consequences) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+              [
+                d['crisis_key'],
+                millis,
+                d['tension'],
+                d['situation'] ?? '',
+                d['thoughts'] ?? '',
+                d['feelings'] ?? '',
+                d['behavior'] ?? '',
+                d['consequences'] ?? '',
+              ],
+            );
+          }
+          await customStatement('DROP TABLE crisis_analyses');
+          await customStatement(
+            'ALTER TABLE crisis_analyses_new RENAME TO crisis_analyses',
+          );
+        }
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -276,7 +575,10 @@ class LogbookDatabase extends _$LogbookDatabase {
     final skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson);
     final checkInTimes = row.checkInTimesJson != null
         ? _decodeStringList(row.checkInTimesJson!)
-        : List<String>.from(skillsLibrary.checkInTimes);
+        : (SkillLibraryState.extractLegacyCheckInTimes(
+                _decodeMap(row.skillsLibraryJson),
+              ) ??
+              const ['20:00']);
 
     final config =
         LogbookConfig(cycle: DayCycleConfig(startHour: row.dayStartHour))
@@ -365,16 +667,21 @@ class LogbookDatabase extends _$LogbookDatabase {
     );
   }
 
-  Future<CrisisAnalysis?> loadCrisisAnalysis(String crisisKey) async {
-    final row = await (select(
-      crisisAnalyses,
-    )..where((table) => table.crisisKey.equals(crisisKey))).getSingleOrNull();
-    if (row == null) return null;
+  CrisisAnalysis _rowToCrisisAnalysis(
+    CrisisAnalyse row,
+    int dayStartHour,
+  ) {
+    final occurredAt = DateTime.fromMillisecondsSinceEpoch(row.occurredAtMillis);
+    final mappedDayKey = dayKeyFromDate(
+      cycleDateFor(occurredAt, dayStartHour: dayStartHour),
+    );
+    final mappedHour = (occurredAt.hour - dayStartHour + 24) % 24;
     return CrisisAnalysis(
       crisisKey: row.crisisKey,
-      dayKey: row.dayKey,
-      hour: row.hour,
+      dayKey: mappedDayKey,
+      hour: mappedHour,
       tension: row.tension,
+      occurredAt: occurredAt,
       situation: row.situation,
       thoughts: row.thoughts,
       feelings: row.feelings,
@@ -383,31 +690,36 @@ class LogbookDatabase extends _$LogbookDatabase {
     );
   }
 
-  Future<List<CrisisAnalysis>> loadCrisisAnalyses() async {
-    final rows = await select(crisisAnalyses).get();
-    return rows
-        .map(
-          (row) => CrisisAnalysis(
-            crisisKey: row.crisisKey,
-            dayKey: row.dayKey,
-            hour: row.hour,
-            tension: row.tension,
-            situation: row.situation,
-            thoughts: row.thoughts,
-            feelings: row.feelings,
-            behavior: row.behavior,
-            consequences: row.consequences,
-          ),
-        )
-        .toList();
+  Future<CrisisAnalysis?> loadCrisisAnalysis(
+    String crisisKey, {
+    int dayStartHour = 0,
+  }) async {
+    final row = await (select(
+      crisisAnalyses,
+    )..where((table) => table.crisisKey.equals(crisisKey))).getSingleOrNull();
+    if (row == null) return null;
+    return _rowToCrisisAnalysis(row, dayStartHour);
   }
 
-  Future<void> saveCrisisAnalysis(CrisisAnalysis analysis) async {
+  Future<List<CrisisAnalysis>> loadCrisisAnalyses({
+    int dayStartHour = 0,
+  }) async {
+    final rows = await select(crisisAnalyses).get();
+    return rows.map((row) => _rowToCrisisAnalysis(row, dayStartHour)).toList();
+  }
+
+  Future<void> saveCrisisAnalysis(
+    CrisisAnalysis analysis, {
+    int dayStartHour = 0,
+  }) async {
+    final occurredAt = analysis.occurredAt ??
+        dateFromDayKey(analysis.dayKey).add(
+          Duration(hours: dayStartHour + analysis.hour),
+        );
     await into(crisisAnalyses).insertOnConflictUpdate(
       CrisisAnalysesCompanion.insert(
         crisisKey: analysis.crisisKey,
-        dayKey: analysis.dayKey,
-        hour: analysis.hour,
+        occurredAtMillis: occurredAt.millisecondsSinceEpoch,
         tension: analysis.tension,
         situation: Value(analysis.situation),
         thoughts: Value(analysis.thoughts),
@@ -418,206 +730,321 @@ class LogbookDatabase extends _$LogbookDatabase {
     );
   }
 
+  int _weekMondayKeyForDayKey(int dayKey) {
+    final d = dateFromDayKey(dayKey);
+    return dayKeyFromDate(d.subtract(Duration(days: d.weekday - 1)));
+  }
+
   Future<DailyProtocolLog?> loadDailyLog(int dayKey) async {
     final row = await (select(
       dailyLogs,
     )..where((table) => table.dayKey.equals(dayKey))).getSingleOrNull();
-    if (row == null) return null;
-    return _rowToDailyLog(row);
+    final isSunday = dateFromDayKey(dayKey).weekday == DateTime.sunday;
+    final weeklyRow = isSunday
+        ? await (select(weeklyReviews)..where(
+                (t) => t.weekMondayKey.equals(_weekMondayKeyForDayKey(dayKey)),
+              ))
+              .getSingleOrNull()
+        : null;
+    if (row == null) {
+      if (weeklyRow == null) return null;
+      return _mergeWeeklyReview(DailyProtocolLog(dayKey: dayKey), weeklyRow);
+    }
+    return _rowToDailyLog(row, weeklyRow: weeklyRow);
   }
 
   Future<Map<int, DailyProtocolLog>> loadDailyLogs() async {
     final rows = await select(dailyLogs).get();
-    return {
-      for (final row in rows) row.dayKey: _rowToDailyLog(row),
+    final weeklyRows = await select(weeklyReviews).get();
+    final weeklyByMonday = {
+      for (final w in weeklyRows) w.weekMondayKey: w,
     };
+    final result = <int, DailyProtocolLog>{};
+    for (final row in rows) {
+      final isSunday = dateFromDayKey(row.dayKey).weekday == DateTime.sunday;
+      final weeklyRow = isSunday
+          ? weeklyByMonday[_weekMondayKeyForDayKey(row.dayKey)]
+          : null;
+      result[row.dayKey] = _rowToDailyLog(row, weeklyRow: weeklyRow);
+    }
+    for (final w in weeklyRows) {
+      final sundayKey = dayKeyFromDate(
+        dateFromDayKey(w.weekMondayKey).add(const Duration(days: 6)),
+      );
+      if (!result.containsKey(sundayKey)) {
+        result[sundayKey] = _mergeWeeklyReview(
+          DailyProtocolLog(dayKey: sundayKey),
+          w,
+        );
+      }
+    }
+    return result;
   }
 
-  DailyProtocolLog _rowToDailyLog(DailyLog row) {
-    final customMap = _decodeMap(row.customValuesJson);
-    final recordedRaw = customMap.remove('_recorded');
-    final dailyGoalStatusRaw = customMap.remove('_dailyGoalStatus');
-    final weeklyGoalsRaw = customMap.remove('_weeklyGoals');
-    final therapyTasksStatusRaw = customMap.remove('_therapyTasksStatus');
-    final Set<String>? recorded =
-        recordedRaw is List ? recordedRaw.cast<String>().toSet() : null;
-
-    bool wasRecorded(String key) =>
-        recorded == null ? true : recorded.contains(key);
-
-    final dailyGoalStatus =
-        GoalStatus.fromValue(dailyGoalStatusRaw) ??
-        GoalStatus.fromValue(row.dailyGoalAchieved);
-    final therapyTasksStatus =
-        GoalStatus.fromValue(therapyTasksStatusRaw) ??
-        (wasRecorded('therapyTasks')
-            ? GoalStatus.fromValue(row.therapyTasksDone)
-            : null);
+  DailyProtocolLog _mergeWeeklyReview(
+    DailyProtocolLog log,
+    WeeklyReview weeklyRow,
+  ) {
+    final weeklyGoalsRaw = jsonDecode(weeklyRow.weeklyGoalsJson);
     final weeklyGoals = weeklyGoalsRaw is List
         ? weeklyGoalsRaw
               .whereType<Map>()
               .map((e) => WeeklyGoal.fromJson(Map<String, dynamic>.from(e)))
               .toList()
         : const <WeeklyGoal>[];
-
-    return DailyProtocolLog(
-      dayKey: row.dayKey,
-      dailyGoal: row.dailyGoal,
-      dailyGoalAchieved: row.dailyGoalAchieved,
-      dailyGoalStatus: dailyGoalStatus,
+    final highlights = _decodeMap(weeklyRow.highlightsJson);
+    final mergedCustom = Map<String, dynamic>.from(log.customValues)
+      ..addAll(highlights);
+    return log.copyWith(
       weeklyGoals: weeklyGoals,
-      pleasantEvents: _decodeText(row.pleasantEvents),
-      difficultEvents: _decodeText(row.difficultEvents),
-      selfEfficacyMoment: row.selfEfficacyMoment,
-      distress: wasRecorded('distress') ? row.distress : null,
-      selfCompassion: wasRecorded('selfCompassion') ? row.selfCompassion : null,
-      suicidalIdeation:
-          wasRecorded('suicidalIdeation') ? row.suicidalIdeation : null,
-      dissociation: wasRecorded('dissociation') ? row.dissociation : null,
-      sleepQuality: wasRecorded('sleepQuality') ? row.sleepQuality : null,
-      newWaysData: _decodeMap(row.newWaysJson),
-      skillsApplied: wasRecorded('skillsApplied') ? row.skillsApplied : null,
-      therapyTrust: wasRecorded('therapyTrust') ? row.therapyTrust : null,
-      problemBehaviorsData: _decodeMap(row.problemBehaviorsJson),
-      pleasantActivities:
-          wasRecorded('pleasantActivities') ? row.pleasantActivities : null,
-      exercise: wasRecorded('exercise') ? row.exerciseLevel : null,
-      therapyTasks: wasRecorded('therapyTasks') ? row.therapyTasksDone : null,
-      therapyTasksStatus: therapyTasksStatus,
-      fluidIntakeMl: row.fluidIntakeMl,
-      menstruation: wasRecorded('menstruation') ? row.menstruation : null,
-      mostPleasantWeekly: row.mostPleasantWeekly,
-      mostUnpleasantWeekly: row.mostUnpleasantWeekly,
-      customValues: customMap,
+      mostPleasantWeekly: weeklyRow.mostPleasantWeekly,
+      mostUnpleasantWeekly: weeklyRow.mostUnpleasantWeekly,
+      customValues: mergedCustom,
     );
   }
 
-  Future<void> saveDailyLog(DailyProtocolLog log) async {
-    final recorded = <String>[];
-    if (log.distress != null) recorded.add('distress');
-    if (log.selfCompassion != null) recorded.add('selfCompassion');
-    if (log.suicidalIdeation != null) recorded.add('suicidalIdeation');
-    if (log.dissociation != null) recorded.add('dissociation');
-    if (log.sleepQuality != null) recorded.add('sleepQuality');
-    if (log.skillsApplied != null) recorded.add('skillsApplied');
-    if (log.therapyTrust != null) recorded.add('therapyTrust');
-    if (log.pleasantActivities != null) recorded.add('pleasantActivities');
-    if (log.exercise != null) recorded.add('exercise');
-    final effectiveTherapyTasks = log.effectiveTherapyTasksStatus;
-    if (effectiveTherapyTasks != null) recorded.add('therapyTasks');
-    if (log.menstruation != null) recorded.add('menstruation');
+  DailyProtocolLog _rowToDailyLog(DailyLog row, {WeeklyReview? weeklyRow}) {
+    final customMap = _decodeMap(row.customValuesJson);
+    final dailyGoalStatus = GoalStatus.fromValue(row.dailyGoalStatus);
+    final therapyTasksStatus = GoalStatus.fromValue(row.therapyTasksStatus);
 
+    final log = DailyProtocolLog(
+      dayKey: row.dayKey,
+      dailyGoal: row.dailyGoal,
+      dailyGoalAchieved: switch (dailyGoalStatus) {
+        GoalStatus.achieved => true,
+        GoalStatus.notAchieved => false,
+        GoalStatus.partial || null => null,
+      },
+      dailyGoalStatus: dailyGoalStatus,
+      pleasantEvents: _decodeText(row.pleasantEvents),
+      difficultEvents: _decodeText(row.difficultEvents),
+      selfEfficacyMoment: row.selfEfficacyMoment,
+      distress: row.distress,
+      selfCompassion: row.selfCompassion,
+      suicidalIdeation: row.suicidalIdeation,
+      dissociation: row.dissociation,
+      sleepQuality: row.sleepQuality,
+      newWaysData: _decodeMap(row.newWaysJson),
+      skillsApplied: row.skillsApplied,
+      therapyTrust: row.therapyTrust,
+      problemBehaviorsData: _decodeMap(row.problemBehaviorsJson),
+      pleasantActivities: row.pleasantActivities,
+      exercise: row.exerciseLevel,
+      therapyTasks: switch (therapyTasksStatus) {
+        GoalStatus.achieved => true,
+        GoalStatus.notAchieved => false,
+        GoalStatus.partial || null => null,
+      },
+      therapyTasksStatus: therapyTasksStatus,
+      fluidIntakeMl: row.fluidIntakeMl ?? 0,
+      menstruation: row.menstruation,
+      customValues: customMap,
+    );
+    return weeklyRow != null ? _mergeWeeklyReview(log, weeklyRow) : log;
+  }
+
+  Future<void> saveDailyLog(DailyProtocolLog log) async {
     final effectiveStatus = log.effectiveDailyGoalStatus;
-    final bool? legacyAchieved = switch (effectiveStatus) {
-      GoalStatus.achieved => true,
-      GoalStatus.notAchieved => false,
-      GoalStatus.partial || null => null,
-    };
-    final bool? legacyTherapyTasks = switch (effectiveTherapyTasks) {
-      GoalStatus.achieved => true,
-      GoalStatus.notAchieved => false,
-      GoalStatus.partial || null => null,
-    };
+    final effectiveTherapyTasks = log.effectiveTherapyTasksStatus;
 
     final customValuesToSave = Map<String, dynamic>.from(log.customValues);
-    customValuesToSave['_recorded'] = recorded;
-    if (effectiveStatus != null) {
-      customValuesToSave['_dailyGoalStatus'] = effectiveStatus.storageValue;
-    } else {
-      customValuesToSave.remove('_dailyGoalStatus');
+    customValuesToSave.remove('_recorded');
+    customValuesToSave.remove('_dailyGoalStatus');
+    customValuesToSave.remove('_therapyTasksStatus');
+    customValuesToSave.remove('_weeklyGoals');
+
+    final highlightsMap = <String, dynamic>{};
+    final weeklyKeys = customValuesToSave.keys
+        .where((k) => k.startsWith('_weekly_'))
+        .toList();
+    for (final k in weeklyKeys) {
+      highlightsMap[k] = customValuesToSave.remove(k);
     }
-    if (effectiveTherapyTasks != null) {
-      customValuesToSave['_therapyTasksStatus'] =
-          effectiveTherapyTasks.storageValue;
-    } else {
-      customValuesToSave.remove('_therapyTasksStatus');
-    }
-    if (log.weeklyGoals.isNotEmpty) {
-      customValuesToSave['_weeklyGoals'] =
-          log.weeklyGoals.map((g) => g.toJson()).toList();
-    } else {
-      customValuesToSave.remove('_weeklyGoals');
+
+    final hasWeeklyData = log.weeklyGoals.isNotEmpty ||
+        highlightsMap.isNotEmpty ||
+        log.mostPleasantWeekly.isNotEmpty ||
+        log.mostUnpleasantWeekly.isNotEmpty;
+    if (hasWeeklyData ||
+        dateFromDayKey(log.dayKey).weekday == DateTime.sunday) {
+      final mondayKey = _weekMondayKeyForDayKey(log.dayKey);
+      if (hasWeeklyData) {
+        await into(weeklyReviews).insertOnConflictUpdate(
+          WeeklyReviewsCompanion.insert(
+            weekMondayKey: Value(mondayKey),
+            weeklyGoalsJson: Value(
+              jsonEncode(log.weeklyGoals.map((g) => g.toJson()).toList()),
+            ),
+            highlightsJson: Value(jsonEncode(highlightsMap)),
+            mostPleasantWeekly: Value(log.mostPleasantWeekly),
+            mostUnpleasantWeekly: Value(log.mostUnpleasantWeekly),
+          ),
+        );
+      } else {
+        await (delete(
+          weeklyReviews,
+        )..where((t) => t.weekMondayKey.equals(mondayKey))).go();
+      }
     }
 
     await into(dailyLogs).insertOnConflictUpdate(
       DailyLogsCompanion.insert(
         dayKey: Value(log.dayKey),
         dailyGoal: Value(log.dailyGoal),
-        dailyGoalAchieved: Value(legacyAchieved),
+        dailyGoalStatus: Value(effectiveStatus?.storageValue),
         pleasantEvents: Value(log.pleasantEvents),
         difficultEvents: Value(log.difficultEvents),
         selfEfficacyMoment: Value(log.selfEfficacyMoment),
-        distress: Value(log.distress ?? 0),
-        selfCompassion: Value(log.selfCompassion ?? 0),
-        suicidalIdeation: Value(log.suicidalIdeation ?? 0),
-        dissociation: Value(log.dissociation ?? 0),
-        sleepQuality: Value(log.sleepQuality ?? 0),
+        distress: Value(log.distress),
+        selfCompassion: Value(log.selfCompassion),
+        suicidalIdeation: Value(log.suicidalIdeation),
+        dissociation: Value(log.dissociation),
+        sleepQuality: Value(log.sleepQuality),
         newWaysJson: Value(jsonEncode(log.newWaysData)),
-        skillsApplied: Value(log.skillsApplied ?? 0),
-        therapyTrust: Value(log.therapyTrust ?? 0),
+        skillsApplied: Value(log.skillsApplied),
+        therapyTrust: Value(log.therapyTrust),
         problemBehaviorsJson: Value(jsonEncode(log.problemBehaviorsData)),
-        pleasantActivities: Value(log.pleasantActivities ?? 0),
-        exerciseLevel: Value(log.exercise ?? 0),
-        therapyTasksDone: Value(legacyTherapyTasks ?? false),
-        fluidIntakeMl: Value(log.fluidIntakeMl),
-        menstruation: Value(log.menstruation ?? false),
-        mostPleasantWeekly: Value(log.mostPleasantWeekly),
-        mostUnpleasantWeekly: Value(log.mostUnpleasantWeekly),
+        pleasantActivities: Value(log.pleasantActivities),
+        exerciseLevel: Value(log.exercise),
+        therapyTasksStatus: Value(effectiveTherapyTasks?.storageValue),
+        fluidIntakeMl: Value(
+          log.fluidIntakeMl == 0 && log.customValues['_fluid_set'] != true
+              ? null
+              : log.fluidIntakeMl,
+        ),
+        menstruation: Value(log.menstruation),
         customValuesJson: Value(jsonEncode(customValuesToSave)),
       ),
     );
   }
 
-  Future<List<TensionPoint>> loadTensionPoints(int dayKey) async {
-    final rows =
-        await (select(tensionLogs)
-              ..where((table) => table.dayKey.equals(dayKey))
-              ..orderBy([(table) => OrderingTerm.asc(table.hour)]))
-            .get();
-    return rows
-        .map(
-          (row) => TensionPoint(
-            hour: row.hour,
-            tension: row.tension,
-            loggedAt: DateTime.fromMillisecondsSinceEpoch(row.loggedAtMillis),
-          ),
-        )
-        .toList();
+  /// Migrates keys in `daily_logs.problem_behaviors_json` when a target behavior
+  /// is renamed in Setup so historical entries are preserved.
+  Future<void> renameTargetBehavior(String oldName, String newName) =>
+      _renameDailyLogJsonKey(oldName, newName, isBehavior: true);
+
+  /// Migrates keys in `daily_logs.new_ways_json` when a skill is renamed in
+  /// Setup so historical entries are preserved.
+  Future<void> renameSkill(String oldName, String newName) =>
+      _renameDailyLogJsonKey(oldName, newName, isBehavior: false);
+
+  Future<void> _renameDailyLogJsonKey(
+    String oldName,
+    String newName, {
+    required bool isBehavior,
+  }) async {
+    if (oldName == newName || oldName.isEmpty || newName.isEmpty) return;
+    await transaction(() async {
+      final rows = await select(dailyLogs).get();
+      for (final row in rows) {
+        final map = _decodeMap(
+          isBehavior ? row.problemBehaviorsJson : row.newWaysJson,
+        );
+        if (!map.containsKey(oldName)) continue;
+        final existing = map.remove(oldName);
+        map.putIfAbsent(newName, () => existing);
+        final encoded = jsonEncode(map);
+        await (update(dailyLogs)..where((t) => t.dayKey.equals(row.dayKey)))
+            .write(
+              isBehavior
+                  ? DailyLogsCompanion(problemBehaviorsJson: Value(encoded))
+                  : DailyLogsCompanion(newWaysJson: Value(encoded)),
+            );
+      }
+    });
   }
 
-  Future<Map<int, List<TensionPoint>>> loadAllTensionPoints() async {
+  Future<List<TensionPoint>> loadTensionPoints(
+    int dayKey, {
+    int dayStartHour = 0,
+  }) async {
+    final cycleStart = dateFromDayKey(dayKey).add(Duration(hours: dayStartHour));
+    final cycleEnd = cycleStart.add(const Duration(hours: 24));
+    final rows =
+        await (select(tensionLogs)
+              ..where(
+                (table) =>
+                    table.occurredAtMillis.isBiggerOrEqualValue(
+                      cycleStart.millisecondsSinceEpoch,
+                    ) &
+                    table.occurredAtMillis.isSmallerThanValue(
+                      cycleEnd.millisecondsSinceEpoch,
+                    ),
+              )
+              ..orderBy([
+                (table) => OrderingTerm.asc(table.occurredAtMillis),
+              ]))
+            .get();
+    return rows.map((row) {
+      final occurredAt = DateTime.fromMillisecondsSinceEpoch(
+        row.occurredAtMillis,
+      );
+      final slot = (occurredAt.hour - dayStartHour + 24) % 24;
+      return TensionPoint(
+        hour: slot,
+        tension: row.tension,
+        loggedAt: DateTime.fromMillisecondsSinceEpoch(row.loggedAtMillis),
+        occurredAt: occurredAt,
+      );
+    }).toList();
+  }
+
+  Future<Map<int, List<TensionPoint>>> loadAllTensionPoints({
+    int dayStartHour = 0,
+  }) async {
     final rows = await (select(
       tensionLogs,
-    )..orderBy([(table) => OrderingTerm.asc(table.hour)])).get();
+    )..orderBy([(table) => OrderingTerm.asc(table.occurredAtMillis)])).get();
     final result = <int, List<TensionPoint>>{};
     for (final row in rows) {
+      final occurredAt = DateTime.fromMillisecondsSinceEpoch(
+        row.occurredAtMillis,
+      );
+      final mappedDayKey = dayKeyFromDate(
+        cycleDateFor(occurredAt, dayStartHour: dayStartHour),
+      );
+      final slot = (occurredAt.hour - dayStartHour + 24) % 24;
       result
-          .putIfAbsent(row.dayKey, () => [])
+          .putIfAbsent(mappedDayKey, () => [])
           .add(
             TensionPoint(
-              hour: row.hour,
+              hour: slot,
               tension: row.tension,
               loggedAt: DateTime.fromMillisecondsSinceEpoch(row.loggedAtMillis),
+              occurredAt: occurredAt,
             ),
           );
     }
     return result;
   }
 
-  Future<void> saveTensionPoint(int dayKey, TensionPoint point) async {
+  Future<void> saveTensionPoint(
+    int dayKey,
+    TensionPoint point, {
+    int dayStartHour = 0,
+  }) async {
+    final occurredAt = point.occurredAt ??
+        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + point.hour));
     await into(tensionLogs).insertOnConflictUpdate(
       TensionLogsCompanion.insert(
-        dayKey: dayKey,
-        hour: point.hour,
+        occurredAtMillis: Value(occurredAt.millisecondsSinceEpoch),
         tension: point.tension,
         loggedAtMillis: point.loggedAt.millisecondsSinceEpoch,
       ),
     );
   }
 
-  Future<void> deleteTensionPoint(int dayKey, int hour) async {
+  Future<void> deleteTensionPoint(
+    int dayKey,
+    int hour, {
+    int dayStartHour = 0,
+  }) async {
+    final occurredAt =
+        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + hour));
     await (delete(tensionLogs)..where(
-          (table) => table.dayKey.equals(dayKey) & table.hour.equals(hour),
+          (table) =>
+              table.occurredAtMillis.equals(occurredAt.millisecondsSinceEpoch),
         ))
         .go();
   }
@@ -625,10 +1052,15 @@ class LogbookDatabase extends _$LogbookDatabase {
   Future<Map<String, dynamic>> exportSnapshot() async {
     final config = await loadConfig();
     final dailyLogs = await loadDailyLogs();
-    final analyses = await loadCrisisAnalyses();
-    final tensionLogs = await loadAllTensionPoints();
+    final analyses = await loadCrisisAnalyses(
+      dayStartHour: config.cycle.startHour,
+    );
+    final tensionLogs = await loadAllTensionPoints(
+      dayStartHour: config.cycle.startHour,
+    );
     return {
       'version': 2,
+      'schemaVersion': schemaVersion,
       'config': {
         'dayStartHour': config.cycle.startHour,
         'targetBehaviors': config.targetBehaviors,
@@ -656,7 +1088,7 @@ class LogbookDatabase extends _$LogbookDatabase {
         'logLockMode': config.logLockMode,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
         'reviewSettings': _encodeReviewSettings(config),
-      },
+    },
       'dailyLogs': dailyLogs.values
           .map(
             (log) => {
@@ -687,7 +1119,7 @@ class LogbookDatabase extends _$LogbookDatabase {
               'mostPleasantWeekly': log.mostPleasantWeekly,
               'mostUnpleasantWeekly': log.mostUnpleasantWeekly,
               'customValues': log.customValues,
-            },
+    },
           )
           .toList(),
       'crisisAnalyses': analyses
@@ -697,12 +1129,14 @@ class LogbookDatabase extends _$LogbookDatabase {
               'dayKey': analysis.dayKey,
               'hour': analysis.hour,
               'tension': analysis.tension,
+              if (analysis.occurredAt != null)
+                'occurredAtMillis': analysis.occurredAt!.millisecondsSinceEpoch,
               'situation': analysis.situation,
               'thoughts': analysis.thoughts,
               'feelings': analysis.feelings,
               'behavior': analysis.behavior,
               'consequences': analysis.consequences,
-            },
+    },
           )
           .toList(),
       'tensionPoints': tensionLogs.entries
@@ -713,7 +1147,9 @@ class LogbookDatabase extends _$LogbookDatabase {
                 'hour': point.hour,
                 'tension': point.tension,
                 'loggedAtMillis': point.loggedAt.millisecondsSinceEpoch,
-              },
+                if (point.occurredAt != null)
+                  'occurredAtMillis': point.occurredAt!.millisecondsSinceEpoch,
+    },
             ),
           )
           .toList(),
@@ -789,8 +1225,11 @@ class LogbookDatabase extends _$LogbookDatabase {
     }
     if (rawConfig['checkInTimes'] is List) {
       config.checkInTimes = List<String>.from(rawConfig['checkInTimes'] as List);
-    } else {
-      config.checkInTimes = List<String>.from(config.skillsLibrary.checkInTimes);
+    } else if (rawConfig['skillsLibrary'] is Map) {
+      config.checkInTimes = SkillLibraryState.extractLegacyCheckInTimes(
+            Map<String, dynamic>.from(rawConfig['skillsLibrary'] as Map),
+          ) ??
+          const ['20:00'];
     }
 
     if (rawConfig['dailyGoalMorningTimes'] is List) {
@@ -893,23 +1332,29 @@ class LogbookDatabase extends _$LogbookDatabase {
 
     for (final raw in (snapshot['crisisAnalyses'] as List)) {
       final analysis = Map<String, dynamic>.from(raw as Map);
+      final occurredMillis = (analysis['occurredAtMillis'] as num?)?.toInt();
       await saveCrisisAnalysis(
         CrisisAnalysis(
           crisisKey: analysis['crisisKey'] as String,
           dayKey: analysis['dayKey'] as int,
           hour: analysis['hour'] as int,
           tension: analysis['tension'] as int,
+          occurredAt: occurredMillis != null
+              ? DateTime.fromMillisecondsSinceEpoch(occurredMillis)
+              : null,
           situation: analysis['situation'] as String,
           thoughts: analysis['thoughts'] as String,
           feelings: analysis['feelings'] as String,
           behavior: analysis['behavior'] as String,
           consequences: analysis['consequences'] as String,
         ),
+        dayStartHour: config.cycle.startHour,
       );
     }
 
     for (final raw in (snapshot['tensionPoints'] as List? ?? const [])) {
       final point = Map<String, dynamic>.from(raw as Map);
+      final occurredMillis = (point['occurredAtMillis'] as num?)?.toInt();
       await saveTensionPoint(
         point['dayKey'] as int,
         TensionPoint(
@@ -918,7 +1363,11 @@ class LogbookDatabase extends _$LogbookDatabase {
           loggedAt: DateTime.fromMillisecondsSinceEpoch(
             point['loggedAtMillis'] as int,
           ),
+          occurredAt: occurredMillis != null
+              ? DateTime.fromMillisecondsSinceEpoch(occurredMillis)
+              : null,
         ),
+        dayStartHour: config.cycle.startHour,
       );
     }
   }
@@ -1120,7 +1569,7 @@ Future<String> _resolveDatabaseKey(File databaseFile) async {
         setup: (database) {
           database.execute("PRAGMA key = '$_legacyDefaultDbKey'");
           database.execute("PRAGMA rekey = '$newKey'");
-        },
+    },
       ),
     );
     try {
@@ -1150,7 +1599,7 @@ Future<LogbookDatabase> openLogbookDatabase() async {
       databaseFile,
       setup: (database) {
         database.execute("PRAGMA key = '$databaseKey'");
-      },
+    },
     ),
   );
 }

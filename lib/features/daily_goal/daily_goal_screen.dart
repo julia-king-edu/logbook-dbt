@@ -23,6 +23,7 @@ class DailyGoalScreen extends StatefulWidget {
     required this.date,
     required this.onDateChanged,
     this.isActive = true,
+    this.closeSettingsSignal,
     this.settingsBuilder,
   });
 
@@ -31,6 +32,7 @@ class DailyGoalScreen extends StatefulWidget {
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
   final bool isActive;
+  final Listenable? closeSettingsSignal;
   final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   @override
@@ -75,12 +77,23 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   @override
   void initState() {
     super.initState();
+    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _loadWeek();
+  }
+
+  void _handleCloseSettingsSignal() {
+    if (widget.isActive && _showSettings && mounted) {
+      setState(() => _showSettings = false);
+    }
   }
 
   @override
   void didUpdateWidget(covariant DailyGoalScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
+      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
+      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
+    }
     final oldMonday = DateTime(
       oldWidget.date.year,
       oldWidget.date.month,
@@ -99,6 +112,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
 
   @override
   void dispose() {
+    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     for (final timer in _debounceTimers.values) {
       timer.cancel();
     }
@@ -153,8 +167,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
       }
     }
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = currentCycleDate(widget.config?.cycle.startHour ?? 0);
     final currentMonday = today.subtract(Duration(days: today.weekday - 1));
     final isCurrentWeek = monday == currentMonday;
     final hasAnyWeeklyGoal = _weeklyGoals.any((g) => g.text.trim().isNotEmpty);
@@ -163,7 +176,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
       _carryOverSundayKey = prevSundayKey;
       _carryOverWeeklyGoals = carryOver;
       _weeklyGoalsExpanded = !(isCurrentWeek &&
-          now.weekday != DateTime.monday &&
+          today.weekday != DateTime.monday &&
           hasAnyWeeklyGoal);
       _recomputeGoalLocks();
       _isLoading = false;
@@ -179,8 +192,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
         widget.config?.goalsLockMode ?? LogbookConfig.goalsLockEmptyUnlocked;
     if (mode == LogbookConfig.goalsLockAllOff) return;
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = currentCycleDate(widget.config?.cycle.startHour ?? 0);
     final currentMonday = today.subtract(Duration(days: today.weekday - 1));
     final monday = _selectedMonday;
     final isCurrentWeek = monday == currentMonday;
@@ -302,8 +314,8 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final monday = _selectedMonday;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final dayStartHour = widget.config?.cycle.startHour ?? 0;
+    final today = currentCycleDate(dayStartHour);
     final weekdays = l10n.matrixWeekdays;
 
     return ListView(
@@ -312,6 +324,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
         WeekSelector(
           date: widget.date,
           onChanged: widget.onDateChanged,
+          dayStartHour: dayStartHour,
           settingsExpanded: _showSettings,
           isLocked: _isLockIconLocked,
           canToggleLock: _hasAnyRuleLock,

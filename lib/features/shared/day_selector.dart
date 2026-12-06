@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/logbook_theme.dart';
+import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// Opens a themed calendar picker clamped to `2020..today`.
+/// Opens a themed calendar picker clamped to `2020..today` (using [dayStartHour]).
 Future<DateTime?> showLogbookDatePicker(
   BuildContext context,
-  DateTime currentDate,
-) {
-  final now = DateTime.now();
-  final today = _dateOnly(now);
+  DateTime currentDate, {
+  int dayStartHour = 0,
+}) {
+  final today = currentCycleDate(dayStartHour);
   final initial = _dateOnly(currentDate).isAfter(today)
       ? today
       : _dateOnly(currentDate);
@@ -158,6 +159,7 @@ class DaySelector extends StatelessWidget {
     super.key,
     required this.date,
     required this.onChanged,
+    this.dayStartHour = 0,
     this.onOpenSettings,
     this.settingsExpanded = false,
     this.isLocked,
@@ -167,6 +169,7 @@ class DaySelector extends StatelessWidget {
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
+  final int dayStartHour;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
   final bool? isLocked;
@@ -174,13 +177,16 @@ class DaySelector extends StatelessWidget {
   final VoidCallback? onToggleLock;
 
   bool get _isTodayOrFuture {
-    final now = DateTime.now();
-    final today = _dateOnly(now);
+    final today = currentCycleDate(dayStartHour);
     return !_dateOnly(date).isBefore(today);
   }
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showLogbookDatePicker(context, date);
+    final picked = await showLogbookDatePicker(
+      context,
+      date,
+      dayStartHour: dayStartHour,
+    );
     if (picked != null) {
       onChanged(picked);
     }
@@ -189,8 +195,7 @@ class DaySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final today = _dateOnly(now);
+    final today = currentCycleDate(dayStartHour);
     final canAdvance = _dateOnly(date).isBefore(today);
 
     return _DateBarWithSettingsBox(
@@ -270,6 +275,7 @@ class WeekSelector extends StatelessWidget {
     super.key,
     required this.date,
     required this.onChanged,
+    this.dayStartHour = 0,
     this.onOpenSettings,
     this.settingsExpanded = false,
     this.trailingBoxChild,
@@ -280,6 +286,7 @@ class WeekSelector extends StatelessWidget {
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
+  final int dayStartHour;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
   final Widget? trailingBoxChild;
@@ -293,7 +300,11 @@ class WeekSelector extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showLogbookDatePicker(context, date);
+    final picked = await showLogbookDatePicker(
+      context,
+      date,
+      dayStartHour: dayStartHour,
+    );
     if (picked != null) {
       onChanged(picked);
     }
@@ -304,8 +315,7 @@ class WeekSelector extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final monday = _selectedMonday;
     final sunday = monday.add(const Duration(days: 6));
-    final now = DateTime.now();
-    final today = _dateOnly(now);
+    final today = currentCycleDate(dayStartHour);
     final currentMonday = today.subtract(Duration(days: today.weekday - 1));
     final canAdvance = monday.isBefore(currentMonday);
     final label =

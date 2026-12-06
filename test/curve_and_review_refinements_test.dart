@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -597,6 +599,142 @@ void main() {
         findsNothing,
       );
       expect(find.textContaining('analysieren'), findsOneWidget);
+    });
+
+    test('TensionLogs & CrisisAnalyses store absolute DateTime and re-bucket dynamically by dayStartHour',
+        () async {
+      // Save a 3am Dec 6 point under 4am-4am cycle (Dec 5, slot 23).
+      await database.saveTensionPoint(
+        20261205,
+        TensionPoint(
+          hour: 23,
+          tension: 8,
+          loggedAt: DateTime(2026, 12, 6, 3, 0),
+        ),
+        dayStartHour: 4,
+      );
+      await database.saveCrisisAnalysis(
+        const CrisisAnalysis(
+          crisisKey: '20261205-23',
+          dayKey: 20261205,
+          hour: 23,
+          tension: 8,
+          situation: 'Late night stress',
+        ),
+        dayStartHour: 4,
+      );
+
+      // Reading under 4am-4am cycle shows it on Dec 5 at slot 23.
+      final dec5Under4 = await database.loadTensionPoints(20261205, dayStartHour: 4);
+      expect(dec5Under4.length, 1);
+      expect(dec5Under4.first.hour, 23);
+
+      // Reading under 2am-2am cycle automatically shows it on Dec 6 at slot 1 (3am)!
+      final dec5Under2 = await database.loadTensionPoints(20261205, dayStartHour: 2);
+      final dec6Under2 = await database.loadTensionPoints(20261206, dayStartHour: 2);
+      expect(dec5Under2, isEmpty);
+      expect(dec6Under2.length, 1);
+      expect(dec6Under2.first.hour, 1);
+      expect(dec6Under2.first.tension, 8);
+
+      final analysesUnder2 = await database.loadCrisisAnalyses(dayStartHour: 2);
+      expect(analysesUnder2.length, 1);
+      expect(analysesUnder2.first.dayKey, 20261206);
+      expect(analysesUnder2.first.hour, 1);
+      expect(analysesUnder2.first.situation, 'Late night stress');
+    });
+
+    test('schema v16 to v17 migration preserves tension_logs and crisis_analyses',
+        () async {
+      final tempDir = Directory.systemTemp.createTempSync('logbook_v17_mig_');
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+      final dbFile = File('${tempDir.path}/legacy.sqlite');
+
+      // Seed a v16 database with old (day_key, hour) schema and day_start_hour = 4.
+      final seedDb = NativeDatabase(
+        dbFile,
+        setup: (raw) {
+          raw.execute('PRAGMA user_version = 16;');
+          raw.execute('''
+            CREATE TABLE logbook_settings (
+              id INTEGER NOT NULL PRIMARY KEY,
+              day_start_hour INTEGER NOT NULL DEFAULT 4,
+              target_behaviors TEXT NOT NULL DEFAULT '["Selbstverletzung"]',
+              skills TEXT NOT NULL DEFAULT '["Gedankenstopp"]',
+              crisis_popup_window_minutes INTEGER NOT NULL DEFAULT 90,
+              show_crisis_contacts INTEGER NOT NULL DEFAULT 1,
+              trusted_contact_number TEXT NOT NULL DEFAULT '',
+              crisis_hotline_number TEXT NOT NULL DEFAULT '',
+              language_code TEXT,
+              theme_mode TEXT NOT NULL DEFAULT 'system_material_you',
+              log_layout_json TEXT NOT NULL DEFAULT '[]',
+              skills_library_json TEXT NOT NULL DEFAULT '{}',
+              check_in_times_json TEXT,
+              daily_goal_morning_times TEXT NOT NULL DEFAULT '["06:00"]',
+              daily_goal_evening_times TEXT NOT NULL DEFAULT '[]',
+              curve_reminder_times TEXT NOT NULL DEFAULT '["10:00","17:00"]',
+              default_tab TEXT NOT NULL DEFAULT 'curve',
+              user_name TEXT NOT NULL DEFAULT '',
+              user_name_prompted INTEGER NOT NULL DEFAULT 0,
+              curve_lock_mode TEXT NOT NULL DEFAULT 'on_if_entry',
+              goals_lock_mode TEXT NOT NULL DEFAULT 'empty_unlocked',
+              log_lock_mode TEXT NOT NULL DEFAULT 'past_days',
+              review_settings_json TEXT NOT NULL DEFAULT '{}'
+            );
+          ''');
+          raw.execute('INSERT INTO logbook_settings (id, day_start_hour) VALUES (1, 4);');
+          raw.execute('''
+            CREATE TABLE tension_logs (
+              day_key INTEGER NOT NULL,
+              hour INTEGER NOT NULL,
+              tension INTEGER NOT NULL,
+              logged_at_millis INTEGER NOT NULL,
+              PRIMARY KEY (day_key, hour)
+            );
+          ''');
+          raw.execute('''
+            INSERT INTO tension_logs (day_key, hour, tension, logged_at_millis)
+            VALUES (20261205, 23, 9, ${DateTime(2026, 12, 6, 3, 5).millisecondsSinceEpoch});
+          ''');
+          raw.execute('''
+            CREATE TABLE crisis_analyses (
+              crisis_key TEXT NOT NULL PRIMARY KEY,
+              day_key INTEGER NOT NULL,
+              hour INTEGER NOT NULL,
+              tension INTEGER NOT NULL,
+              situation TEXT NOT NULL DEFAULT '',
+              thoughts TEXT NOT NULL DEFAULT '',
+              feelings TEXT NOT NULL DEFAULT '',
+              behavior TEXT NOT NULL DEFAULT '',
+              consequences TEXT NOT NULL DEFAULT ''
+            );
+          ''');
+          raw.execute('''
+            INSERT INTO crisis_analyses (crisis_key, day_key, hour, tension, situation)
+            VALUES ('20261205-23', 20261205, 23, 9, 'Migrated analysis');
+          ''');
+        },
+      );
+      final opener = LogbookDatabase(seedDb);
+      addTearDown(opener.close);
+
+      // Verify migrated data under both 4am and 2am cycles.
+      final pts4 = await opener.loadTensionPoints(20261205, dayStartHour: 4);
+      expect(pts4.length, 1);
+      expect(pts4.first.hour, 23);
+      expect(pts4.first.tension, 9);
+      expect(pts4.first.occurredAt, DateTime(2026, 12, 6, 3, 0));
+
+      final pts2 = await opener.loadTensionPoints(20261206, dayStartHour: 2);
+      expect(pts2.length, 1);
+      expect(pts2.first.hour, 1);
+      expect(pts2.first.tension, 9);
+
+      final analyses2 = await opener.loadCrisisAnalyses(dayStartHour: 2);
+      expect(analyses2.length, 1);
+      expect(analyses2.first.dayKey, 20261206);
+      expect(analyses2.first.hour, 1);
+      expect(analyses2.first.situation, 'Migrated analysis');
     });
   });
 }

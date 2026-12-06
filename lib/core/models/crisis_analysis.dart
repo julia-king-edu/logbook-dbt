@@ -4,6 +4,7 @@ class CrisisAnalysis {
     required this.dayKey,
     required this.hour,
     required this.tension,
+    this.occurredAt,
     this.situation = '',
     this.thoughts = '',
     this.feelings = '',
@@ -15,6 +16,7 @@ class CrisisAnalysis {
   final int dayKey;
   final int hour;
   final int tension;
+  final DateTime? occurredAt;
   final String situation;
   final String thoughts;
   final String feelings;

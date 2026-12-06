@@ -38,6 +38,7 @@ class ReviewScreen extends StatefulWidget {
     this.date,
     this.onDateChanged,
     this.isActive = true,
+    this.closeSettingsSignal,
     this.settingsBuilder,
   });
 
@@ -47,6 +48,7 @@ class ReviewScreen extends StatefulWidget {
   final DateTime? date;
   final ValueChanged<DateTime>? onDateChanged;
   final bool isActive;
+  final Listenable? closeSettingsSignal;
   final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   /// Computes the average tension for each displayed hour (0..24) across a week.
@@ -123,7 +125,8 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class ReviewScreenState extends State<ReviewScreen> {
-  late DateTime selectedWeek = widget.initialWeek ?? DateTime.now();
+  late DateTime selectedWeek =
+      widget.initialWeek ?? currentCycleDate(widget.config.cycle.startHour);
 
   final _patternScrollController = ScrollController();
   final _matrixHeaderHController = ScrollController();
@@ -137,6 +140,7 @@ class ReviewScreenState extends State<ReviewScreen> {
   @override
   void initState() {
     super.initState();
+    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _matrixHeaderHController.addListener(() {
       if (_syncingMatrixHScroll || !_matrixBodyHController.hasClients) return;
       _syncingMatrixHScroll = true;
@@ -151,9 +155,19 @@ class ReviewScreenState extends State<ReviewScreen> {
     });
   }
 
+  void _handleCloseSettingsSignal() {
+    if (widget.isActive && _showSettings && mounted) {
+      setState(() => _showSettings = false);
+    }
+  }
+
   @override
   void didUpdateWidget(covariant ReviewScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
+      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
+      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
+    }
     if (oldWidget.isActive && !widget.isActive && _showSettings) {
       _showSettings = false;
     }
@@ -161,6 +175,7 @@ class ReviewScreenState extends State<ReviewScreen> {
 
   @override
   void dispose() {
+    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     _patternScrollController.dispose();
     _matrixHeaderHController.dispose();
     _matrixBodyHController.dispose();
@@ -194,9 +209,14 @@ class ReviewScreenState extends State<ReviewScreen> {
 
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
+    final dayStartHour = widget.config.cycle.startHour;
     final dailyLogs = await widget.database.loadDailyLogs();
-    final analyses = await widget.database.loadCrisisAnalyses();
-    final allTension = await widget.database.loadAllTensionPoints();
+    final analyses = await widget.database.loadCrisisAnalyses(
+      dayStartHour: dayStartHour,
+    );
+    final allTension = await widget.database.loadAllTensionPoints(
+      dayStartHour: dayStartHour,
+    );
 
     final weekEndExclusive = selectedMonday.add(const Duration(days: 7));
     final analysesByWeekday = <int, List<CrisisAnalysis>>{};
@@ -307,8 +327,12 @@ class ReviewScreenState extends State<ReviewScreen> {
     >(
       future: Future.wait([
         widget.database.loadDailyLogs(),
-        widget.database.loadAllTensionPoints(),
-        widget.database.loadCrisisAnalyses(),
+        widget.database.loadAllTensionPoints(
+          dayStartHour: widget.config.cycle.startHour,
+        ),
+        widget.database.loadCrisisAnalyses(
+          dayStartHour: widget.config.cycle.startHour,
+        ),
       ]).then(
         (v) => (
           v[0] as Map<int, DailyProtocolLog>,
@@ -321,11 +345,10 @@ class ReviewScreenState extends State<ReviewScreen> {
         final tension = snapshot.data?.$2 ?? const {};
         final analyses = snapshot.data?.$3 ?? const [];
 
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
+        final today = currentCycleDate(widget.config.cycle.startHour);
         final currentMonday = today.subtract(Duration(days: today.weekday - 1));
         final isIncompleteCurrentWeek =
-            selectedMonday == currentMonday && now.weekday != DateTime.sunday;
+            selectedMonday == currentMonday && today.weekday != DateTime.sunday;
 
         Widget buildBlock(ReviewBlockConfig block) {
           return switch (block.id) {
@@ -1068,8 +1091,7 @@ class ReviewScreenState extends State<ReviewScreen> {
       );
     }
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = currentCycleDate(widget.config.cycle.startHour);
     final todayKey = dayKeyFromDate(today);
     DateTime? latestActionDate;
 
@@ -1135,8 +1157,7 @@ class ReviewScreenState extends State<ReviewScreen> {
     AppLocalizations l10n,
   ) {
     final weekdays = l10n.matrixWeekdays;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = currentCycleDate(widget.config.cycle.startHour);
     bool isFutureDay(int offset) =>
         selectedMonday.add(Duration(days: offset)).isAfter(today);
 
@@ -1354,6 +1375,7 @@ class ReviewScreenState extends State<ReviewScreen> {
   Widget _weekSelector(AppLocalizations l10n) {
     return WeekSelector(
       date: _effectiveDate,
+      dayStartHour: widget.config.cycle.startHour,
       onChanged: (newDate) {
         if (widget.onDateChanged != null) {
           widget.onDateChanged!(newDate);

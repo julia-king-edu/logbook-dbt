@@ -7,6 +7,7 @@ import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/daily_log.dart';
 import 'package:logbook/core/models/log_item_config.dart';
 import 'package:logbook/core/models/logbook_config.dart';
+import 'package:logbook/core/utils/date_key.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 import 'package:logbook/l10n/app_localizations_de.dart';
@@ -401,6 +402,25 @@ void main() {
       expect(find.textContaining('Extrem stark'), findsOneWidget);
       final scoreText = tester.widget<Text>(find.text('4 / 4'));
       expect(scoreText.style?.color, LogbookColors.coral);
+    });
+
+    test('cycleDateFor treats early-morning hours before dayStartHour as previous day', () {
+      expect(
+        cycleDateFor(DateTime(2026, 12, 6, 1, 0), dayStartHour: 4),
+        DateTime(2026, 12, 5),
+      );
+      expect(
+        cycleDateFor(DateTime(2026, 12, 6, 3, 59), dayStartHour: 4),
+        DateTime(2026, 12, 5),
+      );
+      expect(
+        cycleDateFor(DateTime(2026, 12, 6, 4, 0), dayStartHour: 4),
+        DateTime(2026, 12, 6),
+      );
+      expect(
+        cycleDateFor(DateTime(2026, 12, 6, 1, 0), dayStartHour: 0),
+        DateTime(2026, 12, 6),
+      );
     });
   });
 }

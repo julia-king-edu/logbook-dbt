@@ -2541,6 +2541,11 @@ extension _LogbookSetupPanel on _LogbookHomeState {
           partialSet.add(updated);
         }
       });
+      if (behavior) {
+        await widget.database.renameTargetBehavior(item, updated);
+      } else {
+        await widget.database.renameSkill(item, updated);
+      }
       await _saveConfig();
     }
   }

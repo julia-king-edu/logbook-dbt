@@ -592,6 +592,50 @@ void main() {
       expect(find.text(AppLocalizationsDe().backupSectionTitle), findsOneWidget);
     });
 
+    testWidgets('Tapping active bottom tab icon closes open inline settings', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: LogbookHome(
+            database: database,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final logTabIcon = find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.byIcon(Icons.waves_rounded),
+      );
+
+      // Navigate to Log tab and open inline settings
+      await tester.tap(logTabIcon);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.tune_rounded));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(AppLocalizationsDe().notificationsSectionTitle),
+        findsOneWidget,
+      );
+
+      // Tap the active bottom tab icon again to close inline settings
+      await tester.tap(logTabIcon);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(AppLocalizationsDe().notificationsSectionTitle),
+        findsNothing,
+      );
+    });
+
     testWidgets('English translations: Distraction math, leaves on stream, PMR', (tester) async {
       final skill = PredefinedSkills.findById('distraction_math')!;
       final state = SkillLibraryState.initial();

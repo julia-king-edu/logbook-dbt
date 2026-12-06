@@ -26,6 +26,7 @@ class TensionCurveScreen extends StatefulWidget {
     required this.date,
     required this.onDateChanged,
     this.isActive = true,
+    this.closeSettingsSignal,
     this.settingsBuilder,
   });
 
@@ -34,6 +35,7 @@ class TensionCurveScreen extends StatefulWidget {
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
   final bool isActive;
+  final Listenable? closeSettingsSignal;
   final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   @override
@@ -52,18 +54,27 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   bool _showSettings = false;
   bool _canToggleLock = false;
   bool _isLocked = false;
+  late int _lastLoadedStartHour = widget.config.cycle.startHour;
 
   @override
   void initState() {
     super.initState();
+    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _selectedHour =
         (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
     _loadData(resetLock: true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
   }
 
+  void _handleCloseSettingsSignal() {
+    if (widget.isActive && _showSettings && mounted) {
+      setState(() => _showSettings = false);
+    }
+  }
+
   @override
   void dispose() {
+    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     _curveScrollController.dispose();
     super.dispose();
   }
@@ -71,10 +82,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   @override
   void didUpdateWidget(covariant TensionCurveScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
+      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
+      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
+    }
     if (oldWidget.isActive && !widget.isActive && _showSettings) {
       _showSettings = false;
     }
-    if (oldWidget.date != widget.date) {
+    if (oldWidget.date != widget.date ||
+        _lastLoadedStartHour != widget.config.cycle.startHour) {
+      _lastLoadedStartHour = widget.config.cycle.startHour;
+      _selectedHour = _currentCycleHour;
       _loadData(resetLock: true);
     }
     if (oldWidget.config.curveLockMode != widget.config.curveLockMode) {
@@ -88,8 +106,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
 
   Future<void> _loadData({bool resetLock = false}) async {
     final requestedDayKey = _dayKey;
-    final saved = await widget.database.loadTensionPoints(requestedDayKey);
-    final allAnalyses = await widget.database.loadCrisisAnalyses();
+    final dayStartHour = widget.config.cycle.startHour;
+    final saved = await widget.database.loadTensionPoints(
+      requestedDayKey,
+      dayStartHour: dayStartHour,
+    );
+    final allAnalyses = await widget.database.loadCrisisAnalyses(
+      dayStartHour: dayStartHour,
+    );
     if (!mounted || requestedDayKey != _dayKey) return;
     setState(() {
       points
@@ -98,7 +122,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       crisisAnalyses.clear();
       for (final a in allAnalyses) {
         if (a.dayKey == requestedDayKey) {
-          crisisAnalyses[a.crisisKey] = a;
+          crisisAnalyses['${a.dayKey}-${a.hour}'] = a;
         }
       }
       safetyShownHours.clear();
@@ -125,10 +149,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
 
   void _setPointForHour(int hour, int tension) {
     if (_isLocked) return;
+    final dayStartHour = widget.config.cycle.startHour;
+    final occurredAt = dateFromDayKey(_dayKey).add(
+      Duration(hours: dayStartHour + hour),
+    );
     final point = TensionPoint(
       hour: hour,
       tension: tension,
       loggedAt: DateTime.now(),
+      occurredAt: occurredAt,
     );
     setState(() {
       _selectedHour = hour;
@@ -137,7 +166,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       points.removeWhere((existing) => existing.hour == hour);
       points.add(point);
     });
-    widget.database.saveTensionPoint(_dayKey, point);
+    widget.database.saveTensionPoint(
+      _dayKey,
+      point,
+      dayStartHour: dayStartHour,
+    );
     final isRecent = _isRecentCrisisPoint(point);
     if (tension >= 7 && isRecent && safetyShownHours.add(hour)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -160,17 +193,21 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
     final removed = points.where((point) => point.hour == hour).toList();
     if (removed.isEmpty) return;
     setState(() => points.removeWhere((point) => point.hour == hour));
-    widget.database.deleteTensionPoint(_dayKey, hour);
+    widget.database.deleteTensionPoint(
+      _dayKey,
+      hour,
+      dayStartHour: widget.config.cycle.startHour,
+    );
   }
 
   int get _currentCycleHour =>
       (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
 
   bool get _isViewingToday {
-    final now = DateTime.now();
-    return widget.date.year == now.year &&
-        widget.date.month == now.month &&
-        widget.date.day == now.day;
+    final today = currentCycleDate(widget.config.cycle.startHour);
+    return widget.date.year == today.year &&
+        widget.date.month == today.month &&
+        widget.date.day == today.day;
   }
 
   void _resetLockState() {
@@ -226,15 +263,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
 
   bool _isRecentCrisisPoint(TensionPoint point) {
     final now = DateTime.now();
-    var cycleStart = DateTime(
+    final cycleStart = DateTime(
       widget.date.year,
       widget.date.month,
       widget.date.day,
       widget.config.cycle.startHour,
     );
-    if (now.isBefore(cycleStart)) {
-      cycleStart = cycleStart.subtract(const Duration(days: 1));
-    }
     final pointTime = cycleStart.add(Duration(hours: point.hour));
     final age = now.difference(pointTime);
     return !age.isNegative &&
@@ -272,6 +306,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         DaySelector(
           date: widget.date,
           onChanged: widget.onDateChanged,
+          dayStartHour: widget.config.cycle.startHour,
           onOpenSettings: () => setState(() => _showSettings = !_showSettings),
           settingsExpanded: _showSettings,
           isLocked: _isLocked,
@@ -716,10 +751,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                         await showDeferredChainAnalysisSheet(
                           context,
                           database: widget.database,
-                          crisisKey: _crisisKey(point),
+                          crisisKey: analysis?.crisisKey ?? _crisisKey(point),
                           dayKey: _dayKey,
                           hour: point.hour,
                           tension: point.tension,
+                          occurredAt: point.occurredAt,
                           trigger: l10n.deferredAnalysisTrigger(
                             _hourLabel(point.hour),
                             point.tension,
@@ -753,10 +789,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                           await showDeferredChainAnalysisSheet(
                             context,
                             database: widget.database,
-                            crisisKey: _crisisKey(point),
+                            crisisKey: analysis.crisisKey,
                             dayKey: _dayKey,
                             hour: point.hour,
                             tension: point.tension,
+                            occurredAt: point.occurredAt,
                             trigger: l10n.deferredAnalysisTrigger(
                               _hourLabel(point.hour),
                               point.tension,

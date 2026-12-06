@@ -27,6 +27,7 @@ class DailyProtocolScreen extends StatefulWidget {
     required this.date,
     required this.onDateChanged,
     this.isActive = true,
+    this.closeSettingsSignal,
     this.settingsBuilder,
   });
 
@@ -35,6 +36,7 @@ class DailyProtocolScreen extends StatefulWidget {
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
   final bool isActive;
+  final Listenable? closeSettingsSignal;
   final Widget Function(bool expanded, VoidCallback onClose)? settingsBuilder;
 
   @override
@@ -49,10 +51,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   bool _isLocked = false;
 
   bool get _isViewingToday {
-    final now = DateTime.now();
-    return widget.date.year == now.year &&
-        widget.date.month == now.month &&
-        widget.date.day == now.day;
+    final today = currentCycleDate(widget.config.cycle.startHour);
+    return widget.date.year == today.year &&
+        widget.date.month == today.month &&
+        widget.date.day == today.day;
   }
 
   void _resetLockState() {
@@ -77,12 +79,23 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   @override
   void initState() {
     super.initState();
+    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _loadLog();
+  }
+
+  void _handleCloseSettingsSignal() {
+    if (widget.isActive && _showSettings && mounted) {
+      setState(() => _showSettings = false);
+    }
   }
 
   @override
   void didUpdateWidget(covariant DailyProtocolScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
+      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
+      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
+    }
     if (oldWidget.isActive && !widget.isActive && _showSettings) {
       _showSettings = false;
     }
@@ -96,6 +109,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
 
   @override
   void dispose() {
+    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     _debounceSave?.cancel();
     pleasantController.dispose();
     difficultController.dispose();
@@ -189,8 +203,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   };
 
   bool get isPastDay {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = currentCycleDate(widget.config.cycle.startHour);
     final itemDate =
         DateTime(widget.date.year, widget.date.month, widget.date.day);
     return itemDate.isBefore(today);
@@ -258,6 +271,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         DaySelector(
           date: widget.date,
           onChanged: widget.onDateChanged,
+          dayStartHour: widget.config.cycle.startHour,
           onOpenSettings: () => setState(() => _showSettings = !_showSettings),
           settingsExpanded: _showSettings,
           isLocked: _isLocked,

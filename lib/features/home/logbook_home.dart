@@ -5,6 +5,7 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
+import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../backup/logbook_backup_service.dart';
 import '../crisis/emergency_skill_kit.dart';
@@ -47,6 +48,7 @@ class _LogbookHomeState extends State<LogbookHome> {
   bool isAddingSkillPartial = false;
   final behaviorController = TextEditingController();
   final skillController = TextEditingController();
+  final ValueNotifier<int> _tabReselectSignal = ValueNotifier<int>(0);
   bool _hideArchivedBehaviors = false;
   bool _hideArchivedSkills = false;
   final Set<String> _expandedArchivedLayoutSections = {};
@@ -95,6 +97,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     }
     setState(() {
       config.cycle.startHour = saved.cycle.startHour;
+      selectedDate = currentCycleDate(saved.cycle.startHour);
       config.targetBehaviors
         ..clear()
         ..addAll(saved.targetBehaviors);
@@ -269,6 +272,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         .removeListener(_handleNotificationPayload);
     behaviorController.dispose();
     skillController.dispose();
+    _tabReselectSignal.dispose();
     super.dispose();
   }
 
@@ -333,6 +337,14 @@ class _LogbookHomeState extends State<LogbookHome> {
                 child: FilledButton(
                   onPressed: () async {
                     config.cycle.startHour = selectedHour;
+                    final cycleToday = currentCycleDate(selectedHour);
+                    if (DateTime(
+                      selectedDate.year,
+                      selectedDate.month,
+                      selectedDate.day,
+                    ).isAfter(cycleToday)) {
+                      selectedDate = cycleToday;
+                    }
                     await _saveConfig();
                     if (context.mounted) Navigator.pop(context);
                     if (mounted) setState(() {});
@@ -434,6 +446,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 0,
+                    closeSettingsSignal: _tabReselectSignal,
                     settingsBuilder: (expanded, onClose) =>
                         _buildInlineSettings(l10n, 'goal', expanded, onClose),
                   ),
@@ -444,6 +457,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 1,
+                    closeSettingsSignal: _tabReselectSignal,
                     settingsBuilder: (expanded, onClose) =>
                         _buildInlineSettings(l10n, 'curve', expanded, onClose),
                   ),
@@ -454,6 +468,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 2,
+                    closeSettingsSignal: _tabReselectSignal,
                     settingsBuilder: (expanded, onClose) =>
                         _buildInlineSettings(l10n, 'log', expanded, onClose),
                   ),
@@ -464,6 +479,7 @@ class _LogbookHomeState extends State<LogbookHome> {
                     onDateChanged: (date) =>
                         setState(() => selectedDate = date),
                     isActive: selectedTab == 3,
+                    closeSettingsSignal: _tabReselectSignal,
                     settingsBuilder: (expanded, onClose) =>
                         _buildInlineSettings(l10n, 'review', expanded, onClose),
                   ),
@@ -478,7 +494,13 @@ class _LogbookHomeState extends State<LogbookHome> {
         top: false,
         child: NavigationBar(
           selectedIndex: selectedTab,
-          onDestinationSelected: (index) => setState(() => selectedTab = index),
+          onDestinationSelected: (index) {
+            if (index == selectedTab) {
+              _tabReselectSignal.value++;
+            } else {
+              setState(() => selectedTab = index);
+            }
+          },
           backgroundColor: LogbookColors.deepTeal,
           indicatorColor: LogbookColors.panelLight,
           destinations: [

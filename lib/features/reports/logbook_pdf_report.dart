@@ -11,6 +11,7 @@ import '../../core/models/daily_log.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
+import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Generates the multi-page A4 landscape DBT weekly protocol and daily
@@ -69,7 +70,7 @@ class LogbookPdfReport {
     final aqua = PdfColor.fromHex('#2A9D8F');
     final muted = PdfColor.fromHex('#607D7D');
     final headerBg = PdfColor.fromHex('#E8EFEF');
-    final today = DateTime.now();
+    final today = currentCycleDate(config.cycle.startHour);
     final monday =
         weekMonday ?? today.subtract(Duration(days: today.weekday - 1));
     final weekdays = reportL10n.matrixWeekdays;
