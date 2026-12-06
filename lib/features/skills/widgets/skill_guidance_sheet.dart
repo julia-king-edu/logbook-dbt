@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/app_localizations_extras.dart';
 import '../../shared/app_snackbar.dart';
 import '../data/predefined_skills.dart';
 import '../models/skill_models.dart';

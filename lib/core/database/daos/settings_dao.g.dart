@@ -1,0 +1,19 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'settings_dao.dart';
+
+// ignore_for_file: type=lint
+mixin _$SettingsDaoMixin on DatabaseAccessor<LogbookDatabase> {
+  $LogbookSettingsTable get logbookSettings => attachedDatabase.logbookSettings;
+  SettingsDaoManager get managers => SettingsDaoManager(this);
+}
+
+class SettingsDaoManager {
+  final _$SettingsDaoMixin _db;
+  SettingsDaoManager(this._db);
+  $$LogbookSettingsTableTableManager get logbookSettings =>
+      $$LogbookSettingsTableTableManager(
+        _db.attachedDatabase,
+        _db.logbookSettings,
+      );
+}

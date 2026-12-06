@@ -13,6 +13,7 @@ import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_extras.dart';
 
 /// Generates the multi-page A4 landscape DBT weekly protocol and daily
 /// tension-curve PDF report.
@@ -62,8 +63,8 @@ class LogbookPdfReport {
     AppLocalizations? l10n,
   }) async {
     final reportL10n = l10n ??
-        AppLocalizations.lookupAppLocalizations(
-          Locale(config.languageCode ?? 'en'),
+        lookupAppLocalizations(
+          config.languageCode == 'de' ? const Locale('de') : const Locale('en'),
         );
     final document = pw.Document(title: reportL10n.pdfWeeklyProtocolTitle);
     final teal = PdfColor.fromHex('#0B3037');

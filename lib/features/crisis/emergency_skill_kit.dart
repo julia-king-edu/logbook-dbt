@@ -4,6 +4,7 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/logbook_config.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_extras.dart';
 import '../skills/data/predefined_skills.dart';
 import '../skills/models/skill_models.dart';
 import '../skills/widgets/skill_guidance_sheet.dart';

@@ -3,6 +3,28 @@
 All notable user-facing changes to **DBT Logbook** are documented in this file.
 Version numbering follows [Semantic Versioning](https://semver.org/): pre-`1.0.0` covers initial MVP milestones, and `1.0.0` marks the first complete, end-to-end release.
 
+## [3.5.0] - 2026-12-06
+### Changed
+- Always include the year in the **Log** and **Curve** date selector (`dd.mm.yyyy`).
+- Standardized **Goals** and **Review** week range headers to `dd.mm - dd.mm.yyyy` (and `dd.mm.yyyy - dd.mm.yyyy` when crossing a year boundary).
+
+## [3.4.0] - 2026-12-06
+### Changed
+- Split the largest screens (`ReviewScreen`, `DailyProtocolScreen`, and `TensionCurveScreen`) into smaller, focused widget modules and extracted `LogbookController` and Drift DAOs (`SettingsDao`, `DailyLogDao`, `TensionDao`, `SnapshotDao`) for improved maintainability and testability without changing app behavior.
+
+## [3.3.0] - 2026-12-06
+### Added
+- **Cycle-Aware Day Boundaries**: Respected the configured day-cycle start hour everywhere (Goals, Curve, Log, Review, and page locking), so late-night entries before the cycle boundary (e.g. `01:00` under a `04:00–04:00` cycle) belong to the previous cycle day.
+- **Timestamp-Based Tension & Crisis Storage**: Migrated tension curve points and crisis analyses to store exact timestamps instead of relative hour slots, so changing the day-cycle start hour re-buckets existing points to the correct time and day rather than shifting their hours.
+- **Automatic Backup Schema Migration**: Encrypted `.logbook` backup imports now automatically upgrade older schema snapshots to the latest schema version.
+
+### Changed
+- Replaced the Review tab's settings button with the PDF export button directly in the header bar.
+- Tapping an active bottom navigation tab icon while its inline settings panel is open now closes the settings panel.
+- Strengthened `.logbook` encrypted backup key derivation to **PBKDF2-HMAC-SHA256** with a unique random salt per backup (`logbook-aes-gcm-v2`), while retaining backward-compatible import for `v1` backups.
+- Improved local reminder scheduling to query the device's native IANA timezone on Android for accurate Daylight Saving Time transitions.
+- Migrated app strings to standard Flutter `.arb` localization files (`flutter gen-l10n`).
+
 ## [3.2.3] - 2026-12-02
 ### Changed
 - Added a subtle diagonal stripe pattern to locked text and number fields on the **Log** and **Goals** tabs to make locked entries immediately distinguishable from editable ones.

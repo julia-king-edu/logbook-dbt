@@ -1,31 +1,36 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logbook/features/shared/day_selector.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 import 'package:logbook/l10n/app_localizations_de.dart';
 import 'package:logbook/l10n/app_localizations_en.dart';
+import 'package:logbook/l10n/app_localizations_extras.dart';
 
 void main() {
   group('AppLocalizations lookup & fallback', () {
     test('resolves German for de locale', () {
-      final l10n = AppLocalizations.lookupAppLocalizations(const Locale('de'));
+      final l10n = lookupAppLocalizations(const Locale('de'));
       expect(l10n, isA<AppLocalizationsDe>());
       expect(l10n.navLog, 'Protokoll');
       expect(l10n.distressLabel, 'Not / Elend');
     });
 
     test('resolves English for en locale', () {
-      final l10n = AppLocalizations.lookupAppLocalizations(const Locale('en'));
+      final l10n = lookupAppLocalizations(const Locale('en'));
       expect(l10n, isA<AppLocalizationsEn>());
       expect(l10n.navLog, 'Log');
       expect(l10n.distressLabel, 'Distress');
     });
 
-    test('falls back to English when system locale is unsupported (e.g. French, Spanish)', () {
-      final l10nFr = AppLocalizations.lookupAppLocalizations(const Locale('fr'));
-      expect(l10nFr, isA<AppLocalizationsEn>());
-
-      final l10nEs = AppLocalizations.lookupAppLocalizations(const Locale('es'));
-      expect(l10nEs, isA<AppLocalizationsEn>());
+    test('unsupported locale throws in direct lookup and is rejected by delegate', () {
+      expect(
+        () => lookupAppLocalizations(const Locale('fr')),
+        throwsFlutterError,
+      );
+      expect(
+        () => lookupAppLocalizations(const Locale('es')),
+        throwsFlutterError,
+      );
     });
 
     test('delegate supports only en and de', () {
@@ -36,8 +41,8 @@ void main() {
     });
 
     test('English and German translations provide non-empty values for all keys', () {
-      const en = AppLocalizationsEn();
-      const de = AppLocalizationsDe();
+      final en = AppLocalizationsEn();
+      final de = AppLocalizationsDe();
 
       expect(en.navLog, isNotEmpty);
       expect(de.navLog, isNotEmpty);
@@ -65,6 +70,30 @@ void main() {
 
       expect(en.languageSystem, 'System default');
       expect(de.languageSystem, 'Systemstandard');
+    });
+
+    test('formatShortDate formats dd.mm.yyyy with year in EN and DE', () {
+      final en = AppLocalizationsEn();
+      final de = AppLocalizationsDe();
+      final date = DateTime(2026, 12, 6);
+
+      expect(en.formatShortDate(date), 'Sun, 06.12.2026');
+      expect(de.formatShortDate(date), 'So, 06.12.2026');
+    });
+
+    test('formatWeekRangeLabel uses dd.mm - dd.mm.yyyy unless year differs', () {
+      expect(
+        formatWeekRangeLabel(DateTime(2026, 12, 7)),
+        '07.12 - 13.12.2026',
+      );
+      expect(
+        formatWeekRangeLabel(DateTime(2026, 11, 30)),
+        '30.11 - 06.12.2026',
+      );
+      expect(
+        formatWeekRangeLabel(DateTime(2026, 12, 28)),
+        '28.12.2026 - 03.01.2027',
+      );
     });
   });
 }

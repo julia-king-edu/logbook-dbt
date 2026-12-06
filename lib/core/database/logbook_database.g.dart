@@ -3747,6 +3747,10 @@ abstract class _$LogbookDatabase extends GeneratedDatabase {
   late final $WeeklyReviewsTable weeklyReviews = $WeeklyReviewsTable(this);
   late final $DailyLogsTable dailyLogs = $DailyLogsTable(this);
   late final $TensionLogsTable tensionLogs = $TensionLogsTable(this);
+  late final SettingsDao settingsDao = SettingsDao(this as LogbookDatabase);
+  late final DailyLogDao dailyLogDao = DailyLogDao(this as LogbookDatabase);
+  late final TensionDao tensionDao = TensionDao(this as LogbookDatabase);
+  late final SnapshotDao snapshotDao = SnapshotDao(this as LogbookDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

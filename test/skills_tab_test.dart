@@ -154,7 +154,7 @@ void main() {
 
       // Verify category headers
       expect(find.text('Skillskette'), findsOneWidget);
-      expect(find.text('Hochstress-Skills (> 70%)'), findsOneWidget);
+      expect(find.text('Hochstress (> 70%)'), findsOneWidget);
       expect(find.text('Krisenbewältigung'), findsOneWidget);
       expect(find.text('Gefühlsregulation'), findsOneWidget);
       expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
@@ -272,7 +272,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Skillskette'), findsOneWidget);
-      expect(find.textContaining('Deine Skillskette'), findsOneWidget);
+      expect(
+        find.text('Tippe einen Skill an, um die Anleitung zu öffnen:'),
+        findsOneWidget,
+      );
       expect(find.text('Starke Sinnesreize'), findsOneWidget);
       expect(find.text('Atemübung'), findsOneWidget);
       expect(

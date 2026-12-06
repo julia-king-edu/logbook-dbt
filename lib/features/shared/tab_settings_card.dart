@@ -48,3 +48,65 @@ class TabSettingsCard extends StatelessWidget {
     );
   }
 }
+
+/// Shared state management for tabs with an inline [TabSettingsCard].
+/// Handles toggling, auto-closing when switching away from the tab, and
+/// closing when the active bottom-bar tab icon is tapped again.
+mixin TabInlineSettingsMixin<T extends StatefulWidget> on State<T> {
+  bool _showSettings = false;
+  bool _wasTabActive = false;
+  Listenable? _attachedCloseSignal;
+
+  bool get showInlineSettings => _showSettings;
+
+  bool get isTabActive;
+  Listenable? get closeSettingsSignal;
+
+  void toggleInlineSettings() {
+    setState(() => _showSettings = !_showSettings);
+  }
+
+  void closeInlineSettings() {
+    if (_showSettings) {
+      setState(() => _showSettings = false);
+    }
+  }
+
+  void _handleCloseSettingsSignal() {
+    if (isTabActive && _showSettings && mounted) {
+      setState(() => _showSettings = false);
+    }
+  }
+
+  void _syncCloseSettingsListener() {
+    final next = closeSettingsSignal;
+    if (identical(_attachedCloseSignal, next)) return;
+    _attachedCloseSignal?.removeListener(_handleCloseSettingsSignal);
+    _attachedCloseSignal = next;
+    _attachedCloseSignal?.addListener(_handleCloseSettingsSignal);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _wasTabActive = isTabActive;
+    _syncCloseSettingsListener();
+  }
+
+  @override
+  void didUpdateWidget(covariant T oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncCloseSettingsListener();
+    if (_wasTabActive && !isTabActive && _showSettings) {
+      _showSettings = false;
+    }
+    _wasTabActive = isTabActive;
+  }
+
+  @override
+  void dispose() {
+    _attachedCloseSignal?.removeListener(_handleCloseSettingsSignal);
+    _attachedCloseSignal = null;
+    super.dispose();
+  }
+}

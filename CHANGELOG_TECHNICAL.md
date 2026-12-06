@@ -4,7 +4,62 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
-## [3.2.3] - 2026-12-02 (Working Tree)
+## [3.5.0] - 2026-12-06
+
+### Date Formatting
+- **`lib/l10n/app_localizations_extras.dart`**:
+  - Updated `formatShortDate` (`DaySelector` on Log & Curve) to format dates consistently as `dd.mm.yyyy` with localized weekday prefixes in both EN and DE.
+- **`lib/features/shared/day_selector.dart`**:
+  - Extracted `formatWeekRangeLabel(DateTime monday)` for `WeekSelector` (Goals & Review), formatting ranges as `dd.mm - dd.mm.yyyy` within the same year and `dd.mm.yyyy - dd.mm.yyyy` across year boundaries.
+- **Tests (`test/l10n_test.dart`)**:
+  - Added unit tests for `formatShortDate` and `formatWeekRangeLabel`.
+
+---
+
+## [3.4.0] - 2026-12-06
+
+### Screen Modularization (Phases 1–3)
+- **Review (`lib/features/review/`)**:
+  - Reduced `review_screen.dart` from `2,313` to `439` lines by extracting `widgets/pattern_card.dart` (`ReviewPatternCard`, `_PatternPainter`, `HourlyTensionAverage` re-exported for compatibility), `widgets/weekly_matrix_card.dart` (`ReviewWeeklyMatrixCard` with encapsulated synced horizontal scroll controllers), `widgets/review_section_shell.dart` (`ReviewSectionCard`, `ReviewReadOnlyBoxedField`), and `widgets/review_summary_cards.dart` (`ReviewWeeklyGoalsCard`, `ReviewWeeklyEventsCard`, `ReviewCrisisSummaryCard`, `ReviewSkillsBehaviorSummaryCard`, `ReviewDaysSinceBehaviorCard`, `ReviewCompletenessSummaryCard`).
+- **Daily Protocol (`lib/features/daily_protocol/`)**:
+  - Reduced `daily_protocol_screen.dart` from `2,340` to `1,608` lines by extracting `widgets/protocol_controls.dart` (`ProtocolSectionCard`, `ProtocolBinaryChoiceRow`, `ProtocolSliderItem`, `ProtocolInlineSliderItem`, `ProtocolLockedReadOnlyValue`, `protocolSliderColor`) and `widgets/protocol_custom_field.dart` (`ProtocolCustomFieldWidget`).
+- **Tension Curve (`lib/features/tension_curve/`)**:
+  - Reduced `tension_curve_screen.dart` from `1,083` to `762` lines by extracting `widgets/curve_control_bar.dart` (`TensionCurveControlBar`, `TensionCurveLegend`) and `widgets/crisis_point_card.dart` (`TensionCrisisPointCard`).
+
+### Database DAOs & State Management (Phases 4–5)
+- **Database DAOs (`lib/core/database/`)**:
+  - Split `logbook_database.dart` (`1,605` → `637` lines) into `@DriftAccessor` DAOs under `daos/` (`SettingsDao`, `DailyLogDao`, `TensionDao`, `SnapshotDao`) plus `db_json_helpers.dart` and `database_opener.dart` (`openLogbookDatabase`, re-exported from `logbook_database.dart`), keeping thin forwarding methods on `LogbookDatabase` for full API compatibility.
+- **Home Controller (`lib/features/home/`)**:
+  - Extracted `LogbookController` (`ChangeNotifier`) in `logbook_controller.dart` owning `config`, `selectedTab`, `selectedDate`, `isLoading`, `tabReselectSignal`, `loadConfig`, `saveConfig`, `selectTab`, `selectTabByKey`, `setDate`, `setDayCycleStartHour`, `setUserName`, and `addTrackedItem`; updated `LogbookHome` to bind via `ListenableBuilder`.
+  - Added unit tests in `test/logbook_controller_test.dart` (`146/146` tests passing).
+
+---
+
+## [3.3.0] - 2026-12-06
+
+### Cycle Boundaries, Schema `v17`–`v18` & Backup Security
+- **Cycle-Aware Dates (`lib/core/utils/date_key.dart`)**:
+  - Applied `cycleDateFor` / `currentCycleDate` consistently across `DailyGoalScreen`, `TensionCurveScreen`, `DailyProtocolScreen`, `ReviewScreen`, and `LogbookHome` locking and date-navigation logic.
+- **Database Schema `v17`–`v18` (`lib/core/database/logbook_database.dart`)**:
+  - `v17`: Migrated `TensionLogs` and `CrisisAnalyses` to store absolute `occurredAtMillis` timestamps, enabling dynamic re-bucketing by `dayStartHour` when the day-cycle setting changes.
+  - `v18`: Normalized weekly review fields into `WeeklyReviews`, converted `DailyLogs` metrics to nullable columns with tri-state `GoalStatus` storage, and added automatic schema-version upgrade handling during snapshot restore.
+- **Backup KDF Upgrade (`lib/features/backup/logbook_backup_service.dart`)**:
+  - Added `'logbook-aes-gcm-v2'` envelope format using `Pbkdf2.hmacSha256` (`210,000` iterations, 256-bit key) with a random 16-byte per-backup salt via `Random.secure()`, while preserving `'logbook-aes-gcm-v1'` (HKDF) decryption for legacy backups; added unit tests in `test/backup_service_test.dart`.
+
+### UI, Notifications, Localization & Tests
+- **Navigation & Inline Settings**:
+  - Replaced the Review header settings button with direct vector PDF export; added `closeSettingsSignal` (`ValueNotifier<int>`) in `LogbookHome` so re-tapping an active bottom `NavigationBar` destination closes open inline settings.
+  - Deduplicated `_showSettings` state, auto-close on tab switch, and `closeSettingsSignal` listener management across all 4 settings-capable tabs via `TabInlineSettingsMixin` in `lib/features/shared/tab_settings_card.dart`.
+- **Notifications (`lib/features/notifications/local_check_in_service.dart`, `MainActivity.kt`)**:
+  - Added `"com.jk.logbook/timezone"` `MethodChannel` (`getLocalTimeZone`) on Android to resolve the exact IANA timezone ID (falling back to offset matching where unavailable) and added `FLUTTER_TEST`/Linux guards to avoid `LateInitializationError` in widget tests.
+- **Localization (`lib/l10n/`, `l10n.yaml`, `pubspec.yaml`)**:
+  - Migrated `AppLocalizations` to standard Flutter `.arb` files (`app_en.arb`, `app_de.arb`, 314 keys each) generated via `flutter gen-l10n` (`nullable-getter: false`), with structured/logic helpers (`skills`, `matrixWeekdays`, `formatWeekday`, `formatShortDate`, `suicidalIdeationLevel`) in `app_localizations_extras.dart`.
+- **Test Suite Stabilization**:
+  - Fixed stale string assertions in `test/widget_language_test.dart` and `test/skills_tab_test.dart`, minute-of-hour flakiness in `test/refinements_16_fixes_test.dart`, and Sunday-sensitive expectations in `test/log_layout_ordering_test.dart` (`143/143` passing).
+
+---
+
+## [3.2.3] - 2026-12-02
 
 ### Theme & Styling Architecture (`lib/app/theme/`)
 - **`lib/app/theme/logbook_theme.dart`**:

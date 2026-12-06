@@ -1,9 +1,13 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
-import 'skills/skills_localizations.dart';
-import 'skills/skills_localizations_de.dart';
 
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
 class AppLocalizationsDe extends AppLocalizations {
-  const AppLocalizationsDe();
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
   @override
   String get navLog => 'Protokoll';
 
@@ -56,46 +60,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noItems => 'Keine Elemente';
 
   @override
-  SkillsLocalizations get skills => const SkillsLocalizationsDe();
-
-  @override
-  String pointsCount(int count) => '$count ${count == 1 ? 'Punkt' : 'Punkte'}';
-
-  @override
-  String formatWeekday(int weekday) {
-    const weekdays = [
-      'Montag',
-      'Dienstag',
-      'Mittwoch',
-      'Donnerstag',
-      'Freitag',
-      'Samstag',
-      'Sonntag',
-    ];
-    return weekdays[(weekday - 1) % 7];
+  String pointsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Punkte',
+      one: '1 Punkt',
+    );
+    return '$_temp0';
   }
 
-  @override
-  String formatShortDate(DateTime date) {
-    const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mär',
-      'Apr',
-      'Mai',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Dez',
-    ];
-    return '${weekdays[date.weekday - 1]}, ${months[(date.month - 1) % 12]} ${date.day}';
-  }
-
-  // 1. Reflection
   @override
   String get whatHappenedHeader => '1. Reflexion';
 
@@ -117,7 +91,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get selfEfficacyHint => 'Was habe ich heute gut gemacht?';
 
-  // 2. Symptome
   @override
   String get symptomsHeader => '2. Symptome';
 
@@ -129,34 +102,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get selfCompassionLabel => 'Selbstmitgefühl';
+
   @override
   String get suicidalIdeationLabel => 'Suizidgedanken';
 
   @override
-  String suicidalIdeationLevel(int level) {
-    switch (level) {
-      case 0:
-        return '0 = keine';
-      case 1:
-        return '1 = flüchtig/passiv, kaum belastend';
-      case 2:
-        return '2 = wiederkehrend, belastend, aber kontrollierbar';
-      case 3:
-        return '3 = anhaltend, schmerzhaft, schwer abzulenken';
-      case 4:
-        return '4 = sehr intensiv, überwältigend, Grenze der Kontrollierbarkeit';
-      case 5:
-        return '5 = akute Handlungsimpulse, starker Handlungsdruck';
-      case 6:
-        return '6 = konkrete Handlung oder konkrete Umsetzung';
-      default:
-        return '$level / 6';
-    }
+  String suicidalIdeationWarning(int score) {
+    return 'Dein Wert für Suizidgedanken liegt bei $score/6. Bitte suche dir Unterstützung von jemandem. Du musst das Protokoll nicht jetzt ausfüllen.';
   }
-
-  @override
-  String suicidalIdeationWarning(int score) =>
-      'Dein Wert für Suizidgedanken liegt bei $score/6. Bitte suche dir Unterstützung von jemandem. Du musst das Protokoll nicht jetzt ausfüllen.';
 
   @override
   String get dissociationLabel => 'Dissoziative Symptome';
@@ -170,7 +123,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get sleepQualityScale => '0 = gar nicht – 5 = ausgezeichnet';
 
-  // 3. Neue Wege
   @override
   String get newWaysHeader => '3. Neue Wege';
 
@@ -185,22 +137,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get skillsAppliedLabel => 'Skills angewendet?';
+
   @override
   String get therapyTrustLabel => 'Vertrauen in die Therapie';
 
   @override
   String get therapyTrustScale => '0 = gar nicht – 5 = sehr stark';
 
-  // 4. Problemverhalten
   @override
   String get problemBehaviorHeader => '4. Problemverhalten';
 
   @override
   String get urgeLabel => 'Drang';
+
   @override
   String get actionTakenLabel => 'Handlung';
 
-  // 5. Einflussfaktoren
   @override
   String get dailyProtocolSectionHeader => '5. Einflussfaktoren';
 
@@ -228,7 +180,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get menstruationLabel => 'Menstruation';
 
-  // Weekly Events / Highlights
   @override
   String get weeklyEventsSection => 'Events der Woche';
 
@@ -244,7 +195,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get customEntryOption => 'Eigener Freitext...';
 
-  // Tension Curve
   @override
   String get tensionLabel => 'Spannungskurve';
 
@@ -256,15 +206,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groundButton => 'Skillkit öffnen';
 
   @override
-  String tensionCrisisRecorded(int tension, String time) =>
-      'Eine Spannung von $tension/10 wurde um $time erfasst. Die Analyse kann jetzt oder später ausgefüllt werden.';
+  String tensionCrisisRecorded(int tension, String time) {
+    return 'Eine Spannung von $tension/10 wurde um $time erfasst. Die Analyse kann jetzt oder später ausgefüllt werden.';
+  }
 
   @override
-  String analyzeCrisisPoint(String time) => 'Hochspannung um $time analysieren';
+  String analyzeCrisisPoint(String time) {
+    return 'Hochspannung um $time analysieren';
+  }
 
   @override
-  String deferredAnalysisTrigger(String time, int tension) =>
-      'Hochspannung um $time ($tension/10).';
+  String deferredAnalysisTrigger(String time, int tension) {
+    return 'Hochspannung um $time ($tension/10).';
+  }
 
   @override
   String get loggedTension => 'Spannung (< 7)';
@@ -273,7 +227,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groundingThreshold => 'Hochspannung (≥ 7)';
 
   @override
-  String get exportVectorPdfTooltip => 'Wochenprotokoll und Spannungskurven als PDF exportieren';
+  String get exportVectorPdfTooltip =>
+      'Wochenprotokoll und Spannungskurven als PDF exportieren';
 
   @override
   String get weeklyMatrixSection => 'Wochentabelle';
@@ -288,21 +243,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get previousWeekLabel => 'Vorherige Woche';
 
   @override
-  String reviewPdfSaved(String path) => 'PDF gespeichert unter $path';
+  String reviewPdfSaved(String path) {
+    return 'PDF gespeichert unter $path';
+  }
 
   @override
   String get matrixMetric => '';
 
-  @override
-  List<String> get matrixWeekdays => const [
-    'Mo',
-    'Di',
-    'Mi',
-    'Do',
-    'Fr',
-    'Sa',
-    'So',
-  ];
   @override
   String get emergencyKitTitle => 'Skillskette';
 
@@ -315,6 +262,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get skillBreathingTitle => 'Atemregulation';
+
   @override
   String get skillBreathingVisualDetail =>
       '4 Sekunden einatmen. 6 Sekunden ausatmen. Der Kreis visualisiert den Rhythmus.';
@@ -331,6 +279,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get crisisLine => 'Telefonseelsorge';
+
   @override
   String get deferredAnalysisTitle => 'Krisenanalyse';
 
@@ -338,36 +287,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stepSituationTitle => 'Situation';
 
   @override
-  String get stepSituationQuestion =>
-      'Was ist passiert?';
+  String get stepSituationQuestion => 'Was ist passiert?';
 
   @override
   String get stepThoughtsTitle => 'Gedanken';
 
   @override
-  String get stepThoughtsQuestion =>
-      'Was habe ich gedacht?';
+  String get stepThoughtsQuestion => 'Was habe ich gedacht?';
 
   @override
   String get stepFeelingsTitle => 'Gefühle';
 
   @override
-  String get stepFeelingsQuestion =>
-      'Wie habe ich mich gefühlt?';
+  String get stepFeelingsQuestion => 'Wie habe ich mich gefühlt?';
 
   @override
   String get stepBehaviorTitle => 'Verhalten';
 
   @override
-  String get stepBehaviorQuestion =>
-      'Wie habe ich mich verhalten?';
+  String get stepBehaviorQuestion => 'Wie habe ich mich verhalten?';
 
   @override
   String get stepConsequencesTitle => 'Konsequenzen';
 
   @override
-  String get stepConsequencesQuestion =>
-      'Kurzfristig? Langfristig?';
+  String get stepConsequencesQuestion => 'Kurzfristig? Langfristig?';
 
   @override
   String get analysisInputHint => 'Hier eintragen...';
@@ -389,13 +333,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageDe => 'Deutsch';
+
   @override
   String get themeSystemRegular => 'Systemstandard (klassisch)';
+
   @override
   String get themeDark => 'Dunkel';
 
   @override
   String get themeLight => 'Hell';
+
   @override
   String get dayCycleTitle => 'Dein Tageszyklus';
 
@@ -405,6 +352,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveDayCycle => 'Tageszyklus speichern';
+
   @override
   String get hintBehavior => 'z. B. Selbstverletzung';
 
@@ -438,15 +386,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get curveLockAllOn => 'Vergangene Tage';
 
   @override
-  String get curveLockAllOnDesc =>
-      'Sperrt alle vergangenen Tage.';
+  String get curveLockAllOnDesc => 'Sperrt alle vergangenen Tage.';
 
   @override
   String get curveLockLockedTooltip => 'Kurve entsperren?';
 
   @override
-  String get curveLockUnlockedTooltip =>
-      'Kurve sperren?';
+  String get curveLockUnlockedTooltip => 'Kurve sperren?';
 
   @override
   String get curveLockOpenTooltip => 'Nicht gesperrt';
@@ -464,9 +410,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get goalsLockStrictDesc =>
       'Sperrt alle vergangenen Tages- und Wochenziele.';
+
   @override
-  String get goalsLockEmptyUnlocked =>
-      'Ausgefüllte vergangene Tage & Wochen';
+  String get goalsLockEmptyUnlocked => 'Ausgefüllte vergangene Tage & Wochen';
 
   @override
   String get goalsLockEmptyUnlockedDesc =>
@@ -503,8 +449,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logLockPastDays => 'Vergangene Tage';
 
   @override
-  String get logLockPastDaysDesc =>
-      'Sperrt alle vergangenen Tagesprotokolle.';
+  String get logLockPastDaysDesc => 'Sperrt alle vergangenen Tagesprotokolle.';
 
   @override
   String get logLockAllOff => 'Nichts sperren';
@@ -516,8 +461,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lockPageLockedTooltip => 'Entsperren?';
 
   @override
-  String get lockPageUnlockedTooltip =>
-      'Sperren?';
+  String get lockPageUnlockedTooltip => 'Sperren?';
 
   @override
   String get lockPageOpenTooltip => 'Nicht gesperrt';
@@ -542,7 +486,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notSetLabel => 'Nicht festgelegt';
 
   @override
-  String defaultNumberHint(String number) => 'Standard: $number';
+  String defaultNumberHint(String number) {
+    return 'Standard: $number';
+  }
 
   @override
   String get phoneNumberHint => 'Telefonnummer eingeben';
@@ -551,8 +497,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clearAction => 'Löschen';
 
   @override
-  String numberCopiedSnackbar(String number) =>
-      '$number in die Zwischenablage kopiert';
+  String numberCopiedSnackbar(String number) {
+    return '$number in die Zwischenablage kopiert';
+  }
 
   @override
   String get exportBackup => 'Backup exportieren';
@@ -575,11 +522,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erforderlich zur Verschlüsselung und Wiederherstellung des Backups.';
 
   @override
-  String backupSaved(String path) =>
-      'Verschlüsseltes Backup gespeichert unter $path';
+  String backupSaved(String path) {
+    return 'Verschlüsseltes Backup gespeichert unter $path';
+  }
 
   @override
-  String backupFailed(String error) => 'Backup fehlgeschlagen: $error';
+  String backupFailed(String error) {
+    return 'Backup fehlgeschlagen: $error';
+  }
 
   @override
   String get backupRestored =>
@@ -597,12 +547,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationsUnavailable =>
       'Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
 
-  // Layout customization in setup
   @override
   String get layoutCustomizationTitle => 'Protokoll-Aufbau & Felder';
 
   @override
   String get customizeLayoutButton => 'Layout anpassen';
+
   @override
   String get resetLayoutConfirm =>
       'Alle Felder und Bereiche auf das DBT-Standardlayout zurücksetzen?';
@@ -669,7 +619,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scaleStepValuesTitle => 'Bedeutung der Skalenwerte';
 
   @override
-  String get scaleStepValuesSubtitle => 'Beschreibe, was jede Zahl bedeutet (Optional):';
+  String get scaleStepValuesSubtitle =>
+      'Beschreibe, was jede Zahl bedeutet (Optional):';
 
   @override
   String get colorPositiveGreen => 'Grün';
@@ -685,16 +636,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nextStep => 'Weiter';
+
   @override
   String get substantiveMeaningHint => 'Bedeutung eingeben...';
 
-  // PDF Export
   @override
   String get pdfWeeklyProtocolTitle => 'Wochenprotokoll';
 
   @override
-  String pdfWeekOf(int day, int month, int year) =>
-      'Woche vom $day.$month.$year';
+  String pdfWeekOf(int day, int month, int year) {
+    return 'Woche vom $day.$month.$year';
+  }
+
   @override
   String get pdfMostPleasantWeek => 'Angenehmstes Ereignis der Woche:';
 
@@ -708,8 +661,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfTensionScaleLabel => 'Spannung 1 - 10';
 
   @override
-  String pdfHourlyPointsLogged(int count) =>
-      '$count ${count == 1 ? 'Spannungspunkt' : 'Spannungspunkte'} erfasst.';
+  String pdfHourlyPointsLogged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Spannungspunkte erfasst.',
+      one: '1 Spannungspunkt erfasst.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pdfNoPointsLogged => 'Keine Spannungspunkte erfasst.';
@@ -737,6 +697,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notificationsSectionTitle => 'Benachrichtigungen';
+
   @override
   String get addNotification => 'Erinnerung hinzufügen';
 
@@ -746,6 +707,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get deleteNotificationTooltip => 'Erinnerung löschen';
+
   @override
   String get backupSectionTitle => 'Sicherung & Export';
 
@@ -761,7 +723,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Skills in der Skillskette können nicht archiviert werden.';
 
   @override
-  String skillArchivedSnackbar(String name) => 'Skill „$name“ archiviert.';
+  String skillArchivedSnackbar(String name) {
+    return 'Skill „$name“ archiviert.';
+  }
 
   @override
   String get undo => 'Rückgängig';
@@ -779,8 +743,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nowButton => 'Jetzt';
 
   @override
-  String editCrisisAnalysis(String hourLabel) =>
-      'Analyse bearbeiten ($hourLabel)';
+  String editCrisisAnalysis(String hourLabel) {
+    return 'Analyse bearbeiten ($hourLabel)';
+  }
 
   @override
   String get searchSkillsHint => 'Skills suchen...';
@@ -792,7 +757,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get startSkillChain => 'Kette starten';
 
   @override
-  String skillChainStepOf(int step, int total) => 'Schritt $step von $total';
+  String skillChainStepOf(int step, int total) {
+    return 'Schritt $step von $total';
+  }
 
   @override
   String get openSkillGuide => 'Anleitung öffnen';
@@ -805,16 +772,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get openPdfAction => 'Öffnen';
+
   @override
   String get dailyGoalTab => 'Ziele';
 
   @override
   String get dailyGoalHeader => 'Tagesziele';
+
   @override
-  String dailyGoalHint(String weekday) => 'Tagesziel für $weekday';
+  String dailyGoalHint(String weekday) {
+    return 'Tagesziel für $weekday';
+  }
 
   @override
   String get dailyGoalAchievedLabel => 'Tagesziel erreicht?';
+
   @override
   String get dailyGoalNotSet => 'Kein Tagesziel festgelegt.';
 
@@ -822,8 +794,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get defaultTabTitle => 'Tab bei App-Start';
 
   @override
-  String remindersActiveSummary(int count) =>
-      '$count ${count == 1 ? 'Erinnerung' : 'Erinnerungen'} aktiv';
+  String remindersActiveSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Erinnerungen aktiv',
+      one: '1 Erinnerung aktiv',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get goalNotificationsSubtitle =>
@@ -936,7 +915,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get weeklyGoalHeader => 'Wochenziele';
 
   @override
-  String weeklyGoalHint(int index) => 'Wochenziel $index';
+  String weeklyGoalHint(int index) {
+    return 'Wochenziel $index';
+  }
 
   @override
   String get weeklyGoalsNotSet => 'Keine Wochenziele festgelegt.';
@@ -971,18 +952,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lastWeekGoalsTitle => 'Letzte Woche';
 
   @override
-  String get mostSelfEfficaciousWeekLabel =>
-      'Selbstwirksamer Moment der Woche';
+  String get mostSelfEfficaciousWeekLabel => 'Selbstwirksamer Moment der Woche';
 
   @override
-  String get pdfMostSelfEfficaciousWeek =>
-      'Selbstwirksamer Moment der Woche:';
+  String get pdfMostSelfEfficaciousWeek => 'Selbstwirksamer Moment der Woche:';
 
   @override
-  String weeklyHighlightFor(String title) => '$title (Woche)';
+  String weeklyHighlightFor(String title) {
+    return '$title (Woche)';
+  }
 
   @override
-  String pdfWeeklyHighlightFor(String title) => '$title (Woche):';
+  String pdfWeeklyHighlightFor(String title) {
+    return '$title (Woche):';
+  }
 
   @override
   String get weeklyHighlightTitleLabel => 'Wochentitel (optional)';
@@ -994,8 +977,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deleteCustomItemTitle => 'Kategorie endgültig löschen?';
 
   @override
-  String deleteCustomItemConfirm(String title) =>
-      'Möchtest du „$title“ wirklich endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
+  String deleteCustomItemConfirm(String title) {
+    return 'Möchtest du „$title“ wirklich endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
+  }
 
   @override
   String get deleteAction => 'Löschen';
@@ -1037,8 +1021,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reviewDaysSinceTitle => 'Tage seit Problemverhalten';
 
   @override
-  String reviewDaysSinceLabel(String behavior) =>
-      'Tage ohne $behavior';
+  String reviewDaysSinceLabel(String behavior) {
+    return 'Tage ohne $behavior';
+  }
 
   @override
   String get reviewSelectBehaviorLabel => 'Problemverhalten auswählen';

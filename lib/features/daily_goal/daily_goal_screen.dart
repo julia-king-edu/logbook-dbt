@@ -8,10 +8,12 @@ import '../../core/models/daily_log.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_extras.dart';
 import '../notifications/local_check_in_service.dart';
 import '../shared/day_selector.dart';
 import '../shared/goal_status_widgets.dart';
 import '../shared/tab_notification_card.dart';
+import '../shared/tab_settings_card.dart';
 
 /// Weekly goals (*Tagesziel*) screen showing all 7 days of the selected week
 /// with an inline goal input per day and a read-only achievement indicator.
@@ -39,7 +41,8 @@ class DailyGoalScreen extends StatefulWidget {
   State<DailyGoalScreen> createState() => _DailyGoalScreenState();
 }
 
-class _DailyGoalScreenState extends State<DailyGoalScreen> {
+class _DailyGoalScreenState extends State<DailyGoalScreen>
+    with TabInlineSettingsMixin<DailyGoalScreen> {
   final Map<int, DailyProtocolLog> _logsByDayKey = {};
   final Map<int, TextEditingController> _controllers = {};
   final Map<int, Timer> _debounceTimers = {};
@@ -53,10 +56,15 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   Timer? _weeklyDebounceTimer;
   bool _weeklyGoalsExpanded = true;
   bool _isLoading = true;
-  bool _showSettings = false;
   final Set<int> _lockedWeeklyIndices = {};
   final Set<int> _lockedDailyDayKeys = {};
   bool _overrideUnlocked = false;
+
+  @override
+  bool get isTabActive => widget.isActive;
+
+  @override
+  Listenable? get closeSettingsSignal => widget.closeSettingsSignal;
 
   bool get _hasAnyRuleLock =>
       _lockedWeeklyIndices.isNotEmpty || _lockedDailyDayKeys.isNotEmpty;
@@ -77,31 +85,17 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
   @override
   void initState() {
     super.initState();
-    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _loadWeek();
-  }
-
-  void _handleCloseSettingsSignal() {
-    if (widget.isActive && _showSettings && mounted) {
-      setState(() => _showSettings = false);
-    }
   }
 
   @override
   void didUpdateWidget(covariant DailyGoalScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
-      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
-      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
-    }
     final oldMonday = DateTime(
       oldWidget.date.year,
       oldWidget.date.month,
       oldWidget.date.day,
     ).subtract(Duration(days: oldWidget.date.weekday - 1));
-    if (oldWidget.isActive && !widget.isActive && _showSettings) {
-      _showSettings = false;
-    }
     if (oldMonday != _selectedMonday ||
         (!oldWidget.isActive && widget.isActive)) {
       _loadWeek();
@@ -112,7 +106,6 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
 
   @override
   void dispose() {
-    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     for (final timer in _debounceTimers.values) {
       timer.cancel();
     }
@@ -325,18 +318,18 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
           date: widget.date,
           onChanged: widget.onDateChanged,
           dayStartHour: dayStartHour,
-          settingsExpanded: _showSettings,
+          settingsExpanded: showInlineSettings,
           isLocked: _isLockIconLocked,
           canToggleLock: _hasAnyRuleLock,
           onToggleLock: () =>
               setState(() => _overrideUnlocked = !_overrideUnlocked),
           onOpenSettings: (widget.config != null || widget.settingsBuilder != null)
-              ? () => setState(() => _showSettings = !_showSettings)
+              ? toggleInlineSettings
               : null,
         ),
             if (widget.config != null)
               TabNotificationCard(
-                expanded: _showSettings,
+                expanded: showInlineSettings,
                 subtitle: l10n.goalNotificationsSubtitle,
                 times: widget.config!.dailyGoalMorningTimes,
                 defaultTime: const TimeOfDay(hour: 6, minute: 0),
@@ -355,10 +348,10 @@ class _DailyGoalScreenState extends State<DailyGoalScreen> {
               ),
             if (widget.settingsBuilder != null)
               widget.settingsBuilder!(
-                _showSettings,
-                () => setState(() => _showSettings = false),
+                showInlineSettings,
+                closeInlineSettings,
               ),
-            if (!_showSettings) ...[
+            if (!showInlineSettings) ...[
               const SizedBox(height: LogbookGaps.section),
             if (_isLoading)
               const Padding(

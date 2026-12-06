@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
@@ -14,6 +15,7 @@ class LocalCheckInService {
   LocalCheckInService._();
 
   static final instance = LocalCheckInService._();
+  static const _tzChannel = MethodChannel('com.jk.logbook/timezone');
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   final ValueNotifier<String?> pendingTabPayload = ValueNotifier<String?>(null);
@@ -21,10 +23,27 @@ class LocalCheckInService {
   bool _initialized = false;
   Future<void>? _initFuture;
 
-  void _ensureTimeZoneInitialized() {
+  bool get _isUnsupportedOrTestEnvironment =>
+      Platform.isLinux || Platform.environment.containsKey('FLUTTER_TEST');
+
+  Future<void> _ensureTimeZoneInitialized() async {
     if (_tzInitialized) return;
     try {
       tz.initializeTimeZones();
+      String? nativeTzId;
+      try {
+        nativeTzId = await _tzChannel.invokeMethod<String>('getLocalTimeZone');
+      } catch (_) {}
+
+      if (nativeTzId != null &&
+          nativeTzId.isNotEmpty &&
+          tz.timeZoneDatabase.locations.containsKey(nativeTzId)) {
+        tz.setLocalLocation(tz.getLocation(nativeTzId));
+        _tzInitialized = true;
+        return;
+      }
+
+      // Fallback when platform timezone channel is unavailable (e.g. desktop).
       final now = DateTime.now();
       final targetOffset = now.timeZoneOffset;
       final tzName = now.timeZoneName;
@@ -50,7 +69,11 @@ class LocalCheckInService {
   }
 
   Future<void> initialize() async {
-    _ensureTimeZoneInitialized();
+    await _ensureTimeZoneInitialized();
+    if (_isUnsupportedOrTestEnvironment) {
+      _initialized = true;
+      return;
+    }
     if (_initialized) return;
     _initFuture ??= _doInitialize();
     try {
@@ -152,7 +175,7 @@ class LocalCheckInService {
     if (timeStrings.isEmpty) return;
 
     Future<void> scheduleZoned(AndroidScheduleMode mode) async {
-      _ensureTimeZoneInitialized();
+      await _ensureTimeZoneInitialized();
       for (int i = 0; i < timeStrings.length; i++) {
         final parts = timeStrings[i].split(':');
         final hour = parts.isNotEmpty ? (int.tryParse(parts[0]) ?? 20) : 20;
@@ -210,8 +233,8 @@ class LocalCheckInService {
     List<String> timeStrings, {
     AppLocalizations? l10n,
   }) async {
-    if (Platform.isLinux) return false;
-    final loc = l10n ?? const AppLocalizationsEn();
+    if (_isUnsupportedOrTestEnvironment) return false;
+    final loc = l10n ?? AppLocalizationsEn();
     await initialize();
     final scheduleMode = await _resolveAndroidScheduleMode();
     final details = NotificationDetails(
@@ -242,8 +265,8 @@ class LocalCheckInService {
     List<String> timeStrings, {
     AppLocalizations? l10n,
   }) async {
-    if (Platform.isLinux) return false;
-    final loc = l10n ?? const AppLocalizationsEn();
+    if (_isUnsupportedOrTestEnvironment) return false;
+    final loc = l10n ?? AppLocalizationsEn();
     await initialize();
     final scheduleMode = await _resolveAndroidScheduleMode();
     final details = NotificationDetails(
@@ -275,8 +298,8 @@ class LocalCheckInService {
     List<String> eveningTimes = const [],
     AppLocalizations? l10n,
   }) async {
-    if (Platform.isLinux) return false;
-    final loc = l10n ?? const AppLocalizationsEn();
+    if (_isUnsupportedOrTestEnvironment) return false;
+    final loc = l10n ?? AppLocalizationsEn();
     await initialize();
     final scheduleMode = await _resolveAndroidScheduleMode();
 

@@ -11,11 +11,15 @@ import '../../core/models/logbook_config.dart';
 import '../../core/models/slider_polarity.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_extras.dart';
 import '../crisis/emergency_skill_kit.dart';
 import '../notifications/local_check_in_service.dart';
 import '../shared/day_selector.dart';
 import '../shared/goal_status_widgets.dart';
 import '../shared/tab_notification_card.dart';
+import '../shared/tab_settings_card.dart';
+import 'widgets/protocol_controls.dart';
+import 'widgets/protocol_custom_field.dart';
 
 /// Daily DBT protocol (*Wochenprotokoll*) form with collapsible progress-badged
 /// sections, custom metrics, and suicidal-ideation safety triggers.
@@ -43,12 +47,18 @@ class DailyProtocolScreen extends StatefulWidget {
   State<DailyProtocolScreen> createState() => _DailyProtocolScreenState();
 }
 
-class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
+class _DailyProtocolScreenState extends State<DailyProtocolScreen>
+    with TabInlineSettingsMixin<DailyProtocolScreen> {
   DailyProtocolLog currentLog = const DailyProtocolLog(dayKey: 0);
   bool isLoading = true;
-  bool _showSettings = false;
   bool _canToggleLock = false;
   bool _isLocked = false;
+
+  @override
+  bool get isTabActive => widget.isActive;
+
+  @override
+  Listenable? get closeSettingsSignal => widget.closeSettingsSignal;
 
   bool get _isViewingToday {
     final today = currentCycleDate(widget.config.cycle.startHour);
@@ -79,26 +89,12 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   @override
   void initState() {
     super.initState();
-    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _loadLog();
-  }
-
-  void _handleCloseSettingsSignal() {
-    if (widget.isActive && _showSettings && mounted) {
-      setState(() => _showSettings = false);
-    }
   }
 
   @override
   void didUpdateWidget(covariant DailyProtocolScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
-      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
-      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
-    }
-    if (oldWidget.isActive && !widget.isActive && _showSettings) {
-      _showSettings = false;
-    }
     if (oldWidget.date != widget.date ||
         (!oldWidget.isActive && widget.isActive)) {
       _loadLog();
@@ -109,7 +105,6 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
 
   @override
   void dispose() {
-    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     _debounceSave?.cancel();
     pleasantController.dispose();
     difficultController.dispose();
@@ -272,14 +267,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
           date: widget.date,
           onChanged: widget.onDateChanged,
           dayStartHour: widget.config.cycle.startHour,
-          onOpenSettings: () => setState(() => _showSettings = !_showSettings),
-          settingsExpanded: _showSettings,
+          onOpenSettings: toggleInlineSettings,
+          settingsExpanded: showInlineSettings,
           isLocked: _isLocked,
           canToggleLock: _canToggleLock,
           onToggleLock: () => setState(() => _isLocked = !_isLocked),
         ),
         TabNotificationCard(
-          expanded: _showSettings,
+          expanded: showInlineSettings,
           subtitle: l10n.logNotificationsSubtitle,
           times: widget.config.checkInTimes,
           defaultTime: const TimeOfDay(hour: 20, minute: 0),
@@ -293,10 +288,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
         ),
         if (widget.settingsBuilder != null)
           widget.settingsBuilder!(
-            _showSettings,
-            () => setState(() => _showSettings = false),
+            showInlineSettings,
+            closeInlineSettings,
           ),
-        if (!_showSettings) ...[
+        if (!showInlineSettings) ...[
           const SizedBox(height: LogbookGaps.section),
 
         // 0. Tagesziel evaluation
@@ -427,51 +422,12 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   // ==========================================
   // SECTION 1: What happened?
   // ==========================================
-  Widget _lockedReadOnlyValue(String raw, {TextAlign textAlign = TextAlign.start}) {
-    final trimmed = raw.trim();
-    final emptyText = AppLocalizations.of(context).notRecorded;
-    final isNumberAlign = textAlign != TextAlign.start;
-    final field = TextFormField(
-      key: ValueKey('locked_${currentLog.dayKey}_${textAlign.name}_$trimmed'),
-      initialValue: trimmed.isNotEmpty ? trimmed : emptyText,
-      readOnly: true,
-      enabled: false,
-      minLines: 1,
-      maxLines: isNumberAlign ? 1 : 3,
-      textAlign: textAlign,
-      style: TextStyle(
-        fontSize: LogbookFontSizes.textMedium,
-        height: 1.35,
-        color: trimmed.isNotEmpty
-            ? Theme.of(context).colorScheme.onSurface
-            : LogbookColors.muted,
-      ),
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: isNumberAlign
-            ? const EdgeInsets.symmetric(horizontal: 8, vertical: 8)
-            : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        filled: true,
-        fillColor: Colors.transparent,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(LogbookRadii.medium),
-          borderSide: BorderSide(color: LogbookColors.panelLight),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(LogbookRadii.medium),
-          borderSide: BorderSide(color: LogbookColors.panelLight),
-        ),
-      ),
-    );
-    final boxed = LockedStripedBackground(
-      borderRadius: LogbookRadii.medium,
-      child: field,
-    );
-    return wrapLockedTextOpacity(
-      enabled: true,
-      child: isNumberAlign ? SizedBox(width: 116, child: boxed) : boxed,
-    );
-  }
+  Widget _lockedReadOnlyValue(String raw, {TextAlign textAlign = TextAlign.start}) =>
+      ProtocolLockedReadOnlyValue(
+        dayKey: currentLog.dayKey,
+        raw: raw,
+        textAlign: textAlign,
+      );
 
   Widget _buildSectionOne(AppLocalizations l10n) {
     final items = _activeItemsForSection('whatHappened');
@@ -1446,327 +1402,26 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
   Widget _buildCustomFieldWidget(
     LogItemConfig item,
     AppLocalizations l10n,
-  ) {
-    final title = item.customTitle ?? item.id;
-    final val = currentLog.customValues[item.id];
-
-    switch (item.type) {
-      case LogItemType.text:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
-            ),
-            const SizedBox(height: LogbookGaps.tiny),
-            if (_isLocked)
-              _lockedReadOnlyValue(val?.toString() ?? '')
-            else
-              TextFormField(
-                initialValue: val?.toString() ?? '',
-                minLines: 1,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(
-                  fontSize: LogbookFontSizes.textMedium,
-                  height: 1.35,
-                ),
-                decoration: InputDecoration(
-                  hintText: item.hintText.trim().isNotEmpty
-                      ? item.hintText.trim()
-                      : null,
-                  filled: true,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  fillColor: LogbookColors.editableFieldFill,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                    borderSide: BorderSide(color: LogbookColors.panelLight),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(LogbookRadii.medium),
-                    borderSide: BorderSide(color: LogbookColors.panelLight),
-                  ),
-                ),
-                onChanged: (text) {
-                  final map = Map<String, dynamic>.from(currentLog.customValues);
-                  map[item.id] = text;
-                  setState(() {
-                    currentLog = currentLog.copyWith(customValues: map);
-                  });
-                  _debouncedSave();
-                },
-              ),
-          ],
-        );
-      case LogItemType.scale:
-        final currentInt = (val as num?)?.toInt();
-        final hasIntermediateLabels = item.valueLabels.keys.any(
-          (k) => k != item.min && k != item.max,
-        );
-        final minLabel = item.valueLabels[item.min];
-        final maxLabel = item.valueLabels[item.max];
-        final rangeSubtitle =
-            '${item.min}${minLabel != null ? ' = $minLabel' : ''} – ${item.max}${maxLabel != null ? ' = $maxLabel' : ''}';
-        final polarity = switch (item.interpretation) {
-          'positive' => SliderPolarity.positive,
-          'neutral' => SliderPolarity.neutral,
-          _ => SliderPolarity.negative,
-        };
-        return _sliderItem(
-          title: title,
-          subtitle: rangeSubtitle,
-          value: currentInt,
-          min: item.min,
-          max: item.max,
-          polarity: polarity,
-          customColor: currentInt != null ? item.colorForValue(currentInt) : null,
-          activeLabel: (currentInt != null && hasIntermediateLabels)
-              ? item.valueLabels[currentInt]
-              : null,
-          onChanged: (newVal) {
-            final map = Map<String, dynamic>.from(currentLog.customValues);
-            if (newVal == null) {
-              map.remove(item.id);
-            } else {
-              map[item.id] = newVal;
-            }
-            _update((p) => p.copyWith(customValues: map));
-          },
-        );
-      case LogItemType.toggle:
-        return GoalStatusSelector(
-          title: title,
-          enabled: !_isLocked,
-          value: GoalStatus.fromValue(val),
-          allowPartial: item.allowPartial,
-          interpretation: item.interpretation,
-          onChanged: (status) {
-            final map = Map<String, dynamic>.from(currentLog.customValues);
-            final stored = _storageValueForGoalStatus(status);
-            if (stored == null) {
-              map.remove(item.id);
-            } else {
-              map[item.id] = stored;
-            }
-            _update((p) => p.copyWith(customValues: map));
-          },
-        );
-      case LogItemType.number:
-        final trimmedUnit = item.unit.trim();
-        final rangeHint = switch ((item.numberMin, item.numberMax)) {
-          (final min?, final max?) => '($min - $max)',
-          (final min?, null) => '≥ $min',
-          (null, final max?) => '≤ $max',
-          (null, null) => null,
-        };
-        final controller = _customNumberControllers.putIfAbsent(
-          item.id,
-          () => TextEditingController(text: val?.toString() ?? ''),
-        );
-        final unitLabel = trimmedUnit.isNotEmpty
-            ? Text(
-                trimmedUnit,
-                style: TextStyle(
-                  color: LogbookColors.muted,
-                  fontSize: LogbookFontSizes.textMedium,
-                  fontWeight: FontWeight.w600,
-                ),
-              )
-            : null;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: LogbookFontSizes.textMedium,
-                    ),
-                  ),
-                ),
-                if (unitLabel != null && item.unitPrefix) ...[
-                  unitLabel,
-                  const SizedBox(width: LogbookGaps.small),
-                ],
-                if (_isLocked)
-                  _lockedReadOnlyValue(
-                    controller.text,
-                    textAlign: TextAlign.right,
-                  )
-                else
-                  SizedBox(
-                    width: 116,
-                    child: TextField(
-                      controller: controller,
-                      keyboardType: TextInputType.numberWithOptions(
-                        signed: item.numberMin == null || item.numberMin! < 0,
-                      ),
-                      inputFormatters: [
-                        if (item.numberMin != null && item.numberMin! >= 0)
-                          FilteringTextInputFormatter.digitsOnly
-                        else
-                          FilteringTextInputFormatter.allow(RegExp(r'[-\d]')),
-                      ],
-                      decoration: InputDecoration(
-                        hintText: rangeHint,
-                        isDense: true,
-                        filled: true,
-                        fillColor: LogbookColors.editableFieldFill,
-                        border: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(LogbookRadii.medium),
-                          borderSide: BorderSide(
-                            color: LogbookColors.panelLight,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(LogbookRadii.medium),
-                          borderSide: BorderSide(
-                            color: LogbookColors.panelLight,
-                          ),
-                        ),
-                      ),
-                    onChanged: (text) {
-                      final trimmed = text.trim();
-                      if (trimmed == '-' &&
-                          (item.numberMin == null || item.numberMin! < 0)) {
-                        return;
-                      }
-                      final parsed = int.tryParse(trimmed);
-                      final map =
-                          Map<String, dynamic>.from(currentLog.customValues);
-                      final aboveMax = parsed != null &&
-                          item.numberMax != null &&
-                          parsed > item.numberMax!;
-                      final belowMinImmediate = parsed != null &&
-                          item.numberMin != null &&
-                          item.numberMin! <= 0 &&
-                          parsed < item.numberMin!;
-                      if (trimmed.isEmpty ||
-                          parsed == null ||
-                          aboveMax ||
-                          belowMinImmediate) {
-                        map.remove(item.id);
-                        if (trimmed.isNotEmpty) {
-                          controller.clear();
-                        }
-                      } else if (item.numberMin == null ||
-                          parsed >= item.numberMin!) {
-                        map[item.id] = parsed;
-                      } else {
-                        // Still typing toward a positive minimum; don't save below min.
-                        map.remove(item.id);
-                      }
-                      currentLog = currentLog.copyWith(customValues: map);
-                      _debouncedSave();
-                    },
-                    onEditingComplete: () {
-                      final parsed = int.tryParse(controller.text.trim());
-                      if (controller.text.trim().isNotEmpty &&
-                          (parsed == null ||
-                              (item.numberMin != null &&
-                                  parsed < item.numberMin!) ||
-                              (item.numberMax != null &&
-                                  parsed > item.numberMax!))) {
-                        final map =
-                            Map<String, dynamic>.from(currentLog.customValues)
-                              ..remove(item.id);
-                        controller.clear();
-                        currentLog = currentLog.copyWith(customValues: map);
-                        _debouncedSave();
-                      }
-                      FocusScope.of(context).unfocus();
-                    },
-                    onTapOutside: (_) {
-                      final trimmed = controller.text.trim();
-                      final parsed = int.tryParse(trimmed);
-                      if (trimmed.isNotEmpty &&
-                          (parsed == null ||
-                              (item.numberMin != null &&
-                                  parsed < item.numberMin!) ||
-                              (item.numberMax != null &&
-                                  parsed > item.numberMax!))) {
-                        final map =
-                            Map<String, dynamic>.from(currentLog.customValues)
-                              ..remove(item.id);
-                        controller.clear();
-                        currentLog = currentLog.copyWith(customValues: map);
-                        _debouncedSave();
-                      }
-                    },
-                  ),
-                ),
-                if (unitLabel != null && !item.unitPrefix) ...[
-                  const SizedBox(width: LogbookGaps.small),
-                  unitLabel,
-                ],
-              ],
-            ),
-            if (!_isLocked && item.numberSteps.isNotEmpty) ...[
-              const SizedBox(height: LogbookGaps.small),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  for (final delta in item.numberSteps)
-                    ActionChip(
-                      visualDensity: VisualDensity.compact,
-                      backgroundColor: LogbookColors.panel,
-                      side: BorderSide(color: LogbookColors.panelLight),
-                      label: Text(
-                        '${delta > 0 ? '+' : ''}$delta${trimmedUnit.isNotEmpty ? ' $trimmedUnit' : ''}',
-                        style: TextStyle(
-                          color: delta > 0
-                              ? LogbookColors.aqua
-                              : LogbookColors.muted,
-                          fontSize: LogbookFontSizes.textSmall,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onPressed: () {
-                        final base = (currentLog.customValues[item.id] as num?)
-                                ?.toInt() ??
-                            0;
-                        final next = base + delta;
-                        final map =
-                            Map<String, dynamic>.from(currentLog.customValues);
-                        final outOfRange = (item.numberMin != null &&
-                                next < item.numberMin!) ||
-                            (item.numberMax != null && next > item.numberMax!);
-                        setState(() {
-                          if (outOfRange) {
-                            map.remove(item.id);
-                            controller.clear();
-                          } else {
-                            map[item.id] = next;
-                            controller.text = '$next';
-                          }
-                          currentLog = currentLog.copyWith(customValues: map);
-                        });
-                        widget.database.saveDailyLog(currentLog);
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ],
-        );
-      case LogItemType.entityGroup:
-        return const SizedBox.shrink();
-    }
-  }
+  ) =>
+      ProtocolCustomFieldWidget(
+        item: item,
+        currentLog: currentLog,
+        isLocked: _isLocked,
+        numberControllerFor: (id, initial) => _customNumberControllers.putIfAbsent(
+          id,
+          () => TextEditingController(text: initial),
+        ),
+        onCustomValuesChanged: (map, {bool immediate = false}) {
+          setState(() {
+            currentLog = currentLog.copyWith(customValues: map);
+          });
+          if (immediate) {
+            widget.database.saveDailyLog(currentLog);
+          } else {
+            _debouncedSave();
+          }
+        },
+      );
 
   // ==========================================
   // HELPER WIDGETS
@@ -1883,173 +1538,31 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     required Widget child,
     String? badge,
   }) =>
-      Material(
-        color: LogbookColors.deepTeal,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LogbookRadii.card),
-          side: BorderSide(color: LogbookColors.panelLight),
-        ),
-        child: ExpansionTile(
-          shape: const Border(),
-          collapsedShape: const Border(),
-          initiallyExpanded: true,
-          tilePadding: LogbookInsets.sectionHeader,
-          childrenPadding: LogbookInsets.sectionBody,
-          leading: Icon(icon, color: LogbookColors.aqua),
-          title: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textLarge,
-                  ),
-                ),
-              ),
-              if (badge != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: LogbookColors.panel,
-                    borderRadius: BorderRadius.circular(LogbookRadii.small),
-                    border: Border.all(color: LogbookColors.panelLight),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(
-                      color: LogbookColors.muted,
-                      fontSize: LogbookFontSizes.textTiny,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          children: [
-            AbsorbPointer(
-              absorbing: _isLocked,
-              child: child,
-            ),
-          ],
-        ),
+      ProtocolSectionCard(
+        title: title,
+        icon: icon,
+        isLocked: _isLocked,
+        badge: badge,
+        child: child,
       );
 
   Widget _binaryChoiceRow({
     required String title,
     required bool? value,
-    required String interpretation, // 'positive', 'negative', 'neutral'
+    required String interpretation,
     required ValueChanged<bool?> onChanged,
     bool enabled = true,
     TextStyle? titleStyle,
-  }) {
-    Color checkColor;
-    Color crossColor;
-    switch (interpretation) {
-      case 'negative':
-        checkColor = LogbookColors.coral;
-        crossColor = LogbookColors.positiveGreen;
-        break;
-      case 'neutral':
-        checkColor = LogbookColors.aqua;
-        crossColor = LogbookColors.aqua;
-        break;
-      case 'positive':
-      default:
-        checkColor = LogbookColors.positiveGreen;
-        crossColor = LogbookColors.coral;
-        break;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: LogbookPaddings.padTiny,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: titleStyle ??
-                  const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
-            ),
-          ),
-          wrapLockedOpacity(
-            enabled: _isLocked,
-            child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _binaryButton(
-                isSelected: value == false,
-                activeColor: crossColor,
-                icon: Icons.close_rounded,
-                enabled: enabled,
-                onTap: enabled
-                    ? () => onChanged(value == false ? null : false)
-                    : null,
-              ),
-              const SizedBox(width: LogbookGaps.small),
-              _binaryButton(
-                isSelected: value == true,
-                activeColor: checkColor,
-                icon: Icons.check_rounded,
-                enabled: enabled,
-                onTap: enabled
-                    ? () => onChanged(value == true ? null : true)
-                    : null,
-              ),
-            ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _binaryButton({
-    required bool isSelected,
-    required Color activeColor,
-    required IconData icon,
-    required VoidCallback? onTap,
-    bool enabled = true,
-  }) {
-    final effectiveColor =
-        enabled ? activeColor : LogbookColors.muted.withValues(alpha: 0.45);
-    return Material(
-      color: (enabled && isSelected)
-          ? activeColor.withValues(alpha: 0.22)
-          : LogbookColors.panel,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(LogbookRadii.small),
-        side: BorderSide(
-          color: (enabled && isSelected)
-              ? activeColor
-              : LogbookColors.panelLight,
-          width: (enabled && isSelected) ? 2 : 1,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(LogbookRadii.small),
-        child: Container(
-          width: 44,
-          height: 36,
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 20,
-            color: effectiveColor,
-          ),
-        ),
-      ),
-    );
-  }
+  }) =>
+      ProtocolBinaryChoiceRow(
+        title: title,
+        value: value,
+        interpretation: interpretation,
+        isLocked: _isLocked,
+        onChanged: onChanged,
+        enabled: enabled,
+        titleStyle: titleStyle,
+      );
 
   Widget _sliderItem({
     required String title,
@@ -2061,129 +1574,19 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     Color? customColor,
     String? activeLabel,
     required ValueChanged<int?> onChanged,
-  }) {
-    final effectiveColor = value != null
-        ? (customColor ?? _sliderColor(value, max, polarity))
-        : LogbookColors.aqua;
-    final hasActiveLabel = activeLabel != null && activeLabel.trim().isNotEmpty;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: LogbookPaddings.padMedium),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: LogbookFontSizes.textMedium,
-                ),
-              ),
-              const SizedBox(width: LogbookGaps.small),
-              if (value != null) ...[
-                Expanded(
-                  child: hasActiveLabel
-                      ? Text(
-                          '${activeLabel.trim()} · ',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: TextStyle(
-                            color: effectiveColor,
-                            fontWeight: FontWeight.w600,
-                            fontSize: LogbookFontSizes.textMedium,
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                Text(
-                  '$value / $max',
-                  style: TextStyle(
-                    color: effectiveColor,
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                InkWell(
-                  onTap: () => onChanged(null),
-                  borderRadius: BorderRadius.circular(LogbookRadii.pill),
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Icon(
-                      Icons.close,
-                      size: 16,
-                      color: LogbookColors.muted,
-                    ),
-                  ),
-                ),
-              ] else ...[
-                const Spacer(),
-                Text(
-                  '—',
-                  style: TextStyle(
-                    color: LogbookColors.muted,
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TextStyle(
-              color: LogbookColors.muted,
-              fontSize: LogbookFontSizes.textSmall,
-            ),
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return Listener(
-                behavior: HitTestBehavior.translucent,
-                onPointerDown: (event) {
-                  if (value == null) {
-                    final dx = (event.localPosition.dx - 24)
-                        .clamp(0.0, constraints.maxWidth - 48);
-                    final frac = dx / (constraints.maxWidth - 48);
-                    final next = (min + frac * (max - min)).round();
-                    onChanged(next);
-                  }
-                },
-                child: wrapLockedOpacity(
-                  enabled: _isLocked,
-                  child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 4,
-                    activeTrackColor: value != null
-                        ? effectiveColor
-                        : LogbookColors.panelLight,
-                    inactiveTrackColor: LogbookColors.panelLight,
-                    thumbColor: effectiveColor,
-                    thumbShape: value == null
-                        ? const _EmptyThumbShape()
-                        : const RoundSliderThumbShape(enabledThumbRadius: 10),
-                  ),
-                  child: Slider(
-                    value: (value ?? min)
-                        .toDouble()
-                        .clamp(min.toDouble(), max.toDouble()),
-                    min: min.toDouble(),
-                    max: max.toDouble(),
-                    divisions: max - min,
-                    onChanged: (next) => onChanged(next.round()),
-                  ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
+  }) =>
+      ProtocolSliderItem(
+        title: title,
+        subtitle: subtitle,
+        value: value,
+        min: min,
+        max: max,
+        polarity: polarity,
+        isLocked: _isLocked,
+        customColor: customColor,
+        activeLabel: activeLabel,
+        onChanged: onChanged,
+      );
 
   Widget _inlineSliderItem({
     required String title,
@@ -2192,149 +1595,14 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen> {
     required int max,
     required SliderPolarity polarity,
     required ValueChanged<int?> onChanged,
-  }) {
-    final effectiveColor = value != null
-        ? _sliderColor(value, max, polarity)
-        : LogbookColors.mint;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: LogbookFontSizes.textMedium,
-                ),
-              ),
-            ),
-            if (value != null) ...[
-              Text(
-                '$value / $max',
-                style: TextStyle(
-                  color: effectiveColor,
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textMedium,
-                ),
-              ),
-              const SizedBox(width: 4),
-              InkWell(
-                onTap: () => onChanged(null),
-                borderRadius: BorderRadius.circular(LogbookRadii.pill),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Icon(
-                    Icons.close,
-                    size: 16,
-                    color: LogbookColors.muted,
-                  ),
-                ),
-              ),
-            ] else ...[
-              Text(
-                '—',
-                style: TextStyle(
-                  color: LogbookColors.muted,
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textMedium,
-                ),
-              ),
-            ],
-          ],
-        ),
-        Text(
-          subtitle,
-          style: TextStyle(
-            color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
-          ),
-        ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            return Listener(
-              behavior: HitTestBehavior.translucent,
-              onPointerDown: (event) {
-                if (value == null) {
-                  final dx = (event.localPosition.dx - 24)
-                      .clamp(0.0, constraints.maxWidth - 48);
-                  final frac = dx / (constraints.maxWidth - 48);
-                  final next = (frac * max).round();
-                  onChanged(next);
-                }
-              },
-              child: wrapLockedOpacity(
-                enabled: _isLocked,
-                child: SliderTheme(
-                data: SliderTheme.of(context).copyWith(
-                  trackHeight: 4,
-                  activeTrackColor: value != null
-                      ? effectiveColor
-                      : LogbookColors.panelLight,
-                  inactiveTrackColor: LogbookColors.panelLight,
-                  thumbColor: effectiveColor,
-                  thumbShape: value == null
-                      ? const _EmptyThumbShape()
-                      : const RoundSliderThumbShape(enabledThumbRadius: 10),
-                ),
-                child: Slider(
-                  value: (value ?? 0).toDouble().clamp(0, max.toDouble()),
-                  min: 0,
-                  max: max.toDouble(),
-                  divisions: max,
-                  onChanged: (next) => onChanged(next.round()),
-                ),
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Color _sliderColor(int value, int max, SliderPolarity polarity) {
-    if (max <= 0) return LogbookColors.aqua;
-    final progress = value / max;
-    if (polarity == SliderPolarity.neutral) return LogbookColors.aqua;
-    final semanticProgress = polarity == SliderPolarity.positive
-        ? 1 - progress
-        : progress;
-    if (semanticProgress <= .65) {
-      return Color.lerp(
-        LogbookColors.positiveGreen,
-        LogbookColors.amber,
-        semanticProgress / .65,
-      )!;
-    }
-    return Color.lerp(
-      LogbookColors.amber,
-      LogbookColors.coral,
-      (semanticProgress - .65) / .35,
-    )!;
-  }
-}
-
-class _EmptyThumbShape extends SliderComponentShape {
-  const _EmptyThumbShape();
-
-  @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) => Size.zero;
-
-  @override
-  void paint(
-    PaintingContext context,
-    Offset center, {
-    required Animation<double> activationAnimation,
-    required Animation<double> enableAnimation,
-    required bool isDiscrete,
-    required TextPainter labelPainter,
-    required RenderBox parentBox,
-    required SliderThemeData sliderTheme,
-    TextDirection textDirection = TextDirection.ltr,
-    double value = 0.0,
-    double textScaleFactor = 1.0,
-    Size sizeWithOverflow = Size.zero,
-  }) {}
+  }) =>
+      ProtocolInlineSliderItem(
+        title: title,
+        subtitle: subtitle,
+        value: value,
+        max: max,
+        polarity: polarity,
+        isLocked: _isLocked,
+        onChanged: onChanged,
+      );
 }

@@ -5,7 +5,6 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
-import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
 import '../backup/logbook_backup_service.dart';
 import '../crisis/emergency_skill_kit.dart';
@@ -17,6 +16,7 @@ import '../shared/app_snackbar.dart';
 import '../shared/tab_settings_card.dart';
 import '../skills/skills_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
+import 'logbook_controller.dart';
 import 'widgets/add_custom_item_wizard_dialog.dart';
 
 part 'widgets/logbook_setup_panel.dart';
@@ -38,46 +38,30 @@ class LogbookHome extends StatefulWidget {
 }
 
 class _LogbookHomeState extends State<LogbookHome> {
-  final LogbookConfig config = LogbookConfig();
-  int selectedTab = 1; // Default to Curve (Spannungskurve)
-  DateTime selectedDate = DateTime.now();
-  bool isLoading = true;
+  late final LogbookController _controller = LogbookController(
+    database: widget.database,
+  );
   bool isAddingBehavior = false;
   bool isAddingSkill = false;
   bool isAddingBehaviorPartial = false;
   bool isAddingSkillPartial = false;
   final behaviorController = TextEditingController();
   final skillController = TextEditingController();
-  final ValueNotifier<int> _tabReselectSignal = ValueNotifier<int>(0);
   bool _hideArchivedBehaviors = false;
   bool _hideArchivedSkills = false;
   final Set<String> _expandedArchivedLayoutSections = {};
   bool _showArchivedReviewLayout = false;
 
-  int _tabIndexForKey(String? key) {
-    switch (key) {
-      case 'goal':
-        return 0;
-      case 'curve':
-        return 1;
-      case 'log':
-        return 2;
-      case 'review':
-        return 3;
-      case 'skills':
-        return 4;
-      default:
-        return 1;
-    }
-  }
+  LogbookConfig get config => _controller.config;
+  int get selectedTab => _controller.selectedTab;
+  DateTime get selectedDate => _controller.selectedDate;
+  bool get isLoading => _controller.isLoading;
 
   void _handleNotificationPayload() {
     final payload = LocalCheckInService.instance.pendingTabPayload.value;
     if (payload == null || !mounted) return;
     LocalCheckInService.instance.pendingTabPayload.value = null;
-    setState(() {
-      selectedTab = _tabIndexForKey(payload);
-    });
+    _controller.selectTabByKey(payload);
   }
 
   @override
@@ -89,74 +73,11 @@ class _LogbookHomeState extends State<LogbookHome> {
   }
 
   Future<void> _loadConfig() async {
-    final saved = await widget.database.loadConfig();
-    if (!mounted) return;
     final pendingPayload = LocalCheckInService.instance.pendingTabPayload.value;
     if (pendingPayload != null) {
       LocalCheckInService.instance.pendingTabPayload.value = null;
     }
-    setState(() {
-      config.cycle.startHour = saved.cycle.startHour;
-      selectedDate = currentCycleDate(saved.cycle.startHour);
-      config.targetBehaviors
-        ..clear()
-        ..addAll(saved.targetBehaviors);
-      config.archivedTargetBehaviors
-        ..clear()
-        ..addAll(saved.archivedTargetBehaviors);
-      config.skills
-        ..clear()
-        ..addAll(saved.skills);
-      config.archivedSkills
-        ..clear()
-        ..addAll(saved.archivedSkills);
-      config.layoutItems
-        ..clear()
-        ..addAll(saved.layoutItems);
-      config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;
-      config.checkInTimes = saved.checkInTimes;
-      config.showCrisisContacts = saved.showCrisisContacts;
-      config.trustedContactNumber = saved.trustedContactNumber;
-      config.crisisHotlineNumber = saved.crisisHotlineNumber;
-      config.languageCode = saved.languageCode;
-      config.themeMode = saved.themeMode;
-      config.skillsLibrary = saved.skillsLibrary;
-      config.dailyGoalMorningTimes = List<String>.from(
-        saved.dailyGoalMorningTimes,
-      );
-      config.dailyGoalEveningTimes = List<String>.from(
-        saved.dailyGoalEveningTimes,
-      );
-      config.curveReminderTimes = List<String>.from(
-        saved.curveReminderTimes,
-      );
-      config.defaultTab = saved.defaultTab;
-      config.userName = saved.userName;
-      config.userNamePrompted = saved.userNamePrompted;
-      config.curveLockMode = saved.curveLockMode;
-      config.goalsLockMode = saved.goalsLockMode;
-      config.logLockMode = saved.logLockMode;
-      config.partialActionBehaviors
-        ..clear()
-        ..addAll(saved.partialActionBehaviors);
-      config.partialThoughtSkills
-        ..clear()
-        ..addAll(saved.partialThoughtSkills);
-      config.reviewLayout
-        ..clear()
-        ..addAll(saved.reviewLayout);
-      config.reviewCollapseIncompleteWeeklyGoals =
-          saved.reviewCollapseIncompleteWeeklyGoals;
-      config.reviewCollapseIncompleteWeeklyEvents =
-          saved.reviewCollapseIncompleteWeeklyEvents;
-      config.reviewShowDailyGoalsInWeeklyGoals =
-          saved.reviewShowDailyGoalsInWeeklyGoals;
-      config.reviewShowDailyEntriesInWeeklyEvents =
-          saved.reviewShowDailyEntriesInWeeklyEvents;
-      config.reviewDaysSinceBehavior = saved.reviewDaysSinceBehavior;
-      selectedTab = _tabIndexForKey(pendingPayload ?? saved.defaultTab);
-      isLoading = false;
-    });
+    await _controller.loadConfig(pendingPayload: pendingPayload);
   }
 
   Future<void> _editUserName(AppLocalizations l10n) async {
@@ -194,11 +115,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     );
     controller.dispose();
     if (result == null || !mounted) return;
-    setState(() {
-      config.userName = result.trim();
-      config.userNamePrompted = true;
-    });
-    await _saveConfig();
+    await _controller.setUserName(result);
   }
 
   Widget _userNameCard(AppLocalizations l10n) {
@@ -262,9 +179,7 @@ class _LogbookHomeState extends State<LogbookHome> {
     );
   }
 
-  Future<void> _saveConfig() async {
-    await widget.database.saveConfig(config);
-  }
+  Future<void> _saveConfig() => _controller.saveConfig();
 
   @override
   void dispose() {
@@ -272,7 +187,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         .removeListener(_handleNotificationPayload);
     behaviorController.dispose();
     skillController.dispose();
-    _tabReselectSignal.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -336,18 +251,8 @@ class _LogbookHomeState extends State<LogbookHome> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () async {
-                    config.cycle.startHour = selectedHour;
-                    final cycleToday = currentCycleDate(selectedHour);
-                    if (DateTime(
-                      selectedDate.year,
-                      selectedDate.month,
-                      selectedDate.day,
-                    ).isAfter(cycleToday)) {
-                      selectedDate = cycleToday;
-                    }
-                    await _saveConfig();
+                    await _controller.setDayCycleStartHour(selectedHour);
                     if (context.mounted) Navigator.pop(context);
-                    if (mounted) setState(() {});
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: LogbookColors.aqua,
@@ -373,47 +278,21 @@ class _LogbookHomeState extends State<LogbookHome> {
   Future<void> addItem({required bool behavior}) async {
     final l10n = AppLocalizations.of(context);
     final controller = behavior ? behaviorController : skillController;
-    final value = controller.text.trim();
-    if (value.isEmpty) {
-      showAppSnackBar(context, l10n.nameCannotBeBlankOrDuplicate);
-      return;
-    }
-
-    final existingActive = behavior ? config.targetBehaviors : config.skills;
-    final existingArchived =
-        behavior ? config.archivedTargetBehaviors : config.archivedSkills;
-
-    if (existingActive.any(
-      (e) => e.trim().toLowerCase() == value.toLowerCase(),
-    )) {
-      showAppSnackBar(context, l10n.nameCannotBeBlankOrDuplicate);
-      return;
-    }
-
-    final archivedIndex = existingArchived.indexWhere(
-      (e) => e.trim().toLowerCase() == value.toLowerCase(),
+    final allowPartial =
+        behavior ? isAddingBehaviorPartial : isAddingSkillPartial;
+    final added = await _controller.addTrackedItem(
+      behavior: behavior,
+      rawName: controller.text,
+      allowPartial: allowPartial,
     );
-
+    if (!added) {
+      if (mounted) {
+        showAppSnackBar(context, l10n.nameCannotBeBlankOrDuplicate);
+      }
+      return;
+    }
+    if (!mounted) return;
     setState(() {
-      final String targetName;
-      if (archivedIndex != -1) {
-        final restored = existingArchived.removeAt(archivedIndex);
-        existingActive.add(restored);
-        targetName = restored;
-      } else {
-        existingActive.add(value);
-        targetName = value;
-      }
-      final partialSet = behavior
-          ? config.partialActionBehaviors
-          : config.partialThoughtSkills;
-      final allowPartial =
-          behavior ? isAddingBehaviorPartial : isAddingSkillPartial;
-      if (allowPartial) {
-        partialSet.add(targetName);
-      } else {
-        partialSet.remove(targetName);
-      }
       controller.clear();
       if (behavior) {
         isAddingBehavior = false;
@@ -423,84 +302,85 @@ class _LogbookHomeState extends State<LogbookHome> {
         isAddingSkillPartial = false;
       }
     });
-    await _saveConfig();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: isLoading
-            ? Center(
-                child: CircularProgressIndicator(color: LogbookColors.aqua),
-              )
-            : IndexedStack(
-                index: selectedTab,
-                children: [
-                  DailyGoalScreen(
-                    config: config,
-                    database: widget.database,
-                    date: selectedDate,
-                    onDateChanged: (date) =>
-                        setState(() => selectedDate = date),
-                    isActive: selectedTab == 0,
-                    closeSettingsSignal: _tabReselectSignal,
-                    settingsBuilder: (expanded, onClose) =>
-                        _buildInlineSettings(l10n, 'goal', expanded, onClose),
-                  ),
-                  TensionCurveScreen(
-                    config: config,
-                    database: widget.database,
-                    date: selectedDate,
-                    onDateChanged: (date) =>
-                        setState(() => selectedDate = date),
-                    isActive: selectedTab == 1,
-                    closeSettingsSignal: _tabReselectSignal,
-                    settingsBuilder: (expanded, onClose) =>
-                        _buildInlineSettings(l10n, 'curve', expanded, onClose),
-                  ),
-                  DailyProtocolScreen(
-                    config: config,
-                    database: widget.database,
-                    date: selectedDate,
-                    onDateChanged: (date) =>
-                        setState(() => selectedDate = date),
-                    isActive: selectedTab == 2,
-                    closeSettingsSignal: _tabReselectSignal,
-                    settingsBuilder: (expanded, onClose) =>
-                        _buildInlineSettings(l10n, 'log', expanded, onClose),
-                  ),
-                  ReviewScreen(
-                    config: config,
-                    database: widget.database,
-                    date: selectedDate,
-                    onDateChanged: (date) =>
-                        setState(() => selectedDate = date),
-                    isActive: selectedTab == 3,
-                    closeSettingsSignal: _tabReselectSignal,
-                    settingsBuilder: (expanded, onClose) =>
-                        _buildInlineSettings(l10n, 'review', expanded, onClose),
-                  ),
-                  SkillsScreen(
-                    config: config,
-                    database: widget.database,
-                  ),
-                ],
-              ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: NavigationBar(
-          selectedIndex: selectedTab,
-          onDestinationSelected: (index) {
-            if (index == selectedTab) {
-              _tabReselectSignal.value++;
-            } else {
-              setState(() => selectedTab = index);
-            }
-          },
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => Scaffold(
+        body: SafeArea(
+          child: isLoading
+              ? Center(
+                  child: CircularProgressIndicator(color: LogbookColors.aqua),
+                )
+              : IndexedStack(
+                  index: selectedTab,
+                  children: [
+                    DailyGoalScreen(
+                      config: config,
+                      database: widget.database,
+                      date: selectedDate,
+                      onDateChanged: _controller.setDate,
+                      isActive: selectedTab == 0,
+                      closeSettingsSignal: _controller.tabReselectSignal,
+                      settingsBuilder: (expanded, onClose) =>
+                          _buildInlineSettings(l10n, 'goal', expanded, onClose),
+                    ),
+                    TensionCurveScreen(
+                      config: config,
+                      database: widget.database,
+                      date: selectedDate,
+                      onDateChanged: _controller.setDate,
+                      isActive: selectedTab == 1,
+                      closeSettingsSignal: _controller.tabReselectSignal,
+                      settingsBuilder: (expanded, onClose) =>
+                          _buildInlineSettings(
+                            l10n,
+                            'curve',
+                            expanded,
+                            onClose,
+                          ),
+                    ),
+                    DailyProtocolScreen(
+                      config: config,
+                      database: widget.database,
+                      date: selectedDate,
+                      onDateChanged: _controller.setDate,
+                      isActive: selectedTab == 2,
+                      closeSettingsSignal: _controller.tabReselectSignal,
+                      settingsBuilder: (expanded, onClose) =>
+                          _buildInlineSettings(l10n, 'log', expanded, onClose),
+                    ),
+                    ReviewScreen(
+                      config: config,
+                      database: widget.database,
+                      date: selectedDate,
+                      onDateChanged: _controller.setDate,
+                      isActive: selectedTab == 3,
+                      closeSettingsSignal: _controller.tabReselectSignal,
+                      settingsBuilder: (expanded, onClose) =>
+                          _buildInlineSettings(
+                            l10n,
+                            'review',
+                            expanded,
+                            onClose,
+                          ),
+                    ),
+                    SkillsScreen(
+                      config: config,
+                      database: widget.database,
+                    ),
+                  ],
+                ),
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: NavigationBar(
+            selectedIndex: selectedTab,
+            onDestinationSelected: _controller.selectTab,
           backgroundColor: LogbookColors.deepTeal,
           indicatorColor: LogbookColors.panelLight,
           destinations: [
@@ -559,6 +439,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         foregroundColor: LogbookColors.ink,
         tooltip: l10n.openEmergencyKit,
         child: const Icon(Icons.favorite_rounded),
+      ),
       ),
     );
   }

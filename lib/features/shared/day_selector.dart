@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/logbook_theme.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/app_localizations_extras.dart';
 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -270,6 +271,20 @@ class DaySelector extends StatelessWidget {
 
 /// Week navigation bar for selecting past or current weeks, with tap-to-jump
 /// calendar picker and a separate settings box.
+String formatWeekRangeLabel(DateTime monday) {
+  final sunday = monday.add(const Duration(days: 6));
+  String pad2(int value) => value.toString().padLeft(2, '0');
+  final startDay = pad2(monday.day);
+  final startMonth = pad2(monday.month);
+  final endDay = pad2(sunday.day);
+  final endMonth = pad2(sunday.month);
+
+  if (monday.year == sunday.year) {
+    return '$startDay.$startMonth - $endDay.$endMonth.${sunday.year}';
+  }
+  return '$startDay.$startMonth.${monday.year} - $endDay.$endMonth.${sunday.year}';
+}
+
 class WeekSelector extends StatelessWidget {
   const WeekSelector({
     super.key,
@@ -314,12 +329,10 @@ class WeekSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final monday = _selectedMonday;
-    final sunday = monday.add(const Duration(days: 6));
     final today = currentCycleDate(dayStartHour);
     final currentMonday = today.subtract(Duration(days: today.weekday - 1));
     final canAdvance = monday.isBefore(currentMonday);
-    final label =
-        '${monday.day}.${monday.month}. - ${sunday.day}.${sunday.month}.${sunday.year}';
+    final label = formatWeekRangeLabel(monday);
 
     return _DateBarWithSettingsBox(
       onOpenSettings: onOpenSettings,

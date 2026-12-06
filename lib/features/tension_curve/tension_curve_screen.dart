@@ -9,11 +9,13 @@ import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../core/utils/date_key.dart';
 import '../../l10n/app_localizations.dart';
-import '../chain_analysis/deferred_chain_analysis_sheet.dart';
 import '../crisis/emergency_skill_kit.dart';
 import '../notifications/local_check_in_service.dart';
 import '../shared/day_selector.dart';
 import '../shared/tab_notification_card.dart';
+import '../shared/tab_settings_card.dart';
+import 'widgets/crisis_point_card.dart';
+import 'widgets/curve_control_bar.dart';
 import 'widgets/tension_curve_painter.dart';
 
 /// Interactive 24-hour tension curve (*Spannungskurve*) screen with two-step
@@ -42,7 +44,8 @@ class TensionCurveScreen extends StatefulWidget {
   State<TensionCurveScreen> createState() => _TensionCurveScreenState();
 }
 
-class _TensionCurveScreenState extends State<TensionCurveScreen> {
+class _TensionCurveScreenState extends State<TensionCurveScreen>
+    with TabInlineSettingsMixin<TensionCurveScreen> {
   final List<TensionPoint> points = [];
   final Map<String, CrisisAnalysis> crisisAnalyses = {};
   final Set<int> safetyShownHours = {};
@@ -51,30 +54,27 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   late int _selectedHour;
   int? _previewHour;
   int? _previewTension;
-  bool _showSettings = false;
   bool _canToggleLock = false;
   bool _isLocked = false;
   late int _lastLoadedStartHour = widget.config.cycle.startHour;
 
   @override
+  bool get isTabActive => widget.isActive;
+
+  @override
+  Listenable? get closeSettingsSignal => widget.closeSettingsSignal;
+
+  @override
   void initState() {
     super.initState();
-    widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
     _selectedHour =
         (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
     _loadData(resetLock: true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
   }
 
-  void _handleCloseSettingsSignal() {
-    if (widget.isActive && _showSettings && mounted) {
-      setState(() => _showSettings = false);
-    }
-  }
-
   @override
   void dispose() {
-    widget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
     _curveScrollController.dispose();
     super.dispose();
   }
@@ -82,13 +82,6 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
   @override
   void didUpdateWidget(covariant TensionCurveScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.closeSettingsSignal != widget.closeSettingsSignal) {
-      oldWidget.closeSettingsSignal?.removeListener(_handleCloseSettingsSignal);
-      widget.closeSettingsSignal?.addListener(_handleCloseSettingsSignal);
-    }
-    if (oldWidget.isActive && !widget.isActive && _showSettings) {
-      _showSettings = false;
-    }
     if (oldWidget.date != widget.date ||
         _lastLoadedStartHour != widget.config.cycle.startHour) {
       _lastLoadedStartHour = widget.config.cycle.startHour;
@@ -307,8 +300,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           date: widget.date,
           onChanged: widget.onDateChanged,
           dayStartHour: widget.config.cycle.startHour,
-          onOpenSettings: () => setState(() => _showSettings = !_showSettings),
-          settingsExpanded: _showSettings,
+          onOpenSettings: toggleInlineSettings,
+          settingsExpanded: showInlineSettings,
           isLocked: _isLocked,
           canToggleLock: _canToggleLock,
           onToggleLock: () {
@@ -320,7 +313,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           },
         ),
         TabNotificationCard(
-          expanded: _showSettings,
+          expanded: showInlineSettings,
           subtitle: l10n.curveNotificationsSubtitle,
           times: widget.config.curveReminderTimes,
           defaultTime: const TimeOfDay(hour: 10, minute: 0),
@@ -334,10 +327,10 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
         ),
         if (widget.settingsBuilder != null)
           widget.settingsBuilder!(
-            _showSettings,
-            () => setState(() => _showSettings = false),
+            showInlineSettings,
+            closeInlineSettings,
           ),
-        if (!_showSettings) ...[
+        if (!showInlineSettings) ...[
           const SizedBox(height: LogbookGaps.section),
         Container(
           padding: LogbookInsets.card,
@@ -670,7 +663,24 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
                         ],
                       ),
                       const SizedBox(height: LogbookGaps.small),
-                      _selectedHourControlBar(chartWidth),
+                      TensionCurveControlBar(
+                        selectedHour: _selectedHour,
+                        hourLabel: _hourLabel(_selectedHour),
+                        isViewingToday: _isViewingToday,
+                        currentCycleHour: _currentCycleHour,
+                        currentTension: points
+                            .where((p) => p.hour == _selectedHour)
+                            .firstOrNull
+                            ?.tension,
+                        isLocked: _isLocked,
+                        onStepHour: (delta) =>
+                            _stepSelectedHour(delta, chartWidth),
+                        onSelectNow: () =>
+                            _selectHour(_currentCycleHour, chartWidth),
+                        onDeletePoint: () => _deletePointForHour(_selectedHour),
+                        onSetPoint: (level) =>
+                            _setPointForHour(_selectedHour, level),
+                      ),
                     ],
                   );
                 },
@@ -679,7 +689,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           ),
         ),
         const SizedBox(height: LogbookGaps.small),
-        _legend(l10n),
+        const TensionCurveLegend(),
         if (_isViewingToday && crisisPoints.any(_isRecentCrisisPoint)) ...[
           const SizedBox(height: LogbookGaps.small),
           Container(
@@ -731,120 +741,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
           const SizedBox(height: LogbookGaps.small),
           Column(
             children: crisisPoints.map((point) {
-              final analysis = crisisAnalyses[_crisisKey(point)];
-              final hasAnswers = analysis != null &&
-                  analysis.answers.any((ans) => ans.trim().isNotEmpty);
-
-              return Padding(
-                padding: const EdgeInsets.only(
-                  bottom: LogbookPaddings.padSmall,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    wrapLockedOpacity(
-                      enabled: _isLocked,
-                      child: OutlinedButton.icon(
-                      onPressed: _isLocked
-                          ? null
-                          : () async {
-                        await showDeferredChainAnalysisSheet(
-                          context,
-                          database: widget.database,
-                          crisisKey: analysis?.crisisKey ?? _crisisKey(point),
-                          dayKey: _dayKey,
-                          hour: point.hour,
-                          tension: point.tension,
-                          occurredAt: point.occurredAt,
-                          trigger: l10n.deferredAnalysisTrigger(
-                            _hourLabel(point.hour),
-                            point.tension,
-                          ),
-                        );
-                        _loadData();
-                      },
-                      icon: Icon(
-                        hasAnswers
-                            ? Icons.check_circle_outline_rounded
-                            : Icons.history_edu_rounded,
-                        color: hasAnswers ? LogbookColors.aqua : null,
-                      ),
-                      label: Text(
-                        hasAnswers
-                            ? l10n.editCrisisAnalysis(_hourLabel(point.hour))
-                            : l10n.analyzeCrisisPoint(_hourLabel(point.hour)),
-                        style: const TextStyle(
-                          fontSize: LogbookFontSizes.textMedium,
-                        ),
-                      ),
-                    ),
-                    ),
-                    if (hasAnswers) ...[
-                      const SizedBox(height: LogbookGaps.tiny),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(LogbookRadii.card),
-                        onTap: _isLocked
-                            ? null
-                            : () async {
-                          await showDeferredChainAnalysisSheet(
-                            context,
-                            database: widget.database,
-                            crisisKey: analysis.crisisKey,
-                            dayKey: _dayKey,
-                            hour: point.hour,
-                            tension: point.tension,
-                            occurredAt: point.occurredAt,
-                            trigger: l10n.deferredAnalysisTrigger(
-                              _hourLabel(point.hour),
-                              point.tension,
-                            ),
-                          );
-                          _loadData();
-                        },
-                        child: Container(
-                        padding: LogbookInsets.cardTight,
-                        decoration: BoxDecoration(
-                          color: LogbookColors.panel,
-                          borderRadius: BorderRadius.circular(
-                            LogbookRadii.card,
-                          ),
-                          border: Border.all(color: LogbookColors.panelLight),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (analysis.situation.trim().isNotEmpty)
-                              _analysisAnswerRow(
-                                l10n.stepSituationTitle,
-                                analysis.situation.trim(),
-                              ),
-                            if (analysis.thoughts.trim().isNotEmpty)
-                              _analysisAnswerRow(
-                                l10n.stepThoughtsTitle,
-                                analysis.thoughts.trim(),
-                              ),
-                            if (analysis.feelings.trim().isNotEmpty)
-                              _analysisAnswerRow(
-                                l10n.stepFeelingsTitle,
-                                analysis.feelings.trim(),
-                              ),
-                            if (analysis.behavior.trim().isNotEmpty)
-                              _analysisAnswerRow(
-                                l10n.stepBehaviorTitle,
-                                analysis.behavior.trim(),
-                              ),
-                            if (analysis.consequences.trim().isNotEmpty)
-                              _analysisAnswerRow(
-                                l10n.stepConsequencesTitle,
-                                analysis.consequences.trim(),
-                              ),
-                          ],
-                        ),
-                      ),
-                      ),
-                    ],
-                  ],
-                ),
+              final key = _crisisKey(point);
+              return TensionCrisisPointCard(
+                point: point,
+                analysis: crisisAnalyses[key],
+                crisisKey: key,
+                dayKey: _dayKey,
+                hourLabel: _hourLabel(point.hour),
+                isLocked: _isLocked,
+                database: widget.database,
+                onReload: _loadData,
               );
             }).toList(),
           ),
@@ -853,231 +759,4 @@ class _TensionCurveScreenState extends State<TensionCurveScreen> {
       ],
     );
   }
-
-  Widget _selectedHourControlBar(double chartWidth) {
-    final currentPoint =
-        points.where((p) => p.hour == _selectedHour).firstOrNull;
-    final currentTension = currentPoint?.tension;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      decoration: BoxDecoration(
-        color: LogbookColors.panel,
-        borderRadius: BorderRadius.circular(LogbookRadii.card),
-        border: Border.all(color: LogbookColors.panelLight),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: _selectedHour > 0
-                    ? () => _stepSelectedHour(-1, chartWidth)
-                    : null,
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-              Text(
-                _hourLabel(_selectedHour),
-                style: TextStyle(
-                  color: LogbookColors.mint,
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textMedium,
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: _selectedHour < 23
-                    ? () => _stepSelectedHour(1, chartWidth)
-                    : null,
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-              if (_isViewingToday && _selectedHour != _currentCycleHour)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    backgroundColor: LogbookColors.aqua.withValues(alpha: .15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(LogbookRadii.small),
-                    ),
-                  ),
-                  onPressed: () => _selectHour(_currentCycleHour, chartWidth),
-                  child: Text(
-                    AppLocalizations.of(context).nowButton,
-                    style: TextStyle(
-                      color: LogbookColors.aqua,
-                      fontSize: LogbookFontSizes.textTiny,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              const Spacer(),
-              if (currentTension != null)
-                Text(
-                  '$currentTension/10',
-                  style: TextStyle(
-                    color: currentTension >= 7
-                        ? LogbookColors.coral
-                        : LogbookColors.aqua,
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
-                ),
-              if (currentTension != null)
-                wrapLockedOpacity(
-                  enabled: _isLocked,
-                  child: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: _isLocked
-                        ? null
-                        : () => _deletePointForHour(_selectedHour),
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 18,
-                      color: LogbookColors.muted,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          wrapLockedOpacity(
-            enabled: _isLocked,
-            child: Row(
-            children: List.generate(10, (index) {
-              final level = index + 1;
-              final isSelected = currentTension == level;
-              final accent =
-                  level >= 7 ? LogbookColors.coral : LogbookColors.aqua;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(LogbookRadii.small),
-                    onTap: _isLocked
-                        ? null
-                        : () {
-                      if (isSelected) {
-                        _deletePointForHour(_selectedHour);
-                      } else {
-                        _setPointForHour(_selectedHour, level);
-                      }
-                    },
-                    child: Container(
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? accent.withValues(alpha: .22)
-                            : (_isLocked
-                                ? Colors.transparent
-                                : LogbookColors.ink),
-                        borderRadius: BorderRadius.circular(LogbookRadii.small),
-                        border: Border.all(
-                          color: isSelected
-                              ? accent
-                              : (_isLocked
-                                  ? Colors.transparent
-                                  : LogbookColors.panelLight),
-                        ),
-                      ),
-                      child: Text(
-                        '$level',
-                        style: TextStyle(
-                          color: isSelected ? accent : LogbookColors.mint,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
-                          fontSize: LogbookFontSizes.textSmall,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _analysisAnswerRow(String title, String content) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 105,
-          child: Text(
-            title,
-            style: TextStyle(
-              color: LogbookColors.aqua,
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textSmall,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            content,
-            style: TextStyle(
-              color: LogbookColors.mint,
-              fontSize: LogbookFontSizes.textSmall,
-              height: 1.3,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _legend(AppLocalizations l10n) => Row(
-    children: [
-      Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: LogbookColors.mint,
-          shape: BoxShape.circle,
-          border: Border.all(color: LogbookColors.ink, width: 2),
-        ),
-      ),
-      const SizedBox(width: LogbookGaps.small),
-      Text(
-        l10n.loggedTension,
-        style: TextStyle(
-          color: LogbookColors.muted,
-          fontSize: LogbookFontSizes.textSmall,
-        ),
-      ),
-      const SizedBox(width: LogbookGaps.large),
-      Container(
-        width: 14,
-        height: 2.5,
-        color: LogbookColors.panelLight,
-      ),
-      const SizedBox(width: 6),
-      Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: LogbookColors.mint,
-          shape: BoxShape.circle,
-          border: Border.all(color: LogbookColors.coral, width: 2),
-        ),
-      ),
-      const SizedBox(width: LogbookGaps.small),
-      Text(
-        l10n.groundingThreshold,
-        style: TextStyle(
-          color: LogbookColors.muted,
-          fontSize: LogbookFontSizes.textSmall,
-        ),
-      ),
-    ],
-  );
 }

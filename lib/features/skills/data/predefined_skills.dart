@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../l10n/app_localizations_extras.dart';
 import '../models/skill_models.dart';
 
 class SenseItem {

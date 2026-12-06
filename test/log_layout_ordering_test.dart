@@ -565,8 +565,12 @@ void main() {
 
     final l10n = AppLocalizationsDe();
     // On current non-Sunday week, weeklyEvents starts collapsed; expand to inspect items.
-    await tester.tap(find.text(l10n.weeklyEventsSection));
-    await tester.pumpAndSettle();
+    final isSunday =
+        currentCycleDate(config.cycle.startHour).weekday == DateTime.sunday;
+    if (!isSunday) {
+      await tester.tap(find.text(l10n.weeklyEventsSection));
+      await tester.pumpAndSettle();
+    }
 
     expect(find.text(l10n.mostPleasantWeekLabel), findsNothing);
     expect(find.text(l10n.mostUnpleasantWeekLabel), findsOneWidget);
@@ -701,9 +705,13 @@ void main() {
 
     // On current non-Sunday week, Wochenziele starts collapsed; expand it first.
     final l10n = AppLocalizationsDe();
-    expect(find.text('Wochenziel ReadOnly'), findsNothing);
-    await tester.tap(find.text(l10n.weeklyGoalHeader));
-    await tester.pumpAndSettle();
+    final isSunday =
+        currentCycleDate(config.cycle.startHour).weekday == DateTime.sunday;
+    if (!isSunday) {
+      expect(find.text('Wochenziel ReadOnly'), findsNothing);
+      await tester.tap(find.text(l10n.weeklyGoalHeader));
+      await tester.pumpAndSettle();
+    }
 
     // Daily goal details are collapsed by default.
     expect(find.text('Wochenziel ReadOnly'), findsOneWidget);

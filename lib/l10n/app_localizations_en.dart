@@ -1,9 +1,13 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
-import 'skills/skills_localizations.dart';
-import 'skills/skills_localizations_en.dart';
 
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
 class AppLocalizationsEn extends AppLocalizations {
-  const AppLocalizationsEn();
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
   @override
   String get navLog => 'Log';
 
@@ -56,46 +60,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noItems => 'No items';
 
   @override
-  SkillsLocalizations get skills => const SkillsLocalizationsEn();
-
-  @override
-  String pointsCount(int count) => '$count ${count == 1 ? 'point' : 'points'}';
-
-  @override
-  String formatWeekday(int weekday) {
-    const weekdays = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
-    ];
-    return weekdays[(weekday - 1) % 7];
+  String pointsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
   }
 
-  @override
-  String formatShortDate(DateTime date) {
-    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${weekdays[date.weekday - 1]}, ${months[(date.month - 1) % 12]} ${date.day}';
-  }
-
-  // 1. Reflection
   @override
   String get whatHappenedHeader => '1. Daily reflection';
 
@@ -117,7 +91,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get selfEfficacyHint => 'What did I do well today?';
 
-  // 2. Symptoms
   @override
   String get symptomsHeader => '2. Symptoms';
 
@@ -129,34 +102,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selfCompassionLabel => 'Self-compassion';
+
   @override
   String get suicidalIdeationLabel => 'Suicidal ideation';
 
   @override
-  String suicidalIdeationLevel(int level) {
-    switch (level) {
-      case 0:
-        return '0 = none';
-      case 1:
-        return '1 = fleeting/passive, barely distressing';
-      case 2:
-        return '2 = recurring, distressing, but manageable';
-      case 3:
-        return '3 = persistent, painful, hard to distract';
-      case 4:
-        return '4 = very intense, overwhelming, borderline controllable';
-      case 5:
-        return '5 = acute impulses to act, strong urge to act';
-      case 6:
-        return '6 = concrete action or execution';
-      default:
-        return '$level / 6';
-    }
+  String suicidalIdeationWarning(int score) {
+    return 'Your suicidal ideation score is $score/6. Please consider seeking support. You do not have to fill out the rest of the log right now.';
   }
-
-  @override
-  String suicidalIdeationWarning(int score) =>
-      'Your suicidal ideation score is $score/6. Please consider seeking support. You do not have to fill out the rest of the log right now.';
 
   @override
   String get dissociationLabel => 'Dissociative symptoms';
@@ -170,7 +123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sleepQualityScale => '0 = not restful – 5 = excellent';
 
-  // 3. New ways
   @override
   String get newWaysHeader => '3. New ways';
 
@@ -185,22 +137,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skillsAppliedLabel => 'Skills applied?';
+
   @override
   String get therapyTrustLabel => 'Trust in therapy';
 
   @override
   String get therapyTrustScale => '0 = none – 5 = very strong';
 
-  // 4. Problem behavior
   @override
   String get problemBehaviorHeader => '4. Problem behavior';
 
   @override
   String get urgeLabel => 'Urge';
+
   @override
   String get actionTakenLabel => 'Action taken';
 
-  // 5. Influence factors
   @override
   String get dailyProtocolSectionHeader => '5. Influences';
 
@@ -228,7 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get menstruationLabel => 'Menstruation';
 
-  // Weekly Events / Highlights
   @override
   String get weeklyEventsSection => 'Events of the week';
 
@@ -244,7 +195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customEntryOption => 'Custom / free text...';
 
-  // Tension Curve
   @override
   String get tensionLabel => 'Tension';
 
@@ -256,15 +206,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groundButton => 'Open skill kit';
 
   @override
-  String tensionCrisisRecorded(int tension, String time) =>
-      'A tension level of $tension/10 was logged at $time. The analysis can be completed now or later.';
+  String tensionCrisisRecorded(int tension, String time) {
+    return 'A tension level of $tension/10 was logged at $time. The analysis can be completed now or later.';
+  }
 
   @override
-  String analyzeCrisisPoint(String time) => 'Analyze high tension at $time';
+  String analyzeCrisisPoint(String time) {
+    return 'Analyze high tension at $time';
+  }
 
   @override
-  String deferredAnalysisTrigger(String time, int tension) =>
-      'High tension at $time ($tension/10).';
+  String deferredAnalysisTrigger(String time, int tension) {
+    return 'High tension at $time ($tension/10).';
+  }
 
   @override
   String get loggedTension => 'Logged tension';
@@ -289,21 +243,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previousWeekLabel => 'Previous week';
 
   @override
-  String reviewPdfSaved(String path) => 'Review PDF saved to $path';
+  String reviewPdfSaved(String path) {
+    return 'Review PDF saved to $path';
+  }
 
   @override
   String get matrixMetric => '';
 
-  @override
-  List<String> get matrixWeekdays => const [
-    'Mo',
-    'Tu',
-    'We',
-    'Th',
-    'Fr',
-    'Sa',
-    'Su',
-  ];
   @override
   String get emergencyKitTitle => 'Skill chain';
 
@@ -316,6 +262,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skillBreathingTitle => 'Paced breathing';
+
   @override
   String get skillBreathingVisualDetail =>
       'Inhale for 4 seconds. Exhale for 6. The circle visualizes the breathing pattern.';
@@ -332,6 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crisisLine => 'Crisis line';
+
   @override
   String get deferredAnalysisTitle => 'Crisis analysis';
 
@@ -339,8 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepSituationTitle => 'Situation';
 
   @override
-  String get stepSituationQuestion =>
-      'What happened?';
+  String get stepSituationQuestion => 'What happened?';
 
   @override
   String get stepThoughtsTitle => 'Thoughts';
@@ -352,22 +299,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepFeelingsTitle => 'Feelings';
 
   @override
-  String get stepFeelingsQuestion =>
-      'How did you feel?';
+  String get stepFeelingsQuestion => 'How did you feel?';
 
   @override
   String get stepBehaviorTitle => 'Behavior';
 
   @override
-  String get stepBehaviorQuestion =>
-      'What actions did you take?';
+  String get stepBehaviorQuestion => 'What actions did you take?';
 
   @override
   String get stepConsequencesTitle => 'Consequences';
 
   @override
-  String get stepConsequencesQuestion =>
-      'Short-term? Long-term?';
+  String get stepConsequencesQuestion => 'Short-term? Long-term?';
 
   @override
   String get analysisInputHint => 'Enter here...';
@@ -389,13 +333,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageDe => 'Deutsch';
+
   @override
   String get themeSystemRegular => 'Follow system (regular)';
+
   @override
   String get themeDark => 'Dark';
 
   @override
   String get themeLight => 'Light';
+
   @override
   String get dayCycleTitle => 'Your day cycle';
 
@@ -405,6 +352,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveDayCycle => 'Save day cycle';
+
   @override
   String get hintBehavior => 'e.g. Self-harm';
 
@@ -418,8 +366,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get curveLockSection => 'Curve lock';
 
   @override
-  String get curveLockSubtitle =>
-      'Protects past days from accidental edits.';
+  String get curveLockSubtitle => 'Protects past days from accidental edits.';
 
   @override
   String get curveLockAllOff => 'Lock nothing';
@@ -438,15 +385,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get curveLockAllOn => 'Past days';
 
   @override
-  String get curveLockAllOnDesc =>
-      'Locks all past days.';
+  String get curveLockAllOnDesc => 'Locks all past days.';
 
   @override
   String get curveLockLockedTooltip => 'Tap to unlock';
 
   @override
-  String get curveLockUnlockedTooltip =>
-      'Tap to lock';
+  String get curveLockUnlockedTooltip => 'Tap to lock';
 
   @override
   String get curveLockOpenTooltip => 'Unlocked';
@@ -455,15 +400,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsLockSection => 'Goals lock';
 
   @override
-  String get goalsLockSubtitle =>
-      'Protects past goals from accidental edits.';
+  String get goalsLockSubtitle => 'Protects past goals from accidental edits.';
 
   @override
   String get goalsLockStrict => 'Past days & weeks';
 
   @override
-  String get goalsLockStrictDesc =>
-      'Locks all past daily and weekly goals.';
+  String get goalsLockStrictDesc => 'Locks all past daily and weekly goals.';
 
   @override
   String get goalsLockEmptyUnlocked => 'Filled past days & weeks';
@@ -496,8 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logLockSection => 'Log lock';
 
   @override
-  String get logLockSubtitle =>
-      'Protects past logs from accidental edits.';
+  String get logLockSubtitle => 'Protects past logs from accidental edits.';
 
   @override
   String get logLockPastDays => 'All past days';
@@ -540,7 +482,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notSetLabel => 'Not set';
 
   @override
-  String defaultNumberHint(String number) => 'Default: $number';
+  String defaultNumberHint(String number) {
+    return 'Default: $number';
+  }
 
   @override
   String get phoneNumberHint => 'Enter phone number';
@@ -549,8 +493,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAction => 'Clear';
 
   @override
-  String numberCopiedSnackbar(String number) =>
-      'Copied $number to clipboard';
+  String numberCopiedSnackbar(String number) {
+    return 'Copied $number to clipboard';
+  }
 
   @override
   String get exportBackup => 'Export backup';
@@ -569,13 +514,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupPasswordTitle => 'Backup password';
 
   @override
-  String get backupPasswordHint => 'Required to encrypt or restore your backup.';
+  String get backupPasswordHint =>
+      'Required to encrypt or restore your backup.';
 
   @override
-  String backupSaved(String path) => 'Encrypted backup saved to $path';
+  String backupSaved(String path) {
+    return 'Encrypted backup saved to $path';
+  }
 
   @override
-  String backupFailed(String error) => 'Backup failed: $error';
+  String backupFailed(String error) {
+    return 'Backup failed: $error';
+  }
 
   @override
   String get backupRestored =>
@@ -593,12 +543,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsUnavailable =>
       'Notifications are unavailable on this device.';
 
-  // Layout customization in setup
   @override
   String get layoutCustomizationTitle => 'Protocol layout & items';
 
   @override
   String get customizeLayoutButton => 'Customize layout';
+
   @override
   String get resetLayoutConfirm =>
       'Reset all fields and sections to standard DBT protocol?';
@@ -682,16 +632,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextStep => 'Next';
+
   @override
   String get substantiveMeaningHint => 'Enter meaning...';
 
-  // PDF Export
   @override
   String get pdfWeeklyProtocolTitle => 'Weekly Protocol';
 
   @override
-  String pdfWeekOf(int day, int month, int year) =>
-      'Week of $day.$month.$year';
+  String pdfWeekOf(int day, int month, int year) {
+    return 'Week of $day.$month.$year';
+  }
+
   @override
   String get pdfMostPleasantWeek => 'Most pleasant event of the week:';
 
@@ -705,8 +657,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfTensionScaleLabel => 'Tension 1 - 10';
 
   @override
-  String pdfHourlyPointsLogged(int count) =>
-      '$count ${count == 1 ? 'tension point' : ' tension points'} logged.';
+  String pdfHourlyPointsLogged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tension points logged.',
+      one: '1 tension point logged.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pdfNoPointsLogged => 'No tension points logged.';
@@ -734,15 +693,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSectionTitle => 'Notifications';
+
   @override
   String get addNotification => 'Add reminder';
 
   @override
-  String get noNotificationsConfigured =>
-      'No reminders set.';
+  String get noNotificationsConfigured => 'No reminders set.';
 
   @override
   String get deleteNotificationTooltip => 'Delete reminder';
+
   @override
   String get backupSectionTitle => 'Backup & Export';
 
@@ -758,7 +718,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Skills in your chain cannot be archived.';
 
   @override
-  String skillArchivedSnackbar(String name) => 'Skill "$name" archived.';
+  String skillArchivedSnackbar(String name) {
+    return 'Skill \"$name\" archived.';
+  }
 
   @override
   String get undo => 'Undo';
@@ -776,7 +738,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nowButton => 'Now';
 
   @override
-  String editCrisisAnalysis(String hourLabel) => 'Edit analysis ($hourLabel)';
+  String editCrisisAnalysis(String hourLabel) {
+    return 'Edit analysis ($hourLabel)';
+  }
 
   @override
   String get searchSkillsHint => 'Search skills...';
@@ -788,7 +752,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startSkillChain => 'Start chain';
 
   @override
-  String skillChainStepOf(int step, int total) => 'Step $step of $total';
+  String skillChainStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
   String get openSkillGuide => 'Open guide';
@@ -801,16 +767,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openPdfAction => 'Open';
+
   @override
   String get dailyGoalTab => 'Goal';
 
   @override
   String get dailyGoalHeader => 'Daily goal';
+
   @override
-  String dailyGoalHint(String weekday) => 'Daily goal for $weekday';
+  String dailyGoalHint(String weekday) {
+    return 'Daily goal for $weekday';
+  }
 
   @override
   String get dailyGoalAchievedLabel => 'Daily goal achieved?';
+
   @override
   String get dailyGoalNotSet => 'No daily goal set.';
 
@@ -818,12 +789,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultTabTitle => 'Default launch tab';
 
   @override
-  String remindersActiveSummary(int count) =>
-      '$count ${count == 1 ? 'reminder' : 'reminders'} active';
+  String remindersActiveSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders active',
+      one: '1 reminder active',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get goalNotificationsSubtitle =>
-      'Remind you to set your daily goal.';
+  String get goalNotificationsSubtitle => 'Remind you to set your daily goal.';
 
   @override
   String get curveNotificationsSubtitle =>
@@ -932,7 +909,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weeklyGoalHeader => 'Weekly goals';
 
   @override
-  String weeklyGoalHint(int index) => 'Weekly goal $index';
+  String weeklyGoalHint(int index) {
+    return 'Weekly goal $index';
+  }
 
   @override
   String get weeklyGoalsNotSet => 'No weekly goals set.';
@@ -974,10 +953,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Self-efficacious moment of the week:';
 
   @override
-  String weeklyHighlightFor(String title) => '$title (week)';
+  String weeklyHighlightFor(String title) {
+    return '$title (week)';
+  }
 
   @override
-  String pdfWeeklyHighlightFor(String title) => '$title (week):';
+  String pdfWeeklyHighlightFor(String title) {
+    return '$title (week):';
+  }
 
   @override
   String get weeklyHighlightTitleLabel => 'Weekly highlight title (optional)';
@@ -989,8 +972,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteCustomItemTitle => 'Delete category permanently?';
 
   @override
-  String deleteCustomItemConfirm(String title) =>
-      'Permanently delete "$title"? This cannot be undone.';
+  String deleteCustomItemConfirm(String title) {
+    return 'Permanently delete \"$title\"? This cannot be undone.';
+  }
 
   @override
   String get deleteAction => 'Delete';
@@ -1032,8 +1016,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDaysSinceTitle => 'Days since problem behavior';
 
   @override
-  String reviewDaysSinceLabel(String behavior) =>
-      'Days without $behavior';
+  String reviewDaysSinceLabel(String behavior) {
+    return 'Days without $behavior';
+  }
 
   @override
   String get reviewSelectBehaviorLabel => 'Select problem behavior';

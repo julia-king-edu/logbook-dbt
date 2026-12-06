@@ -197,9 +197,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Skill Chain'), findsOneWidget);
-      expect(find.text('High-Stress Skills (> 70%)'), findsOneWidget);
+      expect(find.text('High-Stress (> 70%)'), findsOneWidget);
       expect(find.text('Crisis Coping'), findsOneWidget);
-      expect(find.text('Emotion Regulation Skills'), findsOneWidget);
+      expect(find.text('Emotion Regulation'), findsOneWidget);
       expect(find.text('Mindfulness Exercises'), findsOneWidget);
 
       expect(find.text('Intense Sensory Stimuli'), findsWidgets);
@@ -209,7 +209,7 @@ void main() {
 
       // Verify German text is NOT shown
       expect(find.text('Skillskette'), findsNothing);
-      expect(find.text('Hochstress-Skills (> 70%)'), findsNothing);
+      expect(find.text('Hochstress (> 70%)'), findsNothing);
       expect(find.text('Gefühlsregulation'), findsNothing);
       expect(find.text('Achtsamkeitsübungen'), findsNothing);
       expect(find.text('Starke Sinnesreize'), findsNothing);
@@ -235,7 +235,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Skillskette'), findsOneWidget);
-      expect(find.text('Hochstress-Skills (> 70%)'), findsOneWidget);
+      expect(find.text('Hochstress (> 70%)'), findsOneWidget);
       expect(find.text('Krisenbewältigung'), findsOneWidget);
       expect(find.text('Gefühlsregulation'), findsOneWidget);
       expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
@@ -247,8 +247,8 @@ void main() {
 
       // Verify English text is NOT shown
       expect(find.text('Skill Chain'), findsNothing);
-      expect(find.text('High-Stress Skills (> 70%)'), findsNothing);
-      expect(find.text('Emotion Regulation Skills'), findsNothing);
+      expect(find.text('High-Stress (> 70%)'), findsNothing);
+      expect(find.text('Emotion Regulation'), findsNothing);
       expect(find.text('Mindfulness Exercises'), findsNothing);
       expect(find.text('Intense Sensory Stimuli'), findsNothing);
       expect(find.text('Breathing Exercise'), findsNothing);

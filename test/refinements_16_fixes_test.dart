@@ -6,6 +6,7 @@ import 'package:logbook/app/theme/logbook_theme.dart';
 import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/core/models/tension_point.dart';
+import 'package:logbook/core/utils/date_key.dart';
 import 'package:logbook/features/home/logbook_home.dart';
 import 'package:logbook/features/skills/data/predefined_skills.dart';
 import 'package:logbook/features/skills/models/skill_models.dart';
@@ -14,6 +15,7 @@ import 'package:logbook/features/skills/widgets/custom_skill_dialog.dart';
 import 'package:logbook/features/skills/widgets/skill_guidance_sheet.dart';
 import 'package:logbook/features/tension_curve/tension_curve_screen.dart';
 import 'package:logbook/l10n/app_localizations.dart';
+import 'package:logbook/l10n/app_localizations_extras.dart';
 import 'package:logbook/l10n/app_localizations_de.dart';
 import 'package:logbook/features/skills/widgets/add_skill_sheet.dart';
 import 'package:logbook/features/skills/widgets/skillskette_sheet.dart';
@@ -74,10 +76,16 @@ void main() {
     });
 
     testWidgets('3. Ground button on TensionCurveScreen opens Emergency Skill Kit', (tester) async {
-      final config = LogbookConfig();
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final config = LogbookConfig()..crisisPopupWindowMinutes = 60;
       // Add tension points with high tension >= 7 to trigger crisis banner
       final now = DateTime.now();
-      final dayKey = now.year * 10000 + now.month * 100 + now.day;
+      final cycleDate = currentCycleDate(config.cycle.startHour);
+      final dayKey = cycleDate.year * 10000 + cycleDate.month * 100 + cycleDate.day;
       final currentCycleHour =
           (now.hour - config.cycle.startHour + 24) % 24;
       await database.saveTensionPoint(
@@ -87,6 +95,7 @@ void main() {
           tension: 8,
           loggedAt: now,
         ),
+        dayStartHour: config.cycle.startHour,
       );
       await database.saveConfig(config);
 
@@ -95,7 +104,7 @@ void main() {
           child: TensionCurveScreen(
             config: config,
             database: database,
-            date: now,
+            date: cycleDate,
             onDateChanged: (_) {},
           ),
         ),

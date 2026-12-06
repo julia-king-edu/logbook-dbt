@@ -94,13 +94,13 @@ flutter test
 ### Tech Stack & Architecture
 
 - **Framework**: Flutter (Dart `^3.12.0`) with Material 3 and `dynamic_color`.
-- **State Management**: Lightweight `StatefulWidget` + `InheritedWidget` (`LogbookAppController`) + `FutureBuilder`—no external state-management framework required.
-- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 16` with incremental migrations `1 → 16`) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`). See [database_schema.dbml.txt](database_schema.dbml.txt) and [CHANGELOG.md](CHANGELOG.md).
-  - Core tables: `LogbookSettings`, `DailyLogs`, `TensionLogs`, `CrisisAnalyses`.
-- **Encrypted Backups**: `LogbookBackupService` derives a 256-bit key via `HKDF-SHA256` from the user's password and encrypts a JSON database snapshot using `AES-256-GCM` (`cryptography` package), saved/loaded via `file_picker` as `logbook-aes-gcm-v1` `.logbook` files.
+- **State Management**: Lightweight `ChangeNotifier` (`LogbookAppController`, `LogbookController`) + `ListenableBuilder` / `InheritedWidget` + `FutureBuilder`—no external state-management framework required.
+- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 18` with incremental migrations `1 → 18` and modular `@DriftAccessor` DAOs) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`). See [database_schema.dbml.txt](database_schema.dbml.txt) and [CHANGELOG.md](CHANGELOG.md).
+  - Core tables: `LogbookSettings`, `DailyLogs`, `WeeklyReviews`, `TensionLogs`, `CrisisAnalyses`.
+- **Encrypted Backups**: `LogbookBackupService` derives a 256-bit key via `PBKDF2-HMAC-SHA256` with a random 16-byte per-backup salt (`logbook-aes-gcm-v2`, with backward-compatible `v1` HKDF import) and encrypts a JSON database snapshot using `AES-256-GCM` (`cryptography` package), saved/loaded via `file_picker` as `.logbook` files.
 - **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package to render A4 landscape vector tables and daily tension plots directly from `DailyProtocolLog`, `TensionPoint`, and `CrisisAnalysis` models.
-- **Notifications**: `LocalCheckInService` schedules daily timezone-aware reminders via `flutter_local_notifications` and `timezone`.
-- **Localization**: Custom `AppLocalizations` and split `SkillsLocalizations` supporting `en` and `de` with system-locale fallback.
+- **Notifications**: `LocalCheckInService` schedules daily timezone-aware reminders via `flutter_local_notifications` and `timezone` (resolving the native Android IANA timezone via `MethodChannel`).
+- **Localization**: Flutter `gen-l10n` `.arb` files (`app_en.arb`, `app_de.arb`) + `AppLocalizationsExtras` and `SkillsLocalizations` supporting `en` and `de`.
 
 ### Project Structure
 
@@ -111,22 +111,22 @@ lib/
 │   ├── logbook_app.dart              # Root app, locale/theme controller, DB initialization
 │   └── theme/                        # Theme tokens, dimensions, Material You & dark/light palettes
 ├── core/
-│   ├── database/                     # Drift schema, migrations (v1–v16), SQLCipher opener
+│   ├── database/                     # Drift schema, migrations (v1–v18), DAOs, SQLCipher opener
 │   ├── models/                       # DailyProtocolLog, TensionPoint, CrisisAnalysis, LogbookConfig
-│   └── utils/                        # Date-key helpers (YYYYMMDD)
+│   └── utils/                        # Cycle-aware date-key helpers (YYYYMMDD)
 ├── features/
 │   ├── backup/                       # AES-256-GCM .logbook export/import service
 │   ├── chain_analysis/               # Deferred 5-step high-tension chain analysis wizard
 │   ├── crisis/                       # Crisis safety sheet & emergency skill kit overlay
 │   ├── daily_goal/                   # Weekly daily-goal planner tab (Tagesziel)
-│   ├── daily_protocol/               # Daily log tab (sliders, toggles, custom items)
-│   ├── home/                         # 5-tab NavigationBar shell (Goal, Curve, Log, Review, Skills) & inline settings
+│   ├── daily_protocol/               # Daily log tab (sliders, toggles, custom items) + widgets/
+│   ├── home/                         # 5-tab NavigationBar shell, LogbookController & inline settings
 │   ├── notifications/                # Local daily check-in reminder service
 │   ├── reports/                      # A4 landscape vector PDF report generator
-│   ├── review/                       # Weekly matrix, hourly pattern averages & PDF export
+│   ├── review/                       # Weekly matrix, hourly pattern averages & PDF export + widgets/
 │   ├── shared/                       # Reusable UI components (DaySelector, TabNotificationCard, TabSettingsCard, AppSnackBar)
-│   ├── skills/                       # Skills library, 4-slot Skillskette & interactive exercises
-│   └── tension_curve/                # 24h tension curve screen & CustomPainter
-└── l10n/                             # English & German localizations (app + skills/)
-test/                                 # Unit and widget tests (l10n, PDF, theme, DB, protocol, skills)
+│   ├── skills/                       # Skills library, 5-slot Skillskette & interactive exercises
+│   └── tension_curve/                # 24h tension curve screen, CustomPainter & widgets/
+└── l10n/                             # English & German ARB localizations (app + skills/)
+test/                                 # Unit and widget tests (l10n, PDF, theme, DB, backup, controller, skills)
 ```

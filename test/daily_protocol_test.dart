@@ -199,7 +199,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Emergency skill kit sheet should appear with warning reason
-        const l10nDe = AppLocalizationsDe();
+        final l10nDe = AppLocalizationsDe();
         expect(find.text(l10nDe.emergencyKitTitle), findsOneWidget);
         expect(find.text(l10nDe.suicidalIdeationWarning(4)), findsOneWidget);
       },

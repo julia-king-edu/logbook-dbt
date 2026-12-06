@@ -107,5 +107,16 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.jk.logbook/timezone",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "getLocalTimeZone") {
+                result.success(java.util.TimeZone.getDefault().id)
+            } else {
+                result.notImplemented()
+            }
+        }
     }
 }
