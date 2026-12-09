@@ -3,6 +3,10 @@
 All notable user-facing changes to **DBT Logbook** are documented in this file.
 Version numbering follows [Semantic Versioning](https://semver.org/): pre-`1.0.0` covers initial MVP milestones, and `1.0.0` marks the first complete, end-to-end release.
 
+## [4.0.2] - 2026-12-09
+### Changed
+- Unified the vertical spacing above the X-axis hour ticks on the **Curve** and **Review** *Tension Pattern* (*Spannungsverlauf*) charts for cleaner visual separation.
+
 ## [4.0.1] - 2026-12-09
 ### Added
 - Pressing the system Back button while an inline settings panel is open now closes settings and returns to the active tab.

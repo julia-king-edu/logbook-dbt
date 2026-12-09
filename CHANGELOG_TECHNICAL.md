@@ -4,6 +4,14 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.0.2] - 2026-12-09
+
+### Chart UI
+- **X-Axis Tick Spacing (`lib/features/tension_curve/tension_curve_screen.dart`, `lib/features/review/widgets/pattern_card.dart`)**:
+  - Standardized vertical spacing above the rotated 24-hour X-axis tick labels to `LogbookGaps.large` across both `TensionCurveScreen` and `ReviewPatternCard`.
+
+---
+
 ## [4.0.1] - 2026-12-09
 
 ### Navigation, SafeArea & Tests

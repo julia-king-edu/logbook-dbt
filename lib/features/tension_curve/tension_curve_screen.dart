@@ -788,7 +788,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                 child: Column(
                                   children: [
                                     tensionPlotStack,
-                                    const SizedBox(height: 14),
+                                    const SizedBox(height: LogbookGaps.large),
                                     xTicks,
                                   ],
                                 ),

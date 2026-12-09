@@ -135,7 +135,7 @@ class _ReviewPatternCardState extends State<ReviewPatternCard> {
                             child: const SizedBox.expand(),
                           ),
                         ),
-                        const SizedBox(height: LogbookGaps.small),
+                        const SizedBox(height: LogbookGaps.large),
                         SizedBox(
                           width: chartWidth,
                           height: 42,
