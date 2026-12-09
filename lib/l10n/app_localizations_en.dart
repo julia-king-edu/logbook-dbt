@@ -117,6 +117,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockPageOpenTooltip => 'Unlocked';
 
   @override
+  String get pressBackAgainToExit => 'Press back again to close the app';
+
+  @override
   String get tensionLabel => 'Tension';
 
   @override

@@ -316,19 +316,22 @@ class _UnifiedCrisisAnalysisWizardState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        LogbookPaddings.padLarge,
-        LogbookPaddings.padSmall,
-        LogbookPaddings.padLarge,
-        MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
-      ),
-      child: SingleChildScrollView(
-        child: switch (_stage) {
-          _SheetStage.chooser => _buildChooser(l10n),
-          _SheetStage.general => _buildGeneralWizard(l10n),
-          _SheetStage.dissociation => _buildDissociationWizard(l10n),
-        },
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          LogbookPaddings.padLarge,
+          LogbookPaddings.padSmall,
+          LogbookPaddings.padLarge,
+          MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
+        ),
+        child: SingleChildScrollView(
+          child: switch (_stage) {
+            _SheetStage.chooser => _buildChooser(l10n),
+            _SheetStage.general => _buildGeneralWizard(l10n),
+            _SheetStage.dissociation => _buildDissociationWizard(l10n),
+          },
+        ),
       ),
     );
   }

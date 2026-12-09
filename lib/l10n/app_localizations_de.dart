@@ -117,6 +117,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lockPageOpenTooltip => 'Nicht gesperrt';
 
   @override
+  String get pressBackAgainToExit =>
+      'Erneut Zurück drücken, um die App zu schließen';
+
+  @override
   String get tensionLabel => 'Spannungskurve';
 
   @override

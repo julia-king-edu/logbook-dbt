@@ -314,6 +314,12 @@ abstract class AppLocalizations {
   /// **'Unlocked'**
   String get lockPageOpenTooltip;
 
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to close the app'**
+  String get pressBackAgainToExit;
+
   /// No description provided for @tensionLabel.
   ///
   /// In en, this message translates to:

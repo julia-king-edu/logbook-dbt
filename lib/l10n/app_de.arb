@@ -36,6 +36,7 @@
   "lockPageLockedTooltip": "Entsperren?",
   "lockPageUnlockedTooltip": "Sperren?",
   "lockPageOpenTooltip": "Nicht gesperrt",
+  "pressBackAgainToExit": "Erneut Zurück drücken, um die App zu schließen",
   "tensionLabel": "Spannungskurve",
   "pointsCount": "{count, plural, =1{1 Punkt} other{{count} Punkte}}",
   "curveLegendTension": "Spannung",

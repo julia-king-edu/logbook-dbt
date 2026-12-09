@@ -51,6 +51,43 @@ class _LogbookHomeState extends State<LogbookHome> {
   bool _hideArchivedSkills = false;
   final Set<String> _expandedArchivedLayoutSections = {};
   bool _showArchivedReviewLayout = false;
+  final Map<String, bool> _settingsExpandedByTab = {};
+  final Map<String, VoidCallback> _closeSettingsByTab = {};
+  DateTime? _lastBackPressAt;
+
+  String _activeTabKey() => switch (selectedTab) {
+    0 => 'goal',
+    1 => 'curve',
+    2 => 'log',
+    3 => 'review',
+    _ => 'skills',
+  };
+
+  void _handleSystemBack(AppLocalizations l10n) {
+    final activeKey = _activeTabKey();
+    if (_settingsExpandedByTab[activeKey] == true) {
+      _settingsExpandedByTab[activeKey] = false;
+      _lastBackPressAt = null;
+      _closeSettingsByTab[activeKey]?.call();
+      return;
+    }
+
+    final now = DateTime.now();
+    final last = _lastBackPressAt;
+    if (last != null && now.difference(last) <= const Duration(seconds: 2)) {
+      _lastBackPressAt = null;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      SystemNavigator.pop();
+      return;
+    }
+
+    _lastBackPressAt = now;
+    showAppSnackBar(
+      context,
+      l10n.pressBackAgainToExit,
+      duration: const Duration(seconds: 2),
+    );
+  }
 
   LogbookConfig get config => _controller.config;
   int get selectedTab => _controller.selectedTab;
@@ -199,8 +236,10 @@ class _LogbookHomeState extends State<LogbookHome> {
       backgroundColor: LogbookColors.deepTeal,
       showDragHandle: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
-          padding: LogbookInsets.dialog,
+        builder: (context, setSheetState) => SafeArea(
+          top: false,
+          child: Padding(
+            padding: LogbookInsets.dialog,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,6 +309,7 @@ class _LogbookHomeState extends State<LogbookHome> {
               ),
             ],
           ),
+          ),
         ),
       ),
     );
@@ -310,7 +350,13 @@ class _LogbookHomeState extends State<LogbookHome> {
 
     return ListenableBuilder(
       listenable: _controller,
-      builder: (context, _) => Scaffold(
+      builder: (context, _) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _handleSystemBack(l10n);
+        },
+        child: Scaffold(
         body: SafeArea(
           child: isLoading
               ? Center(
@@ -380,7 +426,10 @@ class _LogbookHomeState extends State<LogbookHome> {
           top: false,
           child: NavigationBar(
             selectedIndex: selectedTab,
-            onDestinationSelected: _controller.selectTab,
+            onDestinationSelected: (index) {
+              _lastBackPressAt = null;
+              _controller.selectTab(index);
+            },
           backgroundColor: LogbookColors.deepTeal,
           indicatorColor: LogbookColors.panelLight,
           destinations: [
@@ -439,6 +488,7 @@ class _LogbookHomeState extends State<LogbookHome> {
         foregroundColor: LogbookColors.ink,
         tooltip: l10n.openEmergencyKit,
         child: const Icon(Icons.favorite_rounded),
+      ),
       ),
       ),
     );

@@ -164,6 +164,8 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     bool expanded,
     VoidCallback onClose,
   ) {
+    _settingsExpandedByTab[tabKey] = expanded;
+    _closeSettingsByTab[tabKey] = onClose;
     final parts = _themeParts();
     final brightnessIcon = switch (parts.mode) {
       'light' => Icons.light_mode_rounded,
@@ -1022,8 +1024,10 @@ extension _LogbookSetupPanel on _LogbookHomeState {
           minChildSize: .5,
           maxChildSize: .95,
           expand: false,
-          builder: (context, scrollController) => Padding(
-            padding: LogbookInsets.screenModal,
+          builder: (context, scrollController) => SafeArea(
+            top: false,
+            child: Padding(
+              padding: LogbookInsets.screenModal,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1063,6 +1067,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),

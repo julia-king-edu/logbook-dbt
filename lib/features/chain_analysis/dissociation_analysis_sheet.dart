@@ -197,13 +197,15 @@ class _DissociationAnalysisWizardState
       _ => l10n.stepConsequencesTitle,
     };
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        LogbookPaddings.padLarge,
-        LogbookPaddings.padSmall,
-        LogbookPaddings.padLarge,
-        MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
-      ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          LogbookPaddings.padLarge,
+          LogbookPaddings.padSmall,
+          LogbookPaddings.padLarge,
+          MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
+        ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -412,6 +414,7 @@ class _DissociationAnalysisWizardState
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logbook/app/theme/logbook_theme.dart';
@@ -10,6 +11,7 @@ import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/core/models/tension_point.dart';
 import 'package:logbook/core/utils/date_key.dart';
 import 'package:logbook/features/chain_analysis/dissociation_analysis_sheet.dart';
+import 'package:logbook/features/chain_analysis/unified_crisis_analysis_sheet.dart';
 import 'package:logbook/features/home/logbook_home.dart';
 import 'package:logbook/features/reports/logbook_pdf_report.dart';
 import 'package:logbook/features/review/review_screen.dart';
@@ -853,5 +855,126 @@ void main() {
     await tester.pumpAndSettle();
     saved = await tester.runAsync(() => database.loadConfig());
     expect(saved!.showDissociationDiary, isFalse);
+  });
+
+  testWidgets(
+      'showUnifiedCrisisAnalysisSheet clears bottom system navigation SafeArea padding',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    const dk = 20261110;
+    final occurredAt = DateTime(2026, 11, 10, 12);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(400, 700),
+          padding: EdgeInsets.only(bottom: 48),
+          viewPadding: EdgeInsets.only(bottom: 48),
+        ),
+        child: MaterialApp(
+          locale: const Locale('de'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () => showUnifiedCrisisAnalysisSheet(
+                  context,
+                  database: database,
+                  crisisKey: '$dk-8',
+                  dayKey: dk,
+                  hour: 8,
+                  tension: 8,
+                  occurredAt: occurredAt,
+                  hourLabel: '12:00',
+                  dayStartHour: 4,
+                  enableDissociationChoice: true,
+                ),
+                child: const Text('OpenUnified'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('OpenUnified'));
+    await tester.pumpAndSettle();
+
+    final bottomOptionRect = tester.getRect(
+      find.byKey(const ValueKey('choose_analysis_dissociation')),
+    );
+    // 700 screen height - 48 Android nav bar padding - padLarge (20) = 632 max bottom
+    expect(bottomOptionRect.bottom, lessThanOrEqualTo(700 - 48));
+  });
+
+  testWidgets(
+      'LogbookHome system Back closes inline settings first, then requires double back to exit',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    var poppedApp = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemNavigator.pop') {
+        poppedApp = true;
+      }
+      return null;
+    });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: LogbookHome(database: database),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizationsDe();
+
+    // Open inline settings on the default Curve tab
+    await tester.tap(find.byTooltip(l10n.navSetup).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.globalSettingsTitle), findsOneWidget);
+
+    // 1. Back closes inline settings and returns to regular tab
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.globalSettingsTitle), findsNothing);
+    expect(find.text(l10n.pressBackAgainToExit), findsNothing);
+    expect(poppedApp, isFalse);
+
+    // 2. Back on regular tab shows toast/snackbar warning
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text(l10n.pressBackAgainToExit), findsOneWidget);
+    expect(poppedApp, isFalse);
+
+    // 3. Second Back within 2s exits the app
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(poppedApp, isTrue);
   });
 }

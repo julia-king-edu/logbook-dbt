@@ -4,6 +4,18 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.0.1] - 2026-12-09
+
+### Navigation, SafeArea & Tests
+- **Bottom-Sheet SafeArea Insets**:
+  - Wrapped bottom-sheet contents in `SafeArea(top: false)` across `unified_crisis_analysis_sheet.dart`, `deferred_chain_analysis_sheet.dart`, `dissociation_analysis_sheet.dart`, `logbook_home.dart` (`showCycleEditor`), and `logbook_setup_panel.dart` (layout customization sheet) so bottom controls clear Android navigation bars when the keyboard is closed.
+- **System Back Handling (`lib/features/home/logbook_home.dart`, `lib/features/home/widgets/logbook_setup_panel.dart`, `lib/l10n/`)**:
+  - Wrapped the home `Scaffold` in `PopScope(canPop: false)` routing to `_handleSystemBack`, tracking per-tab inline settings state (`_settingsExpandedByTab` / `_closeSettingsByTab`) to close open inline settings on first Back and implementing a 2-second double-back exit guard with `pressBackAgainToExit` (`app_en.arb`, `app_de.arb`) and `SystemNavigator.pop()`.
+- **Tests (`test/dissociation_diary_test.dart`)**:
+  - Added widget tests for `showUnifiedCrisisAnalysisSheet` bottom `SafeArea` padding (`48` px) and `LogbookHome` system Back behavior (`160` total passing tests).
+
+---
+
 ## [4.0.0] - 2026-12-09
 
 ### Database Schema (`v19`–`v21`), Models & DAOs

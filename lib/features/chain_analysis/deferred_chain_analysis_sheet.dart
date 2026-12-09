@@ -153,13 +153,15 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
     ];
     final current = pages[page];
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        LogbookPaddings.padLarge,
-        LogbookPaddings.padSmall,
-        LogbookPaddings.padLarge,
-        MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
-      ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          LogbookPaddings.padLarge,
+          LogbookPaddings.padSmall,
+          LogbookPaddings.padLarge,
+          MediaQuery.viewInsetsOf(context).bottom + LogbookPaddings.padLarge,
+        ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,6 +281,7 @@ class _ChainAnalysisWizardState extends State<_ChainAnalysisWizard> {
             ],
           ),
         ],
+      ),
       ),
     );
   }

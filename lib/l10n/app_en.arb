@@ -36,6 +36,7 @@
   "lockPageLockedTooltip": "Tap to unlock",
   "lockPageUnlockedTooltip": "Tap to lock",
   "lockPageOpenTooltip": "Unlocked",
+  "pressBackAgainToExit": "Press back again to close the app",
   "tensionLabel": "Tension",
   "pointsCount": "{count, plural, =1{1 point} other{{count} points}}",
   "@pointsCount": {
