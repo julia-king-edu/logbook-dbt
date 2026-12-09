@@ -3,18 +3,31 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/logbook_theme.dart';
 import '../../../core/models/tension_point.dart';
 
+/// Analysis state of a high-tension (`>= 7`) hour point on the curve.
+enum CrisisPointStatus { unanalyzed, general, dissociation }
+
 class TensionCurvePainter extends CustomPainter {
   const TensionCurvePainter({
     required this.points,
+    this.showTensionDotNumbers = true,
+    this.crisisStatuses = const {},
     this.selectedHour,
     this.previewHour,
     this.previewTension,
   });
 
   final List<TensionPoint> points;
+  final bool showTensionDotNumbers;
+  final Map<int, CrisisPointStatus> crisisStatuses;
   final int? selectedHour;
   final int? previewHour;
   final int? previewTension;
+
+  Color _crisisColorFor(int hour) => switch (crisisStatuses[hour]) {
+    CrisisPointStatus.general => LogbookColors.purple,
+    CrisisPointStatus.dissociation => LogbookColors.amber,
+    _ => LogbookColors.coral,
+  };
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -29,18 +42,28 @@ class TensionCurvePainter extends CustomPainter {
     final areaPaint = Paint()
       ..color = LogbookColors.aqua.withValues(alpha: .08)
       ..style = PaintingStyle.fill;
-    final dotPaint = Paint()..color = LogbookColors.mint;
-    final alertPaint = Paint()
-      ..color = LogbookColors.coral.withValues(alpha: .2);
     final thresholdPaint = Paint()
       ..color = LogbookColors.panelLight
       ..strokeWidth = 2.5;
 
-    for (var index = 1; index <= 10; index++) {
+    final outerRRect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(LogbookRadii.medium),
+    );
+    final outerBorderPaint = Paint()
+      ..color = LogbookColors.panelLight.withValues(alpha: .8)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+
+    canvas.save();
+    canvas.clipRRect(outerRRect);
+
+    for (var index = 2; index <= 9; index++) {
       final y = _yForTension(index, size.height);
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
-    for (var index = 0; index <= 24; index++) {
+
+    for (var index = 1; index <= 23; index++) {
       final x = size.width * index / 24;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
@@ -73,32 +96,75 @@ class TensionCurvePainter extends CustomPainter {
       thresholdPaint,
     );
 
+    Path? curve;
     if (points.isNotEmpty) {
       final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
-      final curve = _curvePath(ordered, size);
+      curve = _curvePath(ordered, size);
       final area = Path.from(curve)
         ..lineTo(_xForHour(ordered.last.hour, size.width), size.height)
         ..lineTo(_xForHour(ordered.first.hour, size.width), size.height)
         ..close();
       canvas.drawPath(area, areaPaint);
+    }
+
+    canvas.restore();
+    canvas.drawRRect(outerRRect, outerBorderPaint);
+
+    final orderedPoints = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
+    final badgeBgPaint = Paint()..color = LogbookColors.ink;
+    if (curve != null) {
       canvas.drawPath(curve, linePaint);
 
-      for (final point in ordered) {
+      for (final point in orderedPoints) {
         final position = Offset(
           _xForHour(point.hour, size.width),
           _yForTension(point.tension, size.height),
         );
-        if (point.tension >= 7) canvas.drawCircle(position, 12, alertPaint);
-        canvas.drawCircle(position, 5, dotPaint);
-        canvas.drawCircle(
-          position,
-          5,
-          Paint()
-            ..color =
-                point.tension >= 7 ? LogbookColors.coral : LogbookColors.ink
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
+        final isHigh = point.tension >= 7;
+        final accent = isHigh ? _crisisColorFor(point.hour) : LogbookColors.aqua;
+        if (isHigh) {
+          canvas.drawCircle(
+            position,
+            12,
+            Paint()..color = accent.withValues(alpha: .22),
+          );
+        }
+        if (showTensionDotNumbers) {
+          canvas.drawCircle(position, 8.5, badgeBgPaint);
+          canvas.drawCircle(
+            position,
+            8.5,
+            Paint()
+              ..color = accent
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.8,
+          );
+          final tp = TextPainter(
+            text: TextSpan(
+              text: '${point.tension}',
+              style: TextStyle(
+                color: accent,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          tp.paint(
+            canvas,
+            Offset(position.dx - tp.width / 2, position.dy - tp.height / 2),
+          );
+        } else {
+          canvas.drawCircle(position, 5.0, badgeBgPaint);
+          canvas.drawCircle(
+            position,
+            5.0,
+            Paint()
+              ..color = accent
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.0,
+          );
+        }
       }
     }
 
@@ -110,7 +176,11 @@ class TensionCurvePainter extends CustomPainter {
       final crosshairPaint = Paint()
         ..color = previewColor.withValues(alpha: .6)
         ..strokeWidth = 1.5;
-      canvas.drawLine(Offset(px, 0), Offset(px, size.height), crosshairPaint);
+      canvas.drawLine(
+        Offset(px, 0),
+        Offset(px, size.height),
+        crosshairPaint,
+      );
       canvas.drawLine(Offset(0, py), Offset(size.width, py), crosshairPaint);
       canvas.drawCircle(
         Offset(px, py),

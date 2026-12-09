@@ -1,5 +1,5 @@
 Project logbook_dbt {
-  database_type: 'SQLite (SQLCipher via Drift, schemaVersion 18)'
+  database_type: 'SQLite (SQLCipher via Drift, schemaVersion 21)'
   Note: '''
     Encrypted local database for the DBT Logbook app.
     Defined in lib/core/database/logbook_database.dart.
@@ -32,6 +32,9 @@ Table logbook_settings {
   goals_lock_mode text [not null, default: 'empty_unlocked', note: '"strict" | "empty_unlocked" | "past_weeks_only" | "past_weeks_empty_unlocked" | "all_off"']
   log_lock_mode text [not null, default: 'past_days', note: '"past_days" | "all_off"']
   review_settings_json text [not null, default: '{}', note: 'JSON map storing review card layout & visibility settings']
+  show_dissociation_diary integer [not null, default: 1, note: 'Boolean (0/1): enables choosing the dissociation questionnaire on >= 7 crisis analyses and exporting to Review/PDF']
+  show_tension_dot_numbers integer [not null, default: 1, note: 'Boolean (0/1): render 1..10 tension levels inside Curve dots']
+  show_dissociation_dot_numbers integer [not null, default: 1, note: 'Boolean (0/1): retained schema v21 compatibility column (unused)']
 
   Note: 'Stores global app configuration, notification schedules, lock modes, and customized layouts.'
 }
@@ -93,5 +96,22 @@ Table crisis_analyses {
   Note: 'Behavioral crisis analyses linked to high-tension curve points (>= 7) via occurred_at_millis.'
 }
 
+Table dissociation_entries {
+  occurred_at_millis integer [pk, note: 'Unix epoch milliseconds of the logged hour (cycle-independent)']
+  active integer [not null, default: 1, note: 'Boolean (0/1): 0 when category switches to General, tension drops < 7, or hour is deleted so entered answers stay preserved']
+  linked_high_tension integer [not null, default: 1, note: 'Boolean (0/1): whether same-hour high tension (>= 7) is linked to this dissociation entry']
+  symptoms text [not null, default: '']
+  intensity integer [null, note: 'Dissociation intensity (1..10), synced from the corresponding >= 7 tension curve point']
+  triggers text [not null, default: '']
+  vulnerability text [not null, default: '']
+  early_warnings text [not null, default: '']
+  skills_tried text [not null, default: '']
+  skills_helpful text [null, note: '"yes" | "partial" | "no" | null']
+  consequences text [not null, default: '']
+
+  Note: 'Dissociation diary analyses attached to >= 7 tension curve points and exported to Review & PDF.'
+}
+
 // Logical relationships (not enforced by SQLite foreign keys)
 Ref: crisis_analyses.occurred_at_millis - tension_logs.occurred_at_millis
+Ref: dissociation_entries.occurred_at_millis - tension_logs.occurred_at_millis

@@ -1,13 +1,15 @@
 import 'package:drift/drift.dart';
 
 import '../../models/crisis_analysis.dart';
+import '../../models/daily_log.dart';
+import '../../models/dissociation_entry.dart';
 import '../../models/tension_point.dart';
 import '../../utils/date_key.dart';
 import '../logbook_database.dart';
 
 part 'tension_dao.g.dart';
 
-@DriftAccessor(tables: [TensionLogs, CrisisAnalyses])
+@DriftAccessor(tables: [TensionLogs, CrisisAnalyses, DissociationEntries])
 class TensionDao extends DatabaseAccessor<LogbookDatabase>
     with _$TensionDaoMixin {
   TensionDao(super.db);
@@ -167,5 +169,146 @@ class TensionDao extends DatabaseAccessor<LogbookDatabase>
               table.occurredAtMillis.equals(occurredAt.millisecondsSinceEpoch),
         ))
         .go();
+  }
+
+  DissociationEntry _rowToDissociationEntry(
+    DissociationEntryRow row,
+    int dayStartHour,
+  ) {
+    final occurredAt =
+        DateTime.fromMillisecondsSinceEpoch(row.occurredAtMillis);
+    final mappedDayKey = dayKeyFromDate(
+      cycleDateFor(occurredAt, dayStartHour: dayStartHour),
+    );
+    final mappedHour = (occurredAt.hour - dayStartHour + 24) % 24;
+    return DissociationEntry(
+      dayKey: mappedDayKey,
+      hour: mappedHour,
+      occurredAt: occurredAt,
+      active: row.active,
+      linkedHighTension: row.linkedHighTension,
+      symptoms: row.symptoms,
+      intensity: row.intensity,
+      triggers: row.triggers,
+      vulnerability: row.vulnerability,
+      earlyWarnings: row.earlyWarnings,
+      skillsTried: row.skillsTried,
+      skillsHelpful: GoalStatus.fromValue(row.skillsHelpful),
+      consequences: row.consequences,
+    );
+  }
+
+  Future<List<DissociationEntry>> loadDissociationEntriesForDay(
+    int dayKey, {
+    int dayStartHour = 0,
+    bool activeOnly = true,
+  }) async {
+    final cycleStart = dateFromDayKey(dayKey).add(Duration(hours: dayStartHour));
+    final cycleEnd = cycleStart.add(const Duration(hours: 24));
+    final query = select(dissociationEntries)
+      ..where((table) {
+        final range =
+            table.occurredAtMillis.isBiggerOrEqualValue(
+              cycleStart.millisecondsSinceEpoch,
+            ) &
+            table.occurredAtMillis.isSmallerThanValue(
+              cycleEnd.millisecondsSinceEpoch,
+            );
+        return activeOnly ? (range & table.active.equals(true)) : range;
+      })
+      ..orderBy([(table) => OrderingTerm.asc(table.occurredAtMillis)]);
+    final rows = await query.get();
+    return rows
+        .map((row) => _rowToDissociationEntry(row, dayStartHour))
+        .toList();
+  }
+
+  Future<List<DissociationEntry>> loadAllDissociationEntries({
+    int dayStartHour = 0,
+    bool activeOnly = true,
+  }) async {
+    final query = select(dissociationEntries)
+      ..orderBy([(table) => OrderingTerm.asc(table.occurredAtMillis)]);
+    if (activeOnly) {
+      query.where((table) => table.active.equals(true));
+    }
+    final rows = await query.get();
+    return rows
+        .map((row) => _rowToDissociationEntry(row, dayStartHour))
+        .toList();
+  }
+
+  Future<DissociationEntry?> loadDissociationEntryByMillis(
+    int occurredAtMillis, {
+    int dayStartHour = 0,
+  }) async {
+    final row = await (select(dissociationEntries)
+          ..where((table) => table.occurredAtMillis.equals(occurredAtMillis)))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return _rowToDissociationEntry(row, dayStartHour);
+  }
+
+  Future<DissociationEntry> activateDissociationPoint(
+    int dayKey,
+    int hour, {
+    int dayStartHour = 0,
+    int? intensity,
+  }) async {
+    final occurredAt =
+        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + hour));
+    final millis = occurredAt.millisecondsSinceEpoch;
+    final existing = await loadDissociationEntryByMillis(
+      millis,
+      dayStartHour: dayStartHour,
+    );
+    if (existing != null) {
+      final reactivated = existing.copyWith(
+        active: true,
+        intensity: intensity ?? existing.intensity,
+      );
+      await saveDissociationEntry(reactivated);
+      return reactivated;
+    }
+    final fresh = DissociationEntry(
+      dayKey: dayKey,
+      hour: hour,
+      occurredAt: occurredAt,
+      active: true,
+      intensity: intensity,
+    );
+    await saveDissociationEntry(fresh);
+    return fresh;
+  }
+
+  Future<void> deactivateDissociationPoint(
+    int dayKey,
+    int hour, {
+    int dayStartHour = 0,
+  }) async {
+    final occurredAt =
+        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + hour));
+    final millis = occurredAt.millisecondsSinceEpoch;
+    await (update(dissociationEntries)
+          ..where((table) => table.occurredAtMillis.equals(millis)))
+        .write(const DissociationEntriesCompanion(active: Value(false)));
+  }
+
+  Future<void> saveDissociationEntry(DissociationEntry entry) async {
+    await into(dissociationEntries).insertOnConflictUpdate(
+      DissociationEntriesCompanion.insert(
+        occurredAtMillis: Value(entry.occurredAt.millisecondsSinceEpoch),
+        active: Value(entry.active),
+        linkedHighTension: Value(entry.linkedHighTension),
+        symptoms: Value(entry.symptoms),
+        intensity: Value(entry.intensity),
+        triggers: Value(entry.triggers),
+        vulnerability: Value(entry.vulnerability),
+        earlyWarnings: Value(entry.earlyWarnings),
+        skillsTried: Value(entry.skillsTried),
+        skillsHelpful: Value(entry.skillsHelpful?.storageValue),
+        consequences: Value(entry.consequences),
+      ),
+    );
   }
 }

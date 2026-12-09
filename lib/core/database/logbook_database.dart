@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../models/crisis_analysis.dart';
 import '../models/daily_log.dart';
+import '../models/dissociation_entry.dart';
 import '../models/logbook_config.dart';
 import '../models/tension_point.dart';
 import '../utils/date_key.dart';
@@ -58,9 +59,34 @@ class LogbookSettings extends Table {
       text().withDefault(const Constant('past_days'))();
   TextColumn get reviewSettingsJson =>
       text().withDefault(const Constant('{}'))();
+  BoolColumn get showDissociationDiary =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get showTensionDotNumbers =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get showDissociationDotNumbers =>
+      boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('DissociationEntryRow')
+class DissociationEntries extends Table {
+  IntColumn get occurredAtMillis => integer()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+  BoolColumn get linkedHighTension =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get symptoms => text().withDefault(const Constant(''))();
+  IntColumn get intensity => integer().nullable()();
+  TextColumn get triggers => text().withDefault(const Constant(''))();
+  TextColumn get vulnerability => text().withDefault(const Constant(''))();
+  TextColumn get earlyWarnings => text().withDefault(const Constant(''))();
+  TextColumn get skillsTried => text().withDefault(const Constant(''))();
+  TextColumn get skillsHelpful => text().nullable()();
+  TextColumn get consequences => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {occurredAtMillis};
 }
 
 class CrisisAnalyses extends Table {
@@ -135,6 +161,7 @@ class TensionLogs extends Table {
     WeeklyReviews,
     DailyLogs,
     TensionLogs,
+    DissociationEntries,
   ],
   daos: [
     SettingsDao,
@@ -147,7 +174,7 @@ class LogbookDatabase extends _$LogbookDatabase {
   LogbookDatabase(super.e);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 21;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -553,6 +580,54 @@ class LogbookDatabase extends _$LogbookDatabase {
           );
         }
       }
+      if (from < 19) {
+        final cols = await customSelect(
+          'PRAGMA table_info("logbook_settings")',
+        ).get();
+        final colNames = cols.map((row) => row.data['name'] as String).toSet();
+        if (!colNames.contains('show_dissociation_diary')) {
+          await m.addColumn(
+            logbookSettings,
+            logbookSettings.showDissociationDiary,
+          );
+        }
+        final dissTable = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name='dissociation_entries'",
+        ).get();
+        if (dissTable.isEmpty) {
+          await m.createTable(dissociationEntries);
+        }
+      }
+      if (from < 20) {
+        final cols = await customSelect(
+          'PRAGMA table_info("dissociation_entries")',
+        ).get();
+        final colNames = cols.map((row) => row.data['name'] as String).toSet();
+        if (!colNames.contains('linked_high_tension')) {
+          await m.addColumn(
+            dissociationEntries,
+            dissociationEntries.linkedHighTension,
+          );
+        }
+      }
+      if (from < 21) {
+        final cols = await customSelect(
+          'PRAGMA table_info("logbook_settings")',
+        ).get();
+        final colNames = cols.map((row) => row.data['name'] as String).toSet();
+        if (!colNames.contains('show_tension_dot_numbers')) {
+          await m.addColumn(
+            logbookSettings,
+            logbookSettings.showTensionDotNumbers,
+          );
+        }
+        if (!colNames.contains('show_dissociation_dot_numbers')) {
+          await m.addColumn(
+            logbookSettings,
+            logbookSettings.showDissociationDotNumbers,
+          );
+        }
+      }
     },
     beforeOpen: (details) async {
       final tableCheck = await customSelect(
@@ -628,6 +703,62 @@ class LogbookDatabase extends _$LogbookDatabase {
     int dayStartHour = 0,
   }) =>
       tensionDao.deleteTensionPoint(dayKey, hour, dayStartHour: dayStartHour);
+
+  Future<List<DissociationEntry>> loadDissociationEntriesForDay(
+    int dayKey, {
+    int dayStartHour = 0,
+    bool activeOnly = true,
+  }) =>
+      tensionDao.loadDissociationEntriesForDay(
+        dayKey,
+        dayStartHour: dayStartHour,
+        activeOnly: activeOnly,
+      );
+
+  Future<List<DissociationEntry>> loadAllDissociationEntries({
+    int dayStartHour = 0,
+    bool activeOnly = true,
+  }) =>
+      tensionDao.loadAllDissociationEntries(
+        dayStartHour: dayStartHour,
+        activeOnly: activeOnly,
+      );
+
+  Future<DissociationEntry?> loadDissociationEntryByMillis(
+    int occurredAtMillis, {
+    int dayStartHour = 0,
+  }) =>
+      tensionDao.loadDissociationEntryByMillis(
+        occurredAtMillis,
+        dayStartHour: dayStartHour,
+      );
+
+  Future<DissociationEntry> activateDissociationPoint(
+    int dayKey,
+    int hour, {
+    int dayStartHour = 0,
+    int? intensity,
+  }) =>
+      tensionDao.activateDissociationPoint(
+        dayKey,
+        hour,
+        dayStartHour: dayStartHour,
+        intensity: intensity,
+      );
+
+  Future<void> deactivateDissociationPoint(
+    int dayKey,
+    int hour, {
+    int dayStartHour = 0,
+  }) =>
+      tensionDao.deactivateDissociationPoint(
+        dayKey,
+        hour,
+        dayStartHour: dayStartHour,
+      );
+
+  Future<void> saveDissociationEntry(DissociationEntry entry) =>
+      tensionDao.saveDissociationEntry(entry);
 
   Future<Map<String, dynamic>> exportSnapshot() =>
       snapshotDao.exportSnapshot();

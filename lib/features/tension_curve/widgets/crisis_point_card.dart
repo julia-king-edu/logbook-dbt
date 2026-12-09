@@ -5,7 +5,7 @@ import '../../../core/database/logbook_database.dart';
 import '../../../core/models/crisis_analysis.dart';
 import '../../../core/models/tension_point.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../chain_analysis/deferred_chain_analysis_sheet.dart';
+import '../../chain_analysis/unified_crisis_analysis_sheet.dart';
 
 class TensionCrisisPointCard extends StatelessWidget {
   const TensionCrisisPointCard({
@@ -18,6 +18,8 @@ class TensionCrisisPointCard extends StatelessWidget {
     required this.isLocked,
     required this.database,
     required this.onReload,
+    required this.dayStartHour,
+    this.enableDissociationChoice = true,
   });
 
   final TensionPoint point;
@@ -28,6 +30,8 @@ class TensionCrisisPointCard extends StatelessWidget {
   final bool isLocked;
   final LogbookDatabase database;
   final VoidCallback onReload;
+  final int dayStartHour;
+  final bool enableDissociationChoice;
 
   @override
   Widget build(BuildContext context) {
@@ -37,15 +41,18 @@ class TensionCrisisPointCard extends StatelessWidget {
         currentAnalysis.answers.any((ans) => ans.trim().isNotEmpty);
 
     Future<void> openSheet() async {
-      await showDeferredChainAnalysisSheet(
+      await showUnifiedCrisisAnalysisSheet(
         context,
         database: database,
         crisisKey: currentAnalysis?.crisisKey ?? crisisKey,
         dayKey: dayKey,
         hour: point.hour,
         tension: point.tension,
-        occurredAt: point.occurredAt,
-        trigger: l10n.deferredAnalysisTrigger(hourLabel, point.tension),
+        occurredAt: point.occurredAt ?? point.loggedAt,
+        hourLabel: hourLabel,
+        dayStartHour: dayStartHour,
+        enableDissociationChoice: enableDissociationChoice,
+        initialCategory: hasAnswers ? CrisisAnalysisCategory.general : null,
       );
       onReload();
     }
@@ -60,10 +67,8 @@ class TensionCrisisPointCard extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: isLocked ? null : openSheet,
               icon: Icon(
-                hasAnswers
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.history_edu_rounded,
-                color: hasAnswers ? LogbookColors.aqua : null,
+                Icons.show_chart_rounded,
+                color: hasAnswers ? LogbookColors.purple : LogbookColors.coral,
               ),
               label: Text(
                 hasAnswers

@@ -24,7 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSetup => 'Setup';
 
   @override
-  String get openEmergencyKit => 'Open emergency skill kit';
+  String get dailyGoalTab => 'Goal';
 
   @override
   String get add => 'Add';
@@ -45,6 +45,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
+  String get previousStep => 'Previous';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get nextStep => 'Next';
+
+  @override
   String get export => 'Export';
 
   @override
@@ -57,7 +66,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no => 'No';
 
   @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get clearAction => 'Clear';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedHeader => 'Archived';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
   String get noItems => 'No items';
+
+  @override
+  String get notRecorded => '';
+
+  @override
+  String get previousDayTooltip => 'Previous day';
+
+  @override
+  String get nextDayTooltip => 'Next day';
+
+  @override
+  String get jumpToToday => 'Today';
+
+  @override
+  String get nowButton => 'Now';
+
+  @override
+  String get lockPageLockedTooltip => 'Tap to unlock';
+
+  @override
+  String get lockPageUnlockedTooltip => 'Tap to lock';
+
+  @override
+  String get lockPageOpenTooltip => 'Unlocked';
+
+  @override
+  String get tensionLabel => 'Tension';
 
   @override
   String pointsCount(int count) {
@@ -69,6 +129,189 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get curveLegendTension => 'Tension';
+
+  @override
+  String get curveLegendNotAnalyzed => 'Undefined';
+
+  @override
+  String get curveLegendHighTension => 'Tension';
+
+  @override
+  String get curveLegendDissociation => 'Dissociation';
+
+  @override
+  String get highTensionBanner =>
+      'You are or were recently in high tension. Use skills before completing the analysis.';
+
+  @override
+  String get groundButton => 'Open skill kit';
+
+  @override
+  String tensionCrisisRecorded(int tension, String time) {
+    return 'A tension level of $tension/10 was logged at $time. The analysis can be completed now or later.';
+  }
+
+  @override
+  String analyzeCrisisPoint(String time) {
+    return 'Analyze event at $time';
+  }
+
+  @override
+  String editCrisisAnalysis(String hourLabel) {
+    return 'Edit analysis ($hourLabel)';
+  }
+
+  @override
+  String analyzeDissociationAt(String time) {
+    return 'Analyze dissociation at $time';
+  }
+
+  @override
+  String editDissociationAt(String time) {
+    return 'Edit dissociation at $time';
+  }
+
+  @override
+  String get analysisTypeChooserTitle => 'Choose analysis type';
+
+  @override
+  String get analysisTypeGeneralTitle => 'General questionnaire';
+
+  @override
+  String get analysisTypeGeneralSubtitle =>
+      'Situation, thoughts, feelings, behavior, consequences';
+
+  @override
+  String get analysisTypeDissociationTitle => 'Dissociation diary';
+
+  @override
+  String get analysisTypeDissociationSubtitle =>
+      'Symptoms, triggers, vulnerability, early warning signs, skills, consequences';
+
+  @override
+  String get deferredAnalysisTitle => 'Crisis analysis';
+
+  @override
+  String deferredAnalysisTrigger(String time, int tension) {
+    return 'High tension at $time ($tension/10).';
+  }
+
+  @override
+  String get stepSituationTitle => 'Situation';
+
+  @override
+  String get stepSituationQuestion => 'What happened?';
+
+  @override
+  String get stepThoughtsTitle => 'Thoughts';
+
+  @override
+  String get stepThoughtsQuestion => 'What did you think?';
+
+  @override
+  String get stepFeelingsTitle => 'Feelings';
+
+  @override
+  String get stepFeelingsQuestion => 'How did you feel?';
+
+  @override
+  String get stepBehaviorTitle => 'Behavior';
+
+  @override
+  String get stepBehaviorQuestion => 'What actions did you take?';
+
+  @override
+  String get stepConsequencesTitle => 'Consequences';
+
+  @override
+  String get stepConsequencesQuestion => 'Short-term? Long-term?';
+
+  @override
+  String get analysisInputHint => 'Enter here...';
+
+  @override
+  String get dissociationHeader => 'Dissociation Analysis';
+
+  @override
+  String dissociationTrigger(String time) {
+    return 'Dissociation at $time';
+  }
+
+  @override
+  String dissociationIntensityLabel(int level) {
+    return 'Intensity $level/10';
+  }
+
+  @override
+  String get dissociationSymptomsTitle => 'Dissociative symptoms';
+
+  @override
+  String get dissociationSymptomsHint =>
+      'e.g. derealization, depersonalization, tunnel vision, numbness…';
+
+  @override
+  String get dissociationTriggersTitle => 'Triggers';
+
+  @override
+  String get dissociationTriggersHint => 'What triggered the dissociation?';
+
+  @override
+  String get dissociationVulnerabilityEarlyTitle =>
+      'Vulnerability & early signs';
+
+  @override
+  String get dissociationVulnerabilityLabel => 'General vulnerability factors';
+
+  @override
+  String get dissociationVulnerabilityHint =>
+      'e.g. little sleep, low energy, unprocessed feelings…';
+
+  @override
+  String get dissociationEarlyWarningsLabel => 'Early warning signs';
+
+  @override
+  String get dissociationEarlyWarningsHint =>
+      'e.g. narrowing vision, trouble understanding speech, numbing…';
+
+  @override
+  String get dissociationSkillsTriedTitle => 'Skills tried?';
+
+  @override
+  String get dissociationSkillsTriedHint => 'Which skills did you try?';
+
+  @override
+  String get dissociationSkillsHelpfulLabel => 'Were the skills helpful?';
+
+  @override
+  String get weeklyGoalHeader => 'Weekly goals';
+
+  @override
+  String weeklyGoalHint(int index) {
+    return 'Weekly goal $index';
+  }
+
+  @override
+  String get weeklyGoalsNotSet => 'No weekly goals set.';
+
+  @override
+  String get lastWeekGoalsTitle => 'Last Week';
+
+  @override
+  String get dailyGoalHeader => 'Daily goal';
+
+  @override
+  String dailyGoalHint(String weekday) {
+    return 'Daily goal for $weekday';
+  }
+
+  @override
+  String get dailyGoalAchievedLabel => 'Daily goal achieved?';
+
+  @override
+  String get dailyGoalNotSet => 'No daily goal set.';
 
   @override
   String get whatHappenedHeader => '1. Daily reflection';
@@ -190,65 +433,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mostUnpleasantWeekLabel => 'Most unpleasant event of the week';
 
   @override
+  String get mostSelfEfficaciousWeekLabel =>
+      'Self-efficacious moment of the week';
+
+  @override
+  String weeklyHighlightFor(String title) {
+    return '$title (week)';
+  }
+
+  @override
   String get selectFromWeek => 'Choose from this week\'s entries...';
 
   @override
   String get customEntryOption => 'Custom / free text...';
 
   @override
-  String get tensionLabel => 'Tension';
-
-  @override
-  String get highTensionBanner =>
-      'You are or were recently in high tension. Use skills before completing the analysis.';
-
-  @override
-  String get groundButton => 'Open skill kit';
-
-  @override
-  String tensionCrisisRecorded(int tension, String time) {
-    return 'A tension level of $tension/10 was logged at $time. The analysis can be completed now or later.';
-  }
-
-  @override
-  String analyzeCrisisPoint(String time) {
-    return 'Analyze high tension at $time';
-  }
-
-  @override
-  String deferredAnalysisTrigger(String time, int tension) {
-    return 'High tension at $time ($tension/10).';
-  }
-
-  @override
-  String get loggedTension => 'Logged tension';
-
-  @override
-  String get groundingThreshold => 'High-Tension Threshold';
-
-  @override
-  String get exportVectorPdfTooltip =>
-      'Export weekly protocol and tension curves as PDF';
-
-  @override
-  String get weeklyMatrixSection => 'Weekly table';
-
-  @override
-  String get tensionPatternsSection => 'Tension pattern';
-
-  @override
-  String get currentWeekLabel => 'Current week';
-
-  @override
-  String get previousWeekLabel => 'Previous week';
-
-  @override
-  String reviewPdfSaved(String path) {
-    return 'Review PDF saved to $path';
-  }
-
-  @override
-  String get matrixMetric => '';
+  String get openEmergencyKit => 'Open emergency skill kit';
 
   @override
   String get emergencyKitTitle => 'Skill chain';
@@ -281,46 +481,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String get crisisLine => 'Crisis line';
 
   @override
-  String get deferredAnalysisTitle => 'Crisis analysis';
+  String get searchSkillsHint => 'Search skills...';
 
   @override
-  String get stepSituationTitle => 'Situation';
+  String get noMatchingSkills => 'No matching skills found.';
 
   @override
-  String get stepSituationQuestion => 'What happened?';
+  String get startSkillChain => 'Start chain';
 
   @override
-  String get stepThoughtsTitle => 'Thoughts';
+  String skillChainStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
-  String get stepThoughtsQuestion => 'What did you think?';
+  String get openSkillGuide => 'Open guide';
 
   @override
-  String get stepFeelingsTitle => 'Feelings';
+  String get archiveSkillTooltip => 'Archive skill';
 
   @override
-  String get stepFeelingsQuestion => 'How did you feel?';
+  String get favoritedCannotBeArchivedTooltip =>
+      'Skills in your chain cannot be archived.';
 
   @override
-  String get stepBehaviorTitle => 'Behavior';
+  String skillArchivedSnackbar(String name) {
+    return 'Skill \"$name\" archived.';
+  }
 
   @override
-  String get stepBehaviorQuestion => 'What actions did you take?';
+  String get weeklyMatrixSection => 'Weekly table';
 
   @override
-  String get stepConsequencesTitle => 'Consequences';
+  String get matrixMetric => '';
 
   @override
-  String get stepConsequencesQuestion => 'Short-term? Long-term?';
+  String get tensionPatternsSection => 'Tension pattern';
 
   @override
-  String get analysisInputHint => 'Enter here...';
+  String get currentWeekLabel => 'Current week';
 
   @override
-  String get previousDayTooltip => 'Previous day';
+  String get previousWeekLabel => 'Previous week';
 
   @override
-  String get nextDayTooltip => 'Next day';
+  String get reviewHighTensionThreshold => 'High tension (≥ 7)';
+
+  @override
+  String get dailyEntriesLabel => 'Daily entries';
+
+  @override
+  String get reviewCrisisSummaryTitle => 'Weekly crisis analyses';
+
+  @override
+  String get reviewDissociationSummaryTitle => 'Dissociation diary';
+
+  @override
+  String get seeDissociationDiary => 'see dissociation diary';
+
+  @override
+  String get reviewSkillsBehaviorTitle => 'Skills & behavior';
+
+  @override
+  String get reviewCompletenessTitle => 'Weekly completeness';
+
+  @override
+  String get reviewDaysSinceTitle => 'Days since problem behavior';
+
+  @override
+  String reviewDaysSinceLabel(String behavior) {
+    return 'Days without $behavior';
+  }
+
+  @override
+  String get reviewSelectBehaviorLabel => 'Select problem behavior';
+
+  @override
+  String get reviewNoBehaviorActionYet => 'No action recorded yet';
+
+  @override
+  String get review28DaysSubtitle => 'Last 4 weeks (28 days)';
+
+  @override
+  String get reviewCurveLabel => 'Curve';
+
+  @override
+  String get reviewLogLabel => 'Log';
+
+  @override
+  String get reviewThoughtDays => 'Thought of';
+
+  @override
+  String get reviewTriedDays => 'Tried';
+
+  @override
+  String get reviewAvgHelpfulness => 'Avg tried';
+
+  @override
+  String get reviewAvgUrge => 'Avg urge';
+
+  @override
+  String get reviewActionDays => 'Action';
+
+  @override
+  String get exportVectorPdfTooltip =>
+      'Export weekly protocol and tension curves as PDF';
+
+  @override
+  String reviewPdfSaved(String path) {
+    return 'Review PDF saved to $path';
+  }
+
+  @override
+  String get openPdfAction => 'Open';
+
+  @override
+  String get globalSettingsTitle => 'Global Settings';
+
+  @override
+  String get goalsSettingsTitle => 'Goal Settings';
+
+  @override
+  String get curveSettingsTitle => 'Curve Settings';
+
+  @override
+  String get logSettingsTitle => 'Log Settings';
+
+  @override
+  String get reviewSettingsTitle => 'Review Settings';
 
   @override
   String get languageSection => 'Language';
@@ -344,6 +632,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeLight => 'Light';
 
   @override
+  String get defaultTabTitle => 'Default launch tab';
+
+  @override
+  String get userNameLabel => 'Name';
+
+  @override
+  String get userNameHint => 'Enter your name (optional)';
+
+  @override
   String get dayCycleTitle => 'Your day cycle';
 
   @override
@@ -354,13 +651,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveDayCycle => 'Save day cycle';
 
   @override
-  String get hintBehavior => 'e.g. Self-harm';
+  String get showTensionDotNumbersLabel => 'Show numbers on tension points';
 
   @override
-  String get hintSkill => 'e.g. Thought stopping';
+  String get showDissociationDiaryLabel => 'Enable dissociation diary';
 
   @override
-  String get crisisSafetySection => 'Crisis safety';
+  String get showDissociationDiarySubtitle =>
+      'Allows choosing the dissociation questionnaire during high-tension analyses and includes it in Review and PDF export.';
 
   @override
   String get curveLockSection => 'Curve lock';
@@ -454,94 +752,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logLockAllOffDesc => 'Does not lock any daily logs.';
 
   @override
-  String get lockPageLockedTooltip => 'Tap to unlock';
+  String get allowPartialToggleLabel => 'Allow partial (~) option';
 
   @override
-  String get lockPageUnlockedTooltip => 'Tap to lock';
+  String get allowPartialThoughtLabel =>
+      'Allow partial (~) for “Thought of it”';
 
   @override
-  String get lockPageOpenTooltip => 'Unlocked';
-
-  @override
-  String get popupRecencyWindow => 'Time window for skills popup';
-
-  @override
-  String get minutesUnit => 'min';
-
-  @override
-  String get showContactsSwitch =>
-      'Show buttons for trusted individual and crisis hotline';
-
-  @override
-  String get trustedContactNumberLabel => 'Trusted individual number';
-
-  @override
-  String get crisisHotlineNumberLabel => 'Crisis hotline number';
-
-  @override
-  String get notSetLabel => 'Not set';
-
-  @override
-  String defaultNumberHint(String number) {
-    return 'Default: $number';
-  }
-
-  @override
-  String get phoneNumberHint => 'Enter phone number';
-
-  @override
-  String get clearAction => 'Clear';
-
-  @override
-  String numberCopiedSnackbar(String number) {
-    return 'Copied $number to clipboard';
-  }
-
-  @override
-  String get exportBackup => 'Export backup';
-
-  @override
-  String get restoreBackup => 'Restore backup';
-
-  @override
-  String get privateByDesignTitle => 'Privacy notice';
-
-  @override
-  String get privateByDesignBody =>
-      'Your settings and data are stored only in the local database. No connection to external servers is made.';
-
-  @override
-  String get backupPasswordTitle => 'Backup password';
-
-  @override
-  String get backupPasswordHint =>
-      'Required to encrypt or restore your backup.';
-
-  @override
-  String backupSaved(String path) {
-    return 'Encrypted backup saved to $path';
-  }
-
-  @override
-  String backupFailed(String error) {
-    return 'Backup failed: $error';
-  }
-
-  @override
-  String get backupRestored =>
-      'Backup restored. Restart logbook to refresh entries.';
-
-  @override
-  String get backupRestoreFailed =>
-      'Could not restore that backup. Check the password and file.';
-
-  @override
-  String get notificationsUnavailableLinux =>
-      'Recurring notifications are not available on this device.';
-
-  @override
-  String get notificationsUnavailable =>
-      'Notifications are unavailable on this device.';
+  String get allowPartialActionLabel => 'Allow partial (~) for “Action taken”';
 
   @override
   String get layoutCustomizationTitle => 'Protocol layout & items';
@@ -555,6 +773,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addField => 'Add custom field';
+
+  @override
+  String get editItem => 'Edit item';
 
   @override
   String get fieldTitle => 'Field name';
@@ -575,16 +796,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeNumber => 'Number input';
 
   @override
-  String get delete => 'Delete';
+  String get hintBehavior => 'e.g. Self-harm';
 
   @override
-  String get archive => 'Archive';
+  String get hintSkill => 'e.g. Thought stopping';
 
   @override
-  String get unarchive => 'Unarchive';
+  String get weeklyHighlightTitleLabel => 'Weekly highlight title (optional)';
 
   @override
-  String get archivedHeader => 'Archived';
+  String get weeklyHighlightTitleHint => 'e.g. Best moment of the week';
+
+  @override
+  String get deleteCustomItemTitle => 'Delete category permanently?';
+
+  @override
+  String deleteCustomItemConfirm(String title) {
+    return 'Permanently delete \"$title\"? This cannot be undone.';
+  }
 
   @override
   String get nameCannotBeBlankOrDuplicate =>
@@ -631,10 +860,198 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorCoral => 'Coral / Critical';
 
   @override
-  String get nextStep => 'Next';
+  String get substantiveMeaningHint => 'Enter meaning...';
 
   @override
-  String get substantiveMeaningHint => 'Enter meaning...';
+  String get unitLabel => 'Unit (optional)';
+
+  @override
+  String get unitHint => 'e.g. ml, kg, \$';
+
+  @override
+  String get unitPrefixLabel => 'Display unit before value (e.g. \$400)';
+
+  @override
+  String get unitPreLabel => 'pre';
+
+  @override
+  String get unitPostLabel => 'post';
+
+  @override
+  String get numberRangeLabel => 'Number range (optional)';
+
+  @override
+  String get numberMinLabel => 'Min';
+
+  @override
+  String get numberMaxLabel => 'Max';
+
+  @override
+  String get invalidNumberRange =>
+      'Please enter valid integers with minimum < maximum.';
+
+  @override
+  String get placeholderTextLabel => 'Placeholder text (optional)';
+
+  @override
+  String get placeholderTextHint => 'e.g. What happened?';
+
+  @override
+  String get numberStepsLabel => 'Quick +/- buttons (optional)';
+
+  @override
+  String get numberStepsHint => 'e.g. -100, -10, 10, 100';
+
+  @override
+  String get invalidNumberSteps =>
+      'Quick buttons must be comma-separated non-zero integers (e.g. -10, 10).';
+
+  @override
+  String get customizeReviewLayoutTitle => 'Customize review';
+
+  @override
+  String get reviewBehaviorSection => 'Display & behavior';
+
+  @override
+  String get reviewCollapseIncompleteGoals =>
+      'Start weekly goals collapsed during current week';
+
+  @override
+  String get reviewCollapseIncompleteEvents =>
+      'Start events of the week collapsed during current week';
+
+  @override
+  String get reviewShowDailyGoals => 'Show daily goals under weekly goals';
+
+  @override
+  String get reviewShowDailyEntries =>
+      'Show daily entries under events of the week';
+
+  @override
+  String get notificationsSectionTitle => 'Notifications';
+
+  @override
+  String get addNotification => 'Add reminder';
+
+  @override
+  String get noNotificationsConfigured => 'No reminders set.';
+
+  @override
+  String get deleteNotificationTooltip => 'Delete reminder';
+
+  @override
+  String remindersActiveSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders active',
+      one: '1 reminder active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalNotificationsSubtitle => 'Remind you to set your daily goal.';
+
+  @override
+  String get curveNotificationsSubtitle =>
+      'Remind you to log your current tension level.';
+
+  @override
+  String get logNotificationsSubtitle =>
+      'Remind you to complete your daily log and review your daily goal.';
+
+  @override
+  String get notificationsUnavailableLinux =>
+      'Recurring notifications are not available on this device.';
+
+  @override
+  String get notificationsUnavailable =>
+      'Notifications are unavailable on this device.';
+
+  @override
+  String get crisisSafetySection => 'Crisis safety';
+
+  @override
+  String get popupRecencyWindow => 'Time window for skills popup';
+
+  @override
+  String get minutesUnit => 'min';
+
+  @override
+  String get showContactsSwitch =>
+      'Show buttons for trusted individual and crisis hotline';
+
+  @override
+  String get trustedContactNumberLabel => 'Trusted individual number';
+
+  @override
+  String get crisisHotlineNumberLabel => 'Crisis hotline number';
+
+  @override
+  String get notSetLabel => 'Not set';
+
+  @override
+  String defaultNumberHint(String number) {
+    return 'Default: $number';
+  }
+
+  @override
+  String get phoneNumberHint => 'Enter phone number';
+
+  @override
+  String get invalidPhoneNumber =>
+      'Please enter a valid phone number (at least 3 digits).';
+
+  @override
+  String numberCopiedSnackbar(String number) {
+    return 'Copied $number to clipboard';
+  }
+
+  @override
+  String get backupSectionTitle => 'Backup & Export';
+
+  @override
+  String get backupSectionSubtitle =>
+      'Create an encrypted backup of your data or restore an existing one.';
+
+  @override
+  String get exportBackup => 'Export backup';
+
+  @override
+  String get restoreBackup => 'Restore backup';
+
+  @override
+  String get backupPasswordTitle => 'Backup password';
+
+  @override
+  String get backupPasswordHint =>
+      'Required to encrypt or restore your backup.';
+
+  @override
+  String backupSaved(String path) {
+    return 'Encrypted backup saved to $path';
+  }
+
+  @override
+  String backupFailed(String error) {
+    return 'Backup failed: $error';
+  }
+
+  @override
+  String get backupRestored =>
+      'Backup restored. Restart logbook to refresh entries.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Could not restore that backup. Check the password and file.';
+
+  @override
+  String get privateByDesignTitle => 'Privacy notice';
+
+  @override
+  String get privateByDesignBody =>
+      'Your settings and data are stored only in the local database. No connection to external servers is made.';
 
   @override
   String get pdfWeeklyProtocolTitle => 'Weekly Protocol';
@@ -649,6 +1066,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfMostUnpleasantWeek => 'Most unpleasant event of the week:';
+
+  @override
+  String get pdfMostSelfEfficaciousWeek =>
+      'Self-efficacious moment of the week:';
+
+  @override
+  String pdfWeeklyHighlightFor(String title) {
+    return '$title (week):';
+  }
 
   @override
   String get pdfTensionCurveTitle => 'Tension Curve';
@@ -674,141 +1100,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfDayCycle => 'Day cycle';
 
   @override
-  String get editItem => 'Edit item';
+  String get pdfGoalsAndNotesTitle => 'Weekly & Daily Goals';
 
   @override
-  String get globalSettingsTitle => 'Global Settings';
+  String get pdfTherapistNotesLabel => 'Therapist Notes';
 
   @override
-  String get goalsSettingsTitle => 'Goal Settings';
+  String get pdfBezugspflegeNotesLabel => 'Bezugspflege Notes';
 
   @override
-  String get curveSettingsTitle => 'Curve Settings';
+  String get pdfGoalColumnLabel => 'Goal';
 
   @override
-  String get logSettingsTitle => 'Log Settings';
+  String get pdfStatusColumnLabel => 'Status';
 
   @override
-  String get reviewSettingsTitle => 'Review Settings';
+  String get pdfDissociationTitle => 'Dissociation Diary';
 
   @override
-  String get notificationsSectionTitle => 'Notifications';
+  String get pdfColDateTime => 'Date/Time';
 
   @override
-  String get addNotification => 'Add reminder';
+  String get pdfColSymptoms => 'Dissociative symptoms';
 
   @override
-  String get noNotificationsConfigured => 'No reminders set.';
+  String get pdfColIntensity => 'Intensity 1 - 10';
 
   @override
-  String get deleteNotificationTooltip => 'Delete reminder';
+  String get pdfColVulnerability => 'General vulnerability';
 
   @override
-  String get backupSectionTitle => 'Backup & Export';
+  String get pdfColTriggers => 'Triggers';
 
   @override
-  String get backupSectionSubtitle =>
-      'Create an encrypted backup of your data or restore an existing one.';
+  String get pdfColEarlyWarnings => 'Early warning signs';
 
   @override
-  String get archiveSkillTooltip => 'Archive skill';
+  String get pdfColConsequences => 'Consequences';
 
   @override
-  String get favoritedCannotBeArchivedTooltip =>
-      'Skills in your chain cannot be archived.';
-
-  @override
-  String skillArchivedSnackbar(String name) {
-    return 'Skill \"$name\" archived.';
-  }
-
-  @override
-  String get undo => 'Undo';
-
-  @override
-  String get reset => 'Reset';
-
-  @override
-  String get notRecorded => '';
-
-  @override
-  String get jumpToToday => 'Today';
-
-  @override
-  String get nowButton => 'Now';
-
-  @override
-  String editCrisisAnalysis(String hourLabel) {
-    return 'Edit analysis ($hourLabel)';
-  }
-
-  @override
-  String get searchSkillsHint => 'Search skills...';
-
-  @override
-  String get noMatchingSkills => 'No matching skills found.';
-
-  @override
-  String get startSkillChain => 'Start chain';
-
-  @override
-  String skillChainStepOf(int step, int total) {
-    return 'Step $step of $total';
-  }
-
-  @override
-  String get openSkillGuide => 'Open guide';
-
-  @override
-  String get previousStep => 'Previous';
-
-  @override
-  String get done => 'Done';
-
-  @override
-  String get openPdfAction => 'Open';
-
-  @override
-  String get dailyGoalTab => 'Goal';
-
-  @override
-  String get dailyGoalHeader => 'Daily goal';
-
-  @override
-  String dailyGoalHint(String weekday) {
-    return 'Daily goal for $weekday';
-  }
-
-  @override
-  String get dailyGoalAchievedLabel => 'Daily goal achieved?';
-
-  @override
-  String get dailyGoalNotSet => 'No daily goal set.';
-
-  @override
-  String get defaultTabTitle => 'Default launch tab';
-
-  @override
-  String remindersActiveSummary(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count reminders active',
-      one: '1 reminder active',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get goalNotificationsSubtitle => 'Remind you to set your daily goal.';
-
-  @override
-  String get curveNotificationsSubtitle =>
-      'Remind you to log your current tension level.';
-
-  @override
-  String get logNotificationsSubtitle =>
-      'Remind you to complete your daily log and review your daily goal.';
+  String get pdfColSkillsHelpful => 'Skills tried?\nHow helpful?';
 
   @override
   String get notificationLogTitle => 'Daily Log';
@@ -850,203 +1181,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationGoalChannelDescription =>
       'Reminders to set your daily goal.';
-
-  @override
-  String get unitLabel => 'Unit (optional)';
-
-  @override
-  String get unitHint => 'e.g. ml, kg, \$';
-
-  @override
-  String get unitPrefixLabel => 'Display unit before value (e.g. \$400)';
-
-  @override
-  String get numberRangeLabel => 'Number range (optional)';
-
-  @override
-  String get placeholderTextLabel => 'Placeholder text (optional)';
-
-  @override
-  String get placeholderTextHint => 'e.g. What happened?';
-
-  @override
-  String get numberMinLabel => 'Min';
-
-  @override
-  String get numberMaxLabel => 'Max';
-
-  @override
-  String get unitPreLabel => 'pre';
-
-  @override
-  String get unitPostLabel => 'post';
-
-  @override
-  String get numberStepsLabel => 'Quick +/- buttons (optional)';
-
-  @override
-  String get numberStepsHint => 'e.g. -100, -10, 10, 100';
-
-  @override
-  String get invalidNumberRange =>
-      'Please enter valid integers with minimum < maximum.';
-
-  @override
-  String get invalidNumberSteps =>
-      'Quick buttons must be comma-separated non-zero integers (e.g. -10, 10).';
-
-  @override
-  String get invalidPhoneNumber =>
-      'Please enter a valid phone number (at least 3 digits).';
-
-  @override
-  String get userNameLabel => 'Name';
-
-  @override
-  String get userNameHint => 'Enter your name (optional)';
-
-  @override
-  String get weeklyGoalHeader => 'Weekly goals';
-
-  @override
-  String weeklyGoalHint(int index) {
-    return 'Weekly goal $index';
-  }
-
-  @override
-  String get weeklyGoalsNotSet => 'No weekly goals set.';
-
-  @override
-  String get pdfGoalsAndNotesTitle => 'Weekly & Daily Goals';
-
-  @override
-  String get pdfTherapistNotesLabel => 'Therapist Notes';
-
-  @override
-  String get pdfBezugspflegeNotesLabel => 'Bezugspflege Notes';
-
-  @override
-  String get pdfGoalColumnLabel => 'Goal';
-
-  @override
-  String get pdfStatusColumnLabel => 'Status';
-
-  @override
-  String get allowPartialToggleLabel => 'Allow partial (~) option';
-
-  @override
-  String get allowPartialThoughtLabel =>
-      'Allow partial (~) for “Thought of it”';
-
-  @override
-  String get allowPartialActionLabel => 'Allow partial (~) for “Action taken”';
-
-  @override
-  String get lastWeekGoalsTitle => 'Last Week';
-
-  @override
-  String get mostSelfEfficaciousWeekLabel =>
-      'Self-efficacious moment of the week';
-
-  @override
-  String get pdfMostSelfEfficaciousWeek =>
-      'Self-efficacious moment of the week:';
-
-  @override
-  String weeklyHighlightFor(String title) {
-    return '$title (week)';
-  }
-
-  @override
-  String pdfWeeklyHighlightFor(String title) {
-    return '$title (week):';
-  }
-
-  @override
-  String get weeklyHighlightTitleLabel => 'Weekly highlight title (optional)';
-
-  @override
-  String get weeklyHighlightTitleHint => 'e.g. Best moment of the week';
-
-  @override
-  String get deleteCustomItemTitle => 'Delete category permanently?';
-
-  @override
-  String deleteCustomItemConfirm(String title) {
-    return 'Permanently delete \"$title\"? This cannot be undone.';
-  }
-
-  @override
-  String get deleteAction => 'Delete';
-
-  @override
-  String get dailyEntriesLabel => 'Daily entries';
-
-  @override
-  String get reviewBehaviorSection => 'Display & behavior';
-
-  @override
-  String get reviewCollapseIncompleteGoals =>
-      'Start weekly goals collapsed during current week';
-
-  @override
-  String get reviewCollapseIncompleteEvents =>
-      'Start events of the week collapsed during current week';
-
-  @override
-  String get reviewShowDailyGoals => 'Show daily goals under weekly goals';
-
-  @override
-  String get reviewShowDailyEntries =>
-      'Show daily entries under events of the week';
-
-  @override
-  String get customizeReviewLayoutTitle => 'Customize review';
-
-  @override
-  String get reviewCrisisSummaryTitle => 'Weekly crisis analyses';
-
-  @override
-  String get reviewSkillsBehaviorTitle => 'Skills & behavior';
-
-  @override
-  String get reviewCompletenessTitle => 'Weekly completeness';
-
-  @override
-  String get reviewDaysSinceTitle => 'Days since problem behavior';
-
-  @override
-  String reviewDaysSinceLabel(String behavior) {
-    return 'Days without $behavior';
-  }
-
-  @override
-  String get reviewSelectBehaviorLabel => 'Select problem behavior';
-
-  @override
-  String get reviewNoBehaviorActionYet => 'No action recorded yet';
-
-  @override
-  String get review28DaysSubtitle => 'Last 4 weeks (28 days)';
-
-  @override
-  String get reviewCurveLabel => 'Curve';
-
-  @override
-  String get reviewLogLabel => 'Log';
-
-  @override
-  String get reviewThoughtDays => 'Thought of';
-
-  @override
-  String get reviewTriedDays => 'Tried';
-
-  @override
-  String get reviewAvgHelpfulness => 'Avg tried';
-
-  @override
-  String get reviewAvgUrge => 'Avg urge';
-
-  @override
-  String get reviewActionDays => 'Action';
 }

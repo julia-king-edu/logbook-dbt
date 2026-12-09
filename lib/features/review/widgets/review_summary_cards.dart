@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/logbook_theme.dart';
 import '../../../core/models/crisis_analysis.dart';
 import '../../../core/models/daily_log.dart';
+import '../../../core/models/dissociation_entry.dart';
 import '../../../core/models/log_item_config.dart';
 import '../../../core/models/logbook_config.dart';
 import '../../../core/models/tension_point.dart';
@@ -385,11 +386,17 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
     required this.selectedMonday,
     required this.dayStartHour,
     required this.allAnalyses,
+    this.allTension = const {},
+    this.allDissociation = const [],
+    this.showDissociationDiary = true,
   });
 
   final DateTime selectedMonday;
   final int dayStartHour;
   final List<CrisisAnalysis> allAnalyses;
+  final Map<int, List<TensionPoint>> allTension;
+  final List<DissociationEntry> allDissociation;
+  final bool showDissociationDiary;
 
   @override
   Widget build(BuildContext context) {
@@ -399,15 +406,32 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
       for (var i = 0; i < 7; i++)
         dayKeyFromDate(selectedMonday.add(Duration(days: i))): i,
     };
-    final weekAnalyses = allAnalyses
-        .where((a) => weekKeys.containsKey(a.dayKey))
-        .toList()
+
+    final linkedDissociationByKey = <(int, int), DissociationEntry>{
+      if (showDissociationDiary)
+        for (final e in allDissociation)
+          if (e.active && e.linkedHighTension && weekKeys.containsKey(e.dayKey))
+            (e.dayKey, e.hour): e,
+    };
+    final highTensionByKey = <(int, int), TensionPoint>{
+      for (final dayKey in weekKeys.keys)
+        for (final p in (allTension[dayKey] ?? const <TensionPoint>[]))
+          if (p.tension >= 7) (dayKey, p.hour): p,
+    };
+    final analysisByKey = <(int, int), CrisisAnalysis>{
+      for (final a in allAnalyses)
+        if (weekKeys.containsKey(a.dayKey)) (a.dayKey, a.hour): a,
+    };
+    final allKeys = <(int, int)>{
+      ...analysisByKey.keys,
+      ...linkedDissociationByKey.keys.where(highTensionByKey.containsKey),
+    }.toList()
       ..sort((a, b) {
-        final dayCmp = a.dayKey.compareTo(b.dayKey);
-        return dayCmp != 0 ? dayCmp : a.hour.compareTo(b.hour);
+        final dayCmp = a.$1.compareTo(b.$1);
+        return dayCmp != 0 ? dayCmp : a.$2.compareTo(b.$2);
       });
 
-    if (weekAnalyses.isEmpty) {
+    if (allKeys.isEmpty) {
       return Text(
         l10n.notRecorded,
         style: TextStyle(
@@ -426,26 +450,35 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var idx = 0; idx < weekAnalyses.length; idx++) ...[
+        for (var idx = 0; idx < allKeys.length; idx++) ...[
           if (idx > 0) Divider(color: LogbookColors.panelLight, height: 16),
           Builder(
             builder: (context) {
-              final a = weekAnalyses[idx];
-              final dayIdx = weekKeys[a.dayKey] ?? 0;
-              final fields = <(String, String)>[
-                (l10n.stepSituationTitle, a.situation.trim()),
-                (l10n.stepThoughtsTitle, a.thoughts.trim()),
-                (l10n.stepFeelingsTitle, a.feelings.trim()),
-                (l10n.stepBehaviorTitle, a.behavior.trim()),
-                (l10n.stepConsequencesTitle, a.consequences.trim()),
-              ].where((f) => f.$2.isNotEmpty).toList();
+              final key = allKeys[idx];
+              final dayKey = key.$1;
+              final hour = key.$2;
+              final dayIdx = weekKeys[dayKey] ?? 0;
+              final a = analysisByKey[key];
+              final highPoint = highTensionByKey[key];
+              final isLinked = linkedDissociationByKey.containsKey(key) &&
+                  (highPoint != null || a != null);
+              final tensionLevel = highPoint?.tension ?? a!.tension;
+              final fields = a == null
+                  ? const <(String, String)>[]
+                  : <(String, String)>[
+                      (l10n.stepSituationTitle, a.situation.trim()),
+                      (l10n.stepThoughtsTitle, a.thoughts.trim()),
+                      (l10n.stepFeelingsTitle, a.feelings.trim()),
+                      (l10n.stepBehaviorTitle, a.behavior.trim()),
+                      (l10n.stepConsequencesTitle, a.consequences.trim()),
+                    ].where((f) => f.$2.isNotEmpty).toList();
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
                       Text(
-                        '${weekdays[dayIdx]} · ${hourLabel(a.hour)}',
+                        '${weekdays[dayIdx]} · ${hourLabel(hour)}',
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: LogbookFontSizes.textMedium,
@@ -464,7 +497,7 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          '${a.tension}/10',
+                          '$tensionLevel/10',
                           style: TextStyle(
                             color: LogbookColors.coral,
                             fontWeight: FontWeight.w700,
@@ -474,7 +507,19 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (fields.isEmpty)
+                  if (isLinked)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        l10n.seeDissociationDiary,
+                        style: TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: LogbookFontSizes.textSmall,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    )
+                  else if (fields.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
@@ -511,6 +556,169 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                ],
+              );
+            },
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class ReviewDissociationSummaryCard extends StatelessWidget {
+  const ReviewDissociationSummaryCard({
+    super.key,
+    required this.selectedMonday,
+    required this.dayStartHour,
+    required this.allEntries,
+  });
+
+  final DateTime selectedMonday;
+  final int dayStartHour;
+  final List<DissociationEntry> allEntries;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final weekdays = l10n.matrixWeekdays;
+    final weekKeys = <int, int>{
+      for (var i = 0; i < 7; i++)
+        dayKeyFromDate(selectedMonday.add(Duration(days: i))): i,
+    };
+    final weekEntries = allEntries
+        .where((e) => weekKeys.containsKey(e.dayKey))
+        .toList()
+      ..sort((a, b) {
+        final dayCmp = a.dayKey.compareTo(b.dayKey);
+        return dayCmp != 0 ? dayCmp : a.hour.compareTo(b.hour);
+      });
+
+    if (weekEntries.isEmpty) {
+      return Text(
+        l10n.notRecorded,
+        style: TextStyle(
+          color: LogbookColors.muted,
+          fontSize: LogbookFontSizes.textSmall,
+          fontStyle: FontStyle.italic,
+        ),
+      );
+    }
+
+    String hourLabel(int hour) {
+      final actual = (dayStartHour + hour) % 24;
+      return '${actual.toString().padLeft(2, '0')}:00';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var idx = 0; idx < weekEntries.length; idx++) ...[
+          if (idx > 0) Divider(color: LogbookColors.panelLight, height: 16),
+          Builder(
+            builder: (context) {
+              final e = weekEntries[idx];
+              final dayIdx = weekKeys[e.dayKey] ?? 0;
+              final fields = <(String, String)>[
+                (l10n.dissociationSymptomsTitle, e.symptoms.trim()),
+                (l10n.dissociationTriggersTitle, e.triggers.trim()),
+                (l10n.dissociationVulnerabilityLabel, e.vulnerability.trim()),
+                (l10n.dissociationEarlyWarningsLabel, e.earlyWarnings.trim()),
+                (l10n.dissociationSkillsTriedTitle, e.skillsTried.trim()),
+                (l10n.stepConsequencesTitle, e.consequences.trim()),
+              ].where((f) => f.$2.isNotEmpty).toList();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${weekdays[dayIdx]} · ${hourLabel(e.hour)}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: LogbookFontSizes.textMedium,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (e.intensity != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: LogbookColors.amber.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(
+                              LogbookRadii.small,
+                            ),
+                          ),
+                          child: Text(
+                            '${e.intensity}/10',
+                            style: TextStyle(
+                              color: LogbookColors.amber,
+                              fontWeight: FontWeight.w700,
+                              fontSize: LogbookFontSizes.textSmall,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (fields.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        l10n.notRecorded,
+                        style: TextStyle(
+                          color: LogbookColors.muted,
+                          fontSize: LogbookFontSizes.textSmall,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    for (final (label, val) in fields)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '$label: ',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: LogbookColors.muted,
+                                  fontSize: LogbookFontSizes.textSmall,
+                                ),
+                              ),
+                              TextSpan(
+                                text: val,
+                                style: const TextStyle(
+                                  fontSize: LogbookFontSizes.textSmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    if (e.skillsTried.trim().isNotEmpty &&
+                        e.skillsHelpful != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            Text(
+                              '${l10n.dissociationSkillsHelpfulLabel} ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: LogbookColors.muted,
+                                fontSize: LogbookFontSizes.textSmall,
+                              ),
+                            ),
+                            GoalStatusBadge(status: e.skillsHelpful),
+                          ],
+                        ),
+                      ),
+                  ],
                 ],
               );
             },

@@ -284,6 +284,51 @@ class $LogbookSettingsTable extends LogbookSettings
         requiredDuringInsert: false,
         defaultValue: const Constant('{}'),
       );
+  static const VerificationMeta _showDissociationDiaryMeta =
+      const VerificationMeta('showDissociationDiary');
+  @override
+  late final GeneratedColumn<bool> showDissociationDiary =
+      GeneratedColumn<bool>(
+        'show_dissociation_diary',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("show_dissociation_diary" IN (0, 1))',
+        ),
+        defaultValue: const Constant(true),
+      );
+  static const VerificationMeta _showTensionDotNumbersMeta =
+      const VerificationMeta('showTensionDotNumbers');
+  @override
+  late final GeneratedColumn<bool> showTensionDotNumbers =
+      GeneratedColumn<bool>(
+        'show_tension_dot_numbers',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("show_tension_dot_numbers" IN (0, 1))',
+        ),
+        defaultValue: const Constant(true),
+      );
+  static const VerificationMeta _showDissociationDotNumbersMeta =
+      const VerificationMeta('showDissociationDotNumbers');
+  @override
+  late final GeneratedColumn<bool> showDissociationDotNumbers =
+      GeneratedColumn<bool>(
+        'show_dissociation_dot_numbers',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("show_dissociation_dot_numbers" IN (0, 1))',
+        ),
+        defaultValue: const Constant(true),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -309,6 +354,9 @@ class $LogbookSettingsTable extends LogbookSettings
     goalsLockMode,
     logLockMode,
     reviewSettingsJson,
+    showDissociationDiary,
+    showTensionDotNumbers,
+    showDissociationDotNumbers,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -511,6 +559,33 @@ class $LogbookSettingsTable extends LogbookSettings
         ),
       );
     }
+    if (data.containsKey('show_dissociation_diary')) {
+      context.handle(
+        _showDissociationDiaryMeta,
+        showDissociationDiary.isAcceptableOrUnknown(
+          data['show_dissociation_diary']!,
+          _showDissociationDiaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('show_tension_dot_numbers')) {
+      context.handle(
+        _showTensionDotNumbersMeta,
+        showTensionDotNumbers.isAcceptableOrUnknown(
+          data['show_tension_dot_numbers']!,
+          _showTensionDotNumbersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('show_dissociation_dot_numbers')) {
+      context.handle(
+        _showDissociationDotNumbersMeta,
+        showDissociationDotNumbers.isAcceptableOrUnknown(
+          data['show_dissociation_dot_numbers']!,
+          _showDissociationDotNumbersMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -612,6 +687,18 @@ class $LogbookSettingsTable extends LogbookSettings
         DriftSqlType.string,
         data['${effectivePrefix}review_settings_json'],
       )!,
+      showDissociationDiary: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_dissociation_diary'],
+      )!,
+      showTensionDotNumbers: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_tension_dot_numbers'],
+      )!,
+      showDissociationDotNumbers: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_dissociation_dot_numbers'],
+      )!,
     );
   }
 
@@ -645,6 +732,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
   final String goalsLockMode;
   final String logLockMode;
   final String reviewSettingsJson;
+  final bool showDissociationDiary;
+  final bool showTensionDotNumbers;
+  final bool showDissociationDotNumbers;
   const LogbookSetting({
     required this.id,
     required this.dayStartHour,
@@ -669,6 +759,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     required this.goalsLockMode,
     required this.logLockMode,
     required this.reviewSettingsJson,
+    required this.showDissociationDiary,
+    required this.showTensionDotNumbers,
+    required this.showDissociationDotNumbers,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -702,6 +795,11 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     map['goals_lock_mode'] = Variable<String>(goalsLockMode);
     map['log_lock_mode'] = Variable<String>(logLockMode);
     map['review_settings_json'] = Variable<String>(reviewSettingsJson);
+    map['show_dissociation_diary'] = Variable<bool>(showDissociationDiary);
+    map['show_tension_dot_numbers'] = Variable<bool>(showTensionDotNumbers);
+    map['show_dissociation_dot_numbers'] = Variable<bool>(
+      showDissociationDotNumbers,
+    );
     return map;
   }
 
@@ -734,6 +832,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       goalsLockMode: Value(goalsLockMode),
       logLockMode: Value(logLockMode),
       reviewSettingsJson: Value(reviewSettingsJson),
+      showDissociationDiary: Value(showDissociationDiary),
+      showTensionDotNumbers: Value(showTensionDotNumbers),
+      showDissociationDotNumbers: Value(showDissociationDotNumbers),
     );
   }
 
@@ -780,6 +881,15 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       reviewSettingsJson: serializer.fromJson<String>(
         json['reviewSettingsJson'],
       ),
+      showDissociationDiary: serializer.fromJson<bool>(
+        json['showDissociationDiary'],
+      ),
+      showTensionDotNumbers: serializer.fromJson<bool>(
+        json['showTensionDotNumbers'],
+      ),
+      showDissociationDotNumbers: serializer.fromJson<bool>(
+        json['showDissociationDotNumbers'],
+      ),
     );
   }
   @override
@@ -811,6 +921,11 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       'goalsLockMode': serializer.toJson<String>(goalsLockMode),
       'logLockMode': serializer.toJson<String>(logLockMode),
       'reviewSettingsJson': serializer.toJson<String>(reviewSettingsJson),
+      'showDissociationDiary': serializer.toJson<bool>(showDissociationDiary),
+      'showTensionDotNumbers': serializer.toJson<bool>(showTensionDotNumbers),
+      'showDissociationDotNumbers': serializer.toJson<bool>(
+        showDissociationDotNumbers,
+      ),
     };
   }
 
@@ -838,6 +953,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     String? goalsLockMode,
     String? logLockMode,
     String? reviewSettingsJson,
+    bool? showDissociationDiary,
+    bool? showTensionDotNumbers,
+    bool? showDissociationDotNumbers,
   }) => LogbookSetting(
     id: id ?? this.id,
     dayStartHour: dayStartHour ?? this.dayStartHour,
@@ -865,6 +983,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     goalsLockMode: goalsLockMode ?? this.goalsLockMode,
     logLockMode: logLockMode ?? this.logLockMode,
     reviewSettingsJson: reviewSettingsJson ?? this.reviewSettingsJson,
+    showDissociationDiary: showDissociationDiary ?? this.showDissociationDiary,
+    showTensionDotNumbers: showTensionDotNumbers ?? this.showTensionDotNumbers,
+    showDissociationDotNumbers:
+        showDissociationDotNumbers ?? this.showDissociationDotNumbers,
   );
   LogbookSetting copyWithCompanion(LogbookSettingsCompanion data) {
     return LogbookSetting(
@@ -929,6 +1051,15 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
       reviewSettingsJson: data.reviewSettingsJson.present
           ? data.reviewSettingsJson.value
           : this.reviewSettingsJson,
+      showDissociationDiary: data.showDissociationDiary.present
+          ? data.showDissociationDiary.value
+          : this.showDissociationDiary,
+      showTensionDotNumbers: data.showTensionDotNumbers.present
+          ? data.showTensionDotNumbers.value
+          : this.showTensionDotNumbers,
+      showDissociationDotNumbers: data.showDissociationDotNumbers.present
+          ? data.showDissociationDotNumbers.value
+          : this.showDissociationDotNumbers,
     );
   }
 
@@ -957,7 +1088,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           ..write('curveLockMode: $curveLockMode, ')
           ..write('goalsLockMode: $goalsLockMode, ')
           ..write('logLockMode: $logLockMode, ')
-          ..write('reviewSettingsJson: $reviewSettingsJson')
+          ..write('reviewSettingsJson: $reviewSettingsJson, ')
+          ..write('showDissociationDiary: $showDissociationDiary, ')
+          ..write('showTensionDotNumbers: $showTensionDotNumbers, ')
+          ..write('showDissociationDotNumbers: $showDissociationDotNumbers')
           ..write(')'))
         .toString();
   }
@@ -987,6 +1121,9 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
     goalsLockMode,
     logLockMode,
     reviewSettingsJson,
+    showDissociationDiary,
+    showTensionDotNumbers,
+    showDissociationDotNumbers,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1014,7 +1151,10 @@ class LogbookSetting extends DataClass implements Insertable<LogbookSetting> {
           other.curveLockMode == this.curveLockMode &&
           other.goalsLockMode == this.goalsLockMode &&
           other.logLockMode == this.logLockMode &&
-          other.reviewSettingsJson == this.reviewSettingsJson);
+          other.reviewSettingsJson == this.reviewSettingsJson &&
+          other.showDissociationDiary == this.showDissociationDiary &&
+          other.showTensionDotNumbers == this.showTensionDotNumbers &&
+          other.showDissociationDotNumbers == this.showDissociationDotNumbers);
 }
 
 class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
@@ -1041,6 +1181,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
   final Value<String> goalsLockMode;
   final Value<String> logLockMode;
   final Value<String> reviewSettingsJson;
+  final Value<bool> showDissociationDiary;
+  final Value<bool> showTensionDotNumbers;
+  final Value<bool> showDissociationDotNumbers;
   const LogbookSettingsCompanion({
     this.id = const Value.absent(),
     this.dayStartHour = const Value.absent(),
@@ -1065,6 +1208,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.goalsLockMode = const Value.absent(),
     this.logLockMode = const Value.absent(),
     this.reviewSettingsJson = const Value.absent(),
+    this.showDissociationDiary = const Value.absent(),
+    this.showTensionDotNumbers = const Value.absent(),
+    this.showDissociationDotNumbers = const Value.absent(),
   });
   LogbookSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -1090,6 +1236,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     this.goalsLockMode = const Value.absent(),
     this.logLockMode = const Value.absent(),
     this.reviewSettingsJson = const Value.absent(),
+    this.showDissociationDiary = const Value.absent(),
+    this.showTensionDotNumbers = const Value.absent(),
+    this.showDissociationDotNumbers = const Value.absent(),
   });
   static Insertable<LogbookSetting> custom({
     Expression<int>? id,
@@ -1115,6 +1264,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Expression<String>? goalsLockMode,
     Expression<String>? logLockMode,
     Expression<String>? reviewSettingsJson,
+    Expression<bool>? showDissociationDiary,
+    Expression<bool>? showTensionDotNumbers,
+    Expression<bool>? showDissociationDotNumbers,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1148,6 +1300,12 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       if (logLockMode != null) 'log_lock_mode': logLockMode,
       if (reviewSettingsJson != null)
         'review_settings_json': reviewSettingsJson,
+      if (showDissociationDiary != null)
+        'show_dissociation_diary': showDissociationDiary,
+      if (showTensionDotNumbers != null)
+        'show_tension_dot_numbers': showTensionDotNumbers,
+      if (showDissociationDotNumbers != null)
+        'show_dissociation_dot_numbers': showDissociationDotNumbers,
     });
   }
 
@@ -1175,6 +1333,9 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     Value<String>? goalsLockMode,
     Value<String>? logLockMode,
     Value<String>? reviewSettingsJson,
+    Value<bool>? showDissociationDiary,
+    Value<bool>? showTensionDotNumbers,
+    Value<bool>? showDissociationDotNumbers,
   }) {
     return LogbookSettingsCompanion(
       id: id ?? this.id,
@@ -1203,6 +1364,12 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
       goalsLockMode: goalsLockMode ?? this.goalsLockMode,
       logLockMode: logLockMode ?? this.logLockMode,
       reviewSettingsJson: reviewSettingsJson ?? this.reviewSettingsJson,
+      showDissociationDiary:
+          showDissociationDiary ?? this.showDissociationDiary,
+      showTensionDotNumbers:
+          showTensionDotNumbers ?? this.showTensionDotNumbers,
+      showDissociationDotNumbers:
+          showDissociationDotNumbers ?? this.showDissociationDotNumbers,
     );
   }
 
@@ -1288,6 +1455,21 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
     if (reviewSettingsJson.present) {
       map['review_settings_json'] = Variable<String>(reviewSettingsJson.value);
     }
+    if (showDissociationDiary.present) {
+      map['show_dissociation_diary'] = Variable<bool>(
+        showDissociationDiary.value,
+      );
+    }
+    if (showTensionDotNumbers.present) {
+      map['show_tension_dot_numbers'] = Variable<bool>(
+        showTensionDotNumbers.value,
+      );
+    }
+    if (showDissociationDotNumbers.present) {
+      map['show_dissociation_dot_numbers'] = Variable<bool>(
+        showDissociationDotNumbers.value,
+      );
+    }
     return map;
   }
 
@@ -1316,7 +1498,10 @@ class LogbookSettingsCompanion extends UpdateCompanion<LogbookSetting> {
           ..write('curveLockMode: $curveLockMode, ')
           ..write('goalsLockMode: $goalsLockMode, ')
           ..write('logLockMode: $logLockMode, ')
-          ..write('reviewSettingsJson: $reviewSettingsJson')
+          ..write('reviewSettingsJson: $reviewSettingsJson, ')
+          ..write('showDissociationDiary: $showDissociationDiary, ')
+          ..write('showTensionDotNumbers: $showTensionDotNumbers, ')
+          ..write('showDissociationDotNumbers: $showDissociationDotNumbers')
           ..write(')'))
         .toString();
   }
@@ -3737,6 +3922,683 @@ class TensionLogsCompanion extends UpdateCompanion<TensionLog> {
   }
 }
 
+class $DissociationEntriesTable extends DissociationEntries
+    with TableInfo<$DissociationEntriesTable, DissociationEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DissociationEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _occurredAtMillisMeta = const VerificationMeta(
+    'occurredAtMillis',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtMillis = GeneratedColumn<int>(
+    'occurred_at_millis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _linkedHighTensionMeta = const VerificationMeta(
+    'linkedHighTension',
+  );
+  @override
+  late final GeneratedColumn<bool> linkedHighTension = GeneratedColumn<bool>(
+    'linked_high_tension',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("linked_high_tension" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _symptomsMeta = const VerificationMeta(
+    'symptoms',
+  );
+  @override
+  late final GeneratedColumn<String> symptoms = GeneratedColumn<String>(
+    'symptoms',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _intensityMeta = const VerificationMeta(
+    'intensity',
+  );
+  @override
+  late final GeneratedColumn<int> intensity = GeneratedColumn<int>(
+    'intensity',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _triggersMeta = const VerificationMeta(
+    'triggers',
+  );
+  @override
+  late final GeneratedColumn<String> triggers = GeneratedColumn<String>(
+    'triggers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _vulnerabilityMeta = const VerificationMeta(
+    'vulnerability',
+  );
+  @override
+  late final GeneratedColumn<String> vulnerability = GeneratedColumn<String>(
+    'vulnerability',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _earlyWarningsMeta = const VerificationMeta(
+    'earlyWarnings',
+  );
+  @override
+  late final GeneratedColumn<String> earlyWarnings = GeneratedColumn<String>(
+    'early_warnings',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _skillsTriedMeta = const VerificationMeta(
+    'skillsTried',
+  );
+  @override
+  late final GeneratedColumn<String> skillsTried = GeneratedColumn<String>(
+    'skills_tried',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _skillsHelpfulMeta = const VerificationMeta(
+    'skillsHelpful',
+  );
+  @override
+  late final GeneratedColumn<String> skillsHelpful = GeneratedColumn<String>(
+    'skills_helpful',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consequencesMeta = const VerificationMeta(
+    'consequences',
+  );
+  @override
+  late final GeneratedColumn<String> consequences = GeneratedColumn<String>(
+    'consequences',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    occurredAtMillis,
+    active,
+    linkedHighTension,
+    symptoms,
+    intensity,
+    triggers,
+    vulnerability,
+    earlyWarnings,
+    skillsTried,
+    skillsHelpful,
+    consequences,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dissociation_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DissociationEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('occurred_at_millis')) {
+      context.handle(
+        _occurredAtMillisMeta,
+        occurredAtMillis.isAcceptableOrUnknown(
+          data['occurred_at_millis']!,
+          _occurredAtMillisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('linked_high_tension')) {
+      context.handle(
+        _linkedHighTensionMeta,
+        linkedHighTension.isAcceptableOrUnknown(
+          data['linked_high_tension']!,
+          _linkedHighTensionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('symptoms')) {
+      context.handle(
+        _symptomsMeta,
+        symptoms.isAcceptableOrUnknown(data['symptoms']!, _symptomsMeta),
+      );
+    }
+    if (data.containsKey('intensity')) {
+      context.handle(
+        _intensityMeta,
+        intensity.isAcceptableOrUnknown(data['intensity']!, _intensityMeta),
+      );
+    }
+    if (data.containsKey('triggers')) {
+      context.handle(
+        _triggersMeta,
+        triggers.isAcceptableOrUnknown(data['triggers']!, _triggersMeta),
+      );
+    }
+    if (data.containsKey('vulnerability')) {
+      context.handle(
+        _vulnerabilityMeta,
+        vulnerability.isAcceptableOrUnknown(
+          data['vulnerability']!,
+          _vulnerabilityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('early_warnings')) {
+      context.handle(
+        _earlyWarningsMeta,
+        earlyWarnings.isAcceptableOrUnknown(
+          data['early_warnings']!,
+          _earlyWarningsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skills_tried')) {
+      context.handle(
+        _skillsTriedMeta,
+        skillsTried.isAcceptableOrUnknown(
+          data['skills_tried']!,
+          _skillsTriedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('skills_helpful')) {
+      context.handle(
+        _skillsHelpfulMeta,
+        skillsHelpful.isAcceptableOrUnknown(
+          data['skills_helpful']!,
+          _skillsHelpfulMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consequences')) {
+      context.handle(
+        _consequencesMeta,
+        consequences.isAcceptableOrUnknown(
+          data['consequences']!,
+          _consequencesMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {occurredAtMillis};
+  @override
+  DissociationEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DissociationEntryRow(
+      occurredAtMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_millis'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      linkedHighTension: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}linked_high_tension'],
+      )!,
+      symptoms: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symptoms'],
+      )!,
+      intensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intensity'],
+      ),
+      triggers: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}triggers'],
+      )!,
+      vulnerability: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vulnerability'],
+      )!,
+      earlyWarnings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}early_warnings'],
+      )!,
+      skillsTried: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skills_tried'],
+      )!,
+      skillsHelpful: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skills_helpful'],
+      ),
+      consequences: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}consequences'],
+      )!,
+    );
+  }
+
+  @override
+  $DissociationEntriesTable createAlias(String alias) {
+    return $DissociationEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class DissociationEntryRow extends DataClass
+    implements Insertable<DissociationEntryRow> {
+  final int occurredAtMillis;
+  final bool active;
+  final bool linkedHighTension;
+  final String symptoms;
+  final int? intensity;
+  final String triggers;
+  final String vulnerability;
+  final String earlyWarnings;
+  final String skillsTried;
+  final String? skillsHelpful;
+  final String consequences;
+  const DissociationEntryRow({
+    required this.occurredAtMillis,
+    required this.active,
+    required this.linkedHighTension,
+    required this.symptoms,
+    this.intensity,
+    required this.triggers,
+    required this.vulnerability,
+    required this.earlyWarnings,
+    required this.skillsTried,
+    this.skillsHelpful,
+    required this.consequences,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['occurred_at_millis'] = Variable<int>(occurredAtMillis);
+    map['active'] = Variable<bool>(active);
+    map['linked_high_tension'] = Variable<bool>(linkedHighTension);
+    map['symptoms'] = Variable<String>(symptoms);
+    if (!nullToAbsent || intensity != null) {
+      map['intensity'] = Variable<int>(intensity);
+    }
+    map['triggers'] = Variable<String>(triggers);
+    map['vulnerability'] = Variable<String>(vulnerability);
+    map['early_warnings'] = Variable<String>(earlyWarnings);
+    map['skills_tried'] = Variable<String>(skillsTried);
+    if (!nullToAbsent || skillsHelpful != null) {
+      map['skills_helpful'] = Variable<String>(skillsHelpful);
+    }
+    map['consequences'] = Variable<String>(consequences);
+    return map;
+  }
+
+  DissociationEntriesCompanion toCompanion(bool nullToAbsent) {
+    return DissociationEntriesCompanion(
+      occurredAtMillis: Value(occurredAtMillis),
+      active: Value(active),
+      linkedHighTension: Value(linkedHighTension),
+      symptoms: Value(symptoms),
+      intensity: intensity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(intensity),
+      triggers: Value(triggers),
+      vulnerability: Value(vulnerability),
+      earlyWarnings: Value(earlyWarnings),
+      skillsTried: Value(skillsTried),
+      skillsHelpful: skillsHelpful == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skillsHelpful),
+      consequences: Value(consequences),
+    );
+  }
+
+  factory DissociationEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DissociationEntryRow(
+      occurredAtMillis: serializer.fromJson<int>(json['occurredAtMillis']),
+      active: serializer.fromJson<bool>(json['active']),
+      linkedHighTension: serializer.fromJson<bool>(json['linkedHighTension']),
+      symptoms: serializer.fromJson<String>(json['symptoms']),
+      intensity: serializer.fromJson<int?>(json['intensity']),
+      triggers: serializer.fromJson<String>(json['triggers']),
+      vulnerability: serializer.fromJson<String>(json['vulnerability']),
+      earlyWarnings: serializer.fromJson<String>(json['earlyWarnings']),
+      skillsTried: serializer.fromJson<String>(json['skillsTried']),
+      skillsHelpful: serializer.fromJson<String?>(json['skillsHelpful']),
+      consequences: serializer.fromJson<String>(json['consequences']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'occurredAtMillis': serializer.toJson<int>(occurredAtMillis),
+      'active': serializer.toJson<bool>(active),
+      'linkedHighTension': serializer.toJson<bool>(linkedHighTension),
+      'symptoms': serializer.toJson<String>(symptoms),
+      'intensity': serializer.toJson<int?>(intensity),
+      'triggers': serializer.toJson<String>(triggers),
+      'vulnerability': serializer.toJson<String>(vulnerability),
+      'earlyWarnings': serializer.toJson<String>(earlyWarnings),
+      'skillsTried': serializer.toJson<String>(skillsTried),
+      'skillsHelpful': serializer.toJson<String?>(skillsHelpful),
+      'consequences': serializer.toJson<String>(consequences),
+    };
+  }
+
+  DissociationEntryRow copyWith({
+    int? occurredAtMillis,
+    bool? active,
+    bool? linkedHighTension,
+    String? symptoms,
+    Value<int?> intensity = const Value.absent(),
+    String? triggers,
+    String? vulnerability,
+    String? earlyWarnings,
+    String? skillsTried,
+    Value<String?> skillsHelpful = const Value.absent(),
+    String? consequences,
+  }) => DissociationEntryRow(
+    occurredAtMillis: occurredAtMillis ?? this.occurredAtMillis,
+    active: active ?? this.active,
+    linkedHighTension: linkedHighTension ?? this.linkedHighTension,
+    symptoms: symptoms ?? this.symptoms,
+    intensity: intensity.present ? intensity.value : this.intensity,
+    triggers: triggers ?? this.triggers,
+    vulnerability: vulnerability ?? this.vulnerability,
+    earlyWarnings: earlyWarnings ?? this.earlyWarnings,
+    skillsTried: skillsTried ?? this.skillsTried,
+    skillsHelpful: skillsHelpful.present
+        ? skillsHelpful.value
+        : this.skillsHelpful,
+    consequences: consequences ?? this.consequences,
+  );
+  DissociationEntryRow copyWithCompanion(DissociationEntriesCompanion data) {
+    return DissociationEntryRow(
+      occurredAtMillis: data.occurredAtMillis.present
+          ? data.occurredAtMillis.value
+          : this.occurredAtMillis,
+      active: data.active.present ? data.active.value : this.active,
+      linkedHighTension: data.linkedHighTension.present
+          ? data.linkedHighTension.value
+          : this.linkedHighTension,
+      symptoms: data.symptoms.present ? data.symptoms.value : this.symptoms,
+      intensity: data.intensity.present ? data.intensity.value : this.intensity,
+      triggers: data.triggers.present ? data.triggers.value : this.triggers,
+      vulnerability: data.vulnerability.present
+          ? data.vulnerability.value
+          : this.vulnerability,
+      earlyWarnings: data.earlyWarnings.present
+          ? data.earlyWarnings.value
+          : this.earlyWarnings,
+      skillsTried: data.skillsTried.present
+          ? data.skillsTried.value
+          : this.skillsTried,
+      skillsHelpful: data.skillsHelpful.present
+          ? data.skillsHelpful.value
+          : this.skillsHelpful,
+      consequences: data.consequences.present
+          ? data.consequences.value
+          : this.consequences,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DissociationEntryRow(')
+          ..write('occurredAtMillis: $occurredAtMillis, ')
+          ..write('active: $active, ')
+          ..write('linkedHighTension: $linkedHighTension, ')
+          ..write('symptoms: $symptoms, ')
+          ..write('intensity: $intensity, ')
+          ..write('triggers: $triggers, ')
+          ..write('vulnerability: $vulnerability, ')
+          ..write('earlyWarnings: $earlyWarnings, ')
+          ..write('skillsTried: $skillsTried, ')
+          ..write('skillsHelpful: $skillsHelpful, ')
+          ..write('consequences: $consequences')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    occurredAtMillis,
+    active,
+    linkedHighTension,
+    symptoms,
+    intensity,
+    triggers,
+    vulnerability,
+    earlyWarnings,
+    skillsTried,
+    skillsHelpful,
+    consequences,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DissociationEntryRow &&
+          other.occurredAtMillis == this.occurredAtMillis &&
+          other.active == this.active &&
+          other.linkedHighTension == this.linkedHighTension &&
+          other.symptoms == this.symptoms &&
+          other.intensity == this.intensity &&
+          other.triggers == this.triggers &&
+          other.vulnerability == this.vulnerability &&
+          other.earlyWarnings == this.earlyWarnings &&
+          other.skillsTried == this.skillsTried &&
+          other.skillsHelpful == this.skillsHelpful &&
+          other.consequences == this.consequences);
+}
+
+class DissociationEntriesCompanion
+    extends UpdateCompanion<DissociationEntryRow> {
+  final Value<int> occurredAtMillis;
+  final Value<bool> active;
+  final Value<bool> linkedHighTension;
+  final Value<String> symptoms;
+  final Value<int?> intensity;
+  final Value<String> triggers;
+  final Value<String> vulnerability;
+  final Value<String> earlyWarnings;
+  final Value<String> skillsTried;
+  final Value<String?> skillsHelpful;
+  final Value<String> consequences;
+  const DissociationEntriesCompanion({
+    this.occurredAtMillis = const Value.absent(),
+    this.active = const Value.absent(),
+    this.linkedHighTension = const Value.absent(),
+    this.symptoms = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.triggers = const Value.absent(),
+    this.vulnerability = const Value.absent(),
+    this.earlyWarnings = const Value.absent(),
+    this.skillsTried = const Value.absent(),
+    this.skillsHelpful = const Value.absent(),
+    this.consequences = const Value.absent(),
+  });
+  DissociationEntriesCompanion.insert({
+    this.occurredAtMillis = const Value.absent(),
+    this.active = const Value.absent(),
+    this.linkedHighTension = const Value.absent(),
+    this.symptoms = const Value.absent(),
+    this.intensity = const Value.absent(),
+    this.triggers = const Value.absent(),
+    this.vulnerability = const Value.absent(),
+    this.earlyWarnings = const Value.absent(),
+    this.skillsTried = const Value.absent(),
+    this.skillsHelpful = const Value.absent(),
+    this.consequences = const Value.absent(),
+  });
+  static Insertable<DissociationEntryRow> custom({
+    Expression<int>? occurredAtMillis,
+    Expression<bool>? active,
+    Expression<bool>? linkedHighTension,
+    Expression<String>? symptoms,
+    Expression<int>? intensity,
+    Expression<String>? triggers,
+    Expression<String>? vulnerability,
+    Expression<String>? earlyWarnings,
+    Expression<String>? skillsTried,
+    Expression<String>? skillsHelpful,
+    Expression<String>? consequences,
+  }) {
+    return RawValuesInsertable({
+      if (occurredAtMillis != null) 'occurred_at_millis': occurredAtMillis,
+      if (active != null) 'active': active,
+      if (linkedHighTension != null) 'linked_high_tension': linkedHighTension,
+      if (symptoms != null) 'symptoms': symptoms,
+      if (intensity != null) 'intensity': intensity,
+      if (triggers != null) 'triggers': triggers,
+      if (vulnerability != null) 'vulnerability': vulnerability,
+      if (earlyWarnings != null) 'early_warnings': earlyWarnings,
+      if (skillsTried != null) 'skills_tried': skillsTried,
+      if (skillsHelpful != null) 'skills_helpful': skillsHelpful,
+      if (consequences != null) 'consequences': consequences,
+    });
+  }
+
+  DissociationEntriesCompanion copyWith({
+    Value<int>? occurredAtMillis,
+    Value<bool>? active,
+    Value<bool>? linkedHighTension,
+    Value<String>? symptoms,
+    Value<int?>? intensity,
+    Value<String>? triggers,
+    Value<String>? vulnerability,
+    Value<String>? earlyWarnings,
+    Value<String>? skillsTried,
+    Value<String?>? skillsHelpful,
+    Value<String>? consequences,
+  }) {
+    return DissociationEntriesCompanion(
+      occurredAtMillis: occurredAtMillis ?? this.occurredAtMillis,
+      active: active ?? this.active,
+      linkedHighTension: linkedHighTension ?? this.linkedHighTension,
+      symptoms: symptoms ?? this.symptoms,
+      intensity: intensity ?? this.intensity,
+      triggers: triggers ?? this.triggers,
+      vulnerability: vulnerability ?? this.vulnerability,
+      earlyWarnings: earlyWarnings ?? this.earlyWarnings,
+      skillsTried: skillsTried ?? this.skillsTried,
+      skillsHelpful: skillsHelpful ?? this.skillsHelpful,
+      consequences: consequences ?? this.consequences,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (occurredAtMillis.present) {
+      map['occurred_at_millis'] = Variable<int>(occurredAtMillis.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (linkedHighTension.present) {
+      map['linked_high_tension'] = Variable<bool>(linkedHighTension.value);
+    }
+    if (symptoms.present) {
+      map['symptoms'] = Variable<String>(symptoms.value);
+    }
+    if (intensity.present) {
+      map['intensity'] = Variable<int>(intensity.value);
+    }
+    if (triggers.present) {
+      map['triggers'] = Variable<String>(triggers.value);
+    }
+    if (vulnerability.present) {
+      map['vulnerability'] = Variable<String>(vulnerability.value);
+    }
+    if (earlyWarnings.present) {
+      map['early_warnings'] = Variable<String>(earlyWarnings.value);
+    }
+    if (skillsTried.present) {
+      map['skills_tried'] = Variable<String>(skillsTried.value);
+    }
+    if (skillsHelpful.present) {
+      map['skills_helpful'] = Variable<String>(skillsHelpful.value);
+    }
+    if (consequences.present) {
+      map['consequences'] = Variable<String>(consequences.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DissociationEntriesCompanion(')
+          ..write('occurredAtMillis: $occurredAtMillis, ')
+          ..write('active: $active, ')
+          ..write('linkedHighTension: $linkedHighTension, ')
+          ..write('symptoms: $symptoms, ')
+          ..write('intensity: $intensity, ')
+          ..write('triggers: $triggers, ')
+          ..write('vulnerability: $vulnerability, ')
+          ..write('earlyWarnings: $earlyWarnings, ')
+          ..write('skillsTried: $skillsTried, ')
+          ..write('skillsHelpful: $skillsHelpful, ')
+          ..write('consequences: $consequences')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LogbookDatabase extends GeneratedDatabase {
   _$LogbookDatabase(QueryExecutor e) : super(e);
   $LogbookDatabaseManager get managers => $LogbookDatabaseManager(this);
@@ -3747,6 +4609,8 @@ abstract class _$LogbookDatabase extends GeneratedDatabase {
   late final $WeeklyReviewsTable weeklyReviews = $WeeklyReviewsTable(this);
   late final $DailyLogsTable dailyLogs = $DailyLogsTable(this);
   late final $TensionLogsTable tensionLogs = $TensionLogsTable(this);
+  late final $DissociationEntriesTable dissociationEntries =
+      $DissociationEntriesTable(this);
   late final SettingsDao settingsDao = SettingsDao(this as LogbookDatabase);
   late final DailyLogDao dailyLogDao = DailyLogDao(this as LogbookDatabase);
   late final TensionDao tensionDao = TensionDao(this as LogbookDatabase);
@@ -3761,6 +4625,7 @@ abstract class _$LogbookDatabase extends GeneratedDatabase {
     weeklyReviews,
     dailyLogs,
     tensionLogs,
+    dissociationEntries,
   ];
 }
 
@@ -3789,6 +4654,9 @@ typedef $$LogbookSettingsTableCreateCompanionBuilder =
       Value<String> goalsLockMode,
       Value<String> logLockMode,
       Value<String> reviewSettingsJson,
+      Value<bool> showDissociationDiary,
+      Value<bool> showTensionDotNumbers,
+      Value<bool> showDissociationDotNumbers,
     });
 typedef $$LogbookSettingsTableUpdateCompanionBuilder =
     LogbookSettingsCompanion Function({
@@ -3815,6 +4683,9 @@ typedef $$LogbookSettingsTableUpdateCompanionBuilder =
       Value<String> goalsLockMode,
       Value<String> logLockMode,
       Value<String> reviewSettingsJson,
+      Value<bool> showDissociationDiary,
+      Value<bool> showTensionDotNumbers,
+      Value<bool> showDissociationDotNumbers,
     });
 
 class $$LogbookSettingsTableFilterComposer
@@ -3938,6 +4809,21 @@ class $$LogbookSettingsTableFilterComposer
 
   ColumnFilters<String> get reviewSettingsJson => $composableBuilder(
     column: $table.reviewSettingsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showDissociationDiary => $composableBuilder(
+    column: $table.showDissociationDiary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showTensionDotNumbers => $composableBuilder(
+    column: $table.showTensionDotNumbers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showDissociationDotNumbers => $composableBuilder(
+    column: $table.showDissociationDotNumbers,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4065,6 +4951,21 @@ class $$LogbookSettingsTableOrderingComposer
     column: $table.reviewSettingsJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get showDissociationDiary => $composableBuilder(
+    column: $table.showDissociationDiary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get showTensionDotNumbers => $composableBuilder(
+    column: $table.showTensionDotNumbers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get showDissociationDotNumbers => $composableBuilder(
+    column: $table.showDissociationDotNumbers,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LogbookSettingsTableAnnotationComposer
@@ -4182,6 +5083,21 @@ class $$LogbookSettingsTableAnnotationComposer
     column: $table.reviewSettingsJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get showDissociationDiary => $composableBuilder(
+    column: $table.showDissociationDiary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showTensionDotNumbers => $composableBuilder(
+    column: $table.showTensionDotNumbers,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showDissociationDotNumbers => $composableBuilder(
+    column: $table.showDissociationDotNumbers,
+    builder: (column) => column,
+  );
 }
 
 class $$LogbookSettingsTableTableManager
@@ -4244,6 +5160,9 @@ class $$LogbookSettingsTableTableManager
                 Value<String> goalsLockMode = const Value.absent(),
                 Value<String> logLockMode = const Value.absent(),
                 Value<String> reviewSettingsJson = const Value.absent(),
+                Value<bool> showDissociationDiary = const Value.absent(),
+                Value<bool> showTensionDotNumbers = const Value.absent(),
+                Value<bool> showDissociationDotNumbers = const Value.absent(),
               }) => LogbookSettingsCompanion(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -4268,6 +5187,9 @@ class $$LogbookSettingsTableTableManager
                 goalsLockMode: goalsLockMode,
                 logLockMode: logLockMode,
                 reviewSettingsJson: reviewSettingsJson,
+                showDissociationDiary: showDissociationDiary,
+                showTensionDotNumbers: showTensionDotNumbers,
+                showDissociationDotNumbers: showDissociationDotNumbers,
               ),
           createCompanionCallback:
               ({
@@ -4294,6 +5216,9 @@ class $$LogbookSettingsTableTableManager
                 Value<String> goalsLockMode = const Value.absent(),
                 Value<String> logLockMode = const Value.absent(),
                 Value<String> reviewSettingsJson = const Value.absent(),
+                Value<bool> showDissociationDiary = const Value.absent(),
+                Value<bool> showTensionDotNumbers = const Value.absent(),
+                Value<bool> showDissociationDotNumbers = const Value.absent(),
               }) => LogbookSettingsCompanion.insert(
                 id: id,
                 dayStartHour: dayStartHour,
@@ -4318,6 +5243,9 @@ class $$LogbookSettingsTableTableManager
                 goalsLockMode: goalsLockMode,
                 logLockMode: logLockMode,
                 reviewSettingsJson: reviewSettingsJson,
+                showDissociationDiary: showDissociationDiary,
+                showTensionDotNumbers: showTensionDotNumbers,
+                showDissociationDotNumbers: showDissociationDotNumbers,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5561,6 +6489,355 @@ typedef $$TensionLogsTableProcessedTableManager =
       TensionLog,
       PrefetchHooks Function()
     >;
+typedef $$DissociationEntriesTableCreateCompanionBuilder =
+    DissociationEntriesCompanion Function({
+      Value<int> occurredAtMillis,
+      Value<bool> active,
+      Value<bool> linkedHighTension,
+      Value<String> symptoms,
+      Value<int?> intensity,
+      Value<String> triggers,
+      Value<String> vulnerability,
+      Value<String> earlyWarnings,
+      Value<String> skillsTried,
+      Value<String?> skillsHelpful,
+      Value<String> consequences,
+    });
+typedef $$DissociationEntriesTableUpdateCompanionBuilder =
+    DissociationEntriesCompanion Function({
+      Value<int> occurredAtMillis,
+      Value<bool> active,
+      Value<bool> linkedHighTension,
+      Value<String> symptoms,
+      Value<int?> intensity,
+      Value<String> triggers,
+      Value<String> vulnerability,
+      Value<String> earlyWarnings,
+      Value<String> skillsTried,
+      Value<String?> skillsHelpful,
+      Value<String> consequences,
+    });
+
+class $$DissociationEntriesTableFilterComposer
+    extends Composer<_$LogbookDatabase, $DissociationEntriesTable> {
+  $$DissociationEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get occurredAtMillis => $composableBuilder(
+    column: $table.occurredAtMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get linkedHighTension => $composableBuilder(
+    column: $table.linkedHighTension,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get symptoms => $composableBuilder(
+    column: $table.symptoms,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get triggers => $composableBuilder(
+    column: $table.triggers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vulnerability => $composableBuilder(
+    column: $table.vulnerability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get earlyWarnings => $composableBuilder(
+    column: $table.earlyWarnings,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skillsTried => $composableBuilder(
+    column: $table.skillsTried,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skillsHelpful => $composableBuilder(
+    column: $table.skillsHelpful,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get consequences => $composableBuilder(
+    column: $table.consequences,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DissociationEntriesTableOrderingComposer
+    extends Composer<_$LogbookDatabase, $DissociationEntriesTable> {
+  $$DissociationEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get occurredAtMillis => $composableBuilder(
+    column: $table.occurredAtMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get linkedHighTension => $composableBuilder(
+    column: $table.linkedHighTension,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get symptoms => $composableBuilder(
+    column: $table.symptoms,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intensity => $composableBuilder(
+    column: $table.intensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get triggers => $composableBuilder(
+    column: $table.triggers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vulnerability => $composableBuilder(
+    column: $table.vulnerability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get earlyWarnings => $composableBuilder(
+    column: $table.earlyWarnings,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skillsTried => $composableBuilder(
+    column: $table.skillsTried,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skillsHelpful => $composableBuilder(
+    column: $table.skillsHelpful,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get consequences => $composableBuilder(
+    column: $table.consequences,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DissociationEntriesTableAnnotationComposer
+    extends Composer<_$LogbookDatabase, $DissociationEntriesTable> {
+  $$DissociationEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get occurredAtMillis => $composableBuilder(
+    column: $table.occurredAtMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<bool> get linkedHighTension => $composableBuilder(
+    column: $table.linkedHighTension,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get symptoms =>
+      $composableBuilder(column: $table.symptoms, builder: (column) => column);
+
+  GeneratedColumn<int> get intensity =>
+      $composableBuilder(column: $table.intensity, builder: (column) => column);
+
+  GeneratedColumn<String> get triggers =>
+      $composableBuilder(column: $table.triggers, builder: (column) => column);
+
+  GeneratedColumn<String> get vulnerability => $composableBuilder(
+    column: $table.vulnerability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get earlyWarnings => $composableBuilder(
+    column: $table.earlyWarnings,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get skillsTried => $composableBuilder(
+    column: $table.skillsTried,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get skillsHelpful => $composableBuilder(
+    column: $table.skillsHelpful,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get consequences => $composableBuilder(
+    column: $table.consequences,
+    builder: (column) => column,
+  );
+}
+
+class $$DissociationEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$LogbookDatabase,
+          $DissociationEntriesTable,
+          DissociationEntryRow,
+          $$DissociationEntriesTableFilterComposer,
+          $$DissociationEntriesTableOrderingComposer,
+          $$DissociationEntriesTableAnnotationComposer,
+          $$DissociationEntriesTableCreateCompanionBuilder,
+          $$DissociationEntriesTableUpdateCompanionBuilder,
+          (
+            DissociationEntryRow,
+            BaseReferences<
+              _$LogbookDatabase,
+              $DissociationEntriesTable,
+              DissociationEntryRow
+            >,
+          ),
+          DissociationEntryRow,
+          PrefetchHooks Function()
+        > {
+  $$DissociationEntriesTableTableManager(
+    _$LogbookDatabase db,
+    $DissociationEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DissociationEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DissociationEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DissociationEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> occurredAtMillis = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<bool> linkedHighTension = const Value.absent(),
+                Value<String> symptoms = const Value.absent(),
+                Value<int?> intensity = const Value.absent(),
+                Value<String> triggers = const Value.absent(),
+                Value<String> vulnerability = const Value.absent(),
+                Value<String> earlyWarnings = const Value.absent(),
+                Value<String> skillsTried = const Value.absent(),
+                Value<String?> skillsHelpful = const Value.absent(),
+                Value<String> consequences = const Value.absent(),
+              }) => DissociationEntriesCompanion(
+                occurredAtMillis: occurredAtMillis,
+                active: active,
+                linkedHighTension: linkedHighTension,
+                symptoms: symptoms,
+                intensity: intensity,
+                triggers: triggers,
+                vulnerability: vulnerability,
+                earlyWarnings: earlyWarnings,
+                skillsTried: skillsTried,
+                skillsHelpful: skillsHelpful,
+                consequences: consequences,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> occurredAtMillis = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<bool> linkedHighTension = const Value.absent(),
+                Value<String> symptoms = const Value.absent(),
+                Value<int?> intensity = const Value.absent(),
+                Value<String> triggers = const Value.absent(),
+                Value<String> vulnerability = const Value.absent(),
+                Value<String> earlyWarnings = const Value.absent(),
+                Value<String> skillsTried = const Value.absent(),
+                Value<String?> skillsHelpful = const Value.absent(),
+                Value<String> consequences = const Value.absent(),
+              }) => DissociationEntriesCompanion.insert(
+                occurredAtMillis: occurredAtMillis,
+                active: active,
+                linkedHighTension: linkedHighTension,
+                symptoms: symptoms,
+                intensity: intensity,
+                triggers: triggers,
+                vulnerability: vulnerability,
+                earlyWarnings: earlyWarnings,
+                skillsTried: skillsTried,
+                skillsHelpful: skillsHelpful,
+                consequences: consequences,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DissociationEntriesTable, DissociationEntryRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$LogbookDatabase,
+                    $DissociationEntriesTable,
+                    DissociationEntryRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DissociationEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LogbookDatabase,
+      $DissociationEntriesTable,
+      DissociationEntryRow,
+      $$DissociationEntriesTableFilterComposer,
+      $$DissociationEntriesTableOrderingComposer,
+      $$DissociationEntriesTableAnnotationComposer,
+      $$DissociationEntriesTableCreateCompanionBuilder,
+      $$DissociationEntriesTableUpdateCompanionBuilder,
+      (
+        DissociationEntryRow,
+        BaseReferences<
+          _$LogbookDatabase,
+          $DissociationEntriesTable,
+          DissociationEntryRow
+        >,
+      ),
+      DissociationEntryRow,
+      PrefetchHooks Function()
+    >;
 
 class $LogbookDatabaseManager {
   final _$LogbookDatabase _db;
@@ -5575,4 +6852,6 @@ class $LogbookDatabaseManager {
       $$DailyLogsTableTableManager(_db, _db.dailyLogs);
   $$TensionLogsTableTableManager get tensionLogs =>
       $$TensionLogsTableTableManager(_db, _db.tensionLogs);
+  $$DissociationEntriesTableTableManager get dissociationEntries =>
+      $$DissociationEntriesTableTableManager(_db, _db.dissociationEntries);
 }

@@ -4,6 +4,43 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.0.0] - 2026-12-09
+
+### Database Schema (`v19`–`v21`), Models & DAOs
+- **Schema `v19`–`v21` (`lib/core/database/logbook_database.dart`, `database_schema.dbml.txt`)**:
+  - Added `DissociationEntries` table (`occurredAtMillis` PK, `active`, `linkedHighTension`, `symptoms`, `intensity`, `triggers`, `vulnerability`, `earlyWarnings`, `skillsTried`, `skillsHelpful`, `consequences`) plus `LogbookSettings` columns `showDissociationDiary` (`v19`), `showTensionDotNumbers` (`v21`), and retained compatibility column `showDissociationDotNumbers` (`v21`).
+  - Implemented `TensionDao` helpers (`loadDissociationEntriesForDay`, `loadAllDissociationEntries`, `loadDissociationEntryByMillis`, `activateDissociationPoint`, `deactivateDissociationPoint`, `saveDissociationEntry`) and snapshot export/import serialization in `SnapshotDao` and `SettingsDao`.
+  - Added `DissociationEntry` model (`lib/core/models/dissociation_entry.dart`) with `hasAnalysis` getter and `LogbookConfig` settings flags (`showDissociationDiary`, `showTensionDotNumbers`).
+
+### Unified Crisis Analysis Flow (`lib/features/chain_analysis/` & `lib/features/tension_curve/`)
+- **`unified_crisis_analysis_sheet.dart`**:
+  - Added `CrisisAnalysisCategory` (`general`, `dissociation`) and `showUnifiedCrisisAnalysisSheet`, pre-loading both `CrisisAnalysis` and `DissociationEntry` for the hour.
+  - Displays `_SheetStage.chooser` (`choose_analysis_general` / `choose_analysis_dissociation`) for unanalyzed points when `enableDissociationChoice` is `true`, and opens directly on Page 1 for existing analyses with `Back` (`_back()`) on Page 0 returning to the chooser while preserving in-memory and DB-stored answers across category switches (`deactivateDissociationPoint` on finishing General).
+- **`dissociation_analysis_sheet.dart` & Point Cards**:
+  - Removed the manual 1–10 intensity selector from `showDissociationAnalysisSheet` Tab 1 so intensity reuses the `>= 7` curve point rating (`DissociationPointCard` / `TensionCrisisPointCard` both route through `showUnifiedCrisisAnalysisSheet` with category-colored `Icons.show_chart_rounded` / `Icons.blur_on_rounded`).
+
+### Theme, Curve UI & Controls
+- **Palette (`lib/app/theme/logbook_theme.dart`)**:
+  - Added `purple` to `LogbookPalette` and `LogbookColors` using muted rose-plum (`0xFFD48CA6` dark/Material You dark; `0xFFA3486B` light/Material You light).
+- **Curve Painter & Controls (`tension_curve_painter.dart`, `curve_control_bar.dart`, `tension_curve_screen.dart`)**:
+  - Added `CrisisPointStatus` (`unanalyzed`, `general`, `dissociation`) to `TensionCurvePainter` and `TensionCurveControlBar` (`currentCrisisStatus`), coloring `>= 7` rings/halos (`coral` / `purple` / `amber`) consistently across numbered dots, unnumbered dots (`radius: 5.0`), and control bar accents.
+  - Rounded Curve grid corners with `RRect` clipping, lowered X-axis ticks (`SizedBox(height: 14)`), added tap-to-delete on already-selected curve points, placed `delete_hour_points` in the top control row (`LayoutBuilder` + `FittedBox`), and grouped `TensionCurveLegend` into `(<7):` and `(≥7):` `Wrap` blocks (`showDissociation` spread fix).
+  - Updated `TensionCurveScreen._setPointForHour` / `_deletePointForHour` to sync `DissociationEntry.intensity` when updating `>= 7` points and call `deactivateDissociationPoint` when lowering `< 7` or deleting points.
+
+### Review, PDF, Settings, Dates & Localizations
+- **Review & PDF (`review_summary_cards.dart`, `review_screen.dart`, `logbook_pdf_report.dart`, `pattern_card.dart`)**:
+  - Added `ReviewDissociationSummaryCard` (registered as `ReviewBlockConfig.dissociationSummary`, archived by default), linked crisis summary notes (`seeDissociationDiary`), and `LogbookPdfReport._dissociationDiaryPages` (8-column A4 landscape table omitted when empty or disabled).
+  - Updated `ReviewPatternCard` threshold label to dedicated `l10n.reviewHighTensionThreshold`.
+- **Settings & Date Helpers (`logbook_setup_panel.dart`, `day_selector.dart`, `app_localizations_extras.dart`)**:
+  - Added Curve settings switches `toggle_tension_dot_numbers` and `toggle_dissociation_diary` (with `showDissociationDiarySubtitle`).
+  - Changed `formatShortDate`, `formatWeekRangeLabel`, and PDF headers to 2-digit `yy` formatting (omitting current year where applicable), and updated `WeekSelector` *Today*/forward-step targets to select `today` in the current week.
+- **Localization (`lib/l10n/app_en.arb`, `lib/l10n/app_de.arb`)**:
+  - Renamed and split legend keys (`curveLegendTension`, `curveLegendNotAnalyzed`, `curveLegendHighTension`, `curveLegendDissociation`, `reviewHighTensionThreshold`), pruned 12 obsolete keys, and organized all 353 keys cleanly by screen/feature location.
+- **Tests (`test/`)**:
+  - Added `test/dissociation_diary_test.dart` and updated `test/l10n_test.dart` and `test/curve_and_review_refinements_test.dart` (`158` total passing tests).
+
+---
+
 ## [3.5.0] - 2026-12-06
 
 ### Date Formatting

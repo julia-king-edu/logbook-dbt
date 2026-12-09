@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
+import '../../core/models/dissociation_entry.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
@@ -37,6 +38,7 @@ class LogbookPdfReport {
     required Map<int, List<TensionPoint>> pointsByWeekday,
     required Map<int, List<CrisisAnalysis>> analysesByWeekday,
     required Map<int, DailyProtocolLog> dailyLogsByWeekday,
+    List<DissociationEntry> dissociationEntries = const [],
     DateTime? weekMonday,
     AppLocalizations? l10n,
   }) async {
@@ -45,6 +47,7 @@ class LogbookPdfReport {
       pointsByWeekday: pointsByWeekday,
       analysesByWeekday: analysesByWeekday,
       dailyLogsByWeekday: dailyLogsByWeekday,
+      dissociationEntries: dissociationEntries,
       weekMonday: weekMonday,
       l10n: l10n,
     );
@@ -59,6 +62,7 @@ class LogbookPdfReport {
     required Map<int, List<TensionPoint>> pointsByWeekday,
     required Map<int, List<CrisisAnalysis>> analysesByWeekday,
     required Map<int, DailyProtocolLog> dailyLogsByWeekday,
+    List<DissociationEntry> dissociationEntries = const [],
     DateTime? weekMonday,
     AppLocalizations? l10n,
   }) async {
@@ -110,8 +114,13 @@ class LogbookPdfReport {
       ),
     );
 
+    final activeDissociation = config.showDissociationDiary
+        ? dissociationEntries.where((e) => e.active).toList()
+        : const <DissociationEntry>[];
+
     for (var index = 0; index < 7; index++) {
       final date = monday.add(Duration(days: index));
+      final dayKey = dayKeyFromDate(date);
       final dayPoints = pointsByWeekday[index + 1] ?? const [];
       final highTensionHours = {
         for (final p in dayPoints)
@@ -120,6 +129,13 @@ class LogbookPdfReport {
       final filteredAnalyses = (analysesByWeekday[index + 1] ?? const [])
           .where((a) => highTensionHours.contains(a.hour))
           .toList();
+      final linkedHours = {
+        for (final e in activeDissociation)
+          if (e.dayKey == dayKey &&
+              e.linkedHighTension &&
+              highTensionHours.contains(e.hour))
+            e.hour,
+      };
       document.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4.landscape,
@@ -129,9 +145,30 @@ class LogbookPdfReport {
             date: date,
             points: dayPoints,
             analyses: filteredAnalyses,
+            linkedDissociationHours: linkedHours,
             dayName: reportL10n.formatWeekday(index + 1),
             teal: teal,
             aqua: aqua,
+            muted: muted,
+            headerBg: headerBg,
+            l10n: reportL10n,
+          ),
+        ),
+      );
+    }
+
+    if (activeDissociation.isNotEmpty) {
+      final sortedDissociation = [...activeDissociation]
+        ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
+      document.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4.landscape,
+          margin: const pw.EdgeInsets.all(22),
+          build: (context) => _dissociationDiaryPages(
+            config: config,
+            monday: monday,
+            entries: sortedDissociation,
+            teal: teal,
             muted: muted,
             headerBg: headerBg,
             l10n: reportL10n,
@@ -668,7 +705,7 @@ class LogbookPdfReport {
 
     final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
     final trimmedName = config.userName.trim();
-    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year);
+    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year % 100);
     final weekSubtitle =
         trimmedName.isNotEmpty ? '$trimmedName \u00B7 $weekLabel' : weekLabel;
 
@@ -860,7 +897,7 @@ class LogbookPdfReport {
     required AppLocalizations l10n,
   }) {
     final trimmedName = config.userName.trim();
-    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year);
+    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year % 100);
     final weekSubtitle =
         trimmedName.isNotEmpty ? '$trimmedName \u00B7 $weekLabel' : weekLabel;
     final tableBorder = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
@@ -1111,6 +1148,7 @@ class LogbookPdfReport {
     required DateTime date,
     required List<TensionPoint> points,
     required List<CrisisAnalysis> analyses,
+    Set<int> linkedDissociationHours = const {},
     required String dayName,
     required PdfColor teal,
     required PdfColor aqua,
@@ -1119,7 +1157,8 @@ class LogbookPdfReport {
     required AppLocalizations l10n,
   }) {
     final trimmedName = config.userName.trim();
-    final dateLabel = '$dayName, ${date.day}.${date.month}.${date.year}';
+    final dateLabel =
+        '$dayName, ${date.day}.${date.month}.${(date.year % 100).toString().padLeft(2, '0')}';
     final dateSubtitle =
         trimmedName.isNotEmpty ? '$trimmedName \u00B7 $dateLabel' : dateLabel;
     return pw.Column(
@@ -1305,6 +1344,7 @@ class LogbookPdfReport {
                 child: _analysisBoxes(
                   config: config,
                   analyses: analyses,
+                  linkedDissociationHours: linkedDissociationHours,
                   teal: teal,
                   muted: muted,
                   headerBg: headerBg,
@@ -1321,6 +1361,7 @@ class LogbookPdfReport {
   static pw.Widget _analysisBoxes({
     required LogbookConfig config,
     required List<CrisisAnalysis> analyses,
+    Set<int> linkedDissociationHours = const {},
     required PdfColor teal,
     required PdfColor muted,
     required PdfColor headerBg,
@@ -1342,6 +1383,10 @@ class LogbookPdfReport {
       final timePrefix = _hourLabel(config, analysis.hour);
       return text.isEmpty ? timePrefix : '$timePrefix $text';
     }
+
+    final analysisByHour = {for (final a in analyses) a.hour: a};
+    final hours = {...analysisByHour.keys, ...linkedDissociationHours}.toList()
+      ..sort();
 
     final borderSide = pw.BorderSide(color: PdfColors.grey500, width: 0.8);
     final rowDivider = pw.BorderSide(color: PdfColors.grey400, width: 0.6);
@@ -1396,7 +1441,7 @@ class LogbookPdfReport {
           ),
           // Body boxes filling remaining 1/3 height, with dividing lines between analyses
           pw.Expanded(
-            child: analyses.isEmpty
+            child: hours.isEmpty
                 ? pw.Row(
                     crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                     children: List.generate(5, (i) {
@@ -1413,18 +1458,26 @@ class LogbookPdfReport {
                     }),
                   )
                 : pw.Column(
-                    children: List.generate(analyses.length, (idx) {
-                      final analysis = analyses[idx];
-                      final cellTexts = [
-                        formatCell(analysis, (a) => a.situation),
-                        formatCell(analysis, (a) => a.thoughts),
-                        formatCell(analysis, (a) => a.feelings),
-                        formatCell(analysis, (a) => a.behavior),
-                        formatCell(analysis, (a) => a.consequences),
-                      ];
+                    children: List.generate(hours.length, (idx) {
+                      final hour = hours[idx];
+                      final isLinked = linkedDissociationHours.contains(hour);
+                      final timePrefix = _hourLabel(config, hour);
+                      final analysis = analysisByHour[hour];
+                      final cellTexts = isLinked
+                          ? List<String>.filled(
+                              5,
+                              _pdfSafe('$timePrefix ${l10n.seeDissociationDiary}'),
+                            )
+                          : [
+                              formatCell(analysis!, (a) => a.situation),
+                              formatCell(analysis, (a) => a.thoughts),
+                              formatCell(analysis, (a) => a.feelings),
+                              formatCell(analysis, (a) => a.behavior),
+                              formatCell(analysis, (a) => a.consequences),
+                            ];
                       return pw.Expanded(
                         child: pw.Container(
-                          decoration: idx < analyses.length - 1
+                          decoration: idx < hours.length - 1
                               ? pw.BoxDecoration(
                                   border: pw.Border(bottom: rowDivider),
                                 )
@@ -1442,7 +1495,13 @@ class LogbookPdfReport {
                                       : null,
                                   child: pw.Text(
                                     cellTexts[i],
-                                    style: const pw.TextStyle(fontSize: 8.2),
+                                    style: isLinked
+                                        ? pw.TextStyle(
+                                            fontSize: 8.2,
+                                            fontStyle: pw.FontStyle.italic,
+                                            color: muted,
+                                          )
+                                        : const pw.TextStyle(fontSize: 8.2),
                                   ),
                                 ),
                               );
@@ -1741,6 +1800,141 @@ class LogbookPdfReport {
       ..._table2DayCells(dayValues, interpretation: interpretation),
     ],
   );
+
+  static List<pw.Widget> _dissociationDiaryPages({
+    required LogbookConfig config,
+    required DateTime monday,
+    required List<DissociationEntry> entries,
+    required PdfColor teal,
+    required PdfColor muted,
+    required PdfColor headerBg,
+    required AppLocalizations l10n,
+  }) {
+    final trimmedName = config.userName.trim();
+    final weekLabel = l10n.pdfWeekOf(monday.day, monday.month, monday.year % 100);
+    final subtitle =
+        trimmedName.isNotEmpty ? '$trimmedName \u00B7 $weekLabel' : weekLabel;
+    final border = pw.TableBorder.all(color: PdfColors.grey500, width: 0.6);
+
+    final headers = [
+      l10n.pdfColDateTime,
+      l10n.pdfColSymptoms,
+      l10n.pdfColIntensity,
+      l10n.pdfColVulnerability,
+      l10n.pdfColTriggers,
+      l10n.pdfColEarlyWarnings,
+      l10n.pdfColConsequences,
+      l10n.pdfColSkillsHelpful,
+    ];
+
+    pw.Widget cellText(
+      String text, {
+      bool bold = false,
+      pw.TextAlign align = pw.TextAlign.left,
+    }) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+      child: pw.Text(
+        _pdfSafe(text),
+        textAlign: align,
+        style: pw.TextStyle(
+          fontSize: 8,
+          fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+          color: bold ? teal : PdfColors.black,
+        ),
+      ),
+    );
+
+    String formatDateTime(DissociationEntry entry) {
+      final dt = entry.occurredAt;
+      final d =
+          '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${(dt.year % 100).toString().padLeft(2, '0')}';
+      final h = '${dt.hour.toString().padLeft(2, '0')}:00';
+      return '$d\n$h';
+    }
+
+    return [
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: pw.CrossAxisAlignment.end,
+        children: [
+          pw.Text(
+            _pdfSafe(l10n.pdfDissociationTitle),
+            style: pw.TextStyle(
+              fontSize: 15,
+              fontWeight: pw.FontWeight.bold,
+              color: teal,
+            ),
+          ),
+          pw.Text(
+            _pdfSafe(subtitle),
+            style: pw.TextStyle(fontSize: 9.5, color: muted),
+          ),
+        ],
+      ),
+      pw.SizedBox(height: 8),
+      pw.Table(
+        border: border,
+        defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+        columnWidths: const {
+          0: pw.FlexColumnWidth(1.1),
+          1: pw.FlexColumnWidth(1.5),
+          2: pw.FlexColumnWidth(0.9),
+          3: pw.FlexColumnWidth(1.4),
+          4: pw.FlexColumnWidth(1.3),
+          5: pw.FlexColumnWidth(1.3),
+          6: pw.FlexColumnWidth(1.4),
+          7: pw.FlexColumnWidth(1.5),
+        },
+        children: [
+          pw.TableRow(
+            repeat: true,
+            decoration: pw.BoxDecoration(color: headerBg),
+            children: [
+              for (final h in headers)
+                cellText(h, bold: true, align: pw.TextAlign.center),
+            ],
+          ),
+          for (final entry in entries)
+            pw.TableRow(
+              children: [
+                cellText(formatDateTime(entry), align: pw.TextAlign.center),
+                cellText(entry.symptoms.trim()),
+                cellText(
+                  entry.intensity != null ? '${entry.intensity}' : '',
+                  align: pw.TextAlign.center,
+                ),
+                cellText(entry.vulnerability.trim()),
+                cellText(entry.triggers.trim()),
+                cellText(entry.earlyWarnings.trim()),
+                cellText(entry.consequences.trim()),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 4,
+                  ),
+                  child: pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.center,
+                    children: [
+                      pw.Expanded(
+                        child: pw.Text(
+                          _pdfSafe(entry.skillsTried.trim()),
+                          style: const pw.TextStyle(fontSize: 8),
+                        ),
+                      ),
+                      if (entry.skillsTried.trim().isNotEmpty &&
+                          entry.skillsHelpful != null) ...[
+                        pw.SizedBox(width: 4),
+                        _pdfGoalStatusIcon(entry.skillsHelpful!),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    ];
+  }
 }
 
 class _CurvePainter {

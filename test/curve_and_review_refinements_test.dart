@@ -15,6 +15,7 @@ import 'package:logbook/features/daily_goal/daily_goal_screen.dart';
 import 'package:logbook/features/daily_protocol/daily_protocol_screen.dart';
 import 'package:logbook/features/review/review_screen.dart';
 import 'package:logbook/features/tension_curve/tension_curve_screen.dart';
+import 'package:logbook/features/tension_curve/widgets/curve_control_bar.dart';
 import 'package:logbook/features/tension_curve/widgets/tension_curve_painter.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 
@@ -106,8 +107,8 @@ void main() {
       expect(find.text('Export local PDF report'), findsNothing);
 
       // Verify legend is present
-      expect(find.text('Spannung (< 7)'), findsOneWidget);
-      expect(find.text('Hochspannung (≥ 7)'), findsOneWidget);
+      expect(find.text('Spannung'), findsNWidgets(2));
+      expect(find.text('Undefiniert'), findsOneWidget);
     });
 
     testWidgets('ReviewScreen has only week selector export button and no offline export section', (tester) async {
@@ -300,17 +301,29 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
-      expect(find.text('1 Punkt'), findsOneWidget);
       final lockedPainter = tester
           .widgetList<CustomPaint>(find.byType(CustomPaint))
           .map((w) => w.painter)
           .whereType<TensionCurvePainter>()
           .single;
+      expect(lockedPainter.points, hasLength(1));
       expect(lockedPainter.selectedHour, isNull);
 
-      await tester.tap(find.text('4').last);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(TensionCurveControlBar),
+              matching: find.text('4'),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
-      expect(find.text('1 Punkt'), findsOneWidget);
+      final stillLockedPainter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<TensionCurvePainter>()
+          .single;
+      expect(stillLockedPainter.points, hasLength(1));
 
       final analyzeBtn = tester.widget<OutlinedButton>(
         find.ancestor(
@@ -420,11 +433,28 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
-      expect(find.text('0 Punkte'), findsOneWidget);
+      final initialPainter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<TensionCurvePainter>()
+          .single;
+      expect(initialPainter.points, isEmpty);
 
-      await tester.tap(find.text('5').last);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(TensionCurveControlBar),
+              matching: find.text('5'),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
-      expect(find.text('1 Punkt'), findsOneWidget);
+      final afterTapPainter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<TensionCurvePainter>()
+          .single;
+      expect(afterTapPainter.points, hasLength(1));
       expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
       expect(find.byIcon(Icons.lock_rounded), findsNothing);
 

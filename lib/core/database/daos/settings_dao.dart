@@ -70,7 +70,10 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
           ..userNamePrompted = row.userNamePrompted
           ..curveLockMode = row.curveLockMode
           ..goalsLockMode = row.goalsLockMode
-          ..logLockMode = row.logLockMode;
+          ..logLockMode = row.logLockMode
+          ..showDissociationDiary = row.showDissociationDiary
+          ..showTensionDotNumbers = row.showTensionDotNumbers
+          ..showDissociationDotNumbers = row.showDissociationDotNumbers;
 
     final layout = _decodeLayout(row.logLayoutJson);
     config.layoutItems
@@ -123,6 +126,9 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
         goalsLockMode: Value(config.goalsLockMode),
         logLockMode: Value(config.logLockMode),
         reviewSettingsJson: Value(jsonEncode(encodeReviewSettings(config))),
+        showDissociationDiary: Value(config.showDissociationDiary),
+        showTensionDotNumbers: Value(config.showTensionDotNumbers),
+        showDissociationDotNumbers: Value(config.showDissociationDotNumbers),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import 'tension_curve_painter.dart';
 
 class TensionCurveControlBar extends StatelessWidget {
   const TensionCurveControlBar({
@@ -16,6 +17,7 @@ class TensionCurveControlBar extends StatelessWidget {
     required this.onSelectNow,
     required this.onDeletePoint,
     required this.onSetPoint,
+    this.currentCrisisStatus,
   });
 
   final int selectedHour;
@@ -28,6 +30,19 @@ class TensionCurveControlBar extends StatelessWidget {
   final VoidCallback onSelectNow;
   final VoidCallback onDeletePoint;
   final ValueChanged<int> onSetPoint;
+  final CrisisPointStatus? currentCrisisStatus;
+
+  Color _accentFor(int level) {
+    if (level < 7) return LogbookColors.aqua;
+    if (currentTension == level && currentCrisisStatus != null) {
+      return switch (currentCrisisStatus!) {
+        CrisisPointStatus.general => LogbookColors.purple,
+        CrisisPointStatus.dissociation => LogbookColors.amber,
+        CrisisPointStatus.unanalyzed => LogbookColors.coral,
+      };
+    }
+    return LogbookColors.coral;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,74 +55,122 @@ class TensionCurveControlBar extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: selectedHour > 0 ? () => onStepHour(-1) : null,
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-              Text(
-                hourLabel,
-                style: TextStyle(
-                  color: LogbookColors.mint,
-                  fontWeight: FontWeight.w700,
-                  fontSize: LogbookFontSizes.textMedium,
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                onPressed: selectedHour < 23 ? () => onStepHour(1) : null,
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-              if (isViewingToday && selectedHour != currentCycleHour)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    backgroundColor: LogbookColors.aqua.withValues(alpha: .15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(LogbookRadii.small),
+          LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          style: IconButton.styleFrom(
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          onPressed:
+                              selectedHour > 0 ? () => onStepHour(-1) : null,
+                          icon: const Icon(Icons.chevron_left_rounded),
+                        ),
+                        Text(
+                          hourLabel,
+                          style: TextStyle(
+                            color: LogbookColors.mint,
+                            fontWeight: FontWeight.w700,
+                            fontSize: LogbookFontSizes.textMedium,
+                          ),
+                        ),
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          style: IconButton.styleFrom(
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          onPressed:
+                              selectedHour < 23 ? () => onStepHour(1) : null,
+                          icon: const Icon(Icons.chevron_right_rounded),
+                        ),
+                        if (isViewingToday && selectedHour != currentCycleHour)
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              backgroundColor:
+                                  LogbookColors.aqua.withValues(alpha: .15),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(LogbookRadii.small),
+                              ),
+                            ),
+                            onPressed: onSelectNow,
+                            child: Text(
+                              AppLocalizations.of(context).nowButton,
+                              style: TextStyle(
+                                color: LogbookColors.aqua,
+                                fontSize: LogbookFontSizes.textTiny,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  ),
-                  onPressed: onSelectNow,
-                  child: Text(
-                    AppLocalizations.of(context).nowButton,
-                    style: TextStyle(
-                      color: LogbookColors.aqua,
-                      fontSize: LogbookFontSizes.textTiny,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                    if (currentTension != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$currentTension/10',
+                            style: TextStyle(
+                              color: _accentFor(currentTension!),
+                              fontWeight: FontWeight.w700,
+                              fontSize: LogbookFontSizes.textMedium,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          wrapLockedOpacity(
+                            enabled: isLocked,
+                            child: IconButton(
+                              key: const ValueKey('delete_hour_points'),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 28,
+                                minHeight: 28,
+                              ),
+                              style: IconButton.styleFrom(
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              onPressed: isLocked ? null : onDeletePoint,
+                              icon: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: LogbookColors.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
                 ),
-              const Spacer(),
-              if (currentTension != null)
-                Text(
-                  '$currentTension/10',
-                  style: TextStyle(
-                    color: currentTension! >= 7
-                        ? LogbookColors.coral
-                        : LogbookColors.aqua,
-                    fontWeight: FontWeight.w700,
-                    fontSize: LogbookFontSizes.textMedium,
-                  ),
-                ),
-              if (currentTension != null)
-                wrapLockedOpacity(
-                  enabled: isLocked,
-                  child: IconButton(
-                    visualDensity: VisualDensity.compact,
-                    onPressed: isLocked ? null : onDeletePoint,
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 18,
-                      color: LogbookColors.muted,
-                    ),
-                  ),
-                ),
-            ],
+              ),
+            ),
           ),
           const SizedBox(height: 6),
           wrapLockedOpacity(
@@ -116,11 +179,10 @@ class TensionCurveControlBar extends StatelessWidget {
               children: List.generate(10, (index) {
                 final level = index + 1;
                 final isSelected = currentTension == level;
-                final accent =
-                    level >= 7 ? LogbookColors.coral : LogbookColors.aqua;
+                final accent = _accentFor(level);
                 return Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(LogbookRadii.small),
                       onTap: isLocked
@@ -141,8 +203,9 @@ class TensionCurveControlBar extends StatelessWidget {
                               : (isLocked
                                   ? Colors.transparent
                                   : LogbookColors.ink),
-                          borderRadius:
-                              BorderRadius.circular(LogbookRadii.small),
+                          borderRadius: BorderRadius.circular(
+                            LogbookRadii.small,
+                          ),
                           border: Border.all(
                             color: isSelected
                                 ? accent
@@ -174,52 +237,121 @@ class TensionCurveControlBar extends StatelessWidget {
 }
 
 class TensionCurveLegend extends StatelessWidget {
-  const TensionCurveLegend({super.key});
+  const TensionCurveLegend({
+    super.key,
+    this.showDissociation = false,
+  });
+
+  final bool showDissociation;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
+    return Wrap(
+      spacing: LogbookGaps.medium,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: LogbookColors.mint,
-            shape: BoxShape.circle,
-            border: Border.all(color: LogbookColors.ink, width: 2),
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '(<7):',
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+            const SizedBox(width: LogbookGaps.tiny),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: LogbookColors.ink,
+                shape: BoxShape.circle,
+                border: Border.all(color: LogbookColors.aqua, width: 2),
+              ),
+            ),
+            const SizedBox(width: LogbookGaps.tiny),
+            Text(
+              l10n.curveLegendTension,
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: LogbookGaps.small),
-        Text(
-          l10n.loggedTension,
-          style: TextStyle(
-            color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
-          ),
-        ),
-        const SizedBox(width: LogbookGaps.large),
-        Container(
-          width: 14,
-          height: 2.5,
-          color: LogbookColors.panelLight,
-        ),
-        const SizedBox(width: 6),
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: LogbookColors.mint,
-            shape: BoxShape.circle,
-            border: Border.all(color: LogbookColors.coral, width: 2),
-          ),
-        ),
-        const SizedBox(width: LogbookGaps.small),
-        Text(
-          l10n.groundingThreshold,
-          style: TextStyle(
-            color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '(≥7):',
+                style: TextStyle(
+                  color: LogbookColors.muted,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
+              ),
+              const SizedBox(width: LogbookGaps.tiny),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: LogbookColors.ink,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: LogbookColors.purple, width: 2),
+                ),
+              ),
+              const SizedBox(width: LogbookGaps.tiny),
+              Text(
+                l10n.curveLegendHighTension,
+                style: TextStyle(
+                  color: LogbookColors.muted,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
+              ),
+              const SizedBox(width: LogbookGaps.small),
+              if (showDissociation) ...[
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: LogbookColors.ink,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: LogbookColors.amber, width: 2),
+                  ),
+                ),
+                const SizedBox(width: LogbookGaps.tiny),
+                Text(
+                  l10n.curveLegendDissociation,
+                  style: TextStyle(
+                    color: LogbookColors.muted,
+                    fontSize: LogbookFontSizes.textSmall,
+                  ),
+                ),
+                const SizedBox(width: LogbookGaps.small),
+              ],
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: LogbookColors.ink,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: LogbookColors.coral, width: 2),
+                ),
+              ),
+              const SizedBox(width: LogbookGaps.tiny),
+              Text(
+                l10n.curveLegendNotAnalyzed,
+                style: TextStyle(
+                  color: LogbookColors.muted,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
+              ),
+            ],
           ),
         ),
       ],

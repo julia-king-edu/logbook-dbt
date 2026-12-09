@@ -2,9 +2,11 @@ import 'package:drift/drift.dart';
 
 import '../../models/crisis_analysis.dart';
 import '../../models/daily_log.dart';
+import '../../models/dissociation_entry.dart';
 import '../../models/log_item_config.dart';
 import '../../models/logbook_config.dart';
 import '../../models/tension_point.dart';
+import '../../utils/date_key.dart';
 import '../../../features/skills/models/skill_models.dart';
 import '../db_json_helpers.dart';
 import '../logbook_database.dart';
@@ -19,6 +21,7 @@ part 'snapshot_dao.g.dart';
     WeeklyReviews,
     DailyLogs,
     TensionLogs,
+    DissociationEntries,
   ],
 )
 class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
@@ -33,6 +36,10 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
     );
     final tensionLogs = await db.loadAllTensionPoints(
       dayStartHour: config.cycle.startHour,
+    );
+    final dissociationEntries = await db.loadAllDissociationEntries(
+      dayStartHour: config.cycle.startHour,
+      activeOnly: false,
     );
     return {
       'version': 2,
@@ -64,6 +71,9 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
         'logLockMode': config.logLockMode,
         'layoutItems': config.layoutItems.map((e) => e.toJson()).toList(),
         'reviewSettings': SettingsDao.encodeReviewSettings(config),
+        'showDissociationDiary': config.showDissociationDiary,
+        'showTensionDotNumbers': config.showTensionDotNumbers,
+        'showDissociationDotNumbers': config.showDissociationDotNumbers,
       },
       'dailyLogs': dailyLogs.values
           .map(
@@ -127,6 +137,23 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
                   'occurredAtMillis': point.occurredAt!.millisecondsSinceEpoch,
               },
             ),
+          )
+          .toList(),
+      'dissociationEntries': dissociationEntries
+          .map(
+            (entry) => {
+              'occurredAtMillis': entry.occurredAt.millisecondsSinceEpoch,
+              'active': entry.active,
+              'linkedHighTension': entry.linkedHighTension,
+              'symptoms': entry.symptoms,
+              'intensity': entry.intensity,
+              'triggers': entry.triggers,
+              'vulnerability': entry.vulnerability,
+              'earlyWarnings': entry.earlyWarnings,
+              'skillsTried': entry.skillsTried,
+              'skillsHelpful': entry.skillsHelpful?.storageValue,
+              'consequences': entry.consequences,
+            },
           )
           .toList(),
     };
@@ -252,6 +279,18 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
         Map<String, dynamic>.from(rawConfig['reviewSettings'] as Map),
       );
     }
+    if (rawConfig['showDissociationDiary'] is bool) {
+      config.showDissociationDiary =
+          rawConfig['showDissociationDiary'] as bool;
+    }
+    if (rawConfig['showTensionDotNumbers'] is bool) {
+      config.showTensionDotNumbers =
+          rawConfig['showTensionDotNumbers'] as bool;
+    }
+    if (rawConfig['showDissociationDotNumbers'] is bool) {
+      config.showDissociationDotNumbers =
+          rawConfig['showDissociationDotNumbers'] as bool;
+    }
 
     await db.saveConfig(config);
 
@@ -346,6 +385,34 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
               : null,
         ),
         dayStartHour: config.cycle.startHour,
+      );
+    }
+
+    for (final raw in (snapshot['dissociationEntries'] as List? ?? const [])) {
+      final entry = Map<String, dynamic>.from(raw as Map);
+      final occurredMillis = (entry['occurredAtMillis'] as num?)?.toInt();
+      if (occurredMillis == null) continue;
+      final occurredAt = DateTime.fromMillisecondsSinceEpoch(occurredMillis);
+      final dayKey = dayKeyFromDate(
+        cycleDateFor(occurredAt, dayStartHour: config.cycle.startHour),
+      );
+      final hour = (occurredAt.hour - config.cycle.startHour + 24) % 24;
+      await db.saveDissociationEntry(
+        DissociationEntry(
+          dayKey: dayKey,
+          hour: hour,
+          occurredAt: occurredAt,
+          active: (entry['active'] as bool?) ?? true,
+          linkedHighTension: (entry['linkedHighTension'] as bool?) ?? false,
+          symptoms: (entry['symptoms'] as String?) ?? '',
+          intensity: (entry['intensity'] as num?)?.toInt(),
+          triggers: (entry['triggers'] as String?) ?? '',
+          vulnerability: (entry['vulnerability'] as String?) ?? '',
+          earlyWarnings: (entry['earlyWarnings'] as String?) ?? '',
+          skillsTried: (entry['skillsTried'] as String?) ?? '',
+          skillsHelpful: GoalStatus.fromValue(entry['skillsHelpful']),
+          consequences: (entry['consequences'] as String?) ?? '',
+        ),
       );
     }
   }

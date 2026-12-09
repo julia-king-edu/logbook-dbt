@@ -24,7 +24,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navSetup => 'Einstellungen';
 
   @override
-  String get openEmergencyKit => 'Skillskette öffnen';
+  String get dailyGoalTab => 'Ziele';
 
   @override
   String get add => 'Hinzufügen';
@@ -45,6 +45,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get back => 'Zurück';
 
   @override
+  String get previousStep => 'Zurück';
+
+  @override
+  String get done => 'Fertig';
+
+  @override
+  String get nextStep => 'Weiter';
+
+  @override
   String get export => 'Exportieren';
 
   @override
@@ -57,7 +66,58 @@ class AppLocalizationsDe extends AppLocalizations {
   String get no => 'Nein';
 
   @override
+  String get delete => 'Löschen';
+
+  @override
+  String get deleteAction => 'Löschen';
+
+  @override
+  String get clearAction => 'Löschen';
+
+  @override
+  String get archive => 'Archivieren';
+
+  @override
+  String get unarchive => 'Wiederherstellen';
+
+  @override
+  String get archivedHeader => 'Archiviert';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get reset => 'Zurücksetzen';
+
+  @override
   String get noItems => 'Keine Elemente';
+
+  @override
+  String get notRecorded => '';
+
+  @override
+  String get previousDayTooltip => 'Vorheriger Tag';
+
+  @override
+  String get nextDayTooltip => 'Nächster Tag';
+
+  @override
+  String get jumpToToday => 'Heute';
+
+  @override
+  String get nowButton => 'Jetzt';
+
+  @override
+  String get lockPageLockedTooltip => 'Entsperren?';
+
+  @override
+  String get lockPageUnlockedTooltip => 'Sperren?';
+
+  @override
+  String get lockPageOpenTooltip => 'Nicht gesperrt';
+
+  @override
+  String get tensionLabel => 'Spannungskurve';
 
   @override
   String pointsCount(int count) {
@@ -69,6 +129,191 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get curveLegendTension => 'Spannung';
+
+  @override
+  String get curveLegendNotAnalyzed => 'Undefiniert';
+
+  @override
+  String get curveLegendHighTension => 'Spannung';
+
+  @override
+  String get curveLegendDissociation => 'Dissoziation';
+
+  @override
+  String get highTensionBanner =>
+      'Du bist oder warst vor kurzem in Hochspannung. Wende Skills an, bevor du die Analyse ausfüllst.';
+
+  @override
+  String get groundButton => 'Skillkit öffnen';
+
+  @override
+  String tensionCrisisRecorded(int tension, String time) {
+    return 'Eine Spannung von $tension/10 wurde um $time erfasst. Die Analyse kann jetzt oder später ausgefüllt werden.';
+  }
+
+  @override
+  String analyzeCrisisPoint(String time) {
+    return 'Event um $time analysieren';
+  }
+
+  @override
+  String editCrisisAnalysis(String hourLabel) {
+    return 'Hochspannungsanalyse bearbeiten ($hourLabel)';
+  }
+
+  @override
+  String analyzeDissociationAt(String time) {
+    return 'Dissoziation um $time analysieren';
+  }
+
+  @override
+  String editDissociationAt(String time) {
+    return 'Dissoziationsanalyse bearbeiten ($time)';
+  }
+
+  @override
+  String get analysisTypeChooserTitle => 'Analyse-Art wählen';
+
+  @override
+  String get analysisTypeGeneralTitle => 'Allgemeiner Fragebogen';
+
+  @override
+  String get analysisTypeGeneralSubtitle =>
+      'Situation, Gedanken, Gefühle, Verhalten, Konsequenzen';
+
+  @override
+  String get analysisTypeDissociationTitle => 'Dissoziationstagebuch';
+
+  @override
+  String get analysisTypeDissociationSubtitle =>
+      'Symptome, Auslöser, Verwundbarkeit, Frühwarnzeichen, Skills, Folgen';
+
+  @override
+  String get deferredAnalysisTitle => 'Krisenanalyse';
+
+  @override
+  String deferredAnalysisTrigger(String time, int tension) {
+    return 'Hochspannung um $time ($tension/10).';
+  }
+
+  @override
+  String get stepSituationTitle => 'Situation';
+
+  @override
+  String get stepSituationQuestion => 'Was ist passiert?';
+
+  @override
+  String get stepThoughtsTitle => 'Gedanken';
+
+  @override
+  String get stepThoughtsQuestion => 'Was habe ich gedacht?';
+
+  @override
+  String get stepFeelingsTitle => 'Gefühle';
+
+  @override
+  String get stepFeelingsQuestion => 'Wie habe ich mich gefühlt?';
+
+  @override
+  String get stepBehaviorTitle => 'Verhalten';
+
+  @override
+  String get stepBehaviorQuestion => 'Wie habe ich mich verhalten?';
+
+  @override
+  String get stepConsequencesTitle => 'Konsequenzen';
+
+  @override
+  String get stepConsequencesQuestion => 'Kurzfristig? Langfristig?';
+
+  @override
+  String get analysisInputHint => 'Hier eintragen...';
+
+  @override
+  String get dissociationHeader => 'Dissoziationsanalyse';
+
+  @override
+  String dissociationTrigger(String time) {
+    return 'Dissoziation um $time';
+  }
+
+  @override
+  String dissociationIntensityLabel(int level) {
+    return 'Intensität $level/10';
+  }
+
+  @override
+  String get dissociationSymptomsTitle => 'Dissoziative Symptome';
+
+  @override
+  String get dissociationSymptomsHint =>
+      'z. B. Derealisation, Depersonalisation, Tunnelblick, Taubheit…';
+
+  @override
+  String get dissociationTriggersTitle => 'Auslöser';
+
+  @override
+  String get dissociationTriggersHint => 'Was hat die Dissoziation ausgelöst?';
+
+  @override
+  String get dissociationVulnerabilityEarlyTitle =>
+      'Verwundbarkeit & Frühwarnzeichen';
+
+  @override
+  String get dissociationVulnerabilityLabel =>
+      'Allgemeine Verwundbarkeitsfaktoren';
+
+  @override
+  String get dissociationVulnerabilityHint =>
+      'z. B. wenig Schlaf, wenig Energie, unverarbeitete Gefühle…';
+
+  @override
+  String get dissociationEarlyWarningsLabel => 'Frühwarnzeichen';
+
+  @override
+  String get dissociationEarlyWarningsHint =>
+      'z. B. enger werdendes Sichtfeld, Sprache schwer verstehbar, Taubheit…';
+
+  @override
+  String get dissociationSkillsTriedTitle => 'Skills probiert?';
+
+  @override
+  String get dissociationSkillsTriedHint =>
+      'Welche Skills hast du ausprobiert?';
+
+  @override
+  String get dissociationSkillsHelpfulLabel => 'Waren die Skills hilfreich?';
+
+  @override
+  String get weeklyGoalHeader => 'Wochenziele';
+
+  @override
+  String weeklyGoalHint(int index) {
+    return 'Wochenziel $index';
+  }
+
+  @override
+  String get weeklyGoalsNotSet => 'Keine Wochenziele festgelegt.';
+
+  @override
+  String get lastWeekGoalsTitle => 'Letzte Woche';
+
+  @override
+  String get dailyGoalHeader => 'Tagesziele';
+
+  @override
+  String dailyGoalHint(String weekday) {
+    return 'Tagesziel für $weekday';
+  }
+
+  @override
+  String get dailyGoalAchievedLabel => 'Tagesziel erreicht?';
+
+  @override
+  String get dailyGoalNotSet => 'Kein Tagesziel festgelegt.';
 
   @override
   String get whatHappenedHeader => '1. Reflexion';
@@ -190,65 +435,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mostUnpleasantWeekLabel => 'Unangenehmstes Ereignis der Woche';
 
   @override
+  String get mostSelfEfficaciousWeekLabel => 'Selbstwirksamer Moment der Woche';
+
+  @override
+  String weeklyHighlightFor(String title) {
+    return '$title (Woche)';
+  }
+
+  @override
   String get selectFromWeek => 'Aus den Einträgen dieser Woche wählen...';
 
   @override
   String get customEntryOption => 'Eigener Freitext...';
 
   @override
-  String get tensionLabel => 'Spannungskurve';
-
-  @override
-  String get highTensionBanner =>
-      'Du bist oder warst vor kurzem in Hochspannung. Wende Skills an, bevor du die Analyse ausfüllst.';
-
-  @override
-  String get groundButton => 'Skillkit öffnen';
-
-  @override
-  String tensionCrisisRecorded(int tension, String time) {
-    return 'Eine Spannung von $tension/10 wurde um $time erfasst. Die Analyse kann jetzt oder später ausgefüllt werden.';
-  }
-
-  @override
-  String analyzeCrisisPoint(String time) {
-    return 'Hochspannung um $time analysieren';
-  }
-
-  @override
-  String deferredAnalysisTrigger(String time, int tension) {
-    return 'Hochspannung um $time ($tension/10).';
-  }
-
-  @override
-  String get loggedTension => 'Spannung (< 7)';
-
-  @override
-  String get groundingThreshold => 'Hochspannung (≥ 7)';
-
-  @override
-  String get exportVectorPdfTooltip =>
-      'Wochenprotokoll und Spannungskurven als PDF exportieren';
-
-  @override
-  String get weeklyMatrixSection => 'Wochentabelle';
-
-  @override
-  String get tensionPatternsSection => 'Spannungsverlauf';
-
-  @override
-  String get currentWeekLabel => 'Aktuelle Woche';
-
-  @override
-  String get previousWeekLabel => 'Vorherige Woche';
-
-  @override
-  String reviewPdfSaved(String path) {
-    return 'PDF gespeichert unter $path';
-  }
-
-  @override
-  String get matrixMetric => '';
+  String get openEmergencyKit => 'Skillskette öffnen';
 
   @override
   String get emergencyKitTitle => 'Skillskette';
@@ -281,46 +482,134 @@ class AppLocalizationsDe extends AppLocalizations {
   String get crisisLine => 'Telefonseelsorge';
 
   @override
-  String get deferredAnalysisTitle => 'Krisenanalyse';
+  String get searchSkillsHint => 'Skills suchen...';
 
   @override
-  String get stepSituationTitle => 'Situation';
+  String get noMatchingSkills => 'Keine passenden Skills gefunden.';
 
   @override
-  String get stepSituationQuestion => 'Was ist passiert?';
+  String get startSkillChain => 'Kette starten';
 
   @override
-  String get stepThoughtsTitle => 'Gedanken';
+  String skillChainStepOf(int step, int total) {
+    return 'Schritt $step von $total';
+  }
 
   @override
-  String get stepThoughtsQuestion => 'Was habe ich gedacht?';
+  String get openSkillGuide => 'Anleitung öffnen';
 
   @override
-  String get stepFeelingsTitle => 'Gefühle';
+  String get archiveSkillTooltip => 'Skill archivieren';
 
   @override
-  String get stepFeelingsQuestion => 'Wie habe ich mich gefühlt?';
+  String get favoritedCannotBeArchivedTooltip =>
+      'Skills in der Skillskette können nicht archiviert werden.';
 
   @override
-  String get stepBehaviorTitle => 'Verhalten';
+  String skillArchivedSnackbar(String name) {
+    return 'Skill „$name“ archiviert.';
+  }
 
   @override
-  String get stepBehaviorQuestion => 'Wie habe ich mich verhalten?';
+  String get weeklyMatrixSection => 'Wochentabelle';
 
   @override
-  String get stepConsequencesTitle => 'Konsequenzen';
+  String get matrixMetric => '';
 
   @override
-  String get stepConsequencesQuestion => 'Kurzfristig? Langfristig?';
+  String get tensionPatternsSection => 'Spannungsverlauf';
 
   @override
-  String get analysisInputHint => 'Hier eintragen...';
+  String get currentWeekLabel => 'Aktuelle Woche';
 
   @override
-  String get previousDayTooltip => 'Vorheriger Tag';
+  String get previousWeekLabel => 'Vorherige Woche';
 
   @override
-  String get nextDayTooltip => 'Nächster Tag';
+  String get reviewHighTensionThreshold => 'Hochspannung (≥ 7)';
+
+  @override
+  String get dailyEntriesLabel => 'Tageseinträge';
+
+  @override
+  String get reviewCrisisSummaryTitle => 'Krisenanalysen der Woche';
+
+  @override
+  String get reviewDissociationSummaryTitle => 'Dissoziationstagebuch';
+
+  @override
+  String get seeDissociationDiary => 'siehe Dissoziationstagebuch';
+
+  @override
+  String get reviewSkillsBehaviorTitle => 'Skills & Problemverhalten';
+
+  @override
+  String get reviewCompletenessTitle => 'Vollständigkeit der Woche';
+
+  @override
+  String get reviewDaysSinceTitle => 'Tage seit Problemverhalten';
+
+  @override
+  String reviewDaysSinceLabel(String behavior) {
+    return 'Tage ohne $behavior';
+  }
+
+  @override
+  String get reviewSelectBehaviorLabel => 'Problemverhalten auswählen';
+
+  @override
+  String get reviewNoBehaviorActionYet => 'Bisher noch nicht aufgetreten';
+
+  @override
+  String get review28DaysSubtitle => 'Letzte 4 Wochen (28 Tage)';
+
+  @override
+  String get reviewCurveLabel => 'Kurve';
+
+  @override
+  String get reviewLogLabel => 'Protokoll';
+
+  @override
+  String get reviewThoughtDays => 'Dran gedacht';
+
+  @override
+  String get reviewTriedDays => 'Probiert';
+
+  @override
+  String get reviewAvgHelpfulness => 'Ø Ausprobiert';
+
+  @override
+  String get reviewAvgUrge => 'Ø Drang';
+
+  @override
+  String get reviewActionDays => 'Handlung';
+
+  @override
+  String get exportVectorPdfTooltip =>
+      'Wochenprotokoll und Spannungskurven als PDF exportieren';
+
+  @override
+  String reviewPdfSaved(String path) {
+    return 'PDF gespeichert unter $path';
+  }
+
+  @override
+  String get openPdfAction => 'Öffnen';
+
+  @override
+  String get globalSettingsTitle => 'Globale Einstellungen';
+
+  @override
+  String get goalsSettingsTitle => 'Tagesziel-Einstellungen';
+
+  @override
+  String get curveSettingsTitle => 'Spannungskurven-Einstellungen';
+
+  @override
+  String get logSettingsTitle => 'Protokoll-Einstellungen';
+
+  @override
+  String get reviewSettingsTitle => 'Auswertungs-Einstellungen';
 
   @override
   String get languageSection => 'Sprache';
@@ -344,6 +633,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeLight => 'Hell';
 
   @override
+  String get defaultTabTitle => 'Tab bei App-Start';
+
+  @override
+  String get userNameLabel => 'Name';
+
+  @override
+  String get userNameHint => 'Namen eingeben (optional)';
+
+  @override
   String get dayCycleTitle => 'Dein Tageszyklus';
 
   @override
@@ -354,13 +652,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveDayCycle => 'Tageszyklus speichern';
 
   @override
-  String get hintBehavior => 'z. B. Selbstverletzung';
+  String get showTensionDotNumbersLabel =>
+      'Zahlen auf Spannungspunkten anzeigen';
 
   @override
-  String get hintSkill => 'z. B. Gedankenstopp';
+  String get showDissociationDiaryLabel => 'Dissoziationstagebuch aktivieren';
 
   @override
-  String get crisisSafetySection => 'Krisensicherheit';
+  String get showDissociationDiarySubtitle =>
+      'Ermöglicht bei Hochspannungsanalysen die Auswahl des Dissoziations-Fragebogens sowie den Export im Wochenrückblick und PDF.';
 
   @override
   String get curveLockSection => 'Kurvensperre';
@@ -458,94 +758,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logLockAllOffDesc => 'Sperrt keine Tagesprotokolle.';
 
   @override
-  String get lockPageLockedTooltip => 'Entsperren?';
+  String get allowPartialToggleLabel => '„Teilweise“ (~) erlauben';
 
   @override
-  String get lockPageUnlockedTooltip => 'Sperren?';
+  String get allowPartialThoughtLabel =>
+      '„Teilweise“ (~) bei „Dran gedacht“ erlauben';
 
   @override
-  String get lockPageOpenTooltip => 'Nicht gesperrt';
-
-  @override
-  String get popupRecencyWindow => 'Zeitfenster für Skills-Popup';
-
-  @override
-  String get minutesUnit => 'Min.';
-
-  @override
-  String get showContactsSwitch =>
-      'Buttons für Vertrauensperson und Krisentelefon anzeigen';
-
-  @override
-  String get trustedContactNumberLabel => 'Nummer der Vertrauensperson';
-
-  @override
-  String get crisisHotlineNumberLabel => 'Krisentelefon-Nummer';
-
-  @override
-  String get notSetLabel => 'Nicht festgelegt';
-
-  @override
-  String defaultNumberHint(String number) {
-    return 'Standard: $number';
-  }
-
-  @override
-  String get phoneNumberHint => 'Telefonnummer eingeben';
-
-  @override
-  String get clearAction => 'Löschen';
-
-  @override
-  String numberCopiedSnackbar(String number) {
-    return '$number in die Zwischenablage kopiert';
-  }
-
-  @override
-  String get exportBackup => 'Backup exportieren';
-
-  @override
-  String get restoreBackup => 'Backup wiederherstellen';
-
-  @override
-  String get privateByDesignTitle => 'Datenschutzhinweis';
-
-  @override
-  String get privateByDesignBody =>
-      'Deine Einstellungen und Daten sind nur der lokalen Datenbank gespeichert. Die App stellt keine Verbindung zu externen Servern her.';
-
-  @override
-  String get backupPasswordTitle => 'Backup-Passwort';
-
-  @override
-  String get backupPasswordHint =>
-      'Erforderlich zur Verschlüsselung und Wiederherstellung des Backups.';
-
-  @override
-  String backupSaved(String path) {
-    return 'Verschlüsseltes Backup gespeichert unter $path';
-  }
-
-  @override
-  String backupFailed(String error) {
-    return 'Backup fehlgeschlagen: $error';
-  }
-
-  @override
-  String get backupRestored =>
-      'Backup wiederhergestellt. Starte logbook neu, um die Einträge zu aktualisieren.';
-
-  @override
-  String get backupRestoreFailed =>
-      'Backup konnte nicht wiederhergestellt werden. Bitte prüfe Passwort und Datei.';
-
-  @override
-  String get notificationsUnavailableLinux =>
-      'Wiederkehrende Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
-
-  @override
-  String get notificationsUnavailable =>
-      'Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
+  String get allowPartialActionLabel =>
+      '„Teilweise“ (~) bei „Handlung“ erlauben';
 
   @override
   String get layoutCustomizationTitle => 'Protokoll-Aufbau & Felder';
@@ -559,6 +780,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addField => 'Eigenes Feld hinzufügen';
+
+  @override
+  String get editItem => 'Eintrag bearbeiten';
 
   @override
   String get fieldTitle => 'Name des Feldes';
@@ -579,16 +803,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get typeNumber => 'Zahlenfeld';
 
   @override
-  String get delete => 'Löschen';
+  String get hintBehavior => 'z. B. Selbstverletzung';
 
   @override
-  String get archive => 'Archivieren';
+  String get hintSkill => 'z. B. Gedankenstopp';
 
   @override
-  String get unarchive => 'Wiederherstellen';
+  String get weeklyHighlightTitleLabel => 'Wochentitel (optional)';
 
   @override
-  String get archivedHeader => 'Archiviert';
+  String get weeklyHighlightTitleHint => 'z. B. Schönstes Erlebnis der Woche';
+
+  @override
+  String get deleteCustomItemTitle => 'Kategorie endgültig löschen?';
+
+  @override
+  String deleteCustomItemConfirm(String title) {
+    return 'Möchtest du „$title“ wirklich endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
+  }
 
   @override
   String get nameCannotBeBlankOrDuplicate =>
@@ -635,10 +867,200 @@ class AppLocalizationsDe extends AppLocalizations {
   String get colorCoral => 'Rot / Kritisch';
 
   @override
-  String get nextStep => 'Weiter';
+  String get substantiveMeaningHint => 'Bedeutung eingeben...';
 
   @override
-  String get substantiveMeaningHint => 'Bedeutung eingeben...';
+  String get unitLabel => 'Einheit (optional)';
+
+  @override
+  String get unitHint => 'z. B. ml, kg, €';
+
+  @override
+  String get unitPrefixLabel => 'Einheit vor dem Wert anzeigen';
+
+  @override
+  String get unitPreLabel => 'vor';
+
+  @override
+  String get unitPostLabel => 'nach';
+
+  @override
+  String get numberRangeLabel => 'Zahlenbereich (optional)';
+
+  @override
+  String get numberMinLabel => 'Minimum';
+
+  @override
+  String get numberMaxLabel => 'Maximum';
+
+  @override
+  String get invalidNumberRange =>
+      'Bitte gültige ganze Zahlen mit Minimum < Maximum eingeben.';
+
+  @override
+  String get placeholderTextLabel => 'Platzhaltertext (optional)';
+
+  @override
+  String get placeholderTextHint => 'z. B. Was ist passiert?';
+
+  @override
+  String get numberStepsLabel => '+/- Tooltips (optional)';
+
+  @override
+  String get numberStepsHint => 'z. B. -100, -10, 10, 100';
+
+  @override
+  String get invalidNumberSteps =>
+      'Tooltips müssen kommagetrennte, ganze Zahlen != 0 sein (z. B. -10, 10).';
+
+  @override
+  String get customizeReviewLayoutTitle => 'Auswertung anpassen';
+
+  @override
+  String get reviewBehaviorSection => 'Darstellung & Verhalten';
+
+  @override
+  String get reviewCollapseIncompleteGoals =>
+      'Wochenziele in laufender Woche eingeklappt starten';
+
+  @override
+  String get reviewCollapseIncompleteEvents =>
+      'Events der Woche in laufender Woche eingeklappt starten';
+
+  @override
+  String get reviewShowDailyGoals => 'Tagesziele unter Wochenzielen anzeigen';
+
+  @override
+  String get reviewShowDailyEntries =>
+      'Tägliche Einträge unter Events der Woche anzeigen';
+
+  @override
+  String get notificationsSectionTitle => 'Benachrichtigungen';
+
+  @override
+  String get addNotification => 'Erinnerung hinzufügen';
+
+  @override
+  String get noNotificationsConfigured =>
+      'Keine Benachrichtigungen eingerichtet.';
+
+  @override
+  String get deleteNotificationTooltip => 'Erinnerung löschen';
+
+  @override
+  String remindersActiveSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Erinnerungen aktiv',
+      one: '1 Erinnerung aktiv',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalNotificationsSubtitle =>
+      'Erinnern dich daran, dein Tagesziel festzulegen.';
+
+  @override
+  String get curveNotificationsSubtitle =>
+      'Erinnern dich daran, deine aktuelle Spannung einzutragen.';
+
+  @override
+  String get logNotificationsSubtitle =>
+      'Erinnern dich daran, das Tagesprotokoll auszufüllen und dein Tagesziel abzuhaken.';
+
+  @override
+  String get notificationsUnavailableLinux =>
+      'Wiederkehrende Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get notificationsUnavailable =>
+      'Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get crisisSafetySection => 'Krisensicherheit';
+
+  @override
+  String get popupRecencyWindow => 'Zeitfenster für Skills-Popup';
+
+  @override
+  String get minutesUnit => 'Min.';
+
+  @override
+  String get showContactsSwitch =>
+      'Buttons für Vertrauensperson und Krisentelefon anzeigen';
+
+  @override
+  String get trustedContactNumberLabel => 'Nummer der Vertrauensperson';
+
+  @override
+  String get crisisHotlineNumberLabel => 'Krisentelefon-Nummer';
+
+  @override
+  String get notSetLabel => 'Nicht festgelegt';
+
+  @override
+  String defaultNumberHint(String number) {
+    return 'Standard: $number';
+  }
+
+  @override
+  String get phoneNumberHint => 'Telefonnummer eingeben';
+
+  @override
+  String get invalidPhoneNumber =>
+      'Bitte eine gültige Telefonnummer (mindestens 3 Ziffern) eingeben.';
+
+  @override
+  String numberCopiedSnackbar(String number) {
+    return '$number in die Zwischenablage kopiert';
+  }
+
+  @override
+  String get backupSectionTitle => 'Sicherung & Export';
+
+  @override
+  String get backupSectionSubtitle =>
+      'Erstelle ein verschlüsseltes Backup deiner Daten oder stelle ein vorhandenes wieder her.';
+
+  @override
+  String get exportBackup => 'Backup exportieren';
+
+  @override
+  String get restoreBackup => 'Backup wiederherstellen';
+
+  @override
+  String get backupPasswordTitle => 'Backup-Passwort';
+
+  @override
+  String get backupPasswordHint =>
+      'Erforderlich zur Verschlüsselung und Wiederherstellung des Backups.';
+
+  @override
+  String backupSaved(String path) {
+    return 'Verschlüsseltes Backup gespeichert unter $path';
+  }
+
+  @override
+  String backupFailed(String error) {
+    return 'Backup fehlgeschlagen: $error';
+  }
+
+  @override
+  String get backupRestored =>
+      'Backup wiederhergestellt. Starte logbook neu, um die Einträge zu aktualisieren.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Backup konnte nicht wiederhergestellt werden. Bitte prüfe Passwort und Datei.';
+
+  @override
+  String get privateByDesignTitle => 'Datenschutzhinweis';
+
+  @override
+  String get privateByDesignBody =>
+      'Deine Einstellungen und Daten sind nur der lokalen Datenbank gespeichert. Die App stellt keine Verbindung zu externen Servern her.';
 
   @override
   String get pdfWeeklyProtocolTitle => 'Wochenprotokoll';
@@ -653,6 +1075,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pdfMostUnpleasantWeek => 'Unangenehmstes Ereignis der Woche:';
+
+  @override
+  String get pdfMostSelfEfficaciousWeek => 'Selbstwirksamer Moment der Woche:';
+
+  @override
+  String pdfWeeklyHighlightFor(String title) {
+    return '$title (Woche):';
+  }
 
   @override
   String get pdfTensionCurveTitle => 'Spannungskurve';
@@ -678,143 +1108,46 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pdfDayCycle => 'Tageszyklus';
 
   @override
-  String get editItem => 'Eintrag bearbeiten';
+  String get pdfGoalsAndNotesTitle => 'Wochen- & Tagesziele';
 
   @override
-  String get globalSettingsTitle => 'Globale Einstellungen';
+  String get pdfTherapistNotesLabel => 'Notizen Therapeut:in';
 
   @override
-  String get goalsSettingsTitle => 'Tagesziel-Einstellungen';
+  String get pdfBezugspflegeNotesLabel => 'Notizen Bezugspflege';
 
   @override
-  String get curveSettingsTitle => 'Spannungskurven-Einstellungen';
+  String get pdfGoalColumnLabel => 'Ziel';
 
   @override
-  String get logSettingsTitle => 'Protokoll-Einstellungen';
+  String get pdfStatusColumnLabel => 'Status';
 
   @override
-  String get reviewSettingsTitle => 'Auswertungs-Einstellungen';
+  String get pdfDissociationTitle => 'Dissoziationstagebuch';
 
   @override
-  String get notificationsSectionTitle => 'Benachrichtigungen';
+  String get pdfColDateTime => 'Datum/Uhrzeit';
 
   @override
-  String get addNotification => 'Erinnerung hinzufügen';
+  String get pdfColSymptoms => 'Dissoziative Symptome';
 
   @override
-  String get noNotificationsConfigured =>
-      'Keine Benachrichtigungen eingerichtet.';
+  String get pdfColIntensity => 'Intensität 1 - 10';
 
   @override
-  String get deleteNotificationTooltip => 'Erinnerung löschen';
+  String get pdfColVulnerability => 'Allgemeine Verwundbarkeit';
 
   @override
-  String get backupSectionTitle => 'Sicherung & Export';
+  String get pdfColTriggers => 'Auslöser';
 
   @override
-  String get backupSectionSubtitle =>
-      'Erstelle ein verschlüsseltes Backup deiner Daten oder stelle ein vorhandenes wieder her.';
+  String get pdfColEarlyWarnings => 'Frühwarnzeichen';
 
   @override
-  String get archiveSkillTooltip => 'Skill archivieren';
+  String get pdfColConsequences => 'Folgen';
 
   @override
-  String get favoritedCannotBeArchivedTooltip =>
-      'Skills in der Skillskette können nicht archiviert werden.';
-
-  @override
-  String skillArchivedSnackbar(String name) {
-    return 'Skill „$name“ archiviert.';
-  }
-
-  @override
-  String get undo => 'Rückgängig';
-
-  @override
-  String get reset => 'Zurücksetzen';
-
-  @override
-  String get notRecorded => '';
-
-  @override
-  String get jumpToToday => 'Heute';
-
-  @override
-  String get nowButton => 'Jetzt';
-
-  @override
-  String editCrisisAnalysis(String hourLabel) {
-    return 'Analyse bearbeiten ($hourLabel)';
-  }
-
-  @override
-  String get searchSkillsHint => 'Skills suchen...';
-
-  @override
-  String get noMatchingSkills => 'Keine passenden Skills gefunden.';
-
-  @override
-  String get startSkillChain => 'Kette starten';
-
-  @override
-  String skillChainStepOf(int step, int total) {
-    return 'Schritt $step von $total';
-  }
-
-  @override
-  String get openSkillGuide => 'Anleitung öffnen';
-
-  @override
-  String get previousStep => 'Zurück';
-
-  @override
-  String get done => 'Fertig';
-
-  @override
-  String get openPdfAction => 'Öffnen';
-
-  @override
-  String get dailyGoalTab => 'Ziele';
-
-  @override
-  String get dailyGoalHeader => 'Tagesziele';
-
-  @override
-  String dailyGoalHint(String weekday) {
-    return 'Tagesziel für $weekday';
-  }
-
-  @override
-  String get dailyGoalAchievedLabel => 'Tagesziel erreicht?';
-
-  @override
-  String get dailyGoalNotSet => 'Kein Tagesziel festgelegt.';
-
-  @override
-  String get defaultTabTitle => 'Tab bei App-Start';
-
-  @override
-  String remindersActiveSummary(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Erinnerungen aktiv',
-      one: '1 Erinnerung aktiv',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get goalNotificationsSubtitle =>
-      'Erinnern dich daran, dein Tagesziel festzulegen.';
-
-  @override
-  String get curveNotificationsSubtitle =>
-      'Erinnern dich daran, deine aktuelle Spannung einzutragen.';
-
-  @override
-  String get logNotificationsSubtitle =>
-      'Erinnern dich daran, das Tagesprotokoll auszufüllen und dein Tagesziel abzuhaken.';
+  String get pdfColSkillsHelpful => 'Skills probiert?\nWie hilfreich?';
 
   @override
   String get notificationLogTitle => 'Tagesprotokoll';
@@ -856,202 +1189,4 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notificationGoalChannelDescription =>
       'Erinnerungen, dein Tagesziel festzulegen.';
-
-  @override
-  String get unitLabel => 'Einheit (optional)';
-
-  @override
-  String get unitHint => 'z. B. ml, kg, €';
-
-  @override
-  String get unitPrefixLabel => 'Einheit vor dem Wert anzeigen';
-
-  @override
-  String get numberRangeLabel => 'Zahlenbereich (optional)';
-
-  @override
-  String get placeholderTextLabel => 'Platzhaltertext (optional)';
-
-  @override
-  String get placeholderTextHint => 'z. B. Was ist passiert?';
-
-  @override
-  String get numberMinLabel => 'Minimum';
-
-  @override
-  String get numberMaxLabel => 'Maximum';
-
-  @override
-  String get unitPreLabel => 'vor';
-
-  @override
-  String get unitPostLabel => 'nach';
-
-  @override
-  String get numberStepsLabel => '+/- Tooltips (optional)';
-
-  @override
-  String get numberStepsHint => 'z. B. -100, -10, 10, 100';
-
-  @override
-  String get invalidNumberRange =>
-      'Bitte gültige ganze Zahlen mit Minimum < Maximum eingeben.';
-
-  @override
-  String get invalidNumberSteps =>
-      'Tooltips müssen kommagetrennte, ganze Zahlen != 0 sein (z. B. -10, 10).';
-
-  @override
-  String get invalidPhoneNumber =>
-      'Bitte eine gültige Telefonnummer (mindestens 3 Ziffern) eingeben.';
-
-  @override
-  String get userNameLabel => 'Name';
-
-  @override
-  String get userNameHint => 'Namen eingeben (optional)';
-
-  @override
-  String get weeklyGoalHeader => 'Wochenziele';
-
-  @override
-  String weeklyGoalHint(int index) {
-    return 'Wochenziel $index';
-  }
-
-  @override
-  String get weeklyGoalsNotSet => 'Keine Wochenziele festgelegt.';
-
-  @override
-  String get pdfGoalsAndNotesTitle => 'Wochen- & Tagesziele';
-
-  @override
-  String get pdfTherapistNotesLabel => 'Notizen Therapeut:in';
-
-  @override
-  String get pdfBezugspflegeNotesLabel => 'Notizen Bezugspflege';
-
-  @override
-  String get pdfGoalColumnLabel => 'Ziel';
-
-  @override
-  String get pdfStatusColumnLabel => 'Status';
-
-  @override
-  String get allowPartialToggleLabel => '„Teilweise“ (~) erlauben';
-
-  @override
-  String get allowPartialThoughtLabel =>
-      '„Teilweise“ (~) bei „Dran gedacht“ erlauben';
-
-  @override
-  String get allowPartialActionLabel =>
-      '„Teilweise“ (~) bei „Handlung“ erlauben';
-
-  @override
-  String get lastWeekGoalsTitle => 'Letzte Woche';
-
-  @override
-  String get mostSelfEfficaciousWeekLabel => 'Selbstwirksamer Moment der Woche';
-
-  @override
-  String get pdfMostSelfEfficaciousWeek => 'Selbstwirksamer Moment der Woche:';
-
-  @override
-  String weeklyHighlightFor(String title) {
-    return '$title (Woche)';
-  }
-
-  @override
-  String pdfWeeklyHighlightFor(String title) {
-    return '$title (Woche):';
-  }
-
-  @override
-  String get weeklyHighlightTitleLabel => 'Wochentitel (optional)';
-
-  @override
-  String get weeklyHighlightTitleHint => 'z. B. Schönstes Erlebnis der Woche';
-
-  @override
-  String get deleteCustomItemTitle => 'Kategorie endgültig löschen?';
-
-  @override
-  String deleteCustomItemConfirm(String title) {
-    return 'Möchtest du „$title“ wirklich endgültig löschen? Dies kann nicht rückgängig gemacht werden.';
-  }
-
-  @override
-  String get deleteAction => 'Löschen';
-
-  @override
-  String get dailyEntriesLabel => 'Tageseinträge';
-
-  @override
-  String get reviewBehaviorSection => 'Darstellung & Verhalten';
-
-  @override
-  String get reviewCollapseIncompleteGoals =>
-      'Wochenziele in laufender Woche eingeklappt starten';
-
-  @override
-  String get reviewCollapseIncompleteEvents =>
-      'Events der Woche in laufender Woche eingeklappt starten';
-
-  @override
-  String get reviewShowDailyGoals => 'Tagesziele unter Wochenzielen anzeigen';
-
-  @override
-  String get reviewShowDailyEntries =>
-      'Tägliche Einträge unter Events der Woche anzeigen';
-
-  @override
-  String get customizeReviewLayoutTitle => 'Auswertung anpassen';
-
-  @override
-  String get reviewCrisisSummaryTitle => 'Krisenanalysen der Woche';
-
-  @override
-  String get reviewSkillsBehaviorTitle => 'Skills & Problemverhalten';
-
-  @override
-  String get reviewCompletenessTitle => 'Vollständigkeit der Woche';
-
-  @override
-  String get reviewDaysSinceTitle => 'Tage seit Problemverhalten';
-
-  @override
-  String reviewDaysSinceLabel(String behavior) {
-    return 'Tage ohne $behavior';
-  }
-
-  @override
-  String get reviewSelectBehaviorLabel => 'Problemverhalten auswählen';
-
-  @override
-  String get reviewNoBehaviorActionYet => 'Bisher noch nicht aufgetreten';
-
-  @override
-  String get review28DaysSubtitle => 'Letzte 4 Wochen (28 Tage)';
-
-  @override
-  String get reviewCurveLabel => 'Kurve';
-
-  @override
-  String get reviewLogLabel => 'Protokoll';
-
-  @override
-  String get reviewThoughtDays => 'Dran gedacht';
-
-  @override
-  String get reviewTriedDays => 'Probiert';
-
-  @override
-  String get reviewAvgHelpfulness => 'Ø Ausprobiert';
-
-  @override
-  String get reviewAvgUrge => 'Ø Drang';
-
-  @override
-  String get reviewActionDays => 'Handlung';
 }

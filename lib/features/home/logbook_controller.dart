@@ -105,6 +105,9 @@ class LogbookController extends ChangeNotifier {
     config.reviewShowDailyEntriesInWeeklyEvents =
         saved.reviewShowDailyEntriesInWeeklyEvents;
     config.reviewDaysSinceBehavior = saved.reviewDaysSinceBehavior;
+    config.showDissociationDiary = saved.showDissociationDiary;
+    config.showTensionDotNumbers = saved.showTensionDotNumbers;
+    config.showDissociationDotNumbers = saved.showDissociationDotNumbers;
   }
 
   Future<void> saveConfig() async {

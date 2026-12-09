@@ -10,24 +10,26 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
   - Weekly 7-day goal view for planning daily goals with read-only achievement indicators.
   - Integrates directly with the Daily Protocol for end-of-day goal evaluation and appears in the weekly PDF report.
 - **24-Hour Tension Curve (*Spannungskurve*)**:
-  - Tap-to-plot and drag crosshair preview on a 24-hour canvas with smooth spline interpolation.
+  - Tap-to-plot, tap-to-delete active hour points (preserving saved analyses), and drag crosshair preview on a rounded 24-hour canvas with smooth spline interpolation.
+  - Optional numbered dots (`1–10`, toggleable in Curve settings) and status-colored high-tension markers (`>= 7`: coral red = unanalyzed, muted rose-plum = analyzed high tension, amber = dissociation) reflected in the grouped `(<7)` / `(≥7)` legend.
   - **Configurable Day Cycle**: Set when your day starts and ends (e.g., `04:00 → 04:00`) to match your real sleep/wake schedule.
 - **Daily Protocol (*Wochenprotokoll*)**:
   - Card-based daily log with collapsible, progress-badged sections, a compact 1-line daily goal evaluation header, and debounced auto-save.
   - Tracks qualitative events (pleasant events, difficult events, self-efficacy moments), core metrics (distress, self-compassion, suicidal ideation, dissociation, sleep quality, therapy trust, pleasant activities, exercise), *Neue Wege* acceptance states, problem behaviors (urge & action), applied skills, hydration (mL), and weekly highlights.
   - Customizable log layout and archivable custom problem behaviors & *Neue Wege* skills.
 - **Weekly Review & Vector PDF Export**:
-  - Customizable, reorderable, and archivable Review modules: **Weekly Goals**, **Events of the week**, 7-day *Wochenprotokoll* matrix, smoothed hourly tension pattern comparison, **Weekly Completeness** (*Vollständigkeit der Woche*), **Crisis Analyses Summary**, **28-Day Skills & Behavior Breakdown**, and **Days Since Last Problem Behavior** counter.
-  - Multi-page **A4 landscape vector PDF** export containing the weekly protocol matrix (with daily goals & achievement checkmarks) and 7 daily tension-curve pages with chain analyses.
+  - Customizable, reorderable, and archivable Review modules: **Weekly Goals**, **Events of the week**, 7-day *Wochenprotokoll* matrix, smoothed hourly tension pattern comparison, **Weekly Completeness** (*Vollständigkeit der Woche*), **Crisis Analyses Summary** (with *"see dissociation diary"* cross-references), **Dissociation Diary** (*Dissoziationstagebuch*, archivable), **28-Day Skills & Behavior Breakdown**, and **Days Since Last Problem Behavior** counter.
+  - Multi-page **A4 landscape vector PDF** export containing the weekly protocol matrix (with daily goals & achievement checkmarks), 7 daily tension-curve pages with chain analyses, and a dedicated **Dissociation Diary** (*Dissoziationstagebuch*) page when active entries exist.
 - **Skills Library & *Skillskette***:
   - Built-in DBT skills library with search, custom user-defined skills, interactive sensory exercises (with timers and safety warnings), and a **5-slot *Skillskette*** (guided skill chain).
-- **Crisis Safety & Deferred Chain Analysis**:
+- **Crisis Safety, Deferred Chain Analysis & Dissociation Diary (*Dissoziationstagebuch*)**:
   - High tension (`>= 7/10`) or elevated suicidal ideation triggers a calm safety sheet with grounding prompts and configurable trusted/hotline contacts.
-  - Enqueues a **Deferred 5-Step Chain Analysis** (*Situation → Thoughts → Feelings → Behavior → Consequences*) so you are never forced to write long reflections during acute distress.
+  - Tapping a high-tension peak (`>= 7/10`) opens a unified **Category Chooser** (when the Dissociation Diary is enabled in Curve settings) to select either the **5-Step Chain Analysis** (*Situation → Thoughts → Feelings → Behavior → Consequences*) or the **5-Step Dissociation Diary** (*Symptoms → Triggers → Vulnerability & Early Warning Signs → Skills Tried & Helpfulness → Consequences*, automatically reusing the curve point's tension rating).
+  - Editing an existing analysis opens directly on Page 1, with `Back` allowing you to switch categories without losing previously entered answers.
 - **Emergency Skill Kit**:
   - Always-accessible floating action button across all tabs featuring an animated 10-second paced breathing guide, quick TIPP/crisis skills, configurable crisis contacts, and your personal *Skillskette*.
 - **Inline Per-Tab Settings & Notifications**:
-  - Unified inline setup mode on Goal, Curve, Log, and Review showing animated, color-coded panels for per-tab **Notifications**, **Tab Settings** (Curve recency window; Log layout, problem behaviors & *Neue Wege*), and **Global Settings** (compact theme/Material You/language controls, default launch tab, day cycle, crisis contacts, and encrypted backups).
+  - Unified inline setup mode on Goal, Curve, Log, and Review showing animated, color-coded panels for per-tab **Notifications**, **Tab Settings** (Curve recency window, numbered curve dots, & Dissociation Diary toggle; Log layout, problem behaviors & *Neue Wege*), and **Global Settings** (compact theme/Material You/language controls, default launch tab, day cycle, crisis contacts, and encrypted backups).
 - **Bilingual & Themeable**:
   - Full **English** and **German** localization (including the skills library).
   - 6 theme modes: System Material You (default), System Regular, Dark, Light, Material You Dark, and Material You Light.
@@ -95,10 +97,10 @@ flutter test
 
 - **Framework**: Flutter (Dart `^3.12.0`) with Material 3 and `dynamic_color`.
 - **State Management**: Lightweight `ChangeNotifier` (`LogbookAppController`, `LogbookController`) + `ListenableBuilder` / `InheritedWidget` + `FutureBuilder`—no external state-management framework required.
-- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 18` with incremental migrations `1 → 18` and modular `@DriftAccessor` DAOs) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`). See [database_schema.dbml.txt](database_schema.dbml.txt) and [CHANGELOG.md](CHANGELOG.md).
-  - Core tables: `LogbookSettings`, `DailyLogs`, `WeeklyReviews`, `TensionLogs`, `CrisisAnalyses`.
+- **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 21` with incremental migrations `1 → 21` and modular `@DriftAccessor` DAOs) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`). See [database_schema.dbml.txt](database_schema.dbml.txt) and [CHANGELOG.md](CHANGELOG.md).
+  - Core tables: `LogbookSettings`, `DailyLogs`, `WeeklyReviews`, `TensionLogs`, `CrisisAnalyses`, `DissociationEntries`.
 - **Encrypted Backups**: `LogbookBackupService` derives a 256-bit key via `PBKDF2-HMAC-SHA256` with a random 16-byte per-backup salt (`logbook-aes-gcm-v2`, with backward-compatible `v1` HKDF import) and encrypts a JSON database snapshot using `AES-256-GCM` (`cryptography` package), saved/loaded via `file_picker` as `.logbook` files.
-- **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package to render A4 landscape vector tables and daily tension plots directly from `DailyProtocolLog`, `TensionPoint`, and `CrisisAnalysis` models.
+- **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package to render A4 landscape vector tables, daily tension plots, and the Dissociation Diary table directly from `DailyProtocolLog`, `TensionPoint`, `CrisisAnalysis`, and `DissociationEntry` models.
 - **Notifications**: `LocalCheckInService` schedules daily timezone-aware reminders via `flutter_local_notifications` and `timezone` (resolving the native Android IANA timezone via `MethodChannel`).
 - **Localization**: Flutter `gen-l10n` `.arb` files (`app_en.arb`, `app_de.arb`) + `AppLocalizationsExtras` and `SkillsLocalizations` supporting `en` and `de`.
 
@@ -111,12 +113,12 @@ lib/
 │   ├── logbook_app.dart              # Root app, locale/theme controller, DB initialization
 │   └── theme/                        # Theme tokens, dimensions, Material You & dark/light palettes
 ├── core/
-│   ├── database/                     # Drift schema, migrations (v1–v18), DAOs, SQLCipher opener
-│   ├── models/                       # DailyProtocolLog, TensionPoint, CrisisAnalysis, LogbookConfig
+│   ├── database/                     # Drift schema, migrations (v1–v21), DAOs, SQLCipher opener
+│   ├── models/                       # DailyProtocolLog, TensionPoint, CrisisAnalysis, DissociationEntry, LogbookConfig
 │   └── utils/                        # Cycle-aware date-key helpers (YYYYMMDD)
 ├── features/
 │   ├── backup/                       # AES-256-GCM .logbook export/import service
-│   ├── chain_analysis/               # Deferred 5-step high-tension chain analysis wizard
+│   ├── chain_analysis/               # Unified crisis category chooser, 5-step chain analysis & dissociation diary sheets
 │   ├── crisis/                       # Crisis safety sheet & emergency skill kit overlay
 │   ├── daily_goal/                   # Weekly daily-goal planner tab (Tagesziel)
 │   ├── daily_protocol/               # Daily log tab (sliders, toggles, custom items) + widgets/

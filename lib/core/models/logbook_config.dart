@@ -12,6 +12,7 @@ class ReviewBlockConfig {
   static const String weeklyMatrix = 'weekly_matrix';
   static const String tensionPatterns = 'tension_patterns';
   static const String crisisSummary = 'crisis_summary';
+  static const String dissociationSummary = 'dissociation_summary';
   static const String skillsBehaviorSummary = 'skills_behavior_summary';
   static const String daysSinceBehavior = 'days_since_problem_behavior';
   static const String completenessSummary = 'completeness_summary';
@@ -22,6 +23,7 @@ class ReviewBlockConfig {
     const ReviewBlockConfig(id: weeklyMatrix),
     const ReviewBlockConfig(id: tensionPatterns),
     const ReviewBlockConfig(id: crisisSummary, archived: true),
+    const ReviewBlockConfig(id: dissociationSummary, archived: true),
     const ReviewBlockConfig(id: skillsBehaviorSummary, archived: true),
     const ReviewBlockConfig(id: daysSinceBehavior, archived: true),
     const ReviewBlockConfig(id: completenessSummary),
@@ -69,6 +71,9 @@ class LogbookConfig {
   bool reviewShowDailyGoalsInWeeklyGoals = true;
   bool reviewShowDailyEntriesInWeeklyEvents = true;
   String reviewDaysSinceBehavior = '';
+  bool showDissociationDiary = true;
+  bool showTensionDotNumbers = true;
+  bool showDissociationDotNumbers = true;
   int crisisPopupWindowMinutes = 90;
   bool showCrisisContacts = true;
   String trustedContactNumber = '';

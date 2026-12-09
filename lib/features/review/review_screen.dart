@@ -9,6 +9,7 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/crisis_analysis.dart';
 import '../../core/models/daily_log.dart';
+import '../../core/models/dissociation_entry.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../core/utils/date_key.dart';
@@ -153,8 +154,18 @@ class ReviewScreenState extends State<ReviewScreen>
     final allTension = await widget.database.loadAllTensionPoints(
       dayStartHour: dayStartHour,
     );
+    final allDissociation = widget.config.showDissociationDiary
+        ? await widget.database.loadAllDissociationEntries(
+            dayStartHour: dayStartHour,
+          )
+        : const <DissociationEntry>[];
 
     final weekEndExclusive = selectedMonday.add(const Duration(days: 7));
+    final weekDissociation = allDissociation.where((entry) {
+      final date = dateFromDayKey(entry.dayKey);
+      return !date.isBefore(selectedMonday) && date.isBefore(weekEndExclusive);
+    }).toList()
+      ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
     final analysesByWeekday = <int, List<CrisisAnalysis>>{};
     for (final analysis in analyses) {
       final date = dateFromDayKey(analysis.dayKey);
@@ -182,6 +193,7 @@ class ReviewScreenState extends State<ReviewScreen>
       pointsByWeekday: pointsByWeekday,
       analysesByWeekday: analysesByWeekday,
       dailyLogsByWeekday: dailyByWeekday,
+      dissociationEntries: weekDissociation,
       weekMonday: selectedMonday,
       l10n: l10n,
     );
@@ -259,6 +271,7 @@ class ReviewScreenState extends State<ReviewScreen>
         Map<int, DailyProtocolLog>,
         Map<int, List<TensionPoint>>,
         List<CrisisAnalysis>,
+        List<DissociationEntry>,
       )
     >(
       future: Future.wait([
@@ -269,17 +282,22 @@ class ReviewScreenState extends State<ReviewScreen>
         widget.database.loadCrisisAnalyses(
           dayStartHour: widget.config.cycle.startHour,
         ),
+        widget.database.loadAllDissociationEntries(
+          dayStartHour: widget.config.cycle.startHour,
+        ),
       ]).then(
         (v) => (
           v[0] as Map<int, DailyProtocolLog>,
           v[1] as Map<int, List<TensionPoint>>,
           v[2] as List<CrisisAnalysis>,
+          v[3] as List<DissociationEntry>,
         ),
       ),
       builder: (context, snapshot) {
         final logs = snapshot.data?.$1 ?? const {};
         final tension = snapshot.data?.$2 ?? const {};
         final analyses = snapshot.data?.$3 ?? const [];
+        final dissociationEntries = snapshot.data?.$4 ?? const [];
 
         final today = currentCycleDate(widget.config.cycle.startHour);
         final currentMonday = today.subtract(Duration(days: today.weekday - 1));
@@ -342,6 +360,18 @@ class ReviewScreenState extends State<ReviewScreen>
                 selectedMonday: selectedMonday,
                 dayStartHour: widget.config.cycle.startHour,
                 allAnalyses: analyses,
+                allTension: tension,
+                allDissociation: dissociationEntries,
+                showDissociationDiary: widget.config.showDissociationDiary,
+              ),
+            ),
+            ReviewBlockConfig.dissociationSummary => ReviewSectionCard(
+              title: l10n.reviewDissociationSummaryTitle,
+              icon: Icons.blur_on_rounded,
+              child: ReviewDissociationSummaryCard(
+                selectedMonday: selectedMonday,
+                dayStartHour: widget.config.cycle.startHour,
+                allEntries: dissociationEntries,
               ),
             ),
             ReviewBlockConfig.skillsBehaviorSummary => ReviewSectionCard(
@@ -384,8 +414,14 @@ class ReviewScreenState extends State<ReviewScreen>
           };
         }
 
-        final activeBlocks =
-            widget.config.reviewLayout.where((b) => !b.archived).toList();
+        final activeBlocks = widget.config.reviewLayout
+            .where(
+              (b) =>
+                  !b.archived &&
+                  (widget.config.showDissociationDiary ||
+                      b.id != ReviewBlockConfig.dissociationSummary),
+            )
+            .toList();
 
         return ListView(
           padding: LogbookInsets.screen,

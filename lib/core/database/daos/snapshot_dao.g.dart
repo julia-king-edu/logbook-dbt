@@ -9,6 +9,8 @@ mixin _$SnapshotDaoMixin on DatabaseAccessor<LogbookDatabase> {
   $WeeklyReviewsTable get weeklyReviews => attachedDatabase.weeklyReviews;
   $DailyLogsTable get dailyLogs => attachedDatabase.dailyLogs;
   $TensionLogsTable get tensionLogs => attachedDatabase.tensionLogs;
+  $DissociationEntriesTable get dissociationEntries =>
+      attachedDatabase.dissociationEntries;
   SnapshotDaoManager get managers => SnapshotDaoManager(this);
 }
 
@@ -31,4 +33,9 @@ class SnapshotDaoManager {
       $$DailyLogsTableTableManager(_db.attachedDatabase, _db.dailyLogs);
   $$TensionLogsTableTableManager get tensionLogs =>
       $$TensionLogsTableTableManager(_db.attachedDatabase, _db.tensionLogs);
+  $$DissociationEntriesTableTableManager get dissociationEntries =>
+      $$DissociationEntriesTableTableManager(
+        _db.attachedDatabase,
+        _db.dissociationEntries,
+      );
 }

@@ -174,10 +174,12 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     final localWidgets = switch (tabKey) {
       'goal' => <Widget>[_goalsLockSettings(l10n)],
       'curve' => <Widget>[
-          _curveLockSettings(l10n),
-          const SizedBox(height: LogbookGaps.section),
-          _curveSafetySettings(l10n),
-        ],
+        _curveLockSettings(l10n),
+        const SizedBox(height: LogbookGaps.section),
+        _curveSafetySettings(l10n),
+        const SizedBox(height: LogbookGaps.section),
+        _curveDissociationSettings(l10n),
+      ],
       'log' => <Widget>[
           _logLockSettings(l10n),
           const SizedBox(height: LogbookGaps.section),
@@ -443,6 +445,10 @@ extension _LogbookSetupPanel on _LogbookHomeState {
         ReviewBlockConfig.crisisSummary => (
           l10n.reviewCrisisSummaryTitle,
           Icons.warning_amber_rounded,
+        ),
+        ReviewBlockConfig.dissociationSummary => (
+          l10n.reviewDissociationSummaryTitle,
+          Icons.blur_on_rounded,
         ),
         ReviewBlockConfig.skillsBehaviorSummary => (
           l10n.reviewSkillsBehaviorTitle,
@@ -2010,6 +2016,67 @@ extension _LogbookSetupPanel on _LogbookHomeState {
           ],
         ),
       ],
+    ),
+  );
+
+  Widget _curveDissociationSettings(AppLocalizations l10n) => Container(
+    padding: LogbookInsets.card,
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: [
+          SwitchListTile(
+            key: const ValueKey('toggle_tension_dot_numbers'),
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(
+              Icons.show_chart_rounded,
+              color: LogbookColors.coral,
+            ),
+            title: Text(
+              l10n.showTensionDotNumbersLabel,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
+            ),
+            value: config.showTensionDotNumbers,
+            onChanged: (value) async {
+              _updateState(() => config.showTensionDotNumbers = value);
+              await _saveConfig();
+            },
+          ),
+          Divider(height: 1, color: LogbookColors.panelLight),
+          SwitchListTile(
+            key: const ValueKey('toggle_dissociation_diary'),
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(Icons.blur_on_rounded, color: LogbookColors.amber),
+            title: Text(
+              l10n.showDissociationDiaryLabel,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: LogbookFontSizes.textMedium,
+              ),
+            ),
+            subtitle: Text(
+              l10n.showDissociationDiarySubtitle,
+              style: TextStyle(
+                color: LogbookColors.muted,
+                fontSize: LogbookFontSizes.textSmall,
+              ),
+            ),
+            value: config.showDissociationDiary,
+            onChanged: (value) async {
+              _updateState(() => config.showDissociationDiary = value);
+              await _saveConfig();
+            },
+          ),
+        ],
+      ),
     ),
   );
 

@@ -212,7 +212,7 @@ class _ReviewPatternCardState extends State<ReviewPatternCard> {
             ),
             const SizedBox(width: LogbookGaps.small),
             Text(
-              l10n.groundingThreshold,
+              l10n.reviewHighTensionThreshold,
               style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,

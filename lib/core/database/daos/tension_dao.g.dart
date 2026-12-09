@@ -6,6 +6,8 @@ part of 'tension_dao.dart';
 mixin _$TensionDaoMixin on DatabaseAccessor<LogbookDatabase> {
   $TensionLogsTable get tensionLogs => attachedDatabase.tensionLogs;
   $CrisisAnalysesTable get crisisAnalyses => attachedDatabase.crisisAnalyses;
+  $DissociationEntriesTable get dissociationEntries =>
+      attachedDatabase.dissociationEntries;
   TensionDaoManager get managers => TensionDaoManager(this);
 }
 
@@ -18,5 +20,10 @@ class TensionDaoManager {
       $$CrisisAnalysesTableTableManager(
         _db.attachedDatabase,
         _db.crisisAnalyses,
+      );
+  $$DissociationEntriesTableTableManager get dissociationEntries =>
+      $$DissociationEntriesTableTableManager(
+        _db.attachedDatabase,
+        _db.dissociationEntries,
       );
 }

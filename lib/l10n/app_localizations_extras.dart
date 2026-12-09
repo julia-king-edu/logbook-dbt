@@ -37,13 +37,18 @@ extension AppLocalizationsExtras on AppLocalizations {
     return list[(weekday - 1) % 7];
   }
 
-  String formatShortDate(DateTime date) {
+  String formatShortDate(DateTime date, {int? currentYear}) {
     const deWeekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
     const enWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final weekdays = localeName == 'de' ? deWeekdays : enWeekdays;
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
-    return '${weekdays[date.weekday - 1]}, $day.$month.${date.year}';
+    final refYear = currentYear ?? DateTime.now().year;
+    if (date.year == refYear) {
+      return '${weekdays[date.weekday - 1]}, $day.$month';
+    }
+    final year = (date.year % 100).toString().padLeft(2, '0');
+    return '${weekdays[date.weekday - 1]}, $day.$month.$year';
   }
 
   String suicidalIdeationLevel(int level) {

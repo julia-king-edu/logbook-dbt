@@ -5,18 +5,38 @@
   "navSkills": "Skills",
   "navReview": "Review",
   "navSetup": "Setup",
-  "openEmergencyKit": "Open emergency skill kit",
+  "dailyGoalTab": "Goal",
   "add": "Add",
   "edit": "Edit",
   "cancel": "Cancel",
   "continueAction": "Continue",
   "finish": "Finish",
   "back": "Back",
+  "previousStep": "Previous",
+  "done": "Done",
+  "nextStep": "Next",
   "export": "Export",
   "save": "Save",
   "yes": "Yes",
   "no": "No",
+  "delete": "Delete",
+  "deleteAction": "Delete",
+  "clearAction": "Clear",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedHeader": "Archived",
+  "undo": "Undo",
+  "reset": "Reset",
   "noItems": "No items",
+  "notRecorded": "",
+  "previousDayTooltip": "Previous day",
+  "nextDayTooltip": "Next day",
+  "jumpToToday": "Today",
+  "nowButton": "Now",
+  "lockPageLockedTooltip": "Tap to unlock",
+  "lockPageUnlockedTooltip": "Tap to lock",
+  "lockPageOpenTooltip": "Unlocked",
+  "tensionLabel": "Tension",
   "pointsCount": "{count, plural, =1{1 point} other{{count} points}}",
   "@pointsCount": {
     "placeholders": {
@@ -25,6 +45,134 @@
       }
     }
   },
+  "curveLegendTension": "Tension",
+  "curveLegendNotAnalyzed": "Undefined",
+  "curveLegendHighTension": "Tension",
+  "curveLegendDissociation": "Dissociation",
+  "highTensionBanner": "You are or were recently in high tension. Use skills before completing the analysis.",
+  "groundButton": "Open skill kit",
+  "tensionCrisisRecorded": "A tension level of {tension}/10 was logged at {time}. The analysis can be completed now or later.",
+  "@tensionCrisisRecorded": {
+    "placeholders": {
+      "tension": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzeCrisisPoint": "Analyze event at {time}",
+  "@analyzeCrisisPoint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editCrisisAnalysis": "Edit analysis ({hourLabel})",
+  "@editCrisisAnalysis": {
+    "placeholders": {
+      "hourLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzeDissociationAt": "Analyze dissociation at {time}",
+  "@analyzeDissociationAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "editDissociationAt": "Edit dissociation at {time}",
+  "@editDissociationAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisTypeChooserTitle": "Choose analysis type",
+  "analysisTypeGeneralTitle": "General questionnaire",
+  "analysisTypeGeneralSubtitle": "Situation, thoughts, feelings, behavior, consequences",
+  "analysisTypeDissociationTitle": "Dissociation diary",
+  "analysisTypeDissociationSubtitle": "Symptoms, triggers, vulnerability, early warning signs, skills, consequences",
+  "deferredAnalysisTitle": "Crisis analysis",
+  "deferredAnalysisTrigger": "High tension at {time} ({tension}/10).",
+  "@deferredAnalysisTrigger": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "tension": {
+        "type": "int"
+      }
+    }
+  },
+  "stepSituationTitle": "Situation",
+  "stepSituationQuestion": "What happened?",
+  "stepThoughtsTitle": "Thoughts",
+  "stepThoughtsQuestion": "What did you think?",
+  "stepFeelingsTitle": "Feelings",
+  "stepFeelingsQuestion": "How did you feel?",
+  "stepBehaviorTitle": "Behavior",
+  "stepBehaviorQuestion": "What actions did you take?",
+  "stepConsequencesTitle": "Consequences",
+  "stepConsequencesQuestion": "Short-term? Long-term?",
+  "analysisInputHint": "Enter here...",
+  "dissociationHeader": "Dissociation Analysis",
+  "dissociationTrigger": "Dissociation at {time}",
+  "@dissociationTrigger": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dissociationIntensityLabel": "Intensity {level}/10",
+  "@dissociationIntensityLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "dissociationSymptomsTitle": "Dissociative symptoms",
+  "dissociationSymptomsHint": "e.g. derealization, depersonalization, tunnel vision, numbness…",
+  "dissociationTriggersTitle": "Triggers",
+  "dissociationTriggersHint": "What triggered the dissociation?",
+  "dissociationVulnerabilityEarlyTitle": "Vulnerability & early signs",
+  "dissociationVulnerabilityLabel": "General vulnerability factors",
+  "dissociationVulnerabilityHint": "e.g. little sleep, low energy, unprocessed feelings…",
+  "dissociationEarlyWarningsLabel": "Early warning signs",
+  "dissociationEarlyWarningsHint": "e.g. narrowing vision, trouble understanding speech, numbing…",
+  "dissociationSkillsTriedTitle": "Skills tried?",
+  "dissociationSkillsTriedHint": "Which skills did you try?",
+  "dissociationSkillsHelpfulLabel": "Were the skills helpful?",
+  "weeklyGoalHeader": "Weekly goals",
+  "weeklyGoalHint": "Weekly goal {index}",
+  "@weeklyGoalHint": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyGoalsNotSet": "No weekly goals set.",
+  "lastWeekGoalsTitle": "Last Week",
+  "dailyGoalHeader": "Daily goal",
+  "dailyGoalHint": "Daily goal for {weekday}",
+  "@dailyGoalHint": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyGoalAchievedLabel": "Daily goal achieved?",
+  "dailyGoalNotSet": "No daily goal set.",
   "whatHappenedHeader": "1. Daily reflection",
   "pleasantEventsLabel": "Pleasant events",
   "pleasantEventsHint": "What pleasant things happened today?",
@@ -71,57 +219,18 @@
   "weeklyEventsSection": "Events of the week",
   "mostPleasantWeekLabel": "Most pleasant event of the week",
   "mostUnpleasantWeekLabel": "Most unpleasant event of the week",
+  "mostSelfEfficaciousWeekLabel": "Self-efficacious moment of the week",
+  "weeklyHighlightFor": "{title} (week)",
+  "@weeklyHighlightFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "selectFromWeek": "Choose from this week's entries...",
   "customEntryOption": "Custom / free text...",
-  "tensionLabel": "Tension",
-  "highTensionBanner": "You are or were recently in high tension. Use skills before completing the analysis.",
-  "groundButton": "Open skill kit",
-  "tensionCrisisRecorded": "A tension level of {tension}/10 was logged at {time}. The analysis can be completed now or later.",
-  "@tensionCrisisRecorded": {
-    "placeholders": {
-      "tension": {
-        "type": "int"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "analyzeCrisisPoint": "Analyze high tension at {time}",
-  "@analyzeCrisisPoint": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "deferredAnalysisTrigger": "High tension at {time} ({tension}/10).",
-  "@deferredAnalysisTrigger": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "tension": {
-        "type": "int"
-      }
-    }
-  },
-  "loggedTension": "Logged tension",
-  "groundingThreshold": "High-Tension Threshold",
-  "exportVectorPdfTooltip": "Export weekly protocol and tension curves as PDF",
-  "weeklyMatrixSection": "Weekly table",
-  "tensionPatternsSection": "Tension pattern",
-  "currentWeekLabel": "Current week",
-  "previousWeekLabel": "Previous week",
-  "reviewPdfSaved": "Review PDF saved to {path}",
-  "@reviewPdfSaved": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "matrixMetric": "",
+  "openEmergencyKit": "Open emergency skill kit",
   "emergencyKitTitle": "Skill chain",
   "skillTemperatureTitle": "Cold",
   "skillTemperatureDetail": "Hold something cold against your cheeks for 30 seconds.",
@@ -131,20 +240,77 @@
   "skillReleaseTensionDetail": "Press your feet into the floor, then let your shoulders drop.",
   "callTrustedIndividual": "Trusted individual",
   "crisisLine": "Crisis line",
-  "deferredAnalysisTitle": "Crisis analysis",
-  "stepSituationTitle": "Situation",
-  "stepSituationQuestion": "What happened?",
-  "stepThoughtsTitle": "Thoughts",
-  "stepThoughtsQuestion": "What did you think?",
-  "stepFeelingsTitle": "Feelings",
-  "stepFeelingsQuestion": "How did you feel?",
-  "stepBehaviorTitle": "Behavior",
-  "stepBehaviorQuestion": "What actions did you take?",
-  "stepConsequencesTitle": "Consequences",
-  "stepConsequencesQuestion": "Short-term? Long-term?",
-  "analysisInputHint": "Enter here...",
-  "previousDayTooltip": "Previous day",
-  "nextDayTooltip": "Next day",
+  "searchSkillsHint": "Search skills...",
+  "noMatchingSkills": "No matching skills found.",
+  "startSkillChain": "Start chain",
+  "skillChainStepOf": "Step {step} of {total}",
+  "@skillChainStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "openSkillGuide": "Open guide",
+  "archiveSkillTooltip": "Archive skill",
+  "favoritedCannotBeArchivedTooltip": "Skills in your chain cannot be archived.",
+  "skillArchivedSnackbar": "Skill \"{name}\" archived.",
+  "@skillArchivedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyMatrixSection": "Weekly table",
+  "matrixMetric": "",
+  "tensionPatternsSection": "Tension pattern",
+  "currentWeekLabel": "Current week",
+  "previousWeekLabel": "Previous week",
+  "reviewHighTensionThreshold": "High tension (≥ 7)",
+  "dailyEntriesLabel": "Daily entries",
+  "reviewCrisisSummaryTitle": "Weekly crisis analyses",
+  "reviewDissociationSummaryTitle": "Dissociation diary",
+  "seeDissociationDiary": "see dissociation diary",
+  "reviewSkillsBehaviorTitle": "Skills & behavior",
+  "reviewCompletenessTitle": "Weekly completeness",
+  "reviewDaysSinceTitle": "Days since problem behavior",
+  "reviewDaysSinceLabel": "Days without {behavior}",
+  "@reviewDaysSinceLabel": {
+    "placeholders": {
+      "behavior": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewSelectBehaviorLabel": "Select problem behavior",
+  "reviewNoBehaviorActionYet": "No action recorded yet",
+  "review28DaysSubtitle": "Last 4 weeks (28 days)",
+  "reviewCurveLabel": "Curve",
+  "reviewLogLabel": "Log",
+  "reviewThoughtDays": "Thought of",
+  "reviewTriedDays": "Tried",
+  "reviewAvgHelpfulness": "Avg tried",
+  "reviewAvgUrge": "Avg urge",
+  "reviewActionDays": "Action",
+  "exportVectorPdfTooltip": "Export weekly protocol and tension curves as PDF",
+  "reviewPdfSaved": "Review PDF saved to {path}",
+  "@reviewPdfSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "openPdfAction": "Open",
+  "globalSettingsTitle": "Global Settings",
+  "goalsSettingsTitle": "Goal Settings",
+  "curveSettingsTitle": "Curve Settings",
+  "logSettingsTitle": "Log Settings",
+  "reviewSettingsTitle": "Review Settings",
   "languageSection": "Language",
   "languageSystem": "System default",
   "languageEn": "English",
@@ -152,12 +318,15 @@
   "themeSystemRegular": "Follow system (regular)",
   "themeDark": "Dark",
   "themeLight": "Light",
+  "defaultTabTitle": "Default launch tab",
+  "userNameLabel": "Name",
+  "userNameHint": "Enter your name (optional)",
   "dayCycleTitle": "Your day cycle",
   "dayCycleSubtitle": "Choose when your 24-hour day begins. The tension curve will adjust accordingly.",
   "saveDayCycle": "Save day cycle",
-  "hintBehavior": "e.g. Self-harm",
-  "hintSkill": "e.g. Thought stopping",
-  "crisisSafetySection": "Crisis safety",
+  "showTensionDotNumbersLabel": "Show numbers on tension points",
+  "showDissociationDiaryLabel": "Enable dissociation diary",
+  "showDissociationDiarySubtitle": "Allows choosing the dissociation questionnaire during high-tension analyses and includes it in Review and PDF export.",
   "curveLockSection": "Curve lock",
   "curveLockSubtitle": "Protects past days from accidental edits.",
   "curveLockAllOff": "Lock nothing",
@@ -187,9 +356,86 @@
   "logLockPastDaysDesc": "Locks all past daily logs.",
   "logLockAllOff": "Lock nothing",
   "logLockAllOffDesc": "Does not lock any daily logs.",
-  "lockPageLockedTooltip": "Tap to unlock",
-  "lockPageUnlockedTooltip": "Tap to lock",
-  "lockPageOpenTooltip": "Unlocked",
+  "allowPartialToggleLabel": "Allow partial (~) option",
+  "allowPartialThoughtLabel": "Allow partial (~) for “Thought of it”",
+  "allowPartialActionLabel": "Allow partial (~) for “Action taken”",
+  "layoutCustomizationTitle": "Protocol layout & items",
+  "customizeLayoutButton": "Customize layout",
+  "resetLayoutConfirm": "Reset all fields and sections to standard DBT protocol?",
+  "addField": "Add custom field",
+  "editItem": "Edit item",
+  "fieldTitle": "Field name",
+  "fieldType": "Field type",
+  "typeText": "Free text",
+  "typeScale": "Scale slider",
+  "typeToggle": "Yes/No selection",
+  "typeNumber": "Number input",
+  "hintBehavior": "e.g. Self-harm",
+  "hintSkill": "e.g. Thought stopping",
+  "weeklyHighlightTitleLabel": "Weekly highlight title (optional)",
+  "weeklyHighlightTitleHint": "e.g. Best moment of the week",
+  "deleteCustomItemTitle": "Delete category permanently?",
+  "deleteCustomItemConfirm": "Permanently delete \"{title}\"? This cannot be undone.",
+  "@deleteCustomItemConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nameCannotBeBlankOrDuplicate": "Name cannot be blank or duplicate an existing item.",
+  "interpretationLabel": "Interpretation",
+  "interpretationPositive": "Positive (higher = better)",
+  "interpretationNegative": "Negative (higher = worse)",
+  "interpretationNeutral": "Neutral",
+  "interpretationCustom": "Custom (own colors)",
+  "scaleMinLabel": "Minimum",
+  "scaleMaxLabel": "Maximum (max. 6)",
+  "scaleStepValuesTitle": "Meaning of scale values",
+  "scaleStepValuesSubtitle": "Describe what each number means (Optional):",
+  "colorPositiveGreen": "Green",
+  "colorDefault": "Default",
+  "colorAmber": "Yellow / Warning",
+  "colorCoral": "Coral / Critical",
+  "substantiveMeaningHint": "Enter meaning...",
+  "unitLabel": "Unit (optional)",
+  "unitHint": "e.g. ml, kg, $",
+  "unitPrefixLabel": "Display unit before value (e.g. $400)",
+  "unitPreLabel": "pre",
+  "unitPostLabel": "post",
+  "numberRangeLabel": "Number range (optional)",
+  "numberMinLabel": "Min",
+  "numberMaxLabel": "Max",
+  "invalidNumberRange": "Please enter valid integers with minimum < maximum.",
+  "placeholderTextLabel": "Placeholder text (optional)",
+  "placeholderTextHint": "e.g. What happened?",
+  "numberStepsLabel": "Quick +/- buttons (optional)",
+  "numberStepsHint": "e.g. -100, -10, 10, 100",
+  "invalidNumberSteps": "Quick buttons must be comma-separated non-zero integers (e.g. -10, 10).",
+  "customizeReviewLayoutTitle": "Customize review",
+  "reviewBehaviorSection": "Display & behavior",
+  "reviewCollapseIncompleteGoals": "Start weekly goals collapsed during current week",
+  "reviewCollapseIncompleteEvents": "Start events of the week collapsed during current week",
+  "reviewShowDailyGoals": "Show daily goals under weekly goals",
+  "reviewShowDailyEntries": "Show daily entries under events of the week",
+  "notificationsSectionTitle": "Notifications",
+  "addNotification": "Add reminder",
+  "noNotificationsConfigured": "No reminders set.",
+  "deleteNotificationTooltip": "Delete reminder",
+  "remindersActiveSummary": "{count, plural, =1{1 reminder active} other{{count} reminders active}}",
+  "@remindersActiveSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalNotificationsSubtitle": "Remind you to set your daily goal.",
+  "curveNotificationsSubtitle": "Remind you to log your current tension level.",
+  "logNotificationsSubtitle": "Remind you to complete your daily log and review your daily goal.",
+  "notificationsUnavailableLinux": "Recurring notifications are not available on this device.",
+  "notificationsUnavailable": "Notifications are unavailable on this device.",
+  "crisisSafetySection": "Crisis safety",
   "popupRecencyWindow": "Time window for skills popup",
   "minutesUnit": "min",
   "showContactsSwitch": "Show buttons for trusted individual and crisis hotline",
@@ -205,7 +451,7 @@
     }
   },
   "phoneNumberHint": "Enter phone number",
-  "clearAction": "Clear",
+  "invalidPhoneNumber": "Please enter a valid phone number (at least 3 digits).",
   "numberCopiedSnackbar": "Copied {number} to clipboard",
   "@numberCopiedSnackbar": {
     "placeholders": {
@@ -214,10 +460,10 @@
       }
     }
   },
+  "backupSectionTitle": "Backup & Export",
+  "backupSectionSubtitle": "Create an encrypted backup of your data or restore an existing one.",
   "exportBackup": "Export backup",
   "restoreBackup": "Restore backup",
-  "privateByDesignTitle": "Privacy notice",
-  "privateByDesignBody": "Your settings and data are stored only in the local database. No connection to external servers is made.",
   "backupPasswordTitle": "Backup password",
   "backupPasswordHint": "Required to encrypt or restore your backup.",
   "backupSaved": "Encrypted backup saved to {path}",
@@ -238,38 +484,8 @@
   },
   "backupRestored": "Backup restored. Restart logbook to refresh entries.",
   "backupRestoreFailed": "Could not restore that backup. Check the password and file.",
-  "notificationsUnavailableLinux": "Recurring notifications are not available on this device.",
-  "notificationsUnavailable": "Notifications are unavailable on this device.",
-  "layoutCustomizationTitle": "Protocol layout & items",
-  "customizeLayoutButton": "Customize layout",
-  "resetLayoutConfirm": "Reset all fields and sections to standard DBT protocol?",
-  "addField": "Add custom field",
-  "fieldTitle": "Field name",
-  "fieldType": "Field type",
-  "typeText": "Free text",
-  "typeScale": "Scale slider",
-  "typeToggle": "Yes/No selection",
-  "typeNumber": "Number input",
-  "delete": "Delete",
-  "archive": "Archive",
-  "unarchive": "Unarchive",
-  "archivedHeader": "Archived",
-  "nameCannotBeBlankOrDuplicate": "Name cannot be blank or duplicate an existing item.",
-  "interpretationLabel": "Interpretation",
-  "interpretationPositive": "Positive (higher = better)",
-  "interpretationNegative": "Negative (higher = worse)",
-  "interpretationNeutral": "Neutral",
-  "interpretationCustom": "Custom (own colors)",
-  "scaleMinLabel": "Minimum",
-  "scaleMaxLabel": "Maximum (max. 6)",
-  "scaleStepValuesTitle": "Meaning of scale values",
-  "scaleStepValuesSubtitle": "Describe what each number means (Optional):",
-  "colorPositiveGreen": "Green",
-  "colorDefault": "Default",
-  "colorAmber": "Yellow / Warning",
-  "colorCoral": "Coral / Critical",
-  "nextStep": "Next",
-  "substantiveMeaningHint": "Enter meaning...",
+  "privateByDesignTitle": "Privacy notice",
+  "privateByDesignBody": "Your settings and data are stored only in the local database. No connection to external servers is made.",
   "pdfWeeklyProtocolTitle": "Weekly Protocol",
   "pdfWeekOf": "Week of {day}.{month}.{year}",
   "@pdfWeekOf": {
@@ -287,6 +503,15 @@
   },
   "pdfMostPleasantWeek": "Most pleasant event of the week:",
   "pdfMostUnpleasantWeek": "Most unpleasant event of the week:",
+  "pdfMostSelfEfficaciousWeek": "Self-efficacious moment of the week:",
+  "pdfWeeklyHighlightFor": "{title} (week):",
+  "@pdfWeeklyHighlightFor": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "pdfTensionCurveTitle": "Tension Curve",
   "pdfTensionScaleLabel": "Tension 1 - 10",
   "pdfHourlyPointsLogged": "{count, plural, =1{1 tension point logged.} other{{count} tension points logged.}}",
@@ -299,83 +524,20 @@
   },
   "pdfNoPointsLogged": "No tension points logged.",
   "pdfDayCycle": "Day cycle",
-  "editItem": "Edit item",
-  "globalSettingsTitle": "Global Settings",
-  "goalsSettingsTitle": "Goal Settings",
-  "curveSettingsTitle": "Curve Settings",
-  "logSettingsTitle": "Log Settings",
-  "reviewSettingsTitle": "Review Settings",
-  "notificationsSectionTitle": "Notifications",
-  "addNotification": "Add reminder",
-  "noNotificationsConfigured": "No reminders set.",
-  "deleteNotificationTooltip": "Delete reminder",
-  "backupSectionTitle": "Backup & Export",
-  "backupSectionSubtitle": "Create an encrypted backup of your data or restore an existing one.",
-  "archiveSkillTooltip": "Archive skill",
-  "favoritedCannotBeArchivedTooltip": "Skills in your chain cannot be archived.",
-  "skillArchivedSnackbar": "Skill \"{name}\" archived.",
-  "@skillArchivedSnackbar": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "undo": "Undo",
-  "reset": "Reset",
-  "notRecorded": "",
-  "jumpToToday": "Today",
-  "nowButton": "Now",
-  "editCrisisAnalysis": "Edit analysis ({hourLabel})",
-  "@editCrisisAnalysis": {
-    "placeholders": {
-      "hourLabel": {
-        "type": "String"
-      }
-    }
-  },
-  "searchSkillsHint": "Search skills...",
-  "noMatchingSkills": "No matching skills found.",
-  "startSkillChain": "Start chain",
-  "skillChainStepOf": "Step {step} of {total}",
-  "@skillChainStepOf": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "openSkillGuide": "Open guide",
-  "previousStep": "Previous",
-  "done": "Done",
-  "openPdfAction": "Open",
-  "dailyGoalTab": "Goal",
-  "dailyGoalHeader": "Daily goal",
-  "dailyGoalHint": "Daily goal for {weekday}",
-  "@dailyGoalHint": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyGoalAchievedLabel": "Daily goal achieved?",
-  "dailyGoalNotSet": "No daily goal set.",
-  "defaultTabTitle": "Default launch tab",
-  "remindersActiveSummary": "{count, plural, =1{1 reminder active} other{{count} reminders active}}",
-  "@remindersActiveSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "goalNotificationsSubtitle": "Remind you to set your daily goal.",
-  "curveNotificationsSubtitle": "Remind you to log your current tension level.",
-  "logNotificationsSubtitle": "Remind you to complete your daily log and review your daily goal.",
+  "pdfGoalsAndNotesTitle": "Weekly & Daily Goals",
+  "pdfTherapistNotesLabel": "Therapist Notes",
+  "pdfBezugspflegeNotesLabel": "Bezugspflege Notes",
+  "pdfGoalColumnLabel": "Goal",
+  "pdfStatusColumnLabel": "Status",
+  "pdfDissociationTitle": "Dissociation Diary",
+  "pdfColDateTime": "Date/Time",
+  "pdfColSymptoms": "Dissociative symptoms",
+  "pdfColIntensity": "Intensity 1 - 10",
+  "pdfColVulnerability": "General vulnerability",
+  "pdfColTriggers": "Triggers",
+  "pdfColEarlyWarnings": "Early warning signs",
+  "pdfColConsequences": "Consequences",
+  "pdfColSkillsHelpful": "Skills tried?\nHow helpful?",
   "notificationLogTitle": "Daily Log",
   "notificationLogBody": "Remember to fill out your daily log and review your daily goal.",
   "notificationLogChannelName": "Daily log check-ins",
@@ -387,100 +549,5 @@
   "notificationGoalTitle": "Set daily goal",
   "notificationGoalBody": "What would you like to achieve or put into practice today?",
   "notificationGoalChannelName": "Daily goal",
-  "notificationGoalChannelDescription": "Reminders to set your daily goal.",
-  "unitLabel": "Unit (optional)",
-  "unitHint": "e.g. ml, kg, $",
-  "unitPrefixLabel": "Display unit before value (e.g. $400)",
-  "numberRangeLabel": "Number range (optional)",
-  "placeholderTextLabel": "Placeholder text (optional)",
-  "placeholderTextHint": "e.g. What happened?",
-  "numberMinLabel": "Min",
-  "numberMaxLabel": "Max",
-  "unitPreLabel": "pre",
-  "unitPostLabel": "post",
-  "numberStepsLabel": "Quick +/- buttons (optional)",
-  "numberStepsHint": "e.g. -100, -10, 10, 100",
-  "invalidNumberRange": "Please enter valid integers with minimum < maximum.",
-  "invalidNumberSteps": "Quick buttons must be comma-separated non-zero integers (e.g. -10, 10).",
-  "invalidPhoneNumber": "Please enter a valid phone number (at least 3 digits).",
-  "userNameLabel": "Name",
-  "userNameHint": "Enter your name (optional)",
-  "weeklyGoalHeader": "Weekly goals",
-  "weeklyGoalHint": "Weekly goal {index}",
-  "@weeklyGoalHint": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "weeklyGoalsNotSet": "No weekly goals set.",
-  "pdfGoalsAndNotesTitle": "Weekly & Daily Goals",
-  "pdfTherapistNotesLabel": "Therapist Notes",
-  "pdfBezugspflegeNotesLabel": "Bezugspflege Notes",
-  "pdfGoalColumnLabel": "Goal",
-  "pdfStatusColumnLabel": "Status",
-  "allowPartialToggleLabel": "Allow partial (~) option",
-  "allowPartialThoughtLabel": "Allow partial (~) for “Thought of it”",
-  "allowPartialActionLabel": "Allow partial (~) for “Action taken”",
-  "lastWeekGoalsTitle": "Last Week",
-  "mostSelfEfficaciousWeekLabel": "Self-efficacious moment of the week",
-  "pdfMostSelfEfficaciousWeek": "Self-efficacious moment of the week:",
-  "weeklyHighlightFor": "{title} (week)",
-  "@weeklyHighlightFor": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "pdfWeeklyHighlightFor": "{title} (week):",
-  "@pdfWeeklyHighlightFor": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "weeklyHighlightTitleLabel": "Weekly highlight title (optional)",
-  "weeklyHighlightTitleHint": "e.g. Best moment of the week",
-  "deleteCustomItemTitle": "Delete category permanently?",
-  "deleteCustomItemConfirm": "Permanently delete \"{title}\"? This cannot be undone.",
-  "@deleteCustomItemConfirm": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteAction": "Delete",
-  "dailyEntriesLabel": "Daily entries",
-  "reviewBehaviorSection": "Display & behavior",
-  "reviewCollapseIncompleteGoals": "Start weekly goals collapsed during current week",
-  "reviewCollapseIncompleteEvents": "Start events of the week collapsed during current week",
-  "reviewShowDailyGoals": "Show daily goals under weekly goals",
-  "reviewShowDailyEntries": "Show daily entries under events of the week",
-  "customizeReviewLayoutTitle": "Customize review",
-  "reviewCrisisSummaryTitle": "Weekly crisis analyses",
-  "reviewSkillsBehaviorTitle": "Skills & behavior",
-  "reviewCompletenessTitle": "Weekly completeness",
-  "reviewDaysSinceTitle": "Days since problem behavior",
-  "reviewDaysSinceLabel": "Days without {behavior}",
-  "@reviewDaysSinceLabel": {
-    "placeholders": {
-      "behavior": {
-        "type": "String"
-      }
-    }
-  },
-  "reviewSelectBehaviorLabel": "Select problem behavior",
-  "reviewNoBehaviorActionYet": "No action recorded yet",
-  "review28DaysSubtitle": "Last 4 weeks (28 days)",
-  "reviewCurveLabel": "Curve",
-  "reviewLogLabel": "Log",
-  "reviewThoughtDays": "Thought of",
-  "reviewTriedDays": "Tried",
-  "reviewAvgHelpfulness": "Avg tried",
-  "reviewAvgUrge": "Avg urge",
-  "reviewActionDays": "Action"
+  "notificationGoalChannelDescription": "Reminders to set your daily goal."
 }

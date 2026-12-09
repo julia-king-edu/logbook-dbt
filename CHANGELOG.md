@@ -3,6 +3,29 @@
 All notable user-facing changes to **DBT Logbook** are documented in this file.
 Version numbering follows [Semantic Versioning](https://semver.org/): pre-`1.0.0` covers initial MVP milestones, and `1.0.0` marks the first complete, end-to-end release.
 
+## [4.0.0] - 2026-12-09
+### Added
+- **Integrated Dissociation Diary (*Dissoziationstagebuch*)**:
+  - Tapping a high-tension (`>= 7`) analysis button on the **Curve** tab now opens a category chooser letting you record either a **General Questionnaire** or a **5-step Dissociation Diary** entry (*Symptoms → Triggers → Vulnerability & Early Warning Signs → Skills Tried & Helpfulness → Consequences*).
+  - Automatically reuses the curve point's `1–10` tension rating as the dissociation intensity and keeps it synced if you adjust that hour's tension.
+  - Editing an already-analyzed point opens straight on Page 1, with **Back** letting you return to the chooser to switch categories at any time without losing previously entered answers.
+- **Color-Coded High-Tension Dots & Updated Legend**:
+  - Curve points `>= 7` now indicate their analysis state at a glance: **coral red** = not yet analyzed, **muted rose-plum** = analyzed general high tension, **amber** = dissociation.
+  - Grouped the curve legend cleanly into `(<7)` and `(≥7)` indicators and matched unnumbered dot styling to numbered dots and the legend.
+- **Curve Customization Toggles**:
+  - Added Curve Settings toggles to **show/hide numbers (`1–10`) inside tension points** and to **enable/disable the Dissociation Diary** (skipping the category chooser and hiding Dissociation Diary entries from Review and PDF export when turned off).
+- **Review & PDF Dissociation Diary**:
+  - Added a new **Dissociation Diary** (*Dissoziationstagebuch*) card to the **Review** tab (archived by default so the screen stays uncluttered until enabled) and *"see dissociation diary"* cross-references in the Crisis Analyses summary.
+  - Added a dedicated landscape **Dissociation Diary** table page to the weekly PDF report whenever active entries exist for that week.
+
+### Changed
+- **Curve Controls & Ergonomics**:
+  - Placed the delete trash button in the Curve control bar's top hour-navigation row and added tap-to-delete on already-selected curve points (preserving saved analyses in the background).
+  - Rounded the outer corners of the Curve grid and lowered the X-axis hour ticks slightly for clearer visual separation.
+- **Compact Date Headers & Week Navigation**:
+  - Date selectors on **Log** and **Curve** now omit the year when viewing the current year and show 2-digit `yy` years (`dd.mm.yy`) for past/future years; **Goals** and **Review** week headers omit redundant years on the ending date when it falls in the current year.
+  - Tapping **Today** (*Heute*) or stepping forward into the current week from the week selector now lands on today's date instead of Monday.
+
 ## [3.5.0] - 2026-12-06
 ### Changed
 - Always include the year in the **Log** and **Curve** date selector (`dd.mm.yyyy`).

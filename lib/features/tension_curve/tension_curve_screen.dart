@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/crisis_analysis.dart';
+import '../../core/models/dissociation_entry.dart';
 import '../../core/models/logbook_config.dart';
 import '../../core/models/tension_point.dart';
 import '../../core/utils/date_key.dart';
@@ -16,6 +17,7 @@ import '../shared/tab_notification_card.dart';
 import '../shared/tab_settings_card.dart';
 import 'widgets/crisis_point_card.dart';
 import 'widgets/curve_control_bar.dart';
+import 'widgets/dissociation_point_card.dart';
 import 'widgets/tension_curve_painter.dart';
 
 /// Interactive 24-hour tension curve (*Spannungskurve*) screen with two-step
@@ -47,6 +49,7 @@ class TensionCurveScreen extends StatefulWidget {
 class _TensionCurveScreenState extends State<TensionCurveScreen>
     with TabInlineSettingsMixin<TensionCurveScreen> {
   final List<TensionPoint> points = [];
+  final List<DissociationEntry> dissociationEntries = [];
   final Map<String, CrisisAnalysis> crisisAnalyses = {};
   final Set<int> safetyShownHours = {};
   final ScrollController _curveScrollController = ScrollController();
@@ -86,6 +89,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
         _lastLoadedStartHour != widget.config.cycle.startHour) {
       _lastLoadedStartHour = widget.config.cycle.startHour;
       _selectedHour = _currentCycleHour;
+      _previewHour = null;
+      _previewTension = null;
       _loadData(resetLock: true);
     }
     if (oldWidget.config.curveLockMode != widget.config.curveLockMode) {
@@ -104,6 +109,10 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       requestedDayKey,
       dayStartHour: dayStartHour,
     );
+    final savedDissociation = await widget.database.loadDissociationEntriesForDay(
+      requestedDayKey,
+      dayStartHour: dayStartHour,
+    );
     final allAnalyses = await widget.database.loadCrisisAnalyses(
       dayStartHour: dayStartHour,
     );
@@ -112,6 +121,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       points
         ..clear()
         ..addAll(saved);
+      dissociationEntries
+        ..clear()
+        ..addAll(savedDissociation);
       crisisAnalyses.clear();
       for (final a in allAnalyses) {
         if (a.dayKey == requestedDayKey) {
@@ -152,18 +164,42 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       loggedAt: DateTime.now(),
       occurredAt: occurredAt,
     );
+    final existingDiss =
+        dissociationEntries.where((e) => e.hour == hour).firstOrNull;
     setState(() {
       _selectedHour = hour;
       _previewHour = null;
       _previewTension = null;
       points.removeWhere((existing) => existing.hour == hour);
       points.add(point);
+      if (tension < 7) {
+        dissociationEntries.removeWhere((e) => e.hour == hour);
+      } else if (existingDiss != null && existingDiss.intensity != tension) {
+        final idx = dissociationEntries.indexWhere((e) => e.hour == hour);
+        if (idx != -1) {
+          dissociationEntries[idx] =
+              existingDiss.copyWith(intensity: tension);
+        }
+      }
     });
     widget.database.saveTensionPoint(
       _dayKey,
       point,
       dayStartHour: dayStartHour,
     );
+    if (tension < 7 && existingDiss != null) {
+      widget.database.deactivateDissociationPoint(
+        _dayKey,
+        hour,
+        dayStartHour: dayStartHour,
+      );
+    } else if (tension >= 7 &&
+        existingDiss != null &&
+        existingDiss.intensity != tension) {
+      widget.database.saveDissociationEntry(
+        existingDiss.copyWith(intensity: tension),
+      );
+    }
     final isRecent = _isRecentCrisisPoint(point);
     if (tension >= 7 && isRecent && safetyShownHours.add(hour)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -183,14 +219,28 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
 
   void _deletePointForHour(int hour) {
     if (_isLocked) return;
+    final dayStartHour = widget.config.cycle.startHour;
     final removed = points.where((point) => point.hour == hour).toList();
-    if (removed.isEmpty) return;
-    setState(() => points.removeWhere((point) => point.hour == hour));
-    widget.database.deleteTensionPoint(
-      _dayKey,
-      hour,
-      dayStartHour: widget.config.cycle.startHour,
-    );
+    final hasDiss = dissociationEntries.any((e) => e.hour == hour);
+    if (removed.isEmpty && !hasDiss) return;
+    setState(() {
+      points.removeWhere((point) => point.hour == hour);
+      dissociationEntries.removeWhere((e) => e.hour == hour);
+    });
+    if (removed.isNotEmpty) {
+      widget.database.deleteTensionPoint(
+        _dayKey,
+        hour,
+        dayStartHour: dayStartHour,
+      );
+    }
+    if (hasDiss) {
+      widget.database.deactivateDissociationPoint(
+        _dayKey,
+        hour,
+        dayStartHour: dayStartHour,
+      );
+    }
   }
 
   int get _currentCycleHour =>
@@ -204,12 +254,13 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
   }
 
   void _resetLockState() {
+    final hasAnyEntry = points.isNotEmpty;
     final defaultLocked = _isViewingToday
         ? false
         : switch (widget.config.curveLockMode) {
             LogbookConfig.curveLockAllOff => false,
             LogbookConfig.curveLockAllOn => true,
-            _ => points.isNotEmpty,
+            _ => hasAnyEntry,
           };
     _canToggleLock = defaultLocked;
     _isLocked = defaultLocked;
@@ -293,6 +344,25 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
     final crisisPoints = [...points.where((point) => point.tension >= 7)]
       ..sort((a, b) => a.hour.compareTo(b.hour));
 
+    final showDiss = widget.config.showDissociationDiary;
+    final dissByHour = showDiss
+        ? {for (final e in dissociationEntries) e.hour: e}
+        : const <int, DissociationEntry>{};
+    final crisisStatuses = <int, CrisisPointStatus>{
+      for (final point in crisisPoints)
+        point.hour: () {
+          if (dissByHour.containsKey(point.hour)) {
+            return CrisisPointStatus.dissociation;
+          }
+          final analysis = crisisAnalyses[_crisisKey(point)];
+          final hasAnswers = analysis != null &&
+              analysis.answers.any((ans) => ans.trim().isNotEmpty);
+          return hasAnswers
+              ? CrisisPointStatus.general
+              : CrisisPointStatus.unanalyzed;
+        }(),
+    };
+
     return ListView(
       padding: LogbookInsets.screen,
       children: [
@@ -365,6 +435,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
               const SizedBox(height: LogbookGaps.medium),
               LayoutBuilder(
                 builder: (context, constraints) {
+                  const double curveHeight = 260.0;
                   final chartWidth = math.max(
                     constraints.maxWidth - 32,
                     24 * 26.0,
@@ -378,201 +449,253 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                     );
                   }
 
-                  return Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 24,
-                            height: 260,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: List.generate(
-                                10,
-                                (index) => Text(
-                                  '${10 - index}',
-                                  style: TextStyle(
-                                    color: LogbookColors.muted,
-                                    fontSize: LogbookFontSizes.textTiny,
-                                  ),
-                                ),
-                              ),
+                  final tensionYAxis = SizedBox(
+                    width: 24,
+                    height: curveHeight,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(
+                        10,
+                        (index) => Text(
+                          '${10 - index}',
+                          style: TextStyle(
+                            color: LogbookColors.muted,
+                            fontSize: LogbookFontSizes.textTiny,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+
+                  final tensionPlotStack = SizedBox(
+                    width: chartWidth,
+                    height: curveHeight,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: TensionCurvePainter(
+                              points: points,
+                              showTensionDotNumbers:
+                                  widget.config.showTensionDotNumbers,
+                              crisisStatuses: crisisStatuses,
+                              selectedHour: _isLocked ? null : _selectedHour,
+                              previewHour: _previewHour,
+                              previewTension: _previewTension,
                             ),
                           ),
-                          const SizedBox(width: LogbookGaps.small),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              controller: _curveScrollController,
-                              scrollDirection: Axis.horizontal,
-                              child: Column(
-                                children: [
-                                  SizedBox(
-                                    width: chartWidth,
-                                    height: 260,
-                                    child: Stack(
-                                      children: [
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTapDown: _isLocked
-                                              ? null
-                                              : (details) {
-                                            final size = Size(chartWidth, 260);
-                                            final tappedHour = _hourFromOffset(
-                                              details.localPosition,
-                                              size,
-                                            );
-                                            setState(() {
-                                              if (tappedHour == _selectedHour) {
-                                                _previewHour = tappedHour;
-                                                _previewTension =
+                        ),
+                        Positioned.fill(
+                          child: GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTapDown: _isLocked
+                                                ? null
+                                                : (details) {
+                                                    final size = Size(
+                                                      chartWidth,
+                                                      curveHeight,
+                                                    );
+                                                    final tappedHour =
+                                                        _hourFromOffset(
+                                                      details.localPosition,
+                                                      size,
+                                                    );
+                                                    final tappedTension =
+                                                        _tensionFromOffset(
+                                                      details.localPosition,
+                                                      size,
+                                                    );
+                                                    final existing = points
+                                                        .where(
+                                                          (p) =>
+                                                              p.hour ==
+                                                              tappedHour,
+                                                        )
+                                                        .firstOrNull;
+                                                    setState(() {
+                                                      if (tappedHour ==
+                                                              _selectedHour &&
+                                                          !(existing != null &&
+                                                              existing.tension ==
+                                                                  tappedTension)) {
+                                                        _previewHour =
+                                                            tappedHour;
+                                                        _previewTension =
+                                                            tappedTension;
+                                                      } else {
+                                                        _previewHour = null;
+                                                        _previewTension = null;
+                                                      }
+                                                    });
+                                                  },
+                                            onTapUp: (details) {
+                                              final size = Size(
+                                                chartWidth,
+                                                curveHeight,
+                                              );
+                                              final tappedHour =
+                                                  _hourFromOffset(
+                                                details.localPosition,
+                                                size,
+                                              );
+                                              if (!_isLocked &&
+                                                  tappedHour == _selectedHour) {
+                                                final tappedTension =
                                                     _tensionFromOffset(
                                                   details.localPosition,
                                                   size,
                                                 );
+                                                final existing = points
+                                                    .where(
+                                                      (p) =>
+                                                          p.hour == tappedHour,
+                                                    )
+                                                    .firstOrNull;
+                                                if (existing != null &&
+                                                    existing.tension ==
+                                                        tappedTension) {
+                                                  _deletePointForHour(
+                                                    tappedHour,
+                                                  );
+                                                } else {
+                                                  addPoint(
+                                                    details.localPosition,
+                                                    size,
+                                                  );
+                                                }
                                               } else {
-                                                _previewHour = null;
-                                                _previewTension = null;
+                                                setState(() {
+                                                  _selectedHour = tappedHour;
+                                                  _previewHour = null;
+                                                  _previewTension = null;
+                                                });
                                               }
-                                            });
-                                          },
-                                          onTapUp: (details) {
-                                            final size = Size(chartWidth, 260);
-                                            final tappedHour = _hourFromOffset(
-                                              details.localPosition,
-                                              size,
-                                            );
-                                            if (!_isLocked &&
-                                                tappedHour == _selectedHour) {
-                                              addPoint(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                            } else {
+                                            },
+                                            onTapCancel: () {
                                               setState(() {
-                                                _selectedHour = tappedHour;
                                                 _previewHour = null;
                                                 _previewTension = null;
                                               });
-                                            }
-                                          },
-                                          onTapCancel: () {
-                                            setState(() {
-                                              _previewHour = null;
-                                              _previewTension = null;
-                                            });
-                                          },
-                                          onVerticalDragStart: _isLocked
-                                              ? null
-                                              : (details) {
-                                            final size = Size(chartWidth, 260);
-                                            setState(() {
-                                              _previewHour = _hourFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                              _previewTension =
-                                                  _tensionFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                            });
-                                          },
-                                          onVerticalDragUpdate: _isLocked
-                                              ? null
-                                              : (details) {
-                                            final size = Size(chartWidth, 260);
-                                            setState(() {
-                                              _previewTension =
-                                                  _tensionFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                            });
-                                          },
-                                          onVerticalDragEnd: _isLocked
-                                              ? null
-                                              : (_) {
-                                            if (_previewHour != null &&
-                                                _previewTension != null) {
-                                              _setPointForHour(
-                                                _previewHour!,
-                                                _previewTension!,
-                                              );
-                                            }
-                                          },
-                                          onVerticalDragCancel: _isLocked
-                                              ? null
-                                              : () {
-                                            setState(() {
-                                              _previewHour = null;
-                                              _previewTension = null;
-                                            });
-                                          },
-                                          onLongPressStart: _isLocked
-                                              ? null
-                                              : (details) {
-                                            final size = Size(chartWidth, 260);
-                                            setState(() {
-                                              _previewHour = _hourFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                              _previewTension =
-                                                  _tensionFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                            });
-                                          },
-                                          onLongPressMoveUpdate: _isLocked
-                                              ? null
-                                              : (details) {
-                                            final size = Size(chartWidth, 260);
-                                            setState(() {
-                                              _previewHour = _hourFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                              _previewTension =
-                                                  _tensionFromOffset(
-                                                details.localPosition,
-                                                size,
-                                              );
-                                            });
-                                          },
-                                          onLongPressEnd: _isLocked
-                                              ? null
-                                              : (_) {
-                                            if (_previewHour != null &&
-                                                _previewTension != null) {
-                                              _setPointForHour(
-                                                _previewHour!,
-                                                _previewTension!,
-                                              );
-                                            }
-                                          },
-                                          child: CustomPaint(
-                                            painter: TensionCurvePainter(
-                                              points: points,
-                                              selectedHour: _isLocked
-                                                  ? null
-                                                  : _selectedHour,
-                                              previewHour: _previewHour,
-                                              previewTension: _previewTension,
-                                            ),
+                                            },
+                                            onVerticalDragStart: _isLocked
+                                                ? null
+                                                : (details) {
+                                                    final size = Size(
+                                                      chartWidth,
+                                                      curveHeight,
+                                                    );
+                                                    setState(() {
+                                                      _previewHour =
+                                                          _hourFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                      _previewTension =
+                                                          _tensionFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                    });
+                                                  },
+                                            onVerticalDragUpdate: _isLocked
+                                                ? null
+                                                : (details) {
+                                                    final size = Size(
+                                                      chartWidth,
+                                                      curveHeight,
+                                                    );
+                                                    setState(() {
+                                                      _previewTension =
+                                                          _tensionFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                    });
+                                                  },
+                                            onVerticalDragEnd: _isLocked
+                                                ? null
+                                                : (_) {
+                                                    if (_previewHour != null &&
+                                                        _previewTension !=
+                                                            null) {
+                                                      _setPointForHour(
+                                                        _previewHour!,
+                                                        _previewTension!,
+                                                      );
+                                                    }
+                                                  },
+                                            onVerticalDragCancel: _isLocked
+                                                ? null
+                                                : () {
+                                                    setState(() {
+                                                      _previewHour = null;
+                                                      _previewTension = null;
+                                                    });
+                                                  },
+                                            onLongPressStart: _isLocked
+                                                ? null
+                                                : (details) {
+                                                    final size = Size(
+                                                      chartWidth,
+                                                      curveHeight,
+                                                    );
+                                                    setState(() {
+                                                      _previewHour =
+                                                          _hourFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                      _previewTension =
+                                                          _tensionFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                    });
+                                                  },
+                                            onLongPressMoveUpdate: _isLocked
+                                                ? null
+                                                : (details) {
+                                                    final size = Size(
+                                                      chartWidth,
+                                                      curveHeight,
+                                                    );
+                                                    setState(() {
+                                                      _previewHour =
+                                                          _hourFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                      _previewTension =
+                                                          _tensionFromOffset(
+                                                        details.localPosition,
+                                                        size,
+                                                      );
+                                                    });
+                                                  },
+                                            onLongPressEnd: _isLocked
+                                                ? null
+                                                : (_) {
+                                                    if (_previewHour != null &&
+                                                        _previewTension !=
+                                                            null) {
+                                                      _setPointForHour(
+                                                        _previewHour!,
+                                                        _previewTension!,
+                                                      );
+                                                    }
+                                                  },
                                             child: const SizedBox.expand(),
                                           ),
                                         ),
-                                        if (_previewHour != null &&
-                                            _previewTension != null)
-                                          Positioned(
-                                            left: (chartWidth *
-                                                        _previewHour! /
-                                                        24 -
-                                                    42)
-                                                .clamp(4.0, chartWidth - 88.0),
-                                            top: 8,
+                                          if (_previewHour != null &&
+                                              _previewTension != null)
+                                            Positioned(
+                                              left: (chartWidth *
+                                                          _previewHour! /
+                                                          24 -
+                                                      42)
+                                                  .clamp(4.0, chartWidth - 88.0),
+                                              top: 8,
                                             child: IgnorePointer(
                                               child: Container(
                                                 padding:
@@ -604,92 +727,105 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                         .textTiny,
                                                   ),
                                                 ),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+
+                    final xTicks = SizedBox(
+                      width: chartWidth,
+                      height: 42,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: List.generate(
+                          13,
+                          (index) => Positioned(
+                            left: index * hourWidth * 2 - hourWidth,
+                            width: hourWidth * 2,
+                            top: 0,
+                            child: Transform.translate(
+                              offset: const Offset(-8, 0),
+                              child: Transform.rotate(
+                                angle: -math.pi / 4,
+                                alignment: Alignment.topCenter,
+                                child: GestureDetector(
+                                  onTap: () =>
+                                      _selectHour(index * 2, chartWidth),
+                                  child: Text(
+                                    _hourLabel(index * 2),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: _selectedHour == index * 2
+                                          ? LogbookColors.aqua
+                                          : LogbookColors.muted,
+                                      fontWeight: _selectedHour == index * 2
+                                          ? FontWeight.w700
+                                          : FontWeight.normal,
+                                      fontSize: LogbookFontSizes.textTiny,
                                     ),
                                   ),
-                                  const SizedBox(height: LogbookGaps.small),
-                                  SizedBox(
-                                    width: chartWidth,
-                                    height: 42,
-                                    child: Stack(
-                                      clipBehavior: Clip.none,
-                                      children: List.generate(
-                                        13,
-                                        (index) => Positioned(
-                                          left:
-                                              index * hourWidth * 2 - hourWidth,
-                                          width: hourWidth * 2,
-                                          top: 0,
-                                          child: Transform.translate(
-                                            offset: const Offset(-8, 0),
-                                            child: Transform.rotate(
-                                              angle: -math.pi / 4,
-                                              alignment: Alignment.topCenter,
-                                              child: GestureDetector(
-                                                onTap: () => _selectHour(
-                                                  index * 2,
-                                                  chartWidth,
-                                                ),
-                                                child: Text(
-                                                  _hourLabel(index * 2),
-                                                  textAlign: TextAlign.center,
-                                                  style: TextStyle(
-                                                    color: _selectedHour ==
-                                                            index * 2
-                                                        ? LogbookColors.aqua
-                                                        : LogbookColors.muted,
-                                                    fontWeight: _selectedHour ==
-                                                            index * 2
-                                                        ? FontWeight.w700
-                                                        : FontWeight.normal,
-                                                    fontSize: LogbookFontSizes
-                                                        .textTiny,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                      const SizedBox(height: LogbookGaps.small),
-                      TensionCurveControlBar(
-                        selectedHour: _selectedHour,
-                        hourLabel: _hourLabel(_selectedHour),
-                        isViewingToday: _isViewingToday,
-                        currentCycleHour: _currentCycleHour,
-                        currentTension: points
-                            .where((p) => p.hour == _selectedHour)
-                            .firstOrNull
-                            ?.tension,
-                        isLocked: _isLocked,
-                        onStepHour: (delta) =>
-                            _stepSelectedHour(delta, chartWidth),
-                        onSelectNow: () =>
-                            _selectHour(_currentCycleHour, chartWidth),
-                        onDeletePoint: () => _deletePointForHour(_selectedHour),
-                        onSetPoint: (level) =>
-                            _setPointForHour(_selectedHour, level),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
+                    );
+
+                    return Column(
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            tensionYAxis,
+                            const SizedBox(width: LogbookGaps.small),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                controller: _curveScrollController,
+                                scrollDirection: Axis.horizontal,
+                                child: Column(
+                                  children: [
+                                    tensionPlotStack,
+                                    const SizedBox(height: 14),
+                                    xTicks,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: LogbookGaps.small),
+                        TensionCurveControlBar(
+                          selectedHour: _selectedHour,
+                          hourLabel: _hourLabel(_selectedHour),
+                          isViewingToday: _isViewingToday,
+                          currentCycleHour: _currentCycleHour,
+                          currentTension: points
+                              .where((p) => p.hour == _selectedHour)
+                              .firstOrNull
+                              ?.tension,
+                          isLocked: _isLocked,
+                          onStepHour: (delta) =>
+                              _stepSelectedHour(delta, chartWidth),
+                          onSelectNow: () =>
+                              _selectHour(_currentCycleHour, chartWidth),
+                          onDeletePoint: () =>
+                              _deletePointForHour(_selectedHour),
+                          onSetPoint: (level) =>
+                              _setPointForHour(_selectedHour, level),
+                          currentCrisisStatus: crisisStatuses[_selectedHour],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: LogbookGaps.small),
-        const TensionCurveLegend(),
+        TensionCurveLegend(showDissociation: showDiss),
         if (_isViewingToday && crisisPoints.any(_isRecentCrisisPoint)) ...[
           const SizedBox(height: LogbookGaps.small),
           Container(
@@ -739,21 +875,32 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
         ],
         if (highTension) ...[
           const SizedBox(height: LogbookGaps.small),
-          Column(
-            children: crisisPoints.map((point) {
-              final key = _crisisKey(point);
-              return TensionCrisisPointCard(
+          for (final point in crisisPoints)
+            if (crisisStatuses[point.hour] == CrisisPointStatus.dissociation)
+              DissociationPointCard(
+                entry: dissByHour[point.hour]!,
+                hourLabel: _hourLabel(point.hour),
+                dayStartHour: widget.config.cycle.startHour,
+                isLocked: _isLocked,
+                database: widget.database,
+                onReload: _loadData,
+                crisisKey: _crisisKey(point),
+                tension: point.tension,
+                enableDissociationChoice: showDiss,
+              )
+            else
+              TensionCrisisPointCard(
                 point: point,
-                analysis: crisisAnalyses[key],
-                crisisKey: key,
+                analysis: crisisAnalyses[_crisisKey(point)],
+                crisisKey: _crisisKey(point),
                 dayKey: _dayKey,
                 hourLabel: _hourLabel(point.hour),
                 isLocked: _isLocked,
                 database: widget.database,
                 onReload: _loadData,
-              );
-            }).toList(),
-          ),
+                dayStartHour: widget.config.cycle.startHour,
+                enableDissociationChoice: showDiss,
+              ),
         ],
         ],
       ],

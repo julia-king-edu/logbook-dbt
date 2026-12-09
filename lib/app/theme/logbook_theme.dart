@@ -118,6 +118,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
     required this.mint,
     required this.amber,
     required this.coral,
+    required this.purple,
     required this.muted,
     required this.brightness,
   });
@@ -131,6 +132,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
   final Color mint;
   final Color amber;
   final Color coral;
+  final Color purple;
   final Color muted;
   final Brightness brightness;
 
@@ -146,6 +148,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
     mint: Color(0xFFB8F3DE),
     amber: Color(0xFFFFC56B),
     coral: Color(0xFFFF7B72),
+    purple: Color(0xFFD48CA6),
     muted: Color(0xFF9AB7B6),
     brightness: Brightness.dark,
   );
@@ -160,6 +163,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
     mint: Color(0xFF004D40),
     amber: Color(0xFFD97706),
     coral: Color(0xFFD32F2F),
+    purple: Color(0xFFA3486B),
     muted: Color(0xFF5A7574),
     brightness: Brightness.light,
   );
@@ -183,6 +187,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
       mint: scheme.onSurface,
       amber: const Color(0xFFD97706),
       coral: scheme.error,
+      purple: const Color(0xFFA3486B),
       muted: scheme.onSurfaceVariant,
       brightness: Brightness.light,
     );
@@ -205,6 +210,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
       mint: scheme.onSurface,
       amber: const Color(0xFFFFB74D),
       coral: scheme.error,
+      purple: const Color(0xFFD48CA6),
       muted: scheme.onSurfaceVariant,
       brightness: Brightness.dark,
     );
@@ -245,6 +251,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
     Color? mint,
     Color? amber,
     Color? coral,
+    Color? purple,
     Color? muted,
     Brightness? brightness,
   }) {
@@ -258,6 +265,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
       mint: mint ?? this.mint,
       amber: amber ?? this.amber,
       coral: coral ?? this.coral,
+      purple: purple ?? this.purple,
       muted: muted ?? this.muted,
       brightness: brightness ?? this.brightness,
     );
@@ -277,6 +285,7 @@ class LogbookPalette extends ThemeExtension<LogbookPalette> {
       mint: Color.lerp(mint, other.mint, t) ?? mint,
       amber: Color.lerp(amber, other.amber, t) ?? amber,
       coral: Color.lerp(coral, other.coral, t) ?? coral,
+      purple: Color.lerp(purple, other.purple, t) ?? purple,
       muted: Color.lerp(muted, other.muted, t) ?? muted,
       brightness: t < 0.5 ? brightness : other.brightness,
     );
@@ -318,6 +327,7 @@ abstract final class LogbookColors {
   static Color get mint => _current.mint;
   static Color get amber => _current.amber;
   static Color get coral => _current.coral;
+  static Color get purple => _current.purple;
   static Color get muted => _current.muted;
   static Brightness get brightness => _current.brightness;
 }

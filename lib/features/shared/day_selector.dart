@@ -233,7 +233,7 @@ class DaySelector extends StatelessWidget {
                   ),
                   const SizedBox(width: LogbookGaps.small),
                   Text(
-                    l10n.formatShortDate(date),
+                    l10n.formatShortDate(date, currentYear: today.year),
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: LogbookFontSizes.textMedium,
@@ -271,18 +271,24 @@ class DaySelector extends StatelessWidget {
 
 /// Week navigation bar for selecting past or current weeks, with tap-to-jump
 /// calendar picker and a separate settings box.
-String formatWeekRangeLabel(DateTime monday) {
+String formatWeekRangeLabel(DateTime monday, {int? currentYear}) {
   final sunday = monday.add(const Duration(days: 6));
   String pad2(int value) => value.toString().padLeft(2, '0');
   final startDay = pad2(monday.day);
   final startMonth = pad2(monday.month);
   final endDay = pad2(sunday.day);
   final endMonth = pad2(sunday.month);
+  final startYear = pad2(monday.year % 100);
+  final endYear = pad2(sunday.year % 100);
+  final refYear = currentYear ?? DateTime.now().year;
 
-  if (monday.year == sunday.year) {
-    return '$startDay.$startMonth - $endDay.$endMonth.${sunday.year}';
-  }
-  return '$startDay.$startMonth.${monday.year} - $endDay.$endMonth.${sunday.year}';
+  final startStr = monday.year == sunday.year
+      ? '$startDay.$startMonth'
+      : '$startDay.$startMonth.$startYear';
+  final endStr = sunday.year == refYear
+      ? '$endDay.$endMonth'
+      : '$endDay.$endMonth.$endYear';
+  return '$startStr - $endStr';
 }
 
 class WeekSelector extends StatelessWidget {
@@ -332,7 +338,7 @@ class WeekSelector extends StatelessWidget {
     final today = currentCycleDate(dayStartHour);
     final currentMonday = today.subtract(Duration(days: today.weekday - 1));
     final canAdvance = monday.isBefore(currentMonday);
-    final label = formatWeekRangeLabel(monday);
+    final label = formatWeekRangeLabel(monday, currentYear: today.year);
 
     return _DateBarWithSettingsBox(
       onOpenSettings: onOpenSettings,
@@ -390,7 +396,7 @@ class WeekSelector extends StatelessWidget {
             onPressed: (!settingsExpanded && canAdvance)
                 ? () {
                     final next = monday.add(const Duration(days: 7));
-                    onChanged(next.isAfter(today) ? today : next);
+                    onChanged(!next.isBefore(currentMonday) ? today : next);
                   }
                 : null,
             icon: Icon(

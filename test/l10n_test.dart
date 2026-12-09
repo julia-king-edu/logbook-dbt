@@ -72,27 +72,38 @@ void main() {
       expect(de.languageSystem, 'Systemstandard');
     });
 
-    test('formatShortDate formats dd.mm.yyyy with year in EN and DE', () {
+    test('formatShortDate omits yy for currentYear and shows yy otherwise', () {
       final en = AppLocalizationsEn();
       final de = AppLocalizationsDe();
       final date = DateTime(2026, 12, 6);
+      final pastDate = DateTime(2025, 12, 6);
 
-      expect(en.formatShortDate(date), 'Sun, 06.12.2026');
-      expect(de.formatShortDate(date), 'So, 06.12.2026');
+      expect(en.formatShortDate(date, currentYear: 2026), 'Sun, 06.12');
+      expect(de.formatShortDate(date, currentYear: 2026), 'So, 06.12');
+      expect(en.formatShortDate(pastDate, currentYear: 2026), 'Sat, 06.12.25');
+      expect(de.formatShortDate(pastDate, currentYear: 2026), 'Sa, 06.12.25');
     });
 
-    test('formatWeekRangeLabel uses dd.mm - dd.mm.yyyy unless year differs', () {
+    test('formatWeekRangeLabel omits yy on end date when sunday is in currentYear', () {
       expect(
-        formatWeekRangeLabel(DateTime(2026, 12, 7)),
-        '07.12 - 13.12.2026',
+        formatWeekRangeLabel(DateTime(2026, 12, 7), currentYear: 2026),
+        '07.12 - 13.12',
       );
       expect(
-        formatWeekRangeLabel(DateTime(2026, 11, 30)),
-        '30.11 - 06.12.2026',
+        formatWeekRangeLabel(DateTime(2026, 11, 30), currentYear: 2026),
+        '30.11 - 06.12',
       );
       expect(
-        formatWeekRangeLabel(DateTime(2026, 12, 28)),
-        '28.12.2026 - 03.01.2027',
+        formatWeekRangeLabel(DateTime(2025, 12, 29), currentYear: 2026),
+        '29.12.25 - 04.01',
+      );
+      expect(
+        formatWeekRangeLabel(DateTime(2025, 12, 8), currentYear: 2026),
+        '08.12 - 14.12.25',
+      );
+      expect(
+        formatWeekRangeLabel(DateTime(2026, 12, 28), currentYear: 2026),
+        '28.12.26 - 03.01.27',
       );
     });
   });
