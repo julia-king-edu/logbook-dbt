@@ -4,6 +4,60 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.2.0] - 2026-12-26
+
+### Dual Skill Chains & Tabbed Skills Screen (`lib/features/skills/`, `lib/features/crisis/`)
+- **Models & Defaults (`skill_models.dart`, `predefined_skills.dart`)**:
+  - Added `dissociationSkillskette` (default `['sensory_stimuli', 'pmr', 'wallsits', 'what_makes_difference', '']`) and independent `dissociationActiveSkillIds` (defaulted per category as requested) to `SkillLibraryState` with JSON persistence and legacy ID cleanup.
+  - Updated High-Tension `defaultStressToleranceSkills` (`improve_moment` → `what_makes_difference`).
+  - Added `treppenlaufen` to `PredefinedSkills.physicalActivityItems` (`8` items) and added `heisser_stuhl` + `treppenlaufen` to `defaultFavoriteSenseItems`.
+- **Skills Tab & Sheets (`skills_screen.dart`, `skillskette_sheet.dart`, `add_skill_sheet.dart`)**:
+  - Removed the search bar, `_startSkillsketteGuide`, and the custom-skill edit icon button (wired `onLongPress` to `showCustomSkillEditDialog`).
+  - Added permanently visible **High Tension / Dissociation** tab buttons below the skill chains when `showDissociationDiary` is enabled, keeping the entire screen in a single scrollable `ListView`.
+  - Displayed the `1–3` / `4–(5)` divider on both chains, lowered slot heights (`82` → `60`), tightened card icon button spacing (`VisualDensity.compact`, `32×32`), showed only the active tab's chain assignment button (`Icons.show_chart_rounded` / `Icons.blur_on_rounded`), and added long-press-to-clear on slot 5 with Undo.
+  - Scoped `showAddSkillSheet` per tab (`isDissociation`), added an OK-only blocked-deletion dialog when an archived custom skill is used in the other tab's chain, and added a warning confirmation when it is active in the other tab.
+- **Emergency Skill Kit (`emergency_skill_kit.dart`)**:
+  - Added a swipeable 2-page `PageView` with animated dot indicators and Curve-matched color coding (`LogbookColors.purple` / `LogbookColors.amber`) when `showDissociationDiary` is enabled, with tighter item padding.
+
+### Global Dissociation Toggle, Protocol Ordering & Setup Wizard (`lib/core/`, `lib/features/home/`, `lib/features/daily_protocol/`)
+- **Global Dissociation Toggle (`logbook_setup_panel.dart`)**:
+  - Moved `toggle_dissociation_diary` from Curve Settings into `_globalDissociationSettings` in Global Settings.
+- **Protocol Section Reordering (`logbook_config.dart`, `settings_dao.dart`, `logbook_controller.dart`, `daily_protocol_screen.dart`, `logbook_setup_panel.dart`)**:
+  - Added `logSectionOrder` (`defaultLogSectionOrder`) persisted inside `reviewSettingsJson` (included automatically in backups via `SnapshotDao`, no schema migration required).
+  - Rendered sections dynamically in `DailyProtocolScreen` and added up/down reorder controls inside `_layoutCard` (reset in `resetLayoutToDefaults` and respected in `showLayoutCustomizer`).
+- **One-Time Setup Wizard (`initial_setup_dialog.dart`, `logbook_home.dart`, `logbook_config.dart`)**:
+  - Added `setupCompleted` (default `false`) in `reviewSettingsJson` and a 4-step `showInitialSetupDialog` triggered once on launch when `!setupCompleted` (`promptSetupIfNeeded` defaults to `true`).
+  - Added `defaultTargetBehaviorsForLanguage` / `defaultSkillsForLanguage` and localized untouched German defaults (`Selbstverletzung` / `Gedankenstopp`) to English (`Self-harm` / `Thought stopping`) when launching in English.
+
+### Tests (`test/`)
+- Added [protocol_order_and_setup_test.dart](test/protocol_order_and_setup_test.dart) and updated existing test suites for dual-chain titles, moved dissociation toggle, `physicalActivityItems` count (`8`), and `promptSetupIfNeeded: false` (`162` passing tests).
+
+---
+
+## [4.1.0] - 2026-12-26
+
+### Skills Library & Interactive Exercises (`lib/features/skills/`)
+- **Wise Mind Meditation Audio Player (`skill_guidance_sheet.dart`, `guidance_mindfulness_exercises.dart`, `skill_models.dart`)**:
+  - Added `audioplayers: ^6.8.1` and persisted `wiseMindAudioPath`, `wiseMindAudioName`, and `wiseMindAudioVolume` in `SkillLibraryState`.
+  - Preloaded audio sources via `_loadWiseMindSource(path)` using `setSource(DeviceFileSource(...))` + `getDuration()` with explicit timeouts (`5s` / `3s`) and removed redundant `stop()` / `seek(Duration.zero)` calls that could block indefinitely on `audioplayers_linux`'s `gst_element_get_state(..., GST_CLOCK_TIME_NONE)`.
+  - Configured `ReleaseMode.stop` and `PlayerMode.mediaPlayer`, switched `togglePlay()` to `player.resume()` when the file is already loaded, guarded self-copy (`sourceFile.path != localFile.path`), ignored zero durations in `onDurationChanged`, subscribed to `onPlayerComplete`, and added loading state + disabled seek slider when duration is zero.
+- **Predefined Skills & Models (`predefined_skills.dart`, `skill_models.dart`)**:
+  - Split `Ablenkung` into `distraction_math`, `distraction_words`, and `distraction_game`.
+  - Added `stop_skill` (`guidance_crisis_exercises.dart`) and removed `four_steps_new_way` and `willingness` (stripping legacy IDs from saved `activeSkillIds` / `skillskette`).
+  - Converted **Opposite Action** (`guidance_emotion_exercises.dart`) to 4 collapsed-by-default `ExpansionTile` sections, stacked all 8 **Bodyscan** stations vertically (`guidance_mindfulness_exercises.dart`), replaced the `positive_events` interactive scale with a non-interactive `Icons.balance_rounded` card, removed `halfSmileSituations`, and removed the duplicate top description for custom skills in `skill_guidance_sheet.dart`.
+  - Added refresh buttons (`Icons.refresh_rounded`) to `distraction_words` and `distraction_math`, delete controls for custom sensory items, and confirmed deletion for archived custom skills (`add_skill_sheet.dart`).
+  - Upgraded 24 vital text instances across `guidance_crisis_exercises.dart`, `guidance_emotion_exercises.dart`, and `guidance_mindfulness_exercises.dart` from `LogbookFontSizes.textSmall` to `LogbookFontSizes.textMedium`.
+
+### Localization (`lib/l10n/`)
+- Extracted 412 skills translation keys into `lib/l10n/app_en.arb` and `lib/l10n/app_de.arb` behind the unified `lib/l10n/skills/skills_localizations.dart` wrapper.
+- Shortened and unified all 27 skill descriptions and migrated all remaining `isDe ? ... : ...` strings in `lib/features/skills/` (audio player states/errors, refresh tooltips, custom skill delete confirmation) into `.arb` keys.
+
+### Settings & Tests
+- **Log Settings Ordering (`lib/features/home/widgets/logbook_setup_panel.dart`)**: Ordered `3. Neue Wege` above `4. Problemverhalten`.
+- **Tests (`test/refinements_16_fixes_test.dart`, `test/skills_tab_test.dart`, `test/widget_language_test.dart`)**: Updated assertions for stacked Bodyscan layout and updated skills localizations (`160` passing tests).
+
+---
+
 ## [4.0.2] - 2026-12-09
 
 ### Chart UI

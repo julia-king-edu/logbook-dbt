@@ -12,6 +12,7 @@ Future<void> showSkillsketteAssignmentSheet(
   required DbtSkill skill,
   required SkillLibraryState libraryState,
   required Future<void> Function(SkillLibraryState newState) onSave,
+  bool isDissociation = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -23,6 +24,7 @@ Future<void> showSkillsketteAssignmentSheet(
       skill: skill,
       libraryState: libraryState,
       onSave: onSave,
+      isDissociation: isDissociation,
     ),
   );
 }
@@ -32,11 +34,23 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
     required this.skill,
     required this.libraryState,
     required this.onSave,
+    required this.isDissociation,
   });
 
   final DbtSkill skill;
   final SkillLibraryState libraryState;
   final Future<void> Function(SkillLibraryState newState) onSave;
+  final bool isDissociation;
+
+  List<String> get _activeChain => isDissociation
+      ? libraryState.dissociationSkillskette
+      : libraryState.skillskette;
+
+  Color get _accentColor =>
+      isDissociation ? LogbookColors.amber : LogbookColors.purple;
+
+  IconData get _accentIcon =>
+      isDissociation ? Icons.blur_on_rounded : Icons.show_chart_rounded;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +62,12 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
       l10n.skills.slot4Rec,
       l10n.skills.slot5Rec,
     ];
+    final sheetTitle = isDissociation
+        ? l10n.skills.assignDissociationSheetTitle
+        : l10n.skills.assignHighStressSheetTitle;
+    final recommendation = isDissociation
+        ? l10n.skills.assignDissociationRecommendation
+        : l10n.skills.assignRecommendation;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -58,11 +78,11 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.link_rounded, color: LogbookColors.aqua),
+                Icon(_accentIcon, color: _accentColor),
                 const SizedBox(width: LogbookGaps.small),
                 Expanded(
                   child: Text(
-                    l10n.skills.assignSheetTitle,
+                    sheetTitle,
                     style: TextStyle(
                       color: LogbookColors.mint,
                       fontSize: LogbookFontSizes.textTitle,
@@ -75,7 +95,7 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
             const SizedBox(height: LogbookGaps.tiny),
             Text(
               '${l10n.skills.assignSelectedPrefix} ${skill.localizedName(l10n)}\n'
-              '${l10n.skills.assignRecommendation}',
+              '$recommendation',
               style: TextStyle(
                 color: LogbookColors.muted,
                 fontSize: LogbookFontSizes.textSmall,
@@ -92,11 +112,16 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
                     vertical: LogbookGaps.small,
                   ),
                   decoration: BoxDecoration(
-                    color: LogbookColors.mint.withValues(alpha: .45),
+                    color: _accentColor.withValues(alpha: .45),
                     borderRadius: BorderRadius.circular(1),
                   ),
                 ),
-              _buildSlotCard(context, l10n, i, slotRecommendations[i]),
+              _buildSlotCard(
+                context,
+                l10n,
+                i,
+                isDissociation ? 'Slot ${i + 1}' : slotRecommendations[i],
+              ),
               if (i < 4 && i != 2) const SizedBox(height: LogbookGaps.small),
             ],
             const SizedBox(height: LogbookGaps.medium),
@@ -112,29 +137,28 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
     int slotIndex,
     String recommendation,
   ) {
-    final currentSkillId =
-        slotIndex < libraryState.skillskette.length
-            ? libraryState.skillskette[slotIndex]
-            : null;
-    final currentSkill =
-        currentSkillId != null
-            ? PredefinedSkills.findById(
-                currentSkillId,
-                customSkills: libraryState.customSkills,
-              )
-            : null;
+    final chain = _activeChain;
+    final currentSkillId = slotIndex < chain.length ? chain[slotIndex] : null;
+    final currentSkill = currentSkillId != null && currentSkillId.isNotEmpty
+        ? PredefinedSkills.findById(
+            currentSkillId,
+            customSkills: libraryState.customSkills,
+          )
+        : null;
 
     final isCurrentlySelected = currentSkillId == skill.id;
 
     return InkWell(
       onTap: () async {
-        final newChain = List<String>.from(libraryState.skillskette);
+        final newChain = List<String>.from(chain);
         while (newChain.length < 5) {
           newChain.add('');
         }
         newChain[slotIndex] = skill.id;
 
-        final updated = libraryState.copyWith(skillskette: newChain);
+        final updated = isDissociation
+            ? libraryState.copyWith(dissociationSkillskette: newChain)
+            : libraryState.copyWith(skillskette: newChain);
 
         await onSave(updated);
         if (context.mounted) {
@@ -156,7 +180,7 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
           borderRadius: BorderRadius.circular(LogbookRadii.card),
           border: Border.all(
             color: isCurrentlySelected
-                ? LogbookColors.aqua
+                ? _accentColor
                 : LogbookColors.panelLight,
             width: isCurrentlySelected ? 2 : 1,
           ),
@@ -169,7 +193,7 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isCurrentlySelected
-                    ? LogbookColors.aqua
+                    ? _accentColor
                     : LogbookColors.panel,
                 shape: BoxShape.circle,
               ),
@@ -216,7 +240,7 @@ class _SkillsketteAssignmentSheet extends StatelessWidget {
                   ? Icons.check_circle_rounded
                   : Icons.swap_horiz_rounded,
               color: isCurrentlySelected
-                  ? LogbookColors.aqua
+                  ? _accentColor
                   : LogbookColors.muted,
             ),
           ],

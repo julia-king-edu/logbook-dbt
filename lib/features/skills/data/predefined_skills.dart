@@ -187,6 +187,14 @@ class PredefinedSkills {
       icon: Icons.airline_seat_recline_normal_rounded,
     ),
     SenseItem(
+      id: 'treppenlaufen',
+      sense: 'aktivität',
+      title: 'Treppenlaufen',
+      description:
+          'Zügig ein bis zwei Stockwerke hoch- und wieder hinuntergehen, um Hochspannung abzubauen und dich wieder im Körper zu spüren.',
+      icon: Icons.stairs_rounded,
+    ),
+    SenseItem(
       id: 'seilspringen',
       sense: 'aktivität',
       title: 'Seilspringen',
@@ -267,10 +275,26 @@ class PredefinedSkills {
     DbtSkill(
       id: 'distraction_math',
       category: SkillCategory.crisis,
-      name: 'Ablenkung',
+      name: 'Kopfrechnen',
       description:
-          'Zufällig ausgewählte Ablenkungsübungen (Rechenketten, Wortfindung mit Buchstaben & Kategorien, Mini-Laufspiel).',
-      iconData: Icons.psychology_rounded,
+          'Zufällige Startzahl wählen und schrittweise eine feste Zahl abziehen.',
+      iconData: Icons.calculate_rounded,
+    ),
+    DbtSkill(
+      id: 'distraction_words',
+      category: SkillCategory.crisis,
+      name: 'Wortfindung',
+      description:
+          'Begriffe zu einem zufälligen Anfangsbuchstaben und einer Kategorie nennen.',
+      iconData: Icons.spellcheck_rounded,
+    ),
+    DbtSkill(
+      id: 'distraction_game',
+      category: SkillCategory.crisis,
+      name: 'Games',
+      description:
+          'Kurzes Reaktions-Laufspiel zum Unterbrechen von Grübelschleifen.',
+      iconData: Icons.sports_esports_rounded,
     ),
     DbtSkill(
       id: 'grounding_54321',
@@ -368,35 +392,19 @@ class PredefinedSkills {
       iconData: Icons.volunteer_activism_rounded,
     ),
     DbtSkill(
-      id: 'willingness',
-      category: SkillCategory.emotion,
-      name: 'Innere Bereitschaft',
-      description:
-          'Wach und offen für das Notwendige sein, auf Wise Mind hören und nicht mit dem Kopf durch die Wand gehen (Willing Hands).',
-      iconData: Icons.pan_tool_alt_rounded,
-    ),
-    DbtSkill(
       id: 'half_smile',
       category: SkillCategory.emotion,
       name: 'Leichtes Lächeln',
       description:
-          'Gesichtsmuskeln entspannen und ein mildes, inneres Lächeln einnehmen.',
+          'Gesichtsmuskeln entspannen und ein mildes Lächeln halten.',
       iconData: Icons.sentiment_satisfied_alt_rounded,
-    ),
-    DbtSkill(
-      id: 'four_steps_new_way',
-      category: SkillCategory.emotion,
-      name: 'Vier Schritte zum neuen Weg',
-      description:
-          'Wise Mind aktivieren, Bestandsaufnahme machen, an den neuen Weg denken und Wise Mind um Rat fragen.',
-      iconData: Icons.route_rounded,
     ),
     DbtSkill(
       id: 'positive_events',
       category: SkillCategory.emotion,
-      name: 'Positive Erlebnisse aufbauen',
+      name: 'Positives entgegensetzen',
       description:
-          'Täglich kleine, machbare angenehme Aktivitäten zur Stärkung des emotionalen Schutzpolsters einbauen.',
+          'Gezielt kleine positive Aktivitäten tun, um Belastendes auszugleichen.',
       iconData: Icons.wb_sunny_rounded,
     ),
 
@@ -406,9 +414,9 @@ class PredefinedSkills {
     DbtSkill(
       id: 'wise_mind',
       category: SkillCategory.mindfulness,
-      name: 'Der Weise Geist (Wise Mind)',
+      name: 'Wise Mind Meditation',
       description:
-          'Die Schnittmenge aus rationalem Verstandesgeist und emotionalem Gefühlsgeist in der Mitte finden.',
+          'Eigene Meditations-Audiodatei auswählen und abspielen.',
       iconData: Icons.psychology_alt_rounded,
     ),
     DbtSkill(

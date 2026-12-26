@@ -1,14 +1,10 @@
 import 'app_localizations.dart';
 import 'skills/skills_localizations.dart';
-import 'skills/skills_localizations_de.dart';
-import 'skills/skills_localizations_en.dart';
 
 /// Non-string / structured localization helpers layered on top of the
 /// generated [AppLocalizations] ARB class.
 extension AppLocalizationsExtras on AppLocalizations {
-  SkillsLocalizations get skills => localeName == 'de'
-      ? const SkillsLocalizationsDe()
-      : const SkillsLocalizationsEn();
+  SkillsLocalizations get skills => SkillsLocalizations(this);
 
   List<String> get matrixWeekdays => localeName == 'de'
       ? const ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']

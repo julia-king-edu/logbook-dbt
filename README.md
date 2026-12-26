@@ -16,12 +16,13 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
 - **Daily Protocol (*Wochenprotokoll*)**:
   - Card-based daily log with collapsible, progress-badged sections, a compact 1-line daily goal evaluation header, and debounced auto-save.
   - Tracks qualitative events (pleasant events, difficult events, self-efficacy moments), core metrics (distress, self-compassion, suicidal ideation, dissociation, sleep quality, therapy trust, pleasant activities, exercise), *Neue Wege* acceptance states, problem behaviors (urge & action), applied skills, hydration (mL), and weekly highlights.
-  - Customizable log layout and archivable custom problem behaviors & *Neue Wege* skills.
+  - Customizable log layout (including reordering Protocol sections) and archivable custom problem behaviors & *Neue Wege* skills.
 - **Weekly Review & Vector PDF Export**:
   - Customizable, reorderable, and archivable Review modules: **Weekly Goals**, **Events of the week**, 7-day *Wochenprotokoll* matrix, smoothed hourly tension pattern comparison, **Weekly Completeness** (*Vollständigkeit der Woche*), **Crisis Analyses Summary** (with *"see dissociation diary"* cross-references), **Dissociation Diary** (*Dissoziationstagebuch*, archivable), **28-Day Skills & Behavior Breakdown**, and **Days Since Last Problem Behavior** counter.
   - Multi-page **A4 landscape vector PDF** export containing the weekly protocol matrix (with daily goals & achievement checkmarks), 7 daily tension-curve pages with chain analyses, and a dedicated **Dissociation Diary** (*Dissoziationstagebuch*) page when active entries exist.
-- **Skills Library & *Skillskette***:
-  - Built-in DBT skills library with search, custom user-defined skills, interactive sensory exercises (with timers and safety warnings), and a **5-slot *Skillskette*** (guided skill chain).
+- **Skills Library & Dual *Skillsketten***:
+  - Built-in DBT skills library with custom user-defined skills (long-press to edit; delete support with cross-tab safety checks when archived), interactive sensory and distraction exercises (including the 4-step **STOP** skill, refreshable **Mental Math** / **Word Finding** generators, stacked **Bodyscan**, **Stair Climbing** / *Treppenlaufen*, and a **Wise Mind Meditation** audio player with persistent volume).
+  - When dissociation features are enabled, separates the Skills tab into **High Tension** and **Dissociation** views with independent skill lists and **5-slot *Skillsketten*** (swipeable in the emergency popup).
 - **Crisis Safety, Deferred Chain Analysis & Dissociation Diary (*Dissoziationstagebuch*)**:
   - High tension (`>= 7/10`) or elevated suicidal ideation triggers a calm safety sheet with grounding prompts and configurable trusted/hotline contacts.
   - Tapping a high-tension peak (`>= 7/10`) opens a unified **Category Chooser** (when the Dissociation Diary is enabled in Curve settings) to select either the **5-Step Chain Analysis** (*Situation → Thoughts → Feelings → Behavior → Consequences*) or the **5-Step Dissociation Diary** (*Symptoms → Triggers → Vulnerability & Early Warning Signs → Skills Tried & Helpfulness → Consequences*, automatically reusing the curve point's tension rating).
@@ -29,7 +30,7 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
 - **Emergency Skill Kit**:
   - Always-accessible floating action button across all tabs featuring an animated 10-second paced breathing guide, quick TIPP/crisis skills, configurable crisis contacts, and your personal *Skillskette*.
 - **Inline Per-Tab Settings & Notifications**:
-  - Unified inline setup mode on Goal, Curve, Log, and Review showing animated, color-coded panels for per-tab **Notifications**, **Tab Settings** (Curve recency window, numbered curve dots, & Dissociation Diary toggle; Log layout, problem behaviors & *Neue Wege*), and **Global Settings** (compact theme/Material You/language controls, default launch tab, day cycle, crisis contacts, and encrypted backups).
+  - Unified inline setup mode on Goal, Curve, Log, and Review showing animated, color-coded panels for per-tab **Notifications**, **Tab Settings** (Curve recency window & numbered curve dots; Log section order, layout, problem behaviors & *Neue Wege*), and **Global Settings** (theme/Material You/language controls, default launch tab, day cycle, dissociation features toggle, crisis contacts, and encrypted backups).
 - **Bilingual & Themeable**:
   - Full **English** and **German** localization (including the skills library).
   - 6 theme modes: System Material You (default), System Regular, Dark, Light, Material You Dark, and Material You Light.
@@ -50,7 +51,7 @@ Logbook is built with Flutter for native mobile and desktop platforms:
 | --- | --- | --- |
 | **Android** | Supported | SQLCipher (`sqlcipher_flutter_libs`), local notifications, Material You dynamic color |
 | **iOS** | Supported | SQLCipher, local notifications |
-| **Linux** | Supported | Native SQLite/SQLCipher, local notifications, `.desktop` entry included |
+| **Linux** | Supported | Native SQLite/SQLCipher, local notifications, `.desktop` entry included; install `gst-plugins-good` for MP3 playback in Wise Mind Meditation |
 | **macOS** | Supported | Native SQLite/SQLCipher |
 | **Windows** | Supported | Native SQLite/SQLCipher |
 | **Web** | Scaffold only | `web/` exists in the repo, but persistence currently relies on `dart:io` / `NativeDatabase` |

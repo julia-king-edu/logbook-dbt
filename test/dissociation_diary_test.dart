@@ -807,7 +807,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: LogbookHome(database: database),
+        home: LogbookHome(database: database, promptSetupIfNeeded: false),
       ),
     );
     await tester.runAsync(
@@ -829,11 +829,6 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.byKey(const ValueKey('toggle_dissociation_diary')),
-      findsOneWidget,
-    );
-    expect(find.text(l10n.showDissociationDiarySubtitle), findsOneWidget);
-    expect(
       find.byKey(const ValueKey('toggle_dissociation_dot_numbers')),
       findsNothing,
     );
@@ -846,6 +841,17 @@ void main() {
     await tester.pumpAndSettle();
     var saved = await tester.runAsync(() => database.loadConfig());
     expect(saved!.showTensionDotNumbers, isFalse);
+
+    // Dissociation diary toggle now lives in Global Settings
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('toggle_dissociation_diary')),
+      200,
+    );
+    expect(
+      find.byKey(const ValueKey('toggle_dissociation_diary')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.showDissociationDiarySubtitle), findsOneWidget);
 
     // Disable dissociation diary and verify DB persistence
     await tester.tap(find.byKey(const ValueKey('toggle_dissociation_diary')));
@@ -944,7 +950,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: LogbookHome(database: database),
+        home: LogbookHome(database: database, promptSetupIfNeeded: false),
       ),
     );
     await tester.runAsync(

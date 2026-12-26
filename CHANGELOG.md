@@ -3,6 +3,55 @@
 All notable user-facing changes to **DBT Logbook** are documented in this file.
 Version numbering follows [Semantic Versioning](https://semver.org/): pre-`1.0.0` covers initial MVP milestones, and `1.0.0` marks the first complete, end-to-end release.
 
+## [4.2.0] - 2026-12-26
+### Added
+- **Dual Skill Chains & Anti-Dissociation Support**:
+  - Added a dedicated **Anti-Dissociation Skill Chain** (*Antidissoziations-Skillskette*) alongside the **High-Stress Skill Chain** (*Hochspannungs-Skillskette*) whenever dissociation features are enabled.
+  - Defaults to *Starke Sinnesreize*, *PMR*, *Körperliche Aktivität*, and *Was ist der Unterschied?* with the same `1–3` / `4–(5)` divider as the high-stress chain.
+  - Added a swipeable dual-chain view with dot indicators and Curve-matched color coding (`purple` / `amber`) inside the Emergency Skill Kit popup.
+  - Long-pressing slot 5 on either chain in the Skills tab clears it (with Undo).
+- **High-Tension & Dissociation Tabs in Skills**:
+  - Added permanently visible **High Tension** and **Dissociation** tab buttons below the skill chains when dissociation features are enabled, allowing independent unarchived/active skill lists per tab.
+  - Each tab shows only its own chain assignment icon and protects only its own chain from archiving.
+  - Deleting an archived custom skill now shows an OK-only info dialog if it is used in the other tab's chain, and a warning confirmation dialog if it is still active in the other tab.
+- **Physical Activity Option**: Added **Stair Climbing** (*Treppenlaufen*) to *Körperliche Aktivität* and set **Wall Sits** (*Heißer Stuhl*) and **Stair Climbing** as default favorites.
+- **Protocol Section Reordering**: Added up/down arrow controls in Log inline settings to reorder the sections in the **Protocol** (*Log*) tab (e.g., placing *Influencing Factors* above *Problem Behavior*).
+- **One-Time Setup Wizard**: Added a 4-step setup dialog shown once on first launch or first launch after updating, covering optional **Name**, **Dissociation features**, **Problem Behaviors & New Ways** (with English defaults when running in English), and **Crisis safety contact buttons & numbers**.
+
+### Changed
+- Moved the dissociation features toggle from **Curve Settings** to **Global Settings** and updated its label/subtitle to reflect all dissociation features (diary, chain, tab, Review, PDF).
+- Removed the **Kette starten** button and guided stepper dialog; tapping any skill in a chain opens its instructions directly.
+- Reduced skill chain button heights and tightened action icon spacing on skill cards.
+- Replaced the edit pen button on custom skills with **long-press to edit**.
+- Removed the search bar from the **Skills** tab.
+- Updated High-Tension default *Krisenbewältigung* list to replace *Augenblick verbessern* with *Was ist der Unterschied?*.
+
+## [4.1.0] - 2026-12-26
+### Added
+- **STOP-Skill**: Added the interactive 4-step STOP skill (*Stop → Take a step back → Observe → Proceed mindfully*) to the Crisis Survival (*Krisenbewältigung*) category.
+- **Wise Mind Meditation Audio Player**: Replaced the generic Wise Mind text exercise with a built-in meditation audio player supporting custom local audio files, seek/play/pause/stop controls, persistent volume adjustment, and loading indicators.
+- **Refresh Buttons for Distraction Exercises**: Added refresh buttons to **Mental Math** (*Kopfrechnen*) and **Word Finding** (*Wortfindung*) to generate new numbers or letter/category combinations on demand.
+- **Delete Custom Options & Archived Custom Skills**: Added delete buttons for custom entries in **Strong Sensory Stimuli** (*Starke Sinnesreize*) and a confirmed delete option for archived custom skills.
+
+### Changed
+- **Split Distraction Skill**: Split *Ablenkung* into three separate selectable skills (**Mental Math** / *Kopfrechnen*, **Word Finding** / *Wortfindung*, and **Games**).
+- **Shortened & Unified Skill Texts**: Trimmed verbose explanations across skills and unified skill descriptions to describe the skill itself rather than only its effect.
+- **Reframed Positive Counterbalancing**: Renamed *Positive Erlebnisse aufbauen* to **Positives entgegensetzen** / **Counter with Positives** with a balance icon card.
+- **Improved Skill Layouts & Readability**:
+  - Converted **Opposite Action** into 4 collapsed-by-default expandable sections.
+  - Stacked all 8 **Bodyscan** stations vertically below each other.
+  - Increased small vital text sizes across crisis, emotion regulation, and mindfulness exercises for better legibility.
+  - Removed the duplicate top description on custom skills so only the personal instruction card shows it.
+  - Removed situational examples from **Half-Smile** (*Leichtes Lächeln*).
+- **Log Settings Ordering**: Moved *3. Neue Wege* above *4. Problemverhalten* in the Log inline settings panel.
+
+### Removed
+- Removed *4 Schritte zum neuen Weg* and *Innere Bereitschaft* from the predefined skills library (existing saved references are cleaned up automatically).
+
+### Fixed
+- Fixed Wise Mind Meditation audio duration staying at `00:00`, pipeline reloads on resume, and Linux hangs when opening the tab with an audio file loaded.
+- Moved all remaining hardcoded skill UI strings into the English and German `.arb` localization files.
+
 ## [4.0.2] - 2026-12-09
 ### Changed
 - Unified the vertical spacing above the X-axis hour ticks on the **Curve** and **Review** *Tension Pattern* (*Spannungsverlauf*) charts for cleaner visual separation.

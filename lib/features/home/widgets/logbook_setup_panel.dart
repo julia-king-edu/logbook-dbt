@@ -180,12 +180,14 @@ extension _LogbookSetupPanel on _LogbookHomeState {
         const SizedBox(height: LogbookGaps.section),
         _curveSafetySettings(l10n),
         const SizedBox(height: LogbookGaps.section),
-        _curveDissociationSettings(l10n),
+        _curveDotNumbersSettings(l10n),
       ],
       'log' => <Widget>[
           _logLockSettings(l10n),
           const SizedBox(height: LogbookGaps.section),
           _layoutCard(l10n),
+          const SizedBox(height: LogbookGaps.section),
+          _setupGroup(l10n.newWaysHeader, config.skills, false, l10n),
           const SizedBox(height: LogbookGaps.section),
           _setupGroup(
             l10n.problemBehaviorHeader,
@@ -193,8 +195,6 @@ extension _LogbookSetupPanel on _LogbookHomeState {
             true,
             l10n,
           ),
-          const SizedBox(height: LogbookGaps.section),
-          _setupGroup(l10n.newWaysHeader, config.skills, false, l10n),
         ],
       'review' => <Widget>[
           _reviewLayoutSettingsCard(l10n),
@@ -324,6 +324,8 @@ extension _LogbookSetupPanel on _LogbookHomeState {
               _defaultTabCard(l10n),
               const SizedBox(height: LogbookGaps.section),
               _cycleCard(l10n),
+              const SizedBox(height: LogbookGaps.section),
+              _globalDissociationSettings(l10n),
               const SizedBox(height: LogbookGaps.section),
               _globalCrisisContactsSettings(l10n),
               const SizedBox(height: LogbookGaps.section),
@@ -999,18 +1001,115 @@ extension _LogbookSetupPanel on _LogbookHomeState {
             ),
           ],
         ),
+        const SizedBox(height: LogbookGaps.medium),
+        Text(
+          l10n.logSectionOrderTitle,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: LogbookFontSizes.textMedium,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          l10n.logSectionOrderSubtitle,
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: LogbookFontSizes.textSmall,
+          ),
+        ),
+        const SizedBox(height: LogbookGaps.small),
+        for (var i = 0; i < config.logSectionOrder.length; i++) ...[
+          _buildLogSectionOrderRow(i, config.logSectionOrder[i], l10n),
+          if (i < config.logSectionOrder.length - 1)
+            const SizedBox(height: 6),
+        ],
       ],
     ),
   );
 
+  Widget _buildLogSectionOrderRow(
+    int index,
+    String sectionKey,
+    AppLocalizations l10n,
+  ) {
+    final (title, icon) = _sectionInfo(sectionKey, l10n);
+    final isFirst = index == 0;
+    final isLast = index == config.logSectionOrder.length - 1;
+    return Container(
+      key: ValueKey('log_section_order_$sectionKey'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: LogbookColors.panel,
+        borderRadius: BorderRadius.circular(LogbookRadii.medium),
+        border: Border.all(color: LogbookColors.panelLight),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: LogbookColors.aqua),
+          const SizedBox(width: LogbookGaps.small),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: LogbookFontSizes.textSmall,
+                fontWeight: FontWeight.w600,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          IconButton(
+            key: ValueKey('log_section_up_$sectionKey'),
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: Icon(
+              Icons.arrow_upward_rounded,
+              size: 18,
+              color: isFirst
+                  ? LogbookColors.muted.withValues(alpha: .3)
+                  : LogbookColors.mint,
+            ),
+            onPressed: isFirst
+                ? null
+                : () async {
+                    _updateState(() {
+                      final list = config.logSectionOrder;
+                      final moved = list.removeAt(index);
+                      list.insert(index - 1, moved);
+                    });
+                    await _saveConfig();
+                  },
+          ),
+          IconButton(
+            key: ValueKey('log_section_down_$sectionKey'),
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: Icon(
+              Icons.arrow_downward_rounded,
+              size: 18,
+              color: isLast
+                  ? LogbookColors.muted.withValues(alpha: .3)
+                  : LogbookColors.mint,
+            ),
+            onPressed: isLast
+                ? null
+                : () async {
+                    _updateState(() {
+                      final list = config.logSectionOrder;
+                      final moved = list.removeAt(index);
+                      list.insert(index + 1, moved);
+                    });
+                    await _saveConfig();
+                  },
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> showLayoutCustomizer(AppLocalizations l10n) async {
-    const sectionKeys = [
-      'whatHappened',
-      'symptoms',
-      'newWays',
-      'problemBehavior',
-      'dailyProtocol',
-    ];
+    final sectionKeys = config.logSectionOrder;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -1632,6 +1731,9 @@ extension _LogbookSetupPanel on _LogbookHomeState {
         config.layoutItems
           ..clear()
           ..addAll(LogItemConfig.defaultLayout());
+        config.logSectionOrder
+          ..clear()
+          ..addAll(LogbookConfig.defaultLogSectionOrder);
       });
       await _saveConfig();
     }
@@ -2024,7 +2126,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     ),
   );
 
-  Widget _curveDissociationSettings(AppLocalizations l10n) => Container(
+  Widget _curveDotNumbersSettings(AppLocalizations l10n) => Container(
     padding: LogbookInsets.card,
     decoration: BoxDecoration(
       color: LogbookColors.deepTeal,
@@ -2033,54 +2135,61 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     ),
     child: Material(
       type: MaterialType.transparency,
-      child: Column(
-        children: [
-          SwitchListTile(
-            key: const ValueKey('toggle_tension_dot_numbers'),
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(
-              Icons.show_chart_rounded,
-              color: LogbookColors.coral,
-            ),
-            title: Text(
-              l10n.showTensionDotNumbersLabel,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
-            ),
-            value: config.showTensionDotNumbers,
-            onChanged: (value) async {
-              _updateState(() => config.showTensionDotNumbers = value);
-              await _saveConfig();
-            },
+      child: SwitchListTile(
+        key: const ValueKey('toggle_tension_dot_numbers'),
+        contentPadding: EdgeInsets.zero,
+        secondary: Icon(
+          Icons.show_chart_rounded,
+          color: LogbookColors.coral,
+        ),
+        title: Text(
+          l10n.showTensionDotNumbersLabel,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: LogbookFontSizes.textMedium,
           ),
-          Divider(height: 1, color: LogbookColors.panelLight),
-          SwitchListTile(
-            key: const ValueKey('toggle_dissociation_diary'),
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(Icons.blur_on_rounded, color: LogbookColors.amber),
-            title: Text(
-              l10n.showDissociationDiaryLabel,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: LogbookFontSizes.textMedium,
-              ),
-            ),
-            subtitle: Text(
-              l10n.showDissociationDiarySubtitle,
-              style: TextStyle(
-                color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
-              ),
-            ),
-            value: config.showDissociationDiary,
-            onChanged: (value) async {
-              _updateState(() => config.showDissociationDiary = value);
-              await _saveConfig();
-            },
+        ),
+        value: config.showTensionDotNumbers,
+        onChanged: (value) async {
+          _updateState(() => config.showTensionDotNumbers = value);
+          await _saveConfig();
+        },
+      ),
+    ),
+  );
+
+  Widget _globalDissociationSettings(AppLocalizations l10n) => Container(
+    padding: LogbookInsets.card,
+    decoration: BoxDecoration(
+      color: LogbookColors.deepTeal,
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile(
+        key: const ValueKey('toggle_dissociation_diary'),
+        contentPadding: EdgeInsets.zero,
+        secondary: Icon(Icons.blur_on_rounded, color: LogbookColors.amber),
+        title: Text(
+          l10n.showDissociationDiaryLabel,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: LogbookFontSizes.textMedium,
           ),
-        ],
+        ),
+        subtitle: Text(
+          l10n.showDissociationDiarySubtitle,
+          style: TextStyle(
+            color: LogbookColors.muted,
+            fontSize: LogbookFontSizes.textSmall,
+          ),
+        ),
+        value: config.showDissociationDiary,
+        onChanged: (value) async {
+          _updateState(() => config.showDissociationDiary = value);
+          await _saveConfig();
+        },
       ),
     ),
   );

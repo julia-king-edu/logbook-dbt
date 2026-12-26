@@ -200,7 +200,7 @@ void main() {
 
         // Emergency skill kit sheet should appear with warning reason
         final l10nDe = AppLocalizationsDe();
-        expect(find.text(l10nDe.emergencyKitTitle), findsOneWidget);
+        expect(find.text(l10nDe.skillsChainHighStressTitle), findsOneWidget);
         expect(find.text(l10nDe.suicidalIdeationWarning(4)), findsOneWidget);
       },
     );

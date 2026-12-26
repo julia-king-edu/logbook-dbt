@@ -317,7 +317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyGoalNotSet => 'No daily goal set.';
 
   @override
-  String get whatHappenedHeader => '1. Daily reflection';
+  String get whatHappenedHeader => 'Daily reflection';
 
   @override
   String get pleasantEventsLabel => 'Pleasant events';
@@ -338,7 +338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selfEfficacyHint => 'What did I do well today?';
 
   @override
-  String get symptomsHeader => '2. Symptoms';
+  String get symptomsHeader => 'Symptoms';
 
   @override
   String get distressLabel => 'Distress';
@@ -370,7 +370,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepQualityScale => '0 = not restful – 5 = excellent';
 
   @override
-  String get newWaysHeader => '3. New ways';
+  String get newWaysHeader => 'New ways';
 
   @override
   String get thoughtOfIt => 'Thought of it';
@@ -391,7 +391,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get therapyTrustScale => '0 = none – 5 = very strong';
 
   @override
-  String get problemBehaviorHeader => '4. Problem behavior';
+  String get problemBehaviorHeader => 'Problem behavior';
 
   @override
   String get urgeLabel => 'Urge';
@@ -400,7 +400,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionTakenLabel => 'Action taken';
 
   @override
-  String get dailyProtocolSectionHeader => '5. Influences';
+  String get dailyProtocolSectionHeader => 'Influences';
 
   @override
   String get pleasantActivitiesLabel => 'Pleasant activities pursued?';
@@ -657,11 +657,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showTensionDotNumbersLabel => 'Show numbers on tension points';
 
   @override
-  String get showDissociationDiaryLabel => 'Enable dissociation diary';
+  String get showDissociationDiaryLabel => 'Enable dissociation features';
 
   @override
   String get showDissociationDiarySubtitle =>
-      'Allows choosing the dissociation questionnaire during high-tension analyses and includes it in Review and PDF export.';
+      'Enables the dissociation diary, anti-dissociation skill chain, dissociation skills tab, and the relvant pages in the PDF export.';
 
   @override
   String get curveLockSection => 'Curve lock';
@@ -1184,4 +1184,1589 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationGoalChannelDescription =>
       'Reminders to set your daily goal.';
+
+  @override
+  String get skillsChainTitle => 'Skill Chain';
+
+  @override
+  String get skillsChainHighStressTitle => 'High-Stress Chain';
+
+  @override
+  String get skillsChainDissociationTitle => 'Anti-Dissociation Chain';
+
+  @override
+  String get skillsTabHighTension => 'High Tension';
+
+  @override
+  String get skillsTabDissociation => 'Dissociation';
+
+  @override
+  String get skillsCustomDeleteBlockedInOtherChain =>
+      'Cannot delete: used in the other tab’s skill chain.';
+
+  @override
+  String skillsCustomDeleteOtherTabWarning(String name) {
+    return '“$name” is still active in the other tab. Deleting it will remove it from both tabs.';
+  }
+
+  @override
+  String get skillsChainSubtitle => 'Tap a skill to open instructions.';
+
+  @override
+  String get skillsChainEmergencySubtitle =>
+      'Tap a skill to open instructions:';
+
+  @override
+  String get skillsSwipeToSwitchChainHint =>
+      'Swipe left or right to switch chain';
+
+  @override
+  String get skillsCrisisCategoryTitle => 'High-Stress (> 70%)';
+
+  @override
+  String get skillsCrisisCategorySubtitle => 'Skills for acute high tension';
+
+  @override
+  String get skillsStressToleranceCategoryTitle => 'Crisis Coping';
+
+  @override
+  String get skillsStressToleranceCategorySubtitle =>
+      'Skills for meaningful action in difficult situations';
+
+  @override
+  String get skillsEmotionCategoryTitle => 'Emotion Regulation';
+
+  @override
+  String get skillsEmotionCategorySubtitle =>
+      'Skills for understanding and managing emotions';
+
+  @override
+  String get skillsMindfulnessCategoryTitle => 'Mindfulness Exercises';
+
+  @override
+  String get skillsMindfulnessCategorySubtitle =>
+      'Skills for increasing presence and self-awareness.';
+
+  @override
+  String get skillsEmptyCategory =>
+      'No active skills in this category. Click [+] to add skills.';
+
+  @override
+  String get skillsCustomBadge => 'Custom skill';
+
+  @override
+  String get skillsAddSkillTooltip => 'Add skill';
+
+  @override
+  String get skillsAssignToChainTooltip => 'Assign to skill chain';
+
+  @override
+  String get skillsAssignToHighStressTooltip => 'Assign to high-stress chain';
+
+  @override
+  String get skillsAssignToDissociationTooltip =>
+      'Assign to anti-dissociation chain';
+
+  @override
+  String get skillsAssignSheetTitle => 'Assign to Skill Chain';
+
+  @override
+  String get skillsAssignHighStressSheetTitle => 'High-Stress Chain';
+
+  @override
+  String get skillsAssignDissociationSheetTitle => 'Anti-Dissociation Chain';
+
+  @override
+  String get skillsAssignSelectedPrefix => 'Selected:';
+
+  @override
+  String get skillsAssignRecommendation =>
+      'Recommendation: Use slots 1–3 for high-stress skills (> 70%) and slots 4–5 (optional) for crisis coping or emotion regulation.';
+
+  @override
+  String get skillsAssignDissociationRecommendation =>
+      'Assign grounding and sensory skills that help you reconnect when dissociating.';
+
+  @override
+  String get skillsSlot1Rec =>
+      'Slot 1: High stress (e.g. sensory emergency stop)';
+
+  @override
+  String get skillsSlot2Rec =>
+      'Slot 2: High stress (e.g. calm body / breathing)';
+
+  @override
+  String get skillsSlot3Rec =>
+      'Slot 3: High stress (e.g. cognitive distraction / movement)';
+
+  @override
+  String get skillsSlot4Rec => 'Slot 4: Crisis coping / emotion regulation';
+
+  @override
+  String get skillsSlot5Rec =>
+      'Slot 5 (optional): Crisis coping / emotion regulation';
+
+  @override
+  String get skillsSlotUnassigned => 'Not yet assigned';
+
+  @override
+  String get skillsAddSheetTitle => 'Add Skill';
+
+  @override
+  String get skillsFromTemplatesTitle => 'Choose from templates:';
+
+  @override
+  String get skillsAllTemplatesAdded =>
+      'All predefined skills of this category are already active.';
+
+  @override
+  String get skillsCreateCustomButton => 'Create custom skill';
+
+  @override
+  String get skillsCreateCustomTitle => 'Create Custom Skill';
+
+  @override
+  String get skillsCustomNameLabel => 'Skill name';
+
+  @override
+  String get skillsCustomChooseIcon => 'Choose icon:';
+
+  @override
+  String get skillsCustomDescLabel => 'Description / Instructions';
+
+  @override
+  String get skillsCustomCancelAction => 'Cancel';
+
+  @override
+  String get skillsCustomCreateAction => 'Create';
+
+  @override
+  String get skillsCustomDeleteAction => 'Delete skill';
+
+  @override
+  String get skillsCustomInstructionsTitle => 'Your personal instructions:';
+
+  @override
+  String get skillsCustomNoDesc => 'No additional description provided.';
+
+  @override
+  String get skillsTimerStartLabel => 'Start timer';
+
+  @override
+  String get skillsAddCustomSubSkillButton => 'Add custom option';
+
+  @override
+  String get skillsCustomSubSkillTitleLabel => 'Title';
+
+  @override
+  String get skillsCustomSubSkillDescLabel => 'Short description';
+
+  @override
+  String get skillsCustomSubSkillCategoryLabel => 'Sense / Area';
+
+  @override
+  String get skillsCustomSubSkillTimerLabel => 'Timer in seconds (optional)';
+
+  @override
+  String get skillsPacedBreathingRhythm => 'Breathing rhythm';
+
+  @override
+  String get skillsPacedInhale => 'Inhale...\n(3 sec.)';
+
+  @override
+  String get skillsPacedHold => 'Hold...\n(1 sec.)';
+
+  @override
+  String get skillsPacedExhale => 'Exhale...\n(5 sec.)';
+
+  @override
+  String get skillsPacedPause => 'Pause...\n(1 sec.)';
+
+  @override
+  String get skillsPacedReady => 'Ready to\nBreathe';
+
+  @override
+  String get skillsPacedStart => 'Start breathing rhythm';
+
+  @override
+  String get skillsPacedStop => 'Pause breathing cycle';
+
+  @override
+  String get skillsPacedVagusNote =>
+      'Prolonged exhalation lowers pulse and blood pressure.';
+
+  @override
+  String get skillsWallsitsInstructionsTitle => 'Instructions:';
+
+  @override
+  String get skillsWallsitsInstructions =>
+      '1. Stand with your back flat against an open wall.\n2. Slide down until your thighs are parallel to the floor (knees at 90°).\n3. Let your arms hang loose (do not rest hands on thighs!).\n4. Hold this posture and focus all attention on the burning sensation in your quadriceps.';
+
+  @override
+  String get skillsWallsitsGoal => 'Goal: 60 seconds';
+
+  @override
+  String get skillsWallsitsStart => 'Start timer (60s)';
+
+  @override
+  String get skillsWallsitsStop => 'Stop timer';
+
+  @override
+  String get skillsMathNote => 'Continue the math chain as long as possible.';
+
+  @override
+  String get skillsDistractionMathModeTitle => 'Math Chain';
+
+  @override
+  String get skillsDistractionWordsModeTitle => 'Word Finding';
+
+  @override
+  String get skillsDistractionWordsPrefix =>
+      'Find as many words as possible in your head starting with';
+
+  @override
+  String get skillsDistractionWordsConnector => 'in the category';
+
+  @override
+  String get skillsDistractionWordLetters => 'ABCDEFGHIJKLMNOPQRSTUVWZ';
+
+  @override
+  String get skillsDistractionGameModeTitle => 'Mini Runner Game';
+
+  @override
+  String get skillsDistractionGameHint => 'Tap “Jump” to jump over blocks.';
+
+  @override
+  String get skillsDistractionGameStart => 'Start game';
+
+  @override
+  String get skillsDistractionGameJump => 'Jump';
+
+  @override
+  String get skillsDistractionGameRestart => 'Restart';
+
+  @override
+  String get skillsPmrTenseTitle => 'Tense!';
+
+  @override
+  String get skillsPmrReleaseTitle => 'Relax...';
+
+  @override
+  String get skillsPmrReadyTitle => 'Get ready for PMR';
+
+  @override
+  String get skillsPmrReadyDetail =>
+      '5 seconds of maximum tension, followed by 15 seconds of relaxation.';
+
+  @override
+  String get skillsPmrStartButton => 'Start exercise';
+
+  @override
+  String get skillsPmrCompletedTitle => 'All muscle groups completed!';
+
+  @override
+  String get skillsGroundingPrompt => 'Complete the steps one by one:';
+
+  @override
+  String get skillsOppositePrompt => 'Which emotion are you feeling right now?';
+
+  @override
+  String get skillsEmotionWaveNote =>
+      'A current emotional intensity often lasts only about 60 to 90 seconds if you let it flow through your body like a wave without fueling it further with new thoughts. Repeat the exercise if necessary.';
+
+  @override
+  String get skillsEmotionWave90s => '90 seconds';
+
+  @override
+  String get skillsEmotionWaveStart => 'Ride the wave';
+
+  @override
+  String get skillsEmotionWaveStop => 'Stop surfing';
+
+  @override
+  String get skillsRadicalAcceptanceFormulaTitle => 'Core Concept:';
+
+  @override
+  String get skillsRadicalAcceptanceFormula =>
+      '“And this is how it is right now.”';
+
+  @override
+  String get skillsRadicalAcceptanceDetail =>
+      'Radical acceptance describes an attitude of acceptance toward unchangeable facts and the emotions associated with them.\nIt does not mean approving of or giving up on a situation, but rather that you stop fighting futile battles against unchangeable facts in order to regain your ability to act.';
+
+  @override
+  String get skillsWillingHandsTitle => 'Willing Hands';
+
+  @override
+  String get skillsWillingHandsDetail =>
+      'An accepting turn toward life: stay awake and open, do what is necessary and possible right now, and listen to Wise Mind instead of “forcing your head through a wall”.\n\nRest forearms loosely, turn both palms upward, and let your shoulders drop.';
+
+  @override
+  String get skillsHalfSmileTitle => 'Tutorial';
+
+  @override
+  String get skillsHalfSmileDetail =>
+      'Relax your forehead, chin, neck, and shoulders (briefly tense them and then let them go). Lift the corners of your mouth slightly to form a gentle smile that is barely visible from the outside but clearly felt on the inside.';
+
+  @override
+  String get skillsWhatMakesDifferenceIntro =>
+      'Consciously check what is different today compared to back then. What differences exist in these areas? Is an old emotional network active?';
+
+  @override
+  String get skillsWhatMakesDifferenceTodayHeader => 'Area';
+
+  @override
+  String get skillsWhatMakesDifferenceThenHeader =>
+      'Difference Question (Today vs. Then)';
+
+  @override
+  String get skillsProsConsProblemHeader => 'Problem Behavior';
+
+  @override
+  String get skillsProsConsSkillsHeader => 'Using Skills';
+
+  @override
+  String get skillsProsConsProsLabel => 'Pros';
+
+  @override
+  String get skillsProsConsConsLabel => 'Cons';
+
+  @override
+  String get skillsProsConsShortTermLabel => 'Short-term';
+
+  @override
+  String get skillsProsConsLongTermLabel => 'Long-term';
+
+  @override
+  String get skillsProsConsEmptyHint => 'Add your own points …';
+
+  @override
+  String get skillsOldWayTitle => 'Old Way';
+
+  @override
+  String get skillsOldWayDetail => 'Self-harm, substances, isolation, blame.';
+
+  @override
+  String get skillsNewWayTitle => 'New Way';
+
+  @override
+  String get skillsNewWayDetail =>
+      'Use skills, self-respect, long-term life goals.';
+
+  @override
+  String get skillsPositiveEventsTitle => 'Possible ways to counterbalance';
+
+  @override
+  String get skillsWiseMindNote =>
+      'Wise Mind is the inner center: The integration of Rational Mind (logic, facts) and Emotion Mind (feelings, urges).';
+
+  @override
+  String get skillsWiseMindImpulseTitle => 'Centering impulse:';
+
+  @override
+  String get skillsWiseMindImpulse =>
+      '“Breathe deeply into your abdomen. In the pause after exhaling, ask yourself: What does my Wise Mind advise me?”';
+
+  @override
+  String get skillsWiseMindButton => '60s Stillness & Reflection';
+
+  @override
+  String get skillsConnectionTetherTitle =>
+      'The Invisible Tether (Relationship Anchor):';
+
+  @override
+  String get skillsConnectionTetherDetail =>
+      '1. Close your eyes for a moment.\n2. Think of someone (or a pet) who cares about you: A friend, pet, partner, or family member.\n3. Imagine a fine, glowing cord leading from your heart directly to this person.\n4. Notice: This connection does not break just because you are physically apart. You are not alone.';
+
+  @override
+  String get skillsJustNoticeNote =>
+      'Register pure sensory input without attaching judgments. No descriptions, no judgments.';
+
+  @override
+  String get skillsJustNotice2Min => '2 minutes of presence';
+
+  @override
+  String get skillsJustNoticeStart => 'Start';
+
+  @override
+  String get skillsJustNoticeStop => 'Stop';
+
+  @override
+  String get skillsOneMindfullyNote =>
+      'Do something with undivided attention. If your mind wanders: notice it without judging and return to the task at hand.';
+
+  @override
+  String get skillsOneMindfully3Min => '3 Minutes Focus';
+
+  @override
+  String get skillsOneMindfullyStart => 'Start 3-minute focus';
+
+  @override
+  String get skillsOneMindfullyStop => 'End focus';
+
+  @override
+  String get skillsBodyscanBack => 'Back';
+
+  @override
+  String get skillsBodyscanNext => 'Next area';
+
+  @override
+  String get skillsBreathAwarenessNote =>
+      'Observe your breath. Count after each exhalation: 1, 2, ... up to 20. If distracted, start again at 1.';
+
+  @override
+  String get skillsLeavesOnStreamNote =>
+      'Imagine a gently flowing woodland stream. Whenever a thought appears, place it on a falling leaf and watch it float downstream.';
+
+  @override
+  String get skillsLeavesOnStreamHint => 'Enter a distressing thought...';
+
+  @override
+  String get skillsOppositeActionTitle => 'Opposite action';
+
+  @override
+  String get skillsActionUrgeTitle => 'Action urge';
+
+  @override
+  String get skillsBackToEmotions => 'Back to overview';
+
+  @override
+  String get skillsBreathTapCircleHint => 'Tap circle to count breaths';
+
+  @override
+  String get skillsEditCustomTitle => 'Edit skill';
+
+  @override
+  String get skillsCustomSaveAction => 'Save';
+
+  @override
+  String get skillsMathStartBoxInstruction =>
+      'Keep this starting number in mind.';
+
+  @override
+  String get skillsMathStep1BoxTitle => '– 3';
+
+  @override
+  String get skillsMathStep1BoxInstruction => 'Subtract 3';
+
+  @override
+  String get skillsMathStep2BoxTitle => '× 2';
+
+  @override
+  String get skillsMathStep2BoxInstruction => 'Multiply by 2';
+
+  @override
+  String get skillsMathCycleRepeatInstruction =>
+      'Repeat the cycle mentally: – 3, then × 2, then – 3, then × 2 ...';
+
+  @override
+  String get skillsMathNewStartNumberButton => 'New start number';
+
+  @override
+  String get skillsLeavesEmptyPrompt =>
+      'Type a thought above\nto place it on a leaf in the stream.';
+
+  @override
+  String get skillsPmrNextGroup => 'Next group';
+
+  @override
+  String get skillsPmrBodyPartsTitle => 'Muscle groups in order:';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsTitle =>
+      'Example statements for radical acceptance:';
+
+  @override
+  String get skillsSensoryShowFavoritesOnly => 'Show favorites only';
+
+  @override
+  String get skillsSensoryNoFavorites =>
+      'No favorite sensory stimuli in this category yet.';
+
+  @override
+  String skillsSlotAssignedSnackbar(String name, int slot) {
+    return '“$name” was assigned to slot $slot of the skill chain.';
+  }
+
+  @override
+  String skillsTemplateAddedSnackbar(String name) {
+    return '“$name” added.';
+  }
+
+  @override
+  String skillsCustomCreatedSnackbar(String name) {
+    return 'Custom skill “$name” created.';
+  }
+
+  @override
+  String skillsCustomDeletedSnackbar(String name) {
+    return '“$name” removed.';
+  }
+
+  @override
+  String skillsWallsitsRemaining(int sec) {
+    return '$sec seconds';
+  }
+
+  @override
+  String skillsDistractionMathRule(int sub) {
+    return 'Rule: − $sub, then × 2 (continue endlessly in your head)';
+  }
+
+  @override
+  String skillsDistractionWordsPrompt(String letter, String category) {
+    return 'Find as many words as possible in your head starting with “$letter” in: $category';
+  }
+
+  @override
+  String skillsDistractionGameScore(int score) {
+    return 'Score: $score';
+  }
+
+  @override
+  String skillsDistractionGameBest(int best) {
+    return 'All-time best: $best';
+  }
+
+  @override
+  String skillsDistractionGameOver(int score) {
+    return 'Game over! Score: $score';
+  }
+
+  @override
+  String skillsPmrTenseDetail(int sec) {
+    return 'Hold the tension for $sec more seconds!';
+  }
+
+  @override
+  String skillsPmrReleaseDetail(int sec) {
+    return 'Instantly release all tension. Feel the tingling, warmth, and heaviness in your hands and shoulders. Notice for $sec more seconds.';
+  }
+
+  @override
+  String skillsPmrNextGroupHint(String group) {
+    return 'Next group: $group';
+  }
+
+  @override
+  String skillsEmotionWaveRemaining(int sec) {
+    return '$sec seconds';
+  }
+
+  @override
+  String skillsWiseMindSeconds(int sec) {
+    return '$sec s';
+  }
+
+  @override
+  String skillsJustNoticeSeconds(int sec) {
+    return '$sec seconds';
+  }
+
+  @override
+  String skillsOneMindfullySeconds(int sec) {
+    return '$sec seconds';
+  }
+
+  @override
+  String skillsCustomEditedSnackbar(String name) {
+    return 'Skill \"$name\" saved.';
+  }
+
+  @override
+  String skillsMathStartBoxTitle(int val) {
+    return 'Start number: $val';
+  }
+
+  @override
+  String skillsSensoryShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get skillsSkillNameSensoryStimuli => 'Intense Sensory Stimuli';
+
+  @override
+  String get skillsSkillNamePacedBreathing => 'Paced Breathing';
+
+  @override
+  String get skillsSkillNameWallsits => 'Physical Activity';
+
+  @override
+  String get skillsSkillNameDistractionMath => 'Mental Math';
+
+  @override
+  String get skillsSkillNameStopSkill => 'STOP – Ask Wise Mind';
+
+  @override
+  String get skillsSkillNamePmr => 'PMR';
+
+  @override
+  String get skillsSkillNameGrounding54321 => '5-4-3-2-1';
+
+  @override
+  String get skillsSkillNameImproveMoment => 'IMPROVE the Moment';
+
+  @override
+  String get skillsSkillNameWhatMakesDifference => 'Then vs. Now';
+
+  @override
+  String get skillsSkillNameProsCons => 'Pros & Cons';
+
+  @override
+  String get skillsSkillNameProblemSolutionAnalysis => 'Problem & Solution';
+
+  @override
+  String get skillsSkillNameOppositeAction => 'Opposite Action';
+
+  @override
+  String get skillsSkillNameCheckFacts => 'Check the Facts';
+
+  @override
+  String get skillsSkillNameEmotionWave => 'Emotion Surfing';
+
+  @override
+  String get skillsSkillNameRadicalAcceptance => 'Radical Acceptance';
+
+  @override
+  String get skillsSkillNameWillingness => 'Willingness';
+
+  @override
+  String get skillsSkillNameHalfSmile => 'Half-Smile';
+
+  @override
+  String get skillsSkillNameFourStepsNewWay => 'Four Steps to the New Way';
+
+  @override
+  String get skillsSkillNamePositiveEvents => 'Counter with Positives';
+
+  @override
+  String get skillsSkillNameWiseMind => 'Wise Mind Meditation';
+
+  @override
+  String get skillsSkillNameConnectionTether => 'Connection Anchor';
+
+  @override
+  String get skillsSkillNameJustNotice => 'Just Notice';
+
+  @override
+  String get skillsSkillNameDescribeFacts => 'Describe Facts';
+
+  @override
+  String get skillsSkillNameOneMindfully => 'One-Mindfully';
+
+  @override
+  String get skillsSkillNameBodyscan => 'Body Scan';
+
+  @override
+  String get skillsSkillNameBreathAwareness => 'Breath Awareness';
+
+  @override
+  String get skillsSkillNameLeavesOnStream => 'Leaves on a Stream';
+
+  @override
+  String get skillsSkillDescriptionSensoryStimuli =>
+      'Use cold, sour, spicy, scent, touch, or sound stimuli.';
+
+  @override
+  String get skillsSkillDescriptionPacedBreathing =>
+      'Inhale 3s, hold 1s, exhale 5s, pause 1s.';
+
+  @override
+  String get skillsSkillDescriptionWallsits =>
+      'Brief flashes of intense movement.';
+
+  @override
+  String get skillsSkillDescriptionDistractionMath =>
+      'Count down from a random start number in fixed steps.';
+
+  @override
+  String get skillsSkillDescriptionStopSkill =>
+      'Pause, check tensioncheck old networks or mixed emotions, then ask Wise Mind what you need.';
+
+  @override
+  String get skillsSkillDescriptionPmr =>
+      'Tense each muscle group for 5s, then release for 15s.';
+
+  @override
+  String get skillsSkillDescriptionGrounding54321 =>
+      'Name 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste.';
+
+  @override
+  String get skillsSkillDescriptionImproveMoment =>
+      'Pick one focus: imagery, meaning, relaxation, break, or encouragement.';
+
+  @override
+  String get skillsSkillDescriptionWhatMakesDifference =>
+      'Compare what you see, hear, and feel today versus in the past.';
+
+  @override
+  String get skillsSkillDescriptionProsCons =>
+      'List short- and long-term pros and cons of urge vs. skill.';
+
+  @override
+  String get skillsSkillDescriptionProblemSolutionAnalysis =>
+      'Define the problem, set a goal, list options, pick one step.';
+
+  @override
+  String get skillsSkillDescriptionOppositeAction =>
+      'Act opposite to the emotion urge (fear, shame, anger, sadness).';
+
+  @override
+  String get skillsSkillDescriptionCheckFacts =>
+      'Separate observable facts from thoughts and assumptions.';
+
+  @override
+  String get skillsSkillDescriptionEmotionWave =>
+      'Notice the emotion in your body and stay with it as it rises and fades.';
+
+  @override
+  String get skillsSkillDescriptionRadicalAcceptance =>
+      'Acknowledge facts as they are without fighting them.';
+
+  @override
+  String get skillsSkillDescriptionWillingness =>
+      'Stay awake and open to what is needed.';
+
+  @override
+  String get skillsSkillDescriptionHalfSmile =>
+      'Relax your jaw and face into a gentle slight smile.';
+
+  @override
+  String get skillsSkillDescriptionFourStepsNewWay =>
+      'Find new ways using the following four steps.';
+
+  @override
+  String get skillsSkillDescriptionPositiveEvents =>
+      'Do something deliberately pleasant to counterbalance negative stress.';
+
+  @override
+  String get skillsSkillDescriptionWiseMind =>
+      'Choose and play your own meditation audio file.';
+
+  @override
+  String get skillsSkillDescriptionConnectionTether =>
+      'Picture an anchor connecting you to a trusted person.';
+
+  @override
+  String get skillsSkillDescriptionJustNotice =>
+      'Observe raw sensory input without words or judgments.';
+
+  @override
+  String get skillsSkillDescriptionDescribeFacts =>
+      'State plain observable facts instead of labels or judgments.';
+
+  @override
+  String get skillsSkillDescriptionOneMindfully =>
+      'Focus all attention on one single activity at a time.';
+
+  @override
+  String get skillsSkillDescriptionBodyscan =>
+      'Move attention step by step from feet to head.';
+
+  @override
+  String get skillsSkillDescriptionBreathAwareness =>
+      'Follow your natural breath in and out without changing it.';
+
+  @override
+  String get skillsSkillDescriptionLeavesOnStream =>
+      'Place each thought on a leaf and watch it float downstream.';
+
+  @override
+  String get skillsSkillDescriptionDefault => '';
+
+  @override
+  String get skillsSenseTitleEispack => 'Ice pack';
+
+  @override
+  String get skillsSenseTitleIgelball => 'Spiky massage ball';
+
+  @override
+  String get skillsSenseTitleKaltesWasser => 'Cold water over forearms';
+
+  @override
+  String get skillsSenseTitleGummiband => 'Acupressure ring / rubber band';
+
+  @override
+  String get skillsSenseTitleCenterShock => 'Sour candy / gum';
+
+  @override
+  String get skillsSenseTitleChillibonbon => 'Chili candy / hot sauce';
+
+  @override
+  String get skillsSenseTitleZitrone => 'Bite into a fresh lemon';
+
+  @override
+  String get skillsSenseTitleFishermans => 'Strong mint candy';
+
+  @override
+  String get skillsSenseTitleAmmoniak => 'Ammonia inhalant';
+
+  @override
+  String get skillsSenseTitleJapanischesOel => 'Japanese mint oil';
+
+  @override
+  String get skillsSenseTitleLavendel => 'Lavender oil';
+
+  @override
+  String get skillsSenseTitleKnackfolie => 'Bubble wrap';
+
+  @override
+  String get skillsSenseTitleSignalton => 'Sharp chime / tone';
+
+  @override
+  String get skillsSenseTitleMeeresrauschen => 'Nature sounds & white noise';
+
+  @override
+  String get skillsSenseTitleAugenbewegung => 'Rhythmic Eye Movements';
+
+  @override
+  String get skillsSenseTitleOptischeMuster =>
+      'Kaleidoscope & contrast patterns';
+
+  @override
+  String get skillsSenseTitleHeisserStuhl => 'Wall Sits';
+
+  @override
+  String get skillsSenseTitleTreppenlaufen => 'Stair Climbing';
+
+  @override
+  String get skillsSenseTitleSeilspringen => 'Jump rope';
+
+  @override
+  String get skillsSenseTitleStelleSprinten => 'Sprinting in place';
+
+  @override
+  String get skillsSenseTitleLiegestuetze => 'Push-ups';
+
+  @override
+  String get skillsSenseTitleKniebeugen => 'Squats';
+
+  @override
+  String get skillsSenseTitleTennisball => 'Tennis ball against the wall';
+
+  @override
+  String get skillsSenseTitleTanzen => 'Dance to music';
+
+  @override
+  String get skillsSenseDescriptionEispack =>
+      'Apply a cold pack or immerse face in cold water.';
+
+  @override
+  String get skillsSenseDescriptionIgelball =>
+      'Squeeze a spiky ball with both hands as firmly as tolerable, or roll it under the soles of your feet.';
+
+  @override
+  String get skillsSenseDescriptionKaltesWasser =>
+      'Turn the tap to ice cold and hold both forearms and wrists under running water for 30 to 60 seconds.';
+
+  @override
+  String get skillsSenseDescriptionGummiband =>
+      'Roll an acupressure ring firmly over your fingers or snap a rubber band on your wrist.';
+
+  @override
+  String get skillsSenseDescriptionCenterShock =>
+      'Chew sour gum or sour candy.';
+
+  @override
+  String get skillsSenseDescriptionChillibonbon =>
+      'Place a drop of hot sauce or chili candy on your tongue.';
+
+  @override
+  String get skillsSenseDescriptionZitrone =>
+      'Bite into a freshly sliced lemon.';
+
+  @override
+  String get skillsSenseDescriptionFishermans =>
+      'Slowly dissolve a eucalyptus candy and feel the cooling sensation when inhaling.';
+
+  @override
+  String get skillsSenseDescriptionAmmoniak =>
+      'Snap an inhalant ampoule and sniff cautiously. Do not apply directly to mucous membranes.';
+
+  @override
+  String get skillsSenseDescriptionJapanischesOel =>
+      'Rub a drop of mint oil onto your palms and breathe in deeply with hands in front of your face.';
+
+  @override
+  String get skillsSenseDescriptionLavendel =>
+      'Inhale strong, herbaceous lavender oil.';
+
+  @override
+  String get skillsSenseDescriptionKnackfolie =>
+      'Pop bubble wrap with thumb and index finger.';
+
+  @override
+  String get skillsSenseDescriptionSignalton =>
+      'Listen to a bell, singing bowl, or clear chime and follow the fading vibration to complete silence.';
+
+  @override
+  String get skillsSenseDescriptionMeeresrauschen =>
+      'Play ocean waves, thunderstorm, or white noise through headphones to block out external sensory overload.';
+
+  @override
+  String get skillsSenseDescriptionAugenbewegung =>
+      'Without moving your head, move your eyes rhythmically from left to right or from one corner of the ceiling to the opposite one.';
+
+  @override
+  String get skillsSenseDescriptionOptischeMuster =>
+      'Look at complex geometric mandalas or kaleidoscope patterns and trace the geometric symmetries.';
+
+  @override
+  String get skillsSenseDescriptionHeisserStuhl =>
+      'Back flat against the wall, knees bent at 90 degrees and hold. Intense muscle sensation in thighs releases high tension.';
+
+  @override
+  String get skillsSenseDescriptionTreppenlaufen =>
+      'Briskly walk up and down one or two flights of stairs to release high tension and reconnect with your body.';
+
+  @override
+  String get skillsSenseDescriptionSeilspringen =>
+      'Jump rope briskly for 1–2 minutes (or bounce on the balls of your feet without a rope) to discharge excess stress energy.';
+
+  @override
+  String get skillsSenseDescriptionStelleSprinten =>
+      'Sprint in place as fast as you can for 30 seconds, lifting your knees high. Engages large muscle groups.';
+
+  @override
+  String get skillsSenseDescriptionLiegestuetze =>
+      'Classic push-ups, or on your knees / against a wall. Feel your strength and bodily tension.';
+
+  @override
+  String get skillsSenseDescriptionKniebeugen =>
+      'Perform brisk or held squats. Strengthens leg muscles and brings your attention back into your body.';
+
+  @override
+  String get skillsSenseDescriptionTennisball =>
+      'Lean your back against the wall, feet at a right angle, place a tennis ball behind your back, and roll it up and down.';
+
+  @override
+  String get skillsSenseDescriptionTanzen =>
+      'Dance energetically to rhythmic music (e.g. flamenco or your favorite upbeat song).';
+
+  @override
+  String get skillsSenseDescriptionDefault => '';
+
+  @override
+  String get skillsSenseSafetyWarningEispack =>
+      'Important: Never apply a cold pack directly to bare skin without a cloth (or only with great care) to prevent frostbite!';
+
+  @override
+  String get skillsSenseSafetyWarningAmmoniak =>
+      'Use only while seated or standing with a secure footing. Do not apply directly to mucous membranes.';
+
+  @override
+  String get skillsSenseFilterLabelSpueren => 'Touch';
+
+  @override
+  String get skillsSenseFilterLabelSchmecken => 'Taste';
+
+  @override
+  String get skillsSenseFilterLabelRiechen => 'Smell';
+
+  @override
+  String get skillsSenseFilterLabelHoeren => 'Hearing';
+
+  @override
+  String get skillsSenseFilterLabelSehen => 'Vision';
+
+  @override
+  String get skillsSenseFilterLabelAktivitaet => 'Movement';
+
+  @override
+  String get skillsSenseFilterLabelDefault => 'All Senses';
+
+  @override
+  String get skillsCategoryBadgeCrisis => 'High Stress (> 70%)';
+
+  @override
+  String get skillsCategoryBadgeStressTolerance => 'Crisis Coping';
+
+  @override
+  String get skillsCategoryBadgeEmotion => 'Emotion Regulation';
+
+  @override
+  String get skillsCategoryBadgeMindfulness => 'Mindfulness Exercise';
+
+  @override
+  String get skillsDistractionWordCategoriesItem0 => 'Female first names';
+
+  @override
+  String get skillsDistractionWordCategoriesItem1 => 'Animals';
+
+  @override
+  String get skillsDistractionWordCategoriesItem2 => 'Cities & Countries';
+
+  @override
+  String get skillsDistractionWordCategoriesItem3 => 'Foods & Fruits';
+
+  @override
+  String get skillsDistractionWordCategoriesItem4 => 'Professions';
+
+  @override
+  String get skillsDistractionWordCategoriesItem5 => 'Plants & Trees';
+
+  @override
+  String get skillsDistractionWordCategoriesItem6 => 'Household items';
+
+  @override
+  String get skillsCheckFactsStepsItem0 =>
+      '1. What is the triggering event? (Only what a camera could record, without interpretations)';
+
+  @override
+  String get skillsCheckFactsStepsItem1 =>
+      '2. What automatic thoughts and judgments do I add? (“They hate me”, “I always fail”)';
+
+  @override
+  String get skillsCheckFactsStepsItem2 =>
+      '3. Does the intensity of my emotion fit the objective facts?';
+
+  @override
+  String get skillsCheckFactsStepsItem3 =>
+      '4. What is the worst realistic outcome, and how can I handle it?';
+
+  @override
+  String get skillsPositiveEventsSuggestionsItem0 =>
+      'Make a hot cup of tea or cocoa and drink it slowly.';
+
+  @override
+  String get skillsPositiveEventsSuggestionsItem1 =>
+      'Feel fresh air on your face during a walk.';
+
+  @override
+  String get skillsPositiveEventsSuggestionsItem2 =>
+      'Listen to three favorite songs on headphones.';
+
+  @override
+  String get skillsPositiveEventsSuggestionsItem3 =>
+      'Apply nice-smelling hand cream and massage your hands.';
+
+  @override
+  String get skillsPositiveEventsSuggestionsItem4 =>
+      'Enjoy a warm bath or a hot shower.';
+
+  @override
+  String get skillsPositiveEventsSuggestionsItem5 => 'Watch a comfort show.';
+
+  @override
+  String get skillsPmrBodyPartsItem0 => '1. Calves & feet';
+
+  @override
+  String get skillsPmrBodyPartsItem1 => '2. Thighs & buttocks';
+
+  @override
+  String get skillsPmrBodyPartsItem2 => '3. Abdomen';
+
+  @override
+  String get skillsPmrBodyPartsItem3 => '4. Neck & shoulders';
+
+  @override
+  String get skillsPmrBodyPartsItem4 => '5. Upper arms & biceps';
+
+  @override
+  String get skillsPmrBodyPartsItem5 => '6. Hands & forearms';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsItem0 =>
+      '\"... and it may be that this cannot be changed.\"';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsItem1 => '\"It is what it is.\"';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsItem2 =>
+      '\"I cannot undo what has happened.\"';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsItem3 =>
+      '\"Reality is exactly like this in this moment.\"';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsItem4 =>
+      '\"I am not fighting against reality right now.\"';
+
+  @override
+  String get skillsRadicalAcceptanceStatementsItem5 =>
+      '\"Pain is a part of life, suffering comes from resistance.\"';
+
+  @override
+  String get skillsStopStepsItem0A => 'STOP';
+
+  @override
+  String get skillsStopStepsItem0B =>
+      'Pause. Step back internally. Do not act yet.';
+
+  @override
+  String get skillsStopStepsItem1A => 'Check tension';
+
+  @override
+  String get skillsStopStepsItem1B =>
+      '> 70%: use high-stress skills first. < 70%: continue.';
+
+  @override
+  String get skillsStopStepsItem2A => 'Open to Wise Mind';
+
+  @override
+  String get skillsStopStepsItem2B =>
+      'Hand on chest/belly, relax jaw & hands, 10 slow breaths: inhale \"Wise\", exhale \"Mind\".';
+
+  @override
+  String get skillsStopStepsItem3A => 'Describe & check';
+
+  @override
+  String get skillsStopStepsItem3B =>
+      'Old network? -> Then vs. Now.\nMixed emotions? Name feelings and needs.';
+
+  @override
+  String get skillsStopStepsItem4A => 'Ask Wise Mind';
+
+  @override
+  String get skillsStopStepsItem4B =>
+      '1. What do I need right now?\n2. What is the wise action?\n3. Do it.';
+
+  @override
+  String get skillsGroundingItemsItem0A => '5 things you see';
+
+  @override
+  String get skillsGroundingItemsItem0B => '';
+
+  @override
+  String get skillsGroundingItemsItem1A => '4 things you hear';
+
+  @override
+  String get skillsGroundingItemsItem1B => '';
+
+  @override
+  String get skillsGroundingItemsItem2A => '3 things you feel';
+
+  @override
+  String get skillsGroundingItemsItem2B => '';
+
+  @override
+  String get skillsGroundingItemsItem3A => '2 things you smell';
+
+  @override
+  String get skillsGroundingItemsItem3B => '';
+
+  @override
+  String get skillsGroundingItemsItem4A => '1 thing you taste';
+
+  @override
+  String get skillsGroundingItemsItem4B => '';
+
+  @override
+  String get skillsImproveFacetsItem0A => 'Imagery';
+
+  @override
+  String get skillsImproveFacetsItem0B =>
+      'Imagine pleasant experiences, take an inner journey to a safe place, or look at travel guides or souvenir photos.';
+
+  @override
+  String get skillsImproveFacetsItem1A => 'Meaning';
+
+  @override
+  String get skillsImproveFacetsItem1B =>
+      'Look for deeper meaning even in unpleasant situations. Every frightening moment you master makes you stronger; focus on positive aspects.';
+
+  @override
+  String get skillsImproveFacetsItem2A => 'Relaxation';
+
+  @override
+  String get skillsImproveFacetsItem2B =>
+      'Adopt a relaxed, upright posture, turn your palms upward, relax your facial muscles, smile slightly, and notice your breathing (even while walking).';
+
+  @override
+  String get skillsImproveFacetsItem3A => 'Time-out';
+
+  @override
+  String get skillsImproveFacetsItem3B =>
+      'Interrupt a demanding day for a limited time: set a 10-minute timer, make a cup of tea, and put on gentle music.';
+
+  @override
+  String get skillsImproveFacetsItem4A => 'Encouragement';
+
+  @override
+  String get skillsImproveFacetsItem4B =>
+      'Speak encouragingly to yourself: “I can do this! I have overcome similar or worse situations, it will not last forever, I will do my best.”';
+
+  @override
+  String get skillsHalfSmileSituationsItem0A => 'Waking up in the morning';
+
+  @override
+  String get skillsHalfSmileSituationsItem0B =>
+      'Place a reminder symbol (e.g. the word “Smile”) on the wall or ceiling. Before getting up, breathe in and out gently 3× while holding a slight smile.';
+
+  @override
+  String get skillsHalfSmileSituationsItem1A => 'In free moments';
+
+  @override
+  String get skillsHalfSmileSituationsItem1B =>
+      'Wherever you are sitting or standing: look at something calming (a leaf, a painting), breathe quietly 3×, and smile gently.';
+
+  @override
+  String get skillsHalfSmileSituationsItem2A => 'When irritable';
+
+  @override
+  String get skillsHalfSmileSituationsItem2B =>
+      'When you notice irritability: breathe calmly in and out and hold the gentle smile for 3 breaths.';
+
+  @override
+  String get skillsHalfSmileSituationsItem3A => 'During mindfulness exercises';
+
+  @override
+  String get skillsHalfSmileSituationsItem3B =>
+      'Try to maintain a slight smile during all mindfulness exercises.';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem0A => 'Agency & Reactions';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem0B =>
+      'Are there differences in your agency and possibilities for reacting today (e.g. setting boundaries, leaving, saying no)?';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem1A => 'Environment';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem1B =>
+      'Are there differences in your current physical environment compared to then (place, safety, ways to retreat)?';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem2A => 'Social Conditions';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem2B =>
+      'Are there differences in the social conditions and the people around you today?';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem3A => 'Mental Resources';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem3B =>
+      'Are there differences in your mental resources, knowledge, experience, and skills today?';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem4A => 'Available Help';
+
+  @override
+  String get skillsWhatMakesDifferencePairsItem4B =>
+      'Are there differences in the help and support available to you today (e.g. trusted people, therapy, crisis contacts)?';
+
+  @override
+  String get skillsProblemSolutionStepsItem0A =>
+      'Step 1: Describe the problem concretely';
+
+  @override
+  String get skillsProblemSolutionStepsItem0B =>
+      'Describe the problem as accurately and objectively as possible instead of global judgments.';
+
+  @override
+  String get skillsProblemSolutionStepsItem1A =>
+      'Step 2: Formulate a concrete goal';
+
+  @override
+  String get skillsProblemSolutionStepsItem1B =>
+      'What would things look like if the problem were solved? Define a concrete, observable goal.';
+
+  @override
+  String get skillsProblemSolutionStepsItem2A => 'Step 3: Prioritize';
+
+  @override
+  String get skillsProblemSolutionStepsItem2B =>
+      'Decide which problem to tackle first: existential priorities first, or an easier problem for quick relief and confidence.';
+
+  @override
+  String get skillsProblemSolutionStepsItem3A => 'Step 4: Brainstorm solutions';
+
+  @override
+  String get skillsProblemSolutionStepsItem3B =>
+      'Gather many possible solutions and add realistic options.';
+
+  @override
+  String get skillsProblemSolutionStepsItem4A =>
+      'Step 5: Choose the best solution';
+
+  @override
+  String get skillsProblemSolutionStepsItem4B =>
+      'Pick the most realistic solution that is within your control, feasible soon, and likely to move you toward your goal.';
+
+  @override
+  String get skillsProblemSolutionStepsItem5A => 'Step 6: Plan the next steps';
+
+  @override
+  String get skillsProblemSolutionStepsItem5B =>
+      'Use “Old Way & New Way”: anticipate inner/outer obstacles and note who or what can support you.';
+
+  @override
+  String get skillsFourStepsNewWayItem0A => 'Step 1: Wise Mind';
+
+  @override
+  String get skillsFourStepsNewWayItem0B =>
+      'Place your hand where you feel Wise Mind best. Relax open hands and jaw muscles, smile gently. Slowly breathe in and out.';
+
+  @override
+  String get skillsFourStepsNewWayItem1A => 'Step 2: Brief stocktaking';
+
+  @override
+  String get skillsFourStepsNewWayItem1B =>
+      'Observe and describe without judging: How am I doing right now? What feelings and thoughts are present?';
+
+  @override
+  String get skillsFourStepsNewWayItem2A => 'Step 3: Think of the new way';
+
+  @override
+  String get skillsFourStepsNewWayItem2B =>
+      'Where do I want to go long-term? What are my goals? What does a meaningful life look like? Open yourself to advice from Wise Mind.';
+
+  @override
+  String get skillsFourStepsNewWayItem3A => 'Step 4: Ask Wise Mind for advice';
+
+  @override
+  String get skillsFourStepsNewWayItem3B =>
+      '“What do I need right now? How can I act wisely to take a step on the new path?”';
+
+  @override
+  String get skillsBodyscanStationsItem0A => '1. Soles & toes';
+
+  @override
+  String get skillsBodyscanStationsItem0B =>
+      'Feel the contact of your soles with the floor. Notice pressure, warmth, or coolness.';
+
+  @override
+  String get skillsBodyscanStationsItem1A => '2. Lower legs & calves';
+
+  @override
+  String get skillsBodyscanStationsItem1B =>
+      'Feel the weight of your legs, the contact with the surface, and the muscles of your calves.';
+
+  @override
+  String get skillsBodyscanStationsItem2A => '3. Thighs & pelvis';
+
+  @override
+  String get skillsBodyscanStationsItem2B =>
+      'Let your thighs become heavy. Release any tension in the pelvic area.';
+
+  @override
+  String get skillsBodyscanStationsItem3A => '4. Abdomen & back';
+
+  @override
+  String get skillsBodyscanStationsItem3B =>
+      'Notice the gentle rising and falling of your belly and the contact points along your back.';
+
+  @override
+  String get skillsBodyscanStationsItem4A => '5. Chest & heart space';
+
+  @override
+  String get skillsBodyscanStationsItem4B =>
+      'Expand your chest, making room for each breath.';
+
+  @override
+  String get skillsBodyscanStationsItem5A => '6. Hands & fingers';
+
+  @override
+  String get skillsBodyscanStationsItem5B =>
+      'Feel your palms and fingertips. Notice warmth, tingling, or stillness.';
+
+  @override
+  String get skillsBodyscanStationsItem6A => '7. Arms & shoulders';
+
+  @override
+  String get skillsBodyscanStationsItem6B =>
+      'Let forearms and upper arms rest heavily, consciously dropping your shoulders.';
+
+  @override
+  String get skillsBodyscanStationsItem7A => '8. Neck, jaw & face';
+
+  @override
+  String get skillsBodyscanStationsItem7B =>
+      'Unclench your jaw. Rest your tongue gently against your palate. Smooth your forehead.';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem0A => 'Judgment (harmful)';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem0B =>
+      '“The food is disgusting.”';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem0C => 'Fact (descriptive)';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem0D =>
+      '“The food tastes too salty to me.”';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem1A => 'Judgment (harmful)';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem1B => '“I failed.”';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem1C => 'Fact (descriptive)';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem1D =>
+      '“I did not finish this task today.”';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem2A => 'Judgment (harmful)';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem2B => '“He hates me.”';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem2C => 'Fact (descriptive)';
+
+  @override
+  String get skillsDescribeFactsComparisonsItem2D => '“He frowned today.”';
+
+  @override
+  String get skillsOppositeEmotionsAngstA => 'Fear / Panic';
+
+  @override
+  String get skillsOppositeEmotionsAngstB =>
+      'Action impulse: Avoidance, flight, withdrawal.';
+
+  @override
+  String get skillsOppositeEmotionsAngstC =>
+      'Opposite action:\n• Stay in the situation until fear decreases.\n• Head up, shoulders back, open body posture.';
+
+  @override
+  String get skillsOppositeEmotionsWutA => 'Anger / Rage';
+
+  @override
+  String get skillsOppositeEmotionsWutB =>
+      'Action impulse: Attack, yell, blame, slam doors.';
+
+  @override
+  String get skillsOppositeEmotionsWutC =>
+      'Opposite action:\n• Calmly step away to take space.\n• Consciously lower your voice and speak quietly.\n• Open your hands, relax your body.';
+
+  @override
+  String get skillsOppositeEmotionsSchamA => 'Shame / Guilt';
+
+  @override
+  String get skillsOppositeEmotionsSchamB =>
+      'Action impulse: Hide, avoid eye contact, make yourself invisible.';
+
+  @override
+  String get skillsOppositeEmotionsSchamC =>
+      'Opposite action:\n• Look up and hold eye contact.\n• If unjustified shame: Do what you feel ashamed of.';
+
+  @override
+  String get skillsOppositeEmotionsTrauerA => 'Sadness / Depression';
+
+  @override
+  String get skillsOppositeEmotionsTrauerB =>
+      'Action impulse: Stay in bed, darkness, isolation.';
+
+  @override
+  String get skillsOppositeEmotionsTrauerC =>
+      'Opposite action:\n• Open the curtains, turn on lights.\n• Meet with someone or go for a walk outside.';
+
+  @override
+  String get skillsSkillNameDistractionWords => 'Word Finding';
+
+  @override
+  String get skillsSkillNameDistractionGame => 'Games';
+
+  @override
+  String get skillsSkillDescriptionDistractionWords =>
+      'Name words for a random letter and category.';
+
+  @override
+  String get skillsSkillDescriptionDistractionGame =>
+      'Play a short jump-and-dodge reaction game.';
+
+  @override
+  String get skillsWiseMindAudioReadError =>
+      'Could not read the selected audio file.';
+
+  @override
+  String get skillsWiseMindAudioLoadError => 'Failed to load audio file.';
+
+  @override
+  String get skillsWiseMindAudioNotFound =>
+      'Audio file not found. Please pick it again.';
+
+  @override
+  String get skillsWiseMindAudioPlayError => 'Could not play audio file.';
+
+  @override
+  String get skillsWiseMindNoAudioSelected => 'No audio file selected';
+
+  @override
+  String get skillsWiseMindChooseAudio => 'Choose audio file';
+
+  @override
+  String get skillsWiseMindPlay => 'Play';
+
+  @override
+  String get skillsWiseMindPause => 'Pause';
+
+  @override
+  String get skillsWiseMindChangeAudio => 'Change';
+
+  @override
+  String get skillsWiseMindRemoveAudio => 'Remove';
+
+  @override
+  String get skillsDistractionWordsRefreshTooltip => 'New prompt';
+
+  @override
+  String get skillsDistractionMathRefreshTooltip => 'New numbers';
+
+  @override
+  String skillsCustomDeleteConfirm(String name) {
+    return 'Permanently delete \"$name\"?';
+  }
+
+  @override
+  String get logSectionOrderTitle => 'Section Order';
+
+  @override
+  String get logSectionOrderSubtitle =>
+      'Move sections up or down to change their order in the Protocol tab.';
+
+  @override
+  String get setupWizardTitle => 'Welcome to Logbook';
+
+  @override
+  String setupWizardStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get setupWizardSkip => 'Skip';
+
+  @override
+  String get setupWizardFinish => 'Finish';
+
+  @override
+  String get setupWizardNameQuestion => 'Would you like to enter a name?';
+
+  @override
+  String get setupWizardNameSubtitle =>
+      'Optional — used in the greeting and PDF exports. You can change it anytime in Settings.';
+
+  @override
+  String get setupWizardDissociationQuestion => 'Enable dissociation features?';
+
+  @override
+  String get setupWizardBehaviorsQuestion =>
+      'Your Problem Behaviors & New Ways';
+
+  @override
+  String get setupWizardBehaviorsSubtitle =>
+      'Add, rename, or remove items below. You can change these anytime in Log Settings.';
+
+  @override
+  String get setupWizardNewItemHint => 'Add item...';
+
+  @override
+  String get setupWizardCrisisQuestion => 'Show crisis safety contact buttons?';
+
+  @override
+  String get setupWizardCrisisSubtitle =>
+      'Optionally configure numbers for quick calling during high distress.';
 }

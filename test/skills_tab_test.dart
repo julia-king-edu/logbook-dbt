@@ -107,15 +107,15 @@ void main() {
   });
 
   group('PredefinedSkills Catalog', () {
-    test('has 6 skills for crisis, 5 for stressTolerance, 8 for emotion, 8 for mindfulness', () {
-      expect(PredefinedSkills.forCategory(SkillCategory.crisis).length, 6);
+    test('has 8 skills for crisis, 5 for stressTolerance, 6 for emotion, 8 for mindfulness', () {
+      expect(PredefinedSkills.forCategory(SkillCategory.crisis).length, 8);
       expect(
         PredefinedSkills.forCategory(SkillCategory.stressTolerance).length,
         5,
       );
-      expect(PredefinedSkills.forCategory(SkillCategory.emotion).length, 8);
+      expect(PredefinedSkills.forCategory(SkillCategory.emotion).length, 6);
       expect(PredefinedSkills.forCategory(SkillCategory.mindfulness).length, 8);
-      expect(PredefinedSkills.physicalActivityItems.length, 7);
+      expect(PredefinedSkills.physicalActivityItems.length, 8);
     });
 
     test('sensory stimuli has items across all 5 senses', () {
@@ -143,7 +143,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestableWidget(
-          child: LogbookHome(database: database),
+          child: LogbookHome(database: database, promptSetupIfNeeded: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -153,7 +153,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify category headers
-      expect(find.text('Skillskette'), findsOneWidget);
+      expect(find.text('Hochspannungs-Skillskette'), findsOneWidget);
+      expect(find.text('Antidissoziations-Skillskette'), findsOneWidget);
       expect(find.text('Hochstress (> 70%)'), findsOneWidget);
       expect(find.text('Krisenbewältigung'), findsOneWidget);
       expect(find.text('Gefühlsregulation'), findsOneWidget);
@@ -161,7 +162,7 @@ void main() {
 
       // Verify initial 3 crisis skills are visible
       expect(find.text('Starke Sinnesreize'), findsWidgets);
-      expect(find.text('Atemübung'), findsWidgets);
+      expect(find.text('Beruhigende Atmung'), findsWidgets);
       expect(find.text('Körperliche Aktivität'), findsWidgets);
 
       // Verify initial 3 emotion skills are visible
@@ -170,9 +171,9 @@ void main() {
       expect(find.text('Emotionssurfen'), findsWidgets);
 
       // Verify initial 3 mindfulness skills are visible
-      expect(find.text('Wise Mind'), findsWidgets);
+      expect(find.text('Wise Mind Meditation'), findsWidgets);
       expect(find.text('Verbundenheit spüren'), findsWidgets);
-      expect(find.text('Wahrnehmen ohne Worte'), findsWidgets);
+      expect(find.text('Wahrnehmen'), findsWidgets);
     });
 
     testWidgets('clicking skill card opens guidance sheet and interactive features work', (tester) async {
@@ -183,7 +184,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestableWidget(
-          child: LogbookHome(database: database),
+          child: LogbookHome(database: database, promptSetupIfNeeded: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -191,12 +192,12 @@ void main() {
       await tester.tap(find.text('Skills'));
       await tester.pumpAndSettle();
 
-      // Tap 'Atemübung'
-      await tester.tap(find.text('Atemübung').first);
+      // Tap 'Beruhigende Atmung'
+      await tester.tap(find.text('Beruhigende Atmung').first);
       await tester.pumpAndSettle();
 
       // Guidance sheet is open
-      expect(find.text('Atemrhythmus:\n3s Ein - 1s Halten - 5s Aus - 1s Pause'), findsOneWidget);
+      expect(find.text('Atemrhythmus'), findsOneWidget);
 
       // Close guidance sheet
       await tester.tap(find.byIcon(Icons.close_rounded));
@@ -220,7 +221,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestableWidget(
-          child: LogbookHome(database: database),
+          child: LogbookHome(database: database, promptSetupIfNeeded: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -234,15 +235,17 @@ void main() {
 
       // Verify templates modal is shown
       expect(find.text('Skill hinzufügen'), findsOneWidget);
-      expect(find.text('Ablenkung'), findsOneWidget);
+      expect(find.text('Kopfrechnen'), findsOneWidget);
+      expect(find.text('Wortfindung'), findsOneWidget);
+      expect(find.text('Games'), findsOneWidget);
       expect(find.text('Eigenen Skill erstellen'), findsOneWidget);
 
-      // Add first template (Ablenkung) by tapping the skill card
-      await tester.tap(find.text('Ablenkung'));
+      // Add Kopfrechnen template by tapping the skill card
+      await tester.tap(find.text('Kopfrechnen'));
       await tester.pumpAndSettle();
 
       // Verify added template is now in the active list
-      expect(find.text('Ablenkung'), findsOneWidget);
+      expect(find.text('Kopfrechnen'), findsOneWidget);
     });
 
     testWidgets('emergency skill kit displays Skillskette', (tester) async {
@@ -277,7 +280,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Starke Sinnesreize'), findsOneWidget);
-      expect(find.text('Atemübung'), findsOneWidget);
+      expect(find.text('Beruhigende Atmung'), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (w) =>
@@ -363,9 +366,12 @@ void main() {
 
       final totalCount = PredefinedSkills.sensoryStimuliItems.length;
       expect(find.text('Show all ($totalCount)'), findsOneWidget);
+      final sensoryFavCount = PredefinedSkills.sensoryStimuliItems
+          .where((item) => currentState.favoriteSenseItems.contains(item.id))
+          .length;
       expect(
         find.byIcon(Icons.star_rounded),
-        findsNWidgets(currentState.favoriteSenseItems.length),
+        findsNWidgets(sensoryFavCount),
       );
       expect(find.byIcon(Icons.star_border_rounded), findsNothing);
 

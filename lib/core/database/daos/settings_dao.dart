@@ -142,6 +142,8 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     'showDailyEntriesInWeeklyEvents':
         config.reviewShowDailyEntriesInWeeklyEvents,
     'daysSinceBehavior': config.reviewDaysSinceBehavior,
+    'logSectionOrder': config.logSectionOrder,
+    'setupCompleted': config.setupCompleted,
   };
 
   void _applyReviewSettingsJson(LogbookConfig config, String raw) {
@@ -193,6 +195,23 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     }
     if (map['daysSinceBehavior'] is String) {
       config.reviewDaysSinceBehavior = map['daysSinceBehavior'] as String;
+    }
+    if (map['logSectionOrder'] is List) {
+      final valid = LogbookConfig.defaultLogSectionOrder.toSet();
+      final parsed = (map['logSectionOrder'] as List)
+          .map((e) => e.toString())
+          .where((id) => valid.contains(id))
+          .toList();
+      final seen = parsed.toSet();
+      for (final def in LogbookConfig.defaultLogSectionOrder) {
+        if (!seen.contains(def)) parsed.add(def);
+      }
+      config.logSectionOrder
+        ..clear()
+        ..addAll(parsed);
+    }
+    if (map['setupCompleted'] is bool) {
+      config.setupCompleted = map['setupCompleted'] as bool;
     }
   }
 

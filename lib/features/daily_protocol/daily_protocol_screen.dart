@@ -296,26 +296,17 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
 
         // 0. Tagesziel evaluation
         _buildDailyGoalCard(l10n),
-        const SizedBox(height: LogbookGaps.section),
-
-        // 1. What happened?
-        _buildSectionOne(l10n),
-        const SizedBox(height: LogbookGaps.section),
-
-        // 2. Symptome
-        _buildSectionTwo(l10n),
-        const SizedBox(height: LogbookGaps.section),
-
-        // 3. Neue Wege
-        _buildSectionThree(l10n),
-        const SizedBox(height: LogbookGaps.section),
-
-        // 4. Problemverhalten
-        _buildSectionFour(l10n),
-        const SizedBox(height: LogbookGaps.section),
-
-        // 5. Tagesprotokoll
-        _buildSectionFive(l10n),
+        for (final sectionKey in widget.config.logSectionOrder) ...[
+          const SizedBox(height: LogbookGaps.section),
+          switch (sectionKey) {
+            'whatHappened' => _buildSectionOne(l10n),
+            'symptoms' => _buildSectionTwo(l10n),
+            'newWays' => _buildSectionThree(l10n),
+            'problemBehavior' => _buildSectionFour(l10n),
+            'dailyProtocol' => _buildSectionFive(l10n),
+            _ => const SizedBox.shrink(),
+          },
+        ],
         ],
       ],
     );

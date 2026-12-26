@@ -174,14 +174,14 @@
   },
   "dailyGoalAchievedLabel": "Daily goal achieved?",
   "dailyGoalNotSet": "No daily goal set.",
-  "whatHappenedHeader": "1. Daily reflection",
+  "whatHappenedHeader": "Daily reflection",
   "pleasantEventsLabel": "Pleasant events",
   "pleasantEventsHint": "What pleasant things happened today?",
   "difficultEventsLabel": "Unpleasant events",
   "difficultEventsHint": "What difficult things happened today?",
   "selfEfficacyLabel": "Self-efficacy moment",
   "selfEfficacyHint": "What did I do well today?",
-  "symptomsHeader": "2. Symptoms",
+  "symptomsHeader": "Symptoms",
   "distressLabel": "Distress",
   "distressScale": "0 = none – 5 = very high",
   "selfCompassionLabel": "Self-compassion",
@@ -198,17 +198,17 @@
   "dissociationScale": "0 = none – 5 = very severe",
   "sleepQualityLabel": "Sleep quality",
   "sleepQualityScale": "0 = not restful – 5 = excellent",
-  "newWaysHeader": "3. New ways",
+  "newWaysHeader": "New ways",
   "thoughtOfIt": "Thought of it",
   "triedIt": "Tried it",
   "triedItScale": "0 = not at all – 5 = frequently",
   "skillsAppliedLabel": "Skills applied?",
   "therapyTrustLabel": "Trust in therapy",
   "therapyTrustScale": "0 = none – 5 = very strong",
-  "problemBehaviorHeader": "4. Problem behavior",
+  "problemBehaviorHeader": "Problem behavior",
   "urgeLabel": "Urge",
   "actionTakenLabel": "Action taken",
-  "dailyProtocolSectionHeader": "5. Influences",
+  "dailyProtocolSectionHeader": "Influences",
   "pleasantActivitiesLabel": "Pleasant activities pursued?",
   "pleasantActivitiesScale": "0 = none – 5 = many",
   "exerciseLabel": "Exercised?",
@@ -326,8 +326,8 @@
   "dayCycleSubtitle": "Choose when your 24-hour day begins. The tension curve will adjust accordingly.",
   "saveDayCycle": "Save day cycle",
   "showTensionDotNumbersLabel": "Show numbers on tension points",
-  "showDissociationDiaryLabel": "Enable dissociation diary",
-  "showDissociationDiarySubtitle": "Allows choosing the dissociation questionnaire during high-tension analyses and includes it in Review and PDF export.",
+  "showDissociationDiaryLabel": "Enable dissociation features",
+  "showDissociationDiarySubtitle": "Enables the dissociation diary, anti-dissociation skill chain, dissociation skills tab, and the relvant pages in the PDF export.",
   "curveLockSection": "Curve lock",
   "curveLockSubtitle": "Protects past days from accidental edits.",
   "curveLockAllOff": "Lock nothing",
@@ -550,5 +550,628 @@
   "notificationGoalTitle": "Set daily goal",
   "notificationGoalBody": "What would you like to achieve or put into practice today?",
   "notificationGoalChannelName": "Daily goal",
-  "notificationGoalChannelDescription": "Reminders to set your daily goal."
+  "notificationGoalChannelDescription": "Reminders to set your daily goal.",
+  "skillsChainTitle": "Skill Chain",
+  "skillsChainHighStressTitle": "High-Stress Chain",
+  "skillsChainDissociationTitle": "Anti-Dissociation Chain",
+  "skillsTabHighTension": "High Tension",
+  "skillsTabDissociation": "Dissociation",
+  "skillsCustomDeleteBlockedInOtherChain": "Cannot delete: used in the other tab’s skill chain.",
+  "skillsCustomDeleteOtherTabWarning": "“{name}” is still active in the other tab. Deleting it will remove it from both tabs.",
+  "@skillsCustomDeleteOtherTabWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsChainSubtitle": "Tap a skill to open instructions.",
+  "skillsChainEmergencySubtitle": "Tap a skill to open instructions:",
+  "skillsSwipeToSwitchChainHint": "Swipe left or right to switch chain",
+  "skillsCrisisCategoryTitle": "High-Stress (> 70%)",
+  "skillsCrisisCategorySubtitle": "Skills for acute high tension",
+  "skillsStressToleranceCategoryTitle": "Crisis Coping",
+  "skillsStressToleranceCategorySubtitle": "Skills for meaningful action in difficult situations",
+  "skillsEmotionCategoryTitle": "Emotion Regulation",
+  "skillsEmotionCategorySubtitle": "Skills for understanding and managing emotions",
+  "skillsMindfulnessCategoryTitle": "Mindfulness Exercises",
+  "skillsMindfulnessCategorySubtitle": "Skills for increasing presence and self-awareness.",
+  "skillsEmptyCategory": "No active skills in this category. Click [+] to add skills.",
+  "skillsCustomBadge": "Custom skill",
+  "skillsAddSkillTooltip": "Add skill",
+  "skillsAssignToChainTooltip": "Assign to skill chain",
+  "skillsAssignToHighStressTooltip": "Assign to high-stress chain",
+  "skillsAssignToDissociationTooltip": "Assign to anti-dissociation chain",
+  "skillsAssignSheetTitle": "Assign to Skill Chain",
+  "skillsAssignHighStressSheetTitle": "High-Stress Chain",
+  "skillsAssignDissociationSheetTitle": "Anti-Dissociation Chain",
+  "skillsAssignSelectedPrefix": "Selected:",
+  "skillsAssignRecommendation": "Recommendation: Use slots 1–3 for high-stress skills (> 70%) and slots 4–5 (optional) for crisis coping or emotion regulation.",
+  "skillsAssignDissociationRecommendation": "Assign grounding and sensory skills that help you reconnect when dissociating.",
+  "skillsSlot1Rec": "Slot 1: High stress (e.g. sensory emergency stop)",
+  "skillsSlot2Rec": "Slot 2: High stress (e.g. calm body / breathing)",
+  "skillsSlot3Rec": "Slot 3: High stress (e.g. cognitive distraction / movement)",
+  "skillsSlot4Rec": "Slot 4: Crisis coping / emotion regulation",
+  "skillsSlot5Rec": "Slot 5 (optional): Crisis coping / emotion regulation",
+  "skillsSlotUnassigned": "Not yet assigned",
+  "skillsAddSheetTitle": "Add Skill",
+  "skillsFromTemplatesTitle": "Choose from templates:",
+  "skillsAllTemplatesAdded": "All predefined skills of this category are already active.",
+  "skillsCreateCustomButton": "Create custom skill",
+  "skillsCreateCustomTitle": "Create Custom Skill",
+  "skillsCustomNameLabel": "Skill name",
+  "skillsCustomChooseIcon": "Choose icon:",
+  "skillsCustomDescLabel": "Description / Instructions",
+  "skillsCustomCancelAction": "Cancel",
+  "skillsCustomCreateAction": "Create",
+  "skillsCustomDeleteAction": "Delete skill",
+  "skillsCustomInstructionsTitle": "Your personal instructions:",
+  "skillsCustomNoDesc": "No additional description provided.",
+  "skillsTimerStartLabel": "Start timer",
+  "skillsAddCustomSubSkillButton": "Add custom option",
+  "skillsCustomSubSkillTitleLabel": "Title",
+  "skillsCustomSubSkillDescLabel": "Short description",
+  "skillsCustomSubSkillCategoryLabel": "Sense / Area",
+  "skillsCustomSubSkillTimerLabel": "Timer in seconds (optional)",
+  "skillsPacedBreathingRhythm": "Breathing rhythm",
+  "skillsPacedInhale": "Inhale...\n(3 sec.)",
+  "skillsPacedHold": "Hold...\n(1 sec.)",
+  "skillsPacedExhale": "Exhale...\n(5 sec.)",
+  "skillsPacedPause": "Pause...\n(1 sec.)",
+  "skillsPacedReady": "Ready to\nBreathe",
+  "skillsPacedStart": "Start breathing rhythm",
+  "skillsPacedStop": "Pause breathing cycle",
+  "skillsPacedVagusNote": "Prolonged exhalation lowers pulse and blood pressure.",
+  "skillsWallsitsInstructionsTitle": "Instructions:",
+  "skillsWallsitsInstructions": "1. Stand with your back flat against an open wall.\n2. Slide down until your thighs are parallel to the floor (knees at 90°).\n3. Let your arms hang loose (do not rest hands on thighs!).\n4. Hold this posture and focus all attention on the burning sensation in your quadriceps.",
+  "skillsWallsitsGoal": "Goal: 60 seconds",
+  "skillsWallsitsStart": "Start timer (60s)",
+  "skillsWallsitsStop": "Stop timer",
+  "skillsMathNote": "Continue the math chain as long as possible.",
+  "skillsDistractionMathModeTitle": "Math Chain",
+  "skillsDistractionWordsModeTitle": "Word Finding",
+  "skillsDistractionWordsPrefix": "Find as many words as possible in your head starting with",
+  "skillsDistractionWordsConnector": "in the category",
+  "skillsDistractionWordLetters": "ABCDEFGHIJKLMNOPQRSTUVWZ",
+  "skillsDistractionGameModeTitle": "Mini Runner Game",
+  "skillsDistractionGameHint": "Tap “Jump” to jump over blocks.",
+  "skillsDistractionGameStart": "Start game",
+  "skillsDistractionGameJump": "Jump",
+  "skillsDistractionGameRestart": "Restart",
+  "skillsPmrTenseTitle": "Tense!",
+  "skillsPmrReleaseTitle": "Relax...",
+  "skillsPmrReadyTitle": "Get ready for PMR",
+  "skillsPmrReadyDetail": "5 seconds of maximum tension, followed by 15 seconds of relaxation.",
+  "skillsPmrStartButton": "Start exercise",
+  "skillsPmrCompletedTitle": "All muscle groups completed!",
+  "skillsGroundingPrompt": "Complete the steps one by one:",
+  "skillsOppositePrompt": "Which emotion are you feeling right now?",
+  "skillsEmotionWaveNote": "A current emotional intensity often lasts only about 60 to 90 seconds if you let it flow through your body like a wave without fueling it further with new thoughts. Repeat the exercise if necessary.",
+  "skillsEmotionWave90s": "90 seconds",
+  "skillsEmotionWaveStart": "Ride the wave",
+  "skillsEmotionWaveStop": "Stop surfing",
+  "skillsRadicalAcceptanceFormulaTitle": "Core Concept:",
+  "skillsRadicalAcceptanceFormula": "“And this is how it is right now.”",
+  "skillsRadicalAcceptanceDetail": "Radical acceptance describes an attitude of acceptance toward unchangeable facts and the emotions associated with them.\nIt does not mean approving of or giving up on a situation, but rather that you stop fighting futile battles against unchangeable facts in order to regain your ability to act.",
+  "skillsWillingHandsTitle": "Willing Hands",
+  "skillsWillingHandsDetail": "An accepting turn toward life: stay awake and open, do what is necessary and possible right now, and listen to Wise Mind instead of “forcing your head through a wall”.\n\nRest forearms loosely, turn both palms upward, and let your shoulders drop.",
+  "skillsHalfSmileTitle": "Tutorial",
+  "skillsHalfSmileDetail": "Relax your forehead, chin, neck, and shoulders (briefly tense them and then let them go). Lift the corners of your mouth slightly to form a gentle smile that is barely visible from the outside but clearly felt on the inside.",
+  "skillsWhatMakesDifferenceIntro": "Consciously check what is different today compared to back then. What differences exist in these areas? Is an old emotional network active?",
+  "skillsWhatMakesDifferenceTodayHeader": "Area",
+  "skillsWhatMakesDifferenceThenHeader": "Difference Question (Today vs. Then)",
+  "skillsProsConsProblemHeader": "Problem Behavior",
+  "skillsProsConsSkillsHeader": "Using Skills",
+  "skillsProsConsProsLabel": "Pros",
+  "skillsProsConsConsLabel": "Cons",
+  "skillsProsConsShortTermLabel": "Short-term",
+  "skillsProsConsLongTermLabel": "Long-term",
+  "skillsProsConsEmptyHint": "Add your own points …",
+  "skillsOldWayTitle": "Old Way",
+  "skillsOldWayDetail": "Self-harm, substances, isolation, blame.",
+  "skillsNewWayTitle": "New Way",
+  "skillsNewWayDetail": "Use skills, self-respect, long-term life goals.",
+  "skillsPositiveEventsTitle": "Possible ways to counterbalance",
+  "skillsWiseMindNote": "Wise Mind is the inner center: The integration of Rational Mind (logic, facts) and Emotion Mind (feelings, urges).",
+  "skillsWiseMindImpulseTitle": "Centering impulse:",
+  "skillsWiseMindImpulse": "“Breathe deeply into your abdomen. In the pause after exhaling, ask yourself: What does my Wise Mind advise me?”",
+  "skillsWiseMindButton": "60s Stillness & Reflection",
+  "skillsConnectionTetherTitle": "The Invisible Tether (Relationship Anchor):",
+  "skillsConnectionTetherDetail": "1. Close your eyes for a moment.\n2. Think of someone (or a pet) who cares about you: A friend, pet, partner, or family member.\n3. Imagine a fine, glowing cord leading from your heart directly to this person.\n4. Notice: This connection does not break just because you are physically apart. You are not alone.",
+  "skillsJustNoticeNote": "Register pure sensory input without attaching judgments. No descriptions, no judgments.",
+  "skillsJustNotice2Min": "2 minutes of presence",
+  "skillsJustNoticeStart": "Start",
+  "skillsJustNoticeStop": "Stop",
+  "skillsOneMindfullyNote": "Do something with undivided attention. If your mind wanders: notice it without judging and return to the task at hand.",
+  "skillsOneMindfully3Min": "3 Minutes Focus",
+  "skillsOneMindfullyStart": "Start 3-minute focus",
+  "skillsOneMindfullyStop": "End focus",
+  "skillsBodyscanBack": "Back",
+  "skillsBodyscanNext": "Next area",
+  "skillsBreathAwarenessNote": "Observe your breath. Count after each exhalation: 1, 2, ... up to 20. If distracted, start again at 1.",
+  "skillsLeavesOnStreamNote": "Imagine a gently flowing woodland stream. Whenever a thought appears, place it on a falling leaf and watch it float downstream.",
+  "skillsLeavesOnStreamHint": "Enter a distressing thought...",
+  "skillsOppositeActionTitle": "Opposite action",
+  "skillsActionUrgeTitle": "Action urge",
+  "skillsBackToEmotions": "Back to overview",
+  "skillsBreathTapCircleHint": "Tap circle to count breaths",
+  "skillsEditCustomTitle": "Edit skill",
+  "skillsCustomSaveAction": "Save",
+  "skillsMathStartBoxInstruction": "Keep this starting number in mind.",
+  "skillsMathStep1BoxTitle": "– 3",
+  "skillsMathStep1BoxInstruction": "Subtract 3",
+  "skillsMathStep2BoxTitle": "× 2",
+  "skillsMathStep2BoxInstruction": "Multiply by 2",
+  "skillsMathCycleRepeatInstruction": "Repeat the cycle mentally: – 3, then × 2, then – 3, then × 2 ...",
+  "skillsMathNewStartNumberButton": "New start number",
+  "skillsLeavesEmptyPrompt": "Type a thought above\nto place it on a leaf in the stream.",
+  "skillsPmrNextGroup": "Next group",
+  "skillsPmrBodyPartsTitle": "Muscle groups in order:",
+  "skillsRadicalAcceptanceStatementsTitle": "Example statements for radical acceptance:",
+  "skillsSensoryShowFavoritesOnly": "Show favorites only",
+  "skillsSensoryNoFavorites": "No favorite sensory stimuli in this category yet.",
+  "skillsSlotAssignedSnackbar": "“{name}” was assigned to slot {slot} of the skill chain.",
+  "@skillsSlotAssignedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsTemplateAddedSnackbar": "“{name}” added.",
+  "@skillsTemplateAddedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsCustomCreatedSnackbar": "Custom skill “{name}” created.",
+  "@skillsCustomCreatedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsCustomDeletedSnackbar": "“{name}” removed.",
+  "@skillsCustomDeletedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsWallsitsRemaining": "{sec} seconds",
+  "@skillsWallsitsRemaining": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDistractionMathRule": "Rule: − {sub}, then × 2 (continue endlessly in your head)",
+  "@skillsDistractionMathRule": {
+    "placeholders": {
+      "sub": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDistractionWordsPrompt": "Find as many words as possible in your head starting with “{letter}” in: {category}",
+  "@skillsDistractionWordsPrompt": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsDistractionGameScore": "Score: {score}",
+  "@skillsDistractionGameScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDistractionGameBest": "All-time best: {best}",
+  "@skillsDistractionGameBest": {
+    "placeholders": {
+      "best": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsDistractionGameOver": "Game over! Score: {score}",
+  "@skillsDistractionGameOver": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsPmrTenseDetail": "Hold the tension for {sec} more seconds!",
+  "@skillsPmrTenseDetail": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsPmrReleaseDetail": "Instantly release all tension. Feel the tingling, warmth, and heaviness in your hands and shoulders. Notice for {sec} more seconds.",
+  "@skillsPmrReleaseDetail": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsPmrNextGroupHint": "Next group: {group}",
+  "@skillsPmrNextGroupHint": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsEmotionWaveRemaining": "{sec} seconds",
+  "@skillsEmotionWaveRemaining": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsWiseMindSeconds": "{sec} s",
+  "@skillsWiseMindSeconds": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsJustNoticeSeconds": "{sec} seconds",
+  "@skillsJustNoticeSeconds": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsOneMindfullySeconds": "{sec} seconds",
+  "@skillsOneMindfullySeconds": {
+    "placeholders": {
+      "sec": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsCustomEditedSnackbar": "Skill \"{name}\" saved.",
+  "@skillsCustomEditedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillsMathStartBoxTitle": "Start number: {val}",
+  "@skillsMathStartBoxTitle": {
+    "placeholders": {
+      "val": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsSensoryShowAll": "Show all ({count})",
+  "@skillsSensoryShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skillsSkillNameSensoryStimuli": "Intense Sensory Stimuli",
+  "skillsSkillNamePacedBreathing": "Paced Breathing",
+  "skillsSkillNameWallsits": "Physical Activity",
+  "skillsSkillNameDistractionMath": "Mental Math",
+  "skillsSkillNameStopSkill": "STOP – Ask Wise Mind",
+  "skillsSkillNamePmr": "PMR",
+  "skillsSkillNameGrounding54321": "5-4-3-2-1",
+  "skillsSkillNameImproveMoment": "IMPROVE the Moment",
+  "skillsSkillNameWhatMakesDifference": "Then vs. Now",
+  "skillsSkillNameProsCons": "Pros & Cons",
+  "skillsSkillNameProblemSolutionAnalysis": "Problem & Solution",
+  "skillsSkillNameOppositeAction": "Opposite Action",
+  "skillsSkillNameCheckFacts": "Check the Facts",
+  "skillsSkillNameEmotionWave": "Emotion Surfing",
+  "skillsSkillNameRadicalAcceptance": "Radical Acceptance",
+  "skillsSkillNameWillingness": "Willingness",
+  "skillsSkillNameHalfSmile": "Half-Smile",
+  "skillsSkillNameFourStepsNewWay": "Four Steps to the New Way",
+  "skillsSkillNamePositiveEvents": "Counter with Positives",
+  "skillsSkillNameWiseMind": "Wise Mind Meditation",
+  "skillsSkillNameConnectionTether": "Connection Anchor",
+  "skillsSkillNameJustNotice": "Just Notice",
+  "skillsSkillNameDescribeFacts": "Describe Facts",
+  "skillsSkillNameOneMindfully": "One-Mindfully",
+  "skillsSkillNameBodyscan": "Body Scan",
+  "skillsSkillNameBreathAwareness": "Breath Awareness",
+  "skillsSkillNameLeavesOnStream": "Leaves on a Stream",
+  "skillsSkillDescriptionSensoryStimuli": "Use cold, sour, spicy, scent, touch, or sound stimuli.",
+  "skillsSkillDescriptionPacedBreathing": "Inhale 3s, hold 1s, exhale 5s, pause 1s.",
+  "skillsSkillDescriptionWallsits": "Brief flashes of intense movement.",
+  "skillsSkillDescriptionDistractionMath": "Count down from a random start number in fixed steps.",
+  "skillsSkillDescriptionStopSkill": "Pause, check tensioncheck old networks or mixed emotions, then ask Wise Mind what you need.",
+  "skillsSkillDescriptionPmr": "Tense each muscle group for 5s, then release for 15s.",
+  "skillsSkillDescriptionGrounding54321": "Name 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste.",
+  "skillsSkillDescriptionImproveMoment": "Pick one focus: imagery, meaning, relaxation, break, or encouragement.",
+  "skillsSkillDescriptionWhatMakesDifference": "Compare what you see, hear, and feel today versus in the past.",
+  "skillsSkillDescriptionProsCons": "List short- and long-term pros and cons of urge vs. skill.",
+  "skillsSkillDescriptionProblemSolutionAnalysis": "Define the problem, set a goal, list options, pick one step.",
+  "skillsSkillDescriptionOppositeAction": "Act opposite to the emotion urge (fear, shame, anger, sadness).",
+  "skillsSkillDescriptionCheckFacts": "Separate observable facts from thoughts and assumptions.",
+  "skillsSkillDescriptionEmotionWave": "Notice the emotion in your body and stay with it as it rises and fades.",
+  "skillsSkillDescriptionRadicalAcceptance": "Acknowledge facts as they are without fighting them.",
+  "skillsSkillDescriptionWillingness": "Stay awake and open to what is needed.",
+  "skillsSkillDescriptionHalfSmile": "Relax your jaw and face into a gentle slight smile.",
+  "skillsSkillDescriptionFourStepsNewWay": "Find new ways using the following four steps.",
+  "skillsSkillDescriptionPositiveEvents": "Do something deliberately pleasant to counterbalance negative stress.",
+  "skillsSkillDescriptionWiseMind": "Choose and play your own meditation audio file.",
+  "skillsSkillDescriptionConnectionTether": "Picture an anchor connecting you to a trusted person.",
+  "skillsSkillDescriptionJustNotice": "Observe raw sensory input without words or judgments.",
+  "skillsSkillDescriptionDescribeFacts": "State plain observable facts instead of labels or judgments.",
+  "skillsSkillDescriptionOneMindfully": "Focus all attention on one single activity at a time.",
+  "skillsSkillDescriptionBodyscan": "Move attention step by step from feet to head.",
+  "skillsSkillDescriptionBreathAwareness": "Follow your natural breath in and out without changing it.",
+  "skillsSkillDescriptionLeavesOnStream": "Place each thought on a leaf and watch it float downstream.",
+  "skillsSkillDescriptionDefault": "",
+  "skillsSenseTitleEispack": "Ice pack",
+  "skillsSenseTitleIgelball": "Spiky massage ball",
+  "skillsSenseTitleKaltesWasser": "Cold water over forearms",
+  "skillsSenseTitleGummiband": "Acupressure ring / rubber band",
+  "skillsSenseTitleCenterShock": "Sour candy / gum",
+  "skillsSenseTitleChillibonbon": "Chili candy / hot sauce",
+  "skillsSenseTitleZitrone": "Bite into a fresh lemon",
+  "skillsSenseTitleFishermans": "Strong mint candy",
+  "skillsSenseTitleAmmoniak": "Ammonia inhalant",
+  "skillsSenseTitleJapanischesOel": "Japanese mint oil",
+  "skillsSenseTitleLavendel": "Lavender oil",
+  "skillsSenseTitleKnackfolie": "Bubble wrap",
+  "skillsSenseTitleSignalton": "Sharp chime / tone",
+  "skillsSenseTitleMeeresrauschen": "Nature sounds & white noise",
+  "skillsSenseTitleAugenbewegung": "Rhythmic Eye Movements",
+  "skillsSenseTitleOptischeMuster": "Kaleidoscope & contrast patterns",
+  "skillsSenseTitleHeisserStuhl": "Wall Sits",
+  "skillsSenseTitleTreppenlaufen": "Stair Climbing",
+  "skillsSenseTitleSeilspringen": "Jump rope",
+  "skillsSenseTitleStelleSprinten": "Sprinting in place",
+  "skillsSenseTitleLiegestuetze": "Push-ups",
+  "skillsSenseTitleKniebeugen": "Squats",
+  "skillsSenseTitleTennisball": "Tennis ball against the wall",
+  "skillsSenseTitleTanzen": "Dance to music",
+  "skillsSenseDescriptionEispack": "Apply a cold pack or immerse face in cold water.",
+  "skillsSenseDescriptionIgelball": "Squeeze a spiky ball with both hands as firmly as tolerable, or roll it under the soles of your feet.",
+  "skillsSenseDescriptionKaltesWasser": "Turn the tap to ice cold and hold both forearms and wrists under running water for 30 to 60 seconds.",
+  "skillsSenseDescriptionGummiband": "Roll an acupressure ring firmly over your fingers or snap a rubber band on your wrist.",
+  "skillsSenseDescriptionCenterShock": "Chew sour gum or sour candy.",
+  "skillsSenseDescriptionChillibonbon": "Place a drop of hot sauce or chili candy on your tongue.",
+  "skillsSenseDescriptionZitrone": "Bite into a freshly sliced lemon.",
+  "skillsSenseDescriptionFishermans": "Slowly dissolve a eucalyptus candy and feel the cooling sensation when inhaling.",
+  "skillsSenseDescriptionAmmoniak": "Snap an inhalant ampoule and sniff cautiously. Do not apply directly to mucous membranes.",
+  "skillsSenseDescriptionJapanischesOel": "Rub a drop of mint oil onto your palms and breathe in deeply with hands in front of your face.",
+  "skillsSenseDescriptionLavendel": "Inhale strong, herbaceous lavender oil.",
+  "skillsSenseDescriptionKnackfolie": "Pop bubble wrap with thumb and index finger.",
+  "skillsSenseDescriptionSignalton": "Listen to a bell, singing bowl, or clear chime and follow the fading vibration to complete silence.",
+  "skillsSenseDescriptionMeeresrauschen": "Play ocean waves, thunderstorm, or white noise through headphones to block out external sensory overload.",
+  "skillsSenseDescriptionAugenbewegung": "Without moving your head, move your eyes rhythmically from left to right or from one corner of the ceiling to the opposite one.",
+  "skillsSenseDescriptionOptischeMuster": "Look at complex geometric mandalas or kaleidoscope patterns and trace the geometric symmetries.",
+  "skillsSenseDescriptionHeisserStuhl": "Back flat against the wall, knees bent at 90 degrees and hold. Intense muscle sensation in thighs releases high tension.",
+  "skillsSenseDescriptionTreppenlaufen": "Briskly walk up and down one or two flights of stairs to release high tension and reconnect with your body.",
+  "skillsSenseDescriptionSeilspringen": "Jump rope briskly for 1–2 minutes (or bounce on the balls of your feet without a rope) to discharge excess stress energy.",
+  "skillsSenseDescriptionStelleSprinten": "Sprint in place as fast as you can for 30 seconds, lifting your knees high. Engages large muscle groups.",
+  "skillsSenseDescriptionLiegestuetze": "Classic push-ups, or on your knees / against a wall. Feel your strength and bodily tension.",
+  "skillsSenseDescriptionKniebeugen": "Perform brisk or held squats. Strengthens leg muscles and brings your attention back into your body.",
+  "skillsSenseDescriptionTennisball": "Lean your back against the wall, feet at a right angle, place a tennis ball behind your back, and roll it up and down.",
+  "skillsSenseDescriptionTanzen": "Dance energetically to rhythmic music (e.g. flamenco or your favorite upbeat song).",
+  "skillsSenseDescriptionDefault": "",
+  "skillsSenseSafetyWarningEispack": "Important: Never apply a cold pack directly to bare skin without a cloth (or only with great care) to prevent frostbite!",
+  "skillsSenseSafetyWarningAmmoniak": "Use only while seated or standing with a secure footing. Do not apply directly to mucous membranes.",
+  "skillsSenseFilterLabelSpueren": "Touch",
+  "skillsSenseFilterLabelSchmecken": "Taste",
+  "skillsSenseFilterLabelRiechen": "Smell",
+  "skillsSenseFilterLabelHoeren": "Hearing",
+  "skillsSenseFilterLabelSehen": "Vision",
+  "skillsSenseFilterLabelAktivitaet": "Movement",
+  "skillsSenseFilterLabelDefault": "All Senses",
+  "skillsCategoryBadgeCrisis": "High Stress (> 70%)",
+  "skillsCategoryBadgeStressTolerance": "Crisis Coping",
+  "skillsCategoryBadgeEmotion": "Emotion Regulation",
+  "skillsCategoryBadgeMindfulness": "Mindfulness Exercise",
+  "skillsDistractionWordCategoriesItem0": "Female first names",
+  "skillsDistractionWordCategoriesItem1": "Animals",
+  "skillsDistractionWordCategoriesItem2": "Cities & Countries",
+  "skillsDistractionWordCategoriesItem3": "Foods & Fruits",
+  "skillsDistractionWordCategoriesItem4": "Professions",
+  "skillsDistractionWordCategoriesItem5": "Plants & Trees",
+  "skillsDistractionWordCategoriesItem6": "Household items",
+  "skillsCheckFactsStepsItem0": "1. What is the triggering event? (Only what a camera could record, without interpretations)",
+  "skillsCheckFactsStepsItem1": "2. What automatic thoughts and judgments do I add? (“They hate me”, “I always fail”)",
+  "skillsCheckFactsStepsItem2": "3. Does the intensity of my emotion fit the objective facts?",
+  "skillsCheckFactsStepsItem3": "4. What is the worst realistic outcome, and how can I handle it?",
+  "skillsPositiveEventsSuggestionsItem0": "Make a hot cup of tea or cocoa and drink it slowly.",
+  "skillsPositiveEventsSuggestionsItem1": "Feel fresh air on your face during a walk.",
+  "skillsPositiveEventsSuggestionsItem2": "Listen to three favorite songs on headphones.",
+  "skillsPositiveEventsSuggestionsItem3": "Apply nice-smelling hand cream and massage your hands.",
+  "skillsPositiveEventsSuggestionsItem4": "Enjoy a warm bath or a hot shower.",
+  "skillsPositiveEventsSuggestionsItem5": "Watch a comfort show.",
+  "skillsPmrBodyPartsItem0": "1. Calves & feet",
+  "skillsPmrBodyPartsItem1": "2. Thighs & buttocks",
+  "skillsPmrBodyPartsItem2": "3. Abdomen",
+  "skillsPmrBodyPartsItem3": "4. Neck & shoulders",
+  "skillsPmrBodyPartsItem4": "5. Upper arms & biceps",
+  "skillsPmrBodyPartsItem5": "6. Hands & forearms",
+  "skillsRadicalAcceptanceStatementsItem0": "\"... and it may be that this cannot be changed.\"",
+  "skillsRadicalAcceptanceStatementsItem1": "\"It is what it is.\"",
+  "skillsRadicalAcceptanceStatementsItem2": "\"I cannot undo what has happened.\"",
+  "skillsRadicalAcceptanceStatementsItem3": "\"Reality is exactly like this in this moment.\"",
+  "skillsRadicalAcceptanceStatementsItem4": "\"I am not fighting against reality right now.\"",
+  "skillsRadicalAcceptanceStatementsItem5": "\"Pain is a part of life, suffering comes from resistance.\"",
+  "skillsStopStepsItem0A": "STOP",
+  "skillsStopStepsItem0B": "Pause. Step back internally. Do not act yet.",
+  "skillsStopStepsItem1A": "Check tension",
+  "skillsStopStepsItem1B": "> 70%: use high-stress skills first. < 70%: continue.",
+  "skillsStopStepsItem2A": "Open to Wise Mind",
+  "skillsStopStepsItem2B": "Hand on chest/belly, relax jaw & hands, 10 slow breaths: inhale \"Wise\", exhale \"Mind\".",
+  "skillsStopStepsItem3A": "Describe & check",
+  "skillsStopStepsItem3B": "Old network? -> Then vs. Now.\nMixed emotions? Name feelings and needs.",
+  "skillsStopStepsItem4A": "Ask Wise Mind",
+  "skillsStopStepsItem4B": "1. What do I need right now?\n2. What is the wise action?\n3. Do it.",
+  "skillsGroundingItemsItem0A": "5 things you see",
+  "skillsGroundingItemsItem0B": "",
+  "skillsGroundingItemsItem1A": "4 things you hear",
+  "skillsGroundingItemsItem1B": "",
+  "skillsGroundingItemsItem2A": "3 things you feel",
+  "skillsGroundingItemsItem2B": "",
+  "skillsGroundingItemsItem3A": "2 things you smell",
+  "skillsGroundingItemsItem3B": "",
+  "skillsGroundingItemsItem4A": "1 thing you taste",
+  "skillsGroundingItemsItem4B": "",
+  "skillsImproveFacetsItem0A": "Imagery",
+  "skillsImproveFacetsItem0B": "Imagine pleasant experiences, take an inner journey to a safe place, or look at travel guides or souvenir photos.",
+  "skillsImproveFacetsItem1A": "Meaning",
+  "skillsImproveFacetsItem1B": "Look for deeper meaning even in unpleasant situations. Every frightening moment you master makes you stronger; focus on positive aspects.",
+  "skillsImproveFacetsItem2A": "Relaxation",
+  "skillsImproveFacetsItem2B": "Adopt a relaxed, upright posture, turn your palms upward, relax your facial muscles, smile slightly, and notice your breathing (even while walking).",
+  "skillsImproveFacetsItem3A": "Time-out",
+  "skillsImproveFacetsItem3B": "Interrupt a demanding day for a limited time: set a 10-minute timer, make a cup of tea, and put on gentle music.",
+  "skillsImproveFacetsItem4A": "Encouragement",
+  "skillsImproveFacetsItem4B": "Speak encouragingly to yourself: “I can do this! I have overcome similar or worse situations, it will not last forever, I will do my best.”",
+  "skillsHalfSmileSituationsItem0A": "Waking up in the morning",
+  "skillsHalfSmileSituationsItem0B": "Place a reminder symbol (e.g. the word “Smile”) on the wall or ceiling. Before getting up, breathe in and out gently 3× while holding a slight smile.",
+  "skillsHalfSmileSituationsItem1A": "In free moments",
+  "skillsHalfSmileSituationsItem1B": "Wherever you are sitting or standing: look at something calming (a leaf, a painting), breathe quietly 3×, and smile gently.",
+  "skillsHalfSmileSituationsItem2A": "When irritable",
+  "skillsHalfSmileSituationsItem2B": "When you notice irritability: breathe calmly in and out and hold the gentle smile for 3 breaths.",
+  "skillsHalfSmileSituationsItem3A": "During mindfulness exercises",
+  "skillsHalfSmileSituationsItem3B": "Try to maintain a slight smile during all mindfulness exercises.",
+  "skillsWhatMakesDifferencePairsItem0A": "Agency & Reactions",
+  "skillsWhatMakesDifferencePairsItem0B": "Are there differences in your agency and possibilities for reacting today (e.g. setting boundaries, leaving, saying no)?",
+  "skillsWhatMakesDifferencePairsItem1A": "Environment",
+  "skillsWhatMakesDifferencePairsItem1B": "Are there differences in your current physical environment compared to then (place, safety, ways to retreat)?",
+  "skillsWhatMakesDifferencePairsItem2A": "Social Conditions",
+  "skillsWhatMakesDifferencePairsItem2B": "Are there differences in the social conditions and the people around you today?",
+  "skillsWhatMakesDifferencePairsItem3A": "Mental Resources",
+  "skillsWhatMakesDifferencePairsItem3B": "Are there differences in your mental resources, knowledge, experience, and skills today?",
+  "skillsWhatMakesDifferencePairsItem4A": "Available Help",
+  "skillsWhatMakesDifferencePairsItem4B": "Are there differences in the help and support available to you today (e.g. trusted people, therapy, crisis contacts)?",
+  "skillsProblemSolutionStepsItem0A": "Step 1: Describe the problem concretely",
+  "skillsProblemSolutionStepsItem0B": "Describe the problem as accurately and objectively as possible instead of global judgments.",
+  "skillsProblemSolutionStepsItem1A": "Step 2: Formulate a concrete goal",
+  "skillsProblemSolutionStepsItem1B": "What would things look like if the problem were solved? Define a concrete, observable goal.",
+  "skillsProblemSolutionStepsItem2A": "Step 3: Prioritize",
+  "skillsProblemSolutionStepsItem2B": "Decide which problem to tackle first: existential priorities first, or an easier problem for quick relief and confidence.",
+  "skillsProblemSolutionStepsItem3A": "Step 4: Brainstorm solutions",
+  "skillsProblemSolutionStepsItem3B": "Gather many possible solutions and add realistic options.",
+  "skillsProblemSolutionStepsItem4A": "Step 5: Choose the best solution",
+  "skillsProblemSolutionStepsItem4B": "Pick the most realistic solution that is within your control, feasible soon, and likely to move you toward your goal.",
+  "skillsProblemSolutionStepsItem5A": "Step 6: Plan the next steps",
+  "skillsProblemSolutionStepsItem5B": "Use “Old Way & New Way”: anticipate inner/outer obstacles and note who or what can support you.",
+  "skillsFourStepsNewWayItem0A": "Step 1: Wise Mind",
+  "skillsFourStepsNewWayItem0B": "Place your hand where you feel Wise Mind best. Relax open hands and jaw muscles, smile gently. Slowly breathe in and out.",
+  "skillsFourStepsNewWayItem1A": "Step 2: Brief stocktaking",
+  "skillsFourStepsNewWayItem1B": "Observe and describe without judging: How am I doing right now? What feelings and thoughts are present?",
+  "skillsFourStepsNewWayItem2A": "Step 3: Think of the new way",
+  "skillsFourStepsNewWayItem2B": "Where do I want to go long-term? What are my goals? What does a meaningful life look like? Open yourself to advice from Wise Mind.",
+  "skillsFourStepsNewWayItem3A": "Step 4: Ask Wise Mind for advice",
+  "skillsFourStepsNewWayItem3B": "“What do I need right now? How can I act wisely to take a step on the new path?”",
+  "skillsBodyscanStationsItem0A": "1. Soles & toes",
+  "skillsBodyscanStationsItem0B": "Feel the contact of your soles with the floor. Notice pressure, warmth, or coolness.",
+  "skillsBodyscanStationsItem1A": "2. Lower legs & calves",
+  "skillsBodyscanStationsItem1B": "Feel the weight of your legs, the contact with the surface, and the muscles of your calves.",
+  "skillsBodyscanStationsItem2A": "3. Thighs & pelvis",
+  "skillsBodyscanStationsItem2B": "Let your thighs become heavy. Release any tension in the pelvic area.",
+  "skillsBodyscanStationsItem3A": "4. Abdomen & back",
+  "skillsBodyscanStationsItem3B": "Notice the gentle rising and falling of your belly and the contact points along your back.",
+  "skillsBodyscanStationsItem4A": "5. Chest & heart space",
+  "skillsBodyscanStationsItem4B": "Expand your chest, making room for each breath.",
+  "skillsBodyscanStationsItem5A": "6. Hands & fingers",
+  "skillsBodyscanStationsItem5B": "Feel your palms and fingertips. Notice warmth, tingling, or stillness.",
+  "skillsBodyscanStationsItem6A": "7. Arms & shoulders",
+  "skillsBodyscanStationsItem6B": "Let forearms and upper arms rest heavily, consciously dropping your shoulders.",
+  "skillsBodyscanStationsItem7A": "8. Neck, jaw & face",
+  "skillsBodyscanStationsItem7B": "Unclench your jaw. Rest your tongue gently against your palate. Smooth your forehead.",
+  "skillsDescribeFactsComparisonsItem0A": "Judgment (harmful)",
+  "skillsDescribeFactsComparisonsItem0B": "“The food is disgusting.”",
+  "skillsDescribeFactsComparisonsItem0C": "Fact (descriptive)",
+  "skillsDescribeFactsComparisonsItem0D": "“The food tastes too salty to me.”",
+  "skillsDescribeFactsComparisonsItem1A": "Judgment (harmful)",
+  "skillsDescribeFactsComparisonsItem1B": "“I failed.”",
+  "skillsDescribeFactsComparisonsItem1C": "Fact (descriptive)",
+  "skillsDescribeFactsComparisonsItem1D": "“I did not finish this task today.”",
+  "skillsDescribeFactsComparisonsItem2A": "Judgment (harmful)",
+  "skillsDescribeFactsComparisonsItem2B": "“He hates me.”",
+  "skillsDescribeFactsComparisonsItem2C": "Fact (descriptive)",
+  "skillsDescribeFactsComparisonsItem2D": "“He frowned today.”",
+  "skillsOppositeEmotionsAngstA": "Fear / Panic",
+  "skillsOppositeEmotionsAngstB": "Action impulse: Avoidance, flight, withdrawal.",
+  "skillsOppositeEmotionsAngstC": "Opposite action:\n• Stay in the situation until fear decreases.\n• Head up, shoulders back, open body posture.",
+  "skillsOppositeEmotionsWutA": "Anger / Rage",
+  "skillsOppositeEmotionsWutB": "Action impulse: Attack, yell, blame, slam doors.",
+  "skillsOppositeEmotionsWutC": "Opposite action:\n• Calmly step away to take space.\n• Consciously lower your voice and speak quietly.\n• Open your hands, relax your body.",
+  "skillsOppositeEmotionsSchamA": "Shame / Guilt",
+  "skillsOppositeEmotionsSchamB": "Action impulse: Hide, avoid eye contact, make yourself invisible.",
+  "skillsOppositeEmotionsSchamC": "Opposite action:\n• Look up and hold eye contact.\n• If unjustified shame: Do what you feel ashamed of.",
+  "skillsOppositeEmotionsTrauerA": "Sadness / Depression",
+  "skillsOppositeEmotionsTrauerB": "Action impulse: Stay in bed, darkness, isolation.",
+  "skillsOppositeEmotionsTrauerC": "Opposite action:\n• Open the curtains, turn on lights.\n• Meet with someone or go for a walk outside.",
+  "skillsSkillNameDistractionWords": "Word Finding",
+  "skillsSkillNameDistractionGame": "Games",
+  "skillsSkillDescriptionDistractionWords": "Name words for a random letter and category.",
+  "skillsSkillDescriptionDistractionGame": "Play a short jump-and-dodge reaction game.",
+  "skillsWiseMindAudioReadError": "Could not read the selected audio file.",
+  "skillsWiseMindAudioLoadError": "Failed to load audio file.",
+  "skillsWiseMindAudioNotFound": "Audio file not found. Please pick it again.",
+  "skillsWiseMindAudioPlayError": "Could not play audio file.",
+  "skillsWiseMindNoAudioSelected": "No audio file selected",
+  "skillsWiseMindChooseAudio": "Choose audio file",
+  "skillsWiseMindPlay": "Play",
+  "skillsWiseMindPause": "Pause",
+  "skillsWiseMindChangeAudio": "Change",
+  "skillsWiseMindRemoveAudio": "Remove",
+  "skillsDistractionWordsRefreshTooltip": "New prompt",
+  "skillsDistractionMathRefreshTooltip": "New numbers",
+  "skillsCustomDeleteConfirm": "Permanently delete \"{name}\"?",
+  "@skillsCustomDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "logSectionOrderTitle": "Section Order",
+  "logSectionOrderSubtitle": "Move sections up or down to change their order in the Protocol tab.",
+  "setupWizardTitle": "Welcome to Logbook",
+  "setupWizardStepOf": "Step {current} of {total}",
+  "@setupWizardStepOf": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "setupWizardSkip": "Skip",
+  "setupWizardFinish": "Finish",
+  "setupWizardNameQuestion": "Would you like to enter a name?",
+  "setupWizardNameSubtitle": "Optional — used in the greeting and PDF exports. You can change it anytime in Settings.",
+  "setupWizardDissociationQuestion": "Enable dissociation features?",
+  "setupWizardBehaviorsQuestion": "Your Problem Behaviors & New Ways",
+  "setupWizardBehaviorsSubtitle": "Add, rename, or remove items below. You can change these anytime in Log Settings.",
+  "setupWizardNewItemHint": "Add item...",
+  "setupWizardCrisisQuestion": "Show crisis safety contact buttons?",
+  "setupWizardCrisisSubtitle": "Optionally configure numbers for quick calling during high distress."
 }

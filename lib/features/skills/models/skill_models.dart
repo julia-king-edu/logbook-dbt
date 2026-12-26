@@ -167,17 +167,26 @@ class CustomSubSkillItem {
 class SkillLibraryState {
   SkillLibraryState({
     required this.activeSkillIds,
+    Map<SkillCategory, List<String>>? dissociationActiveSkillIds,
     required this.customSkills,
     this.customSenseItems = const [],
     this.prosConsNotes = const {},
     this.runnerHighScore = 0,
+    this.wiseMindAudioPath,
+    this.wiseMindAudioName,
+    this.wiseMindAudioVolume = 1.0,
     required this.skillskette,
+    this.dissociationSkillskette = defaultDissociationSkillskette,
     required this.favoriteSenseItems,
     this.hidePredefinedSkills = false,
-  });
+  }) : dissociationActiveSkillIds =
+           dissociationActiveSkillIds ?? defaultDissociationActiveMap();
 
-  /// IDs of active skills per category
+  /// IDs of active skills per category (High-Tension tab)
   final Map<SkillCategory, List<String>> activeSkillIds;
+
+  /// IDs of active skills per category (Dissociation tab)
+  final Map<SkillCategory, List<String>> dissociationActiveSkillIds;
 
   /// Custom skills added by the user
   final List<DbtSkill> customSkills;
@@ -188,11 +197,23 @@ class SkillLibraryState {
   /// User-authored Pros & Cons matrix entries
   final Map<String, String> prosConsNotes;
 
-  /// All-time high score for the Ablenkung mini runner game
+  /// All-time high score for the Games distraction skill
   final int runnerHighScore;
 
-  /// The 4-slot Skillskette (favorites pinned to emergency kit)
+  /// User-supplied local audio file path for Wise Mind Meditation
+  final String? wiseMindAudioPath;
+
+  /// Display filename for the user-supplied Wise Mind Meditation audio
+  final String? wiseMindAudioName;
+
+  /// Persisted playback volume (0.0..1.0) for Wise Mind Meditation
+  final double wiseMindAudioVolume;
+
+  /// The 5-slot Skillskette (general / high-stress chain pinned to emergency kit)
   final List<String> skillskette;
+
+  /// The 5-slot anti-dissociation Skillskette (enabled when dissociation diary is active)
+  final List<String> dissociationSkillskette;
 
   /// Favorited sub-items in the sensory stimuli skill
   final List<String> favoriteSenseItems;
@@ -202,21 +223,38 @@ class SkillLibraryState {
 
   SkillLibraryState copyWith({
     Map<SkillCategory, List<String>>? activeSkillIds,
+    Map<SkillCategory, List<String>>? dissociationActiveSkillIds,
     List<DbtSkill>? customSkills,
     List<CustomSubSkillItem>? customSenseItems,
     Map<String, String>? prosConsNotes,
     int? runnerHighScore,
+    String? wiseMindAudioPath,
+    String? wiseMindAudioName,
+    double? wiseMindAudioVolume,
+    bool clearWiseMindAudio = false,
     List<String>? skillskette,
+    List<String>? dissociationSkillskette,
     List<String>? favoriteSenseItems,
     bool? hidePredefinedSkills,
   }) {
     return SkillLibraryState(
       activeSkillIds: activeSkillIds ?? this.activeSkillIds,
+      dissociationActiveSkillIds:
+          dissociationActiveSkillIds ?? this.dissociationActiveSkillIds,
       customSkills: customSkills ?? this.customSkills,
       customSenseItems: customSenseItems ?? this.customSenseItems,
       prosConsNotes: prosConsNotes ?? this.prosConsNotes,
       runnerHighScore: runnerHighScore ?? this.runnerHighScore,
+      wiseMindAudioPath: clearWiseMindAudio
+          ? null
+          : (wiseMindAudioPath ?? this.wiseMindAudioPath),
+      wiseMindAudioName: clearWiseMindAudio
+          ? null
+          : (wiseMindAudioName ?? this.wiseMindAudioName),
+      wiseMindAudioVolume: wiseMindAudioVolume ?? this.wiseMindAudioVolume,
       skillskette: skillskette ?? this.skillskette,
+      dissociationSkillskette:
+          dissociationSkillskette ?? this.dissociationSkillskette,
       favoriteSenseItems: favoriteSenseItems ?? this.favoriteSenseItems,
       hidePredefinedSkills: hidePredefinedSkills ?? this.hidePredefinedSkills,
     );
@@ -230,6 +268,14 @@ class SkillLibraryState {
     '',
   ];
 
+  static const defaultDissociationSkillskette = [
+    'sensory_stimuli',
+    'pmr',
+    'wallsits',
+    'what_makes_difference',
+    '',
+  ];
+
   static const defaultCrisisSkills = [
     'sensory_stimuli',
     'paced_breathing',
@@ -238,7 +284,7 @@ class SkillLibraryState {
 
   static const defaultStressToleranceSkills = [
     'stop_skill',
-    'improve_moment',
+    'what_makes_difference',
     'pros_cons',
   ];
 
@@ -254,10 +300,44 @@ class SkillLibraryState {
     'just_notice',
   ];
 
+  static const defaultDissociationCrisisSkills = [
+    'sensory_stimuli',
+    'pmr',
+    'wallsits',
+  ];
+
+  static const defaultDissociationStressToleranceSkills = [
+    'what_makes_difference',
+    'problem_solution_analysis',
+    'improve_moment',
+  ];
+
+  static const defaultDissociationEmotionSkills = [
+    'check_facts',
+    'half_smile',
+    'emotion_wave',
+  ];
+
+  static const defaultDissociationMindfulnessSkills = [
+    'wise_mind',
+    'bodyscan',
+  ];
+
+  static Map<SkillCategory, List<String>> defaultDissociationActiveMap() => {
+    SkillCategory.crisis: List.from(defaultDissociationCrisisSkills),
+    SkillCategory.stressTolerance:
+        List.from(defaultDissociationStressToleranceSkills),
+    SkillCategory.emotion: List.from(defaultDissociationEmotionSkills),
+    SkillCategory.mindfulness:
+        List.from(defaultDissociationMindfulnessSkills),
+  };
+
   static const defaultFavoriteSenseItems = [
     'eispack',
     'center_shock',
     'ammoniak',
+    'heisser_stuhl',
+    'treppenlaufen',
   ];
 
   factory SkillLibraryState.initial() {
@@ -268,8 +348,10 @@ class SkillLibraryState {
         SkillCategory.emotion: List.from(defaultEmotionSkills),
         SkillCategory.mindfulness: List.from(defaultMindfulnessSkills),
       },
+      dissociationActiveSkillIds: defaultDissociationActiveMap(),
       customSkills: [],
       skillskette: List.from(defaultSkillskette),
+      dissociationSkillskette: List.from(defaultDissociationSkillskette),
       favoriteSenseItems: List.from(defaultFavoriteSenseItems),
       hidePredefinedSkills: false,
     );
@@ -279,12 +361,22 @@ class SkillLibraryState {
     'activeSkillIds': activeSkillIds.map(
       (key, value) => MapEntry(key.id, value),
     ),
+    'dissociationActiveSkillIds': dissociationActiveSkillIds.map(
+      (key, value) => MapEntry(key.id, value),
+    ),
     'customSkills': customSkills.map((s) => s.toJson()).toList(),
     if (customSenseItems.isNotEmpty)
       'customSenseItems': customSenseItems.map((e) => e.toJson()).toList(),
     if (prosConsNotes.isNotEmpty) 'prosConsNotes': prosConsNotes,
     if (runnerHighScore > 0) 'runnerHighScore': runnerHighScore,
+    if (wiseMindAudioPath != null && wiseMindAudioPath!.isNotEmpty)
+      'wiseMindAudioPath': wiseMindAudioPath,
+    if (wiseMindAudioName != null && wiseMindAudioName!.isNotEmpty)
+      'wiseMindAudioName': wiseMindAudioName,
+    if (wiseMindAudioVolume != 1.0)
+      'wiseMindAudioVolume': wiseMindAudioVolume,
     'skillskette': skillskette,
+    'dissociationSkillskette': dissociationSkillskette,
     'favoriteSenseItems': favoriteSenseItems,
     'hidePredefinedSkills': hidePredefinedSkills,
   };
@@ -320,6 +412,11 @@ class SkillLibraryState {
       activeMap[SkillCategory.crisis]?.remove('improve_moment');
       activeMap[SkillCategory.stressTolerance]?.remove('grounding_54321');
       activeMap[SkillCategory.stressTolerance]?.remove('pmr');
+      // Strip removed predefined skills from legacy databases.
+      for (final cat in SkillCategory.values) {
+        activeMap[cat]?.remove('willingness');
+        activeMap[cat]?.remove('four_steps_new_way');
+      }
     }
 
     final customList = <DbtSkill>[];
@@ -338,6 +435,18 @@ class SkillLibraryState {
         skette = [...list, ''];
       } else if (list.length >= 5) {
         skette = list.take(5).toList();
+      }
+    }
+
+    List<String> dissSkette = List.from(defaultDissociationSkillskette);
+    if (json['dissociationSkillskette'] is List) {
+      final list = (json['dissociationSkillskette'] as List)
+          .map((e) => e.toString())
+          .toList();
+      if (list.length < 5) {
+        dissSkette = [...list, ...List.filled(5 - list.length, '')];
+      } else {
+        dissSkette = list.take(5).toList();
       }
     }
 
@@ -365,13 +474,47 @@ class SkillLibraryState {
       });
     }
 
+    final dissActiveMap = defaultDissociationActiveMap();
+    if (json['dissociationActiveSkillIds'] is Map) {
+      final map = json['dissociationActiveSkillIds'] as Map;
+      for (final cat in SkillCategory.values) {
+        if (map[cat.id] is List) {
+          dissActiveMap[cat] =
+              (map[cat.id] as List).map((e) => e.toString()).toList();
+        }
+      }
+      for (final cat in SkillCategory.values) {
+        dissActiveMap[cat]?.remove('willingness');
+        dissActiveMap[cat]?.remove('four_steps_new_way');
+      }
+    }
+
     return SkillLibraryState(
       activeSkillIds: activeMap,
+      dissociationActiveSkillIds: dissActiveMap,
       customSkills: customList,
       customSenseItems: customSenseList,
       prosConsNotes: prosConsMap,
       runnerHighScore: (json['runnerHighScore'] as num?)?.toInt() ?? 0,
-      skillskette: skette,
+      wiseMindAudioPath: json['wiseMindAudioPath'] as String?,
+      wiseMindAudioName: json['wiseMindAudioName'] as String?,
+      wiseMindAudioVolume:
+          ((json['wiseMindAudioVolume'] as num?)?.toDouble() ?? 1.0)
+              .clamp(0.0, 1.0),
+      skillskette: skette
+          .map(
+            (id) => (id == 'willingness' || id == 'four_steps_new_way')
+                ? ''
+                : id,
+          )
+          .toList(),
+      dissociationSkillskette: dissSkette
+          .map(
+            (id) => (id == 'willingness' || id == 'four_steps_new_way')
+                ? ''
+                : id,
+          )
+          .toList(),
       favoriteSenseItems: senseFavorites,
       hidePredefinedSkills: (json['hidePredefinedSkills'] as bool?) ?? false,
     );

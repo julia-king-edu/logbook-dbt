@@ -276,6 +276,7 @@ void main() {
         buildTestableWidget(
           child: LogbookHome(
             database: database,
+            promptSetupIfNeeded: false,
             onThemeChanged: (val) => changedTheme = val,
           ),
         ),

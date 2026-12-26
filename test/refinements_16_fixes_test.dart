@@ -57,7 +57,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestableWidget(
-          child: LogbookHome(database: database),
+          child: LogbookHome(database: database, promptSetupIfNeeded: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -119,7 +119,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should open EmergencySkillKit with emergencyKitTitle
-      expect(find.text(AppLocalizationsDe().emergencyKitTitle), findsOneWidget);
+      expect(find.text(AppLocalizationsDe().skillsChainHighStressTitle), findsOneWidget);
     });
 
     testWidgets('8. Archive button next to favorites button removes skill, favorited skill cannot be archived', (tester) async {
@@ -311,7 +311,7 @@ void main() {
       expect(find.textContaining('Oberarme & Bizeps'), findsWidgets);
     });
 
-    testWidgets('11. Opposite action displays emotion cards and layer 2 details', (tester) async {
+    testWidgets('11. Opposite action displays collapsed-by-default expandable emotion sections', (tester) async {
       final skill = PredefinedSkills.findById('opposite_action')!;
       final state = SkillLibraryState.initial();
 
@@ -335,26 +335,18 @@ void main() {
       await tester.tap(find.text('Open Opposite Action'));
       await tester.pumpAndSettle();
 
-      // Emotion cards should be visible
+      // Emotion sections are visible and collapsed by default
       expect(find.text('Angst / Panik'), findsOneWidget);
       expect(find.text('Wut / Ärger'), findsOneWidget);
       expect(find.text('Trauer / Depression'), findsOneWidget);
+      expect(find.text(AppLocalizationsDe().skills.actionUrgeTitle), findsNothing);
 
-      // Tap "Angst / Panik" card to open second layer
+      // Expand "Angst / Panik" inline
       await tester.tap(find.text('Angst / Panik'));
       await tester.pumpAndSettle();
 
-      // Second layer displays Handlungsdrang and Entgegengesetzte Handlung
       expect(find.text(AppLocalizationsDe().skills.actionUrgeTitle), findsOneWidget);
       expect(find.text(AppLocalizationsDe().skills.oppositeActionTitle), findsOneWidget);
-      expect(find.text(AppLocalizationsDe().skills.backToEmotions), findsOneWidget);
-
-      // Tap back button
-      await tester.tap(find.text(AppLocalizationsDe().skills.backToEmotions));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Angst / Panik'), findsOneWidget);
-      expect(find.text('Wut / Ärger'), findsOneWidget);
     });
 
     testWidgets('12. Radical Acceptance displays coping statements', (tester) async {
@@ -386,33 +378,10 @@ void main() {
       expect(find.text('„Es ist, wie es ist.“'), findsOneWidget);
     });
 
-    testWidgets('13. Four Steps to the New Way replaces Turn the Mind', (tester) async {
+    test('13. Four Steps to the New Way and Willingness are removed', () {
       expect(PredefinedSkills.findById('turn_the_mind'), isNull);
-      final skill = PredefinedSkills.findById('four_steps_new_way')!;
-      final state = SkillLibraryState.initial();
-
-      await tester.pumpWidget(
-        buildTestableWidget(
-          child: Builder(
-            builder: (ctx) => TextButton(
-              onPressed: () => showSkillGuidanceSheet(
-                ctx,
-                skill: skill,
-                libraryState: state,
-                onSave: (_) async {},
-              ),
-              child: const Text('Open Four Steps'),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Open Four Steps'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Schritt 1: Wise Mind'), findsOneWidget);
-      expect(find.text('Schritt 4: Wise Mind um Rat fragen'), findsOneWidget);
+      expect(PredefinedSkills.findById('four_steps_new_way'), isNull);
+      expect(PredefinedSkills.findById('willingness'), isNull);
     });
 
     testWidgets('14. Bodyscan includes 8 stations with Unterschenkel, Arme, Hände', (tester) async {
@@ -440,11 +409,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('1. Fußsohlen & Zehen'), findsOneWidget);
-
-      // Step to station 2: Unterschenkel & Waden
-      await tester.tap(find.text('Weiter zum nächsten Bereich'));
-      await tester.pumpAndSettle();
       expect(find.text('2. Unterschenkel & Waden'), findsOneWidget);
+      expect(find.text('Weiter zum nächsten Bereich'), findsNothing);
     });
 
     testWidgets('15. Breath Awareness has no counting circle or phone-focus tap counter', (tester) async {
@@ -535,8 +501,10 @@ void main() {
       await tester.tap(find.text('Open Wallsits'));
       await tester.pumpAndSettle();
 
-      // The description under header should have font size 16.5
-      final descFinder = find.text(skill.description);
+      // The description under header should have font size >= 16.0
+      final descFinder = find.text(
+        skill.localizedDescription(AppLocalizationsDe()),
+      );
       expect(descFinder, findsOneWidget);
       final text = tester.widget<Text>(descFinder);
       expect(text.style?.fontSize, greaterThanOrEqualTo(16.0));
@@ -560,6 +528,7 @@ void main() {
         buildTestableWidget(
           child: LogbookHome(
             database: database,
+            promptSetupIfNeeded: false,
           ),
         ),
       );
@@ -613,6 +582,7 @@ void main() {
         buildTestableWidget(
           child: LogbookHome(
             database: database,
+            promptSetupIfNeeded: false,
           ),
         ),
       );
@@ -720,12 +690,12 @@ void main() {
       final l10n = SkillsLocalizationsDe();
       // PMR has 6 muscle groups in requested order, without Gesicht & Kiefer
       expect(l10n.pmrBodyParts, [
-        '1. Waden & Füße (Zehen ankrallen oder anziehen)',
-        '2. Oberschenkel & Gesäß (fest anspannen)',
-        '3. Bauch (Bauchdecke fest anspannen)',
-        '4. Nacken & Schultern (Schultern zu den Ohren ziehen)',
-        '5. Oberarme & Bizeps (anwinkeln & anspannen)',
-        '6. Hände & Unterarme (Fäuste fest ballen)',
+        '1. Waden & Füße',
+        '2. Oberschenkel & Gesäß',
+        '3. Bauch',
+        '4. Nacken & Schultern',
+        '5. Oberarme & Bizeps',
+        '6. Hände & Unterarme',
       ]);
 
       // 54321 and PMR are in Hochspannung (crisis), not Krisenbewältigung
@@ -825,7 +795,7 @@ void main() {
       );
     });
 
-    testWidgets('20. Nested back in opposite_action goes up 1 sub-screen instead of closing', (tester) async {
+    testWidgets('20. Opposite action expands inline and closes on system back', (tester) async {
       final skill = PredefinedSkills.findById('opposite_action')!;
       final state = SkillLibraryState.initial();
 
@@ -848,19 +818,15 @@ void main() {
       await tester.tap(find.text('Open Opposite'));
       await tester.pumpAndSettle();
 
-      // Tap first emotion ('Angst / Panik')
+      // Expand first emotion ('Angst / Panik') inline
       await tester.tap(find.text('Angst / Panik'));
       await tester.pumpAndSettle();
-      expect(find.text('Zurück zur Übersicht'), findsOneWidget);
+      expect(find.text(AppLocalizationsDe().skills.actionUrgeTitle), findsOneWidget);
 
-      // Simulate system back
+      // System back closes the sheet since there is no nested sub-screen
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-
-      // Sheet is still open on emotion list, not closed
-      expect(find.text('Open Opposite'), findsOneWidget);
-      expect(find.text('Angst / Panik'), findsOneWidget);
-      expect(find.text('Zurück zur Übersicht'), findsNothing);
+      expect(find.text('Angst / Panik'), findsNothing);
     });
 
     testWidgets('21. Pro-Contra-Liste resets upon closing', (tester) async {

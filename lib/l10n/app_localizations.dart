@@ -647,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @whatHappenedHeader.
   ///
   /// In en, this message translates to:
-  /// **'1. Daily reflection'**
+  /// **'Daily reflection'**
   String get whatHappenedHeader;
 
   /// No description provided for @pleasantEventsLabel.
@@ -689,7 +689,7 @@ abstract class AppLocalizations {
   /// No description provided for @symptomsHeader.
   ///
   /// In en, this message translates to:
-  /// **'2. Symptoms'**
+  /// **'Symptoms'**
   String get symptomsHeader;
 
   /// No description provided for @distressLabel.
@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @newWaysHeader.
   ///
   /// In en, this message translates to:
-  /// **'3. New ways'**
+  /// **'New ways'**
   String get newWaysHeader;
 
   /// No description provided for @thoughtOfIt.
@@ -791,7 +791,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemBehaviorHeader.
   ///
   /// In en, this message translates to:
-  /// **'4. Problem behavior'**
+  /// **'Problem behavior'**
   String get problemBehaviorHeader;
 
   /// No description provided for @urgeLabel.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyProtocolSectionHeader.
   ///
   /// In en, this message translates to:
-  /// **'5. Influences'**
+  /// **'Influences'**
   String get dailyProtocolSectionHeader;
 
   /// No description provided for @pleasantActivitiesLabel.
@@ -1289,13 +1289,13 @@ abstract class AppLocalizations {
   /// No description provided for @showDissociationDiaryLabel.
   ///
   /// In en, this message translates to:
-  /// **'Enable dissociation diary'**
+  /// **'Enable dissociation features'**
   String get showDissociationDiaryLabel;
 
   /// No description provided for @showDissociationDiarySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Allows choosing the dissociation questionnaire during high-tension analyses and includes it in Review and PDF export.'**
+  /// **'Enables the dissociation diary, anti-dissociation skill chain, dissociation skills tab, and the relvant pages in the PDF export.'**
   String get showDissociationDiarySubtitle;
 
   /// No description provided for @curveLockSection.
@@ -2221,6 +2221,2748 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders to set your daily goal.'**
   String get notificationGoalChannelDescription;
+
+  /// No description provided for @skillsChainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill Chain'**
+  String get skillsChainTitle;
+
+  /// No description provided for @skillsChainHighStressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-Stress Chain'**
+  String get skillsChainHighStressTitle;
+
+  /// No description provided for @skillsChainDissociationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-Dissociation Chain'**
+  String get skillsChainDissociationTitle;
+
+  /// No description provided for @skillsTabHighTension.
+  ///
+  /// In en, this message translates to:
+  /// **'High Tension'**
+  String get skillsTabHighTension;
+
+  /// No description provided for @skillsTabDissociation.
+  ///
+  /// In en, this message translates to:
+  /// **'Dissociation'**
+  String get skillsTabDissociation;
+
+  /// No description provided for @skillsCustomDeleteBlockedInOtherChain.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot delete: used in the other tab’s skill chain.'**
+  String get skillsCustomDeleteBlockedInOtherChain;
+
+  /// No description provided for @skillsCustomDeleteOtherTabWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is still active in the other tab. Deleting it will remove it from both tabs.'**
+  String skillsCustomDeleteOtherTabWarning(String name);
+
+  /// No description provided for @skillsChainSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a skill to open instructions.'**
+  String get skillsChainSubtitle;
+
+  /// No description provided for @skillsChainEmergencySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a skill to open instructions:'**
+  String get skillsChainEmergencySubtitle;
+
+  /// No description provided for @skillsSwipeToSwitchChainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left or right to switch chain'**
+  String get skillsSwipeToSwitchChainHint;
+
+  /// No description provided for @skillsCrisisCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-Stress (> 70%)'**
+  String get skillsCrisisCategoryTitle;
+
+  /// No description provided for @skillsCrisisCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills for acute high tension'**
+  String get skillsCrisisCategorySubtitle;
+
+  /// No description provided for @skillsStressToleranceCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crisis Coping'**
+  String get skillsStressToleranceCategoryTitle;
+
+  /// No description provided for @skillsStressToleranceCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills for meaningful action in difficult situations'**
+  String get skillsStressToleranceCategorySubtitle;
+
+  /// No description provided for @skillsEmotionCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emotion Regulation'**
+  String get skillsEmotionCategoryTitle;
+
+  /// No description provided for @skillsEmotionCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills for understanding and managing emotions'**
+  String get skillsEmotionCategorySubtitle;
+
+  /// No description provided for @skillsMindfulnessCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mindfulness Exercises'**
+  String get skillsMindfulnessCategoryTitle;
+
+  /// No description provided for @skillsMindfulnessCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills for increasing presence and self-awareness.'**
+  String get skillsMindfulnessCategorySubtitle;
+
+  /// No description provided for @skillsEmptyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No active skills in this category. Click [+] to add skills.'**
+  String get skillsEmptyCategory;
+
+  /// No description provided for @skillsCustomBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom skill'**
+  String get skillsCustomBadge;
+
+  /// No description provided for @skillsAddSkillTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add skill'**
+  String get skillsAddSkillTooltip;
+
+  /// No description provided for @skillsAssignToChainTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to skill chain'**
+  String get skillsAssignToChainTooltip;
+
+  /// No description provided for @skillsAssignToHighStressTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to high-stress chain'**
+  String get skillsAssignToHighStressTooltip;
+
+  /// No description provided for @skillsAssignToDissociationTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to anti-dissociation chain'**
+  String get skillsAssignToDissociationTooltip;
+
+  /// No description provided for @skillsAssignSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to Skill Chain'**
+  String get skillsAssignSheetTitle;
+
+  /// No description provided for @skillsAssignHighStressSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-Stress Chain'**
+  String get skillsAssignHighStressSheetTitle;
+
+  /// No description provided for @skillsAssignDissociationSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-Dissociation Chain'**
+  String get skillsAssignDissociationSheetTitle;
+
+  /// No description provided for @skillsAssignSelectedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected:'**
+  String get skillsAssignSelectedPrefix;
+
+  /// No description provided for @skillsAssignRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendation: Use slots 1–3 for high-stress skills (> 70%) and slots 4–5 (optional) for crisis coping or emotion regulation.'**
+  String get skillsAssignRecommendation;
+
+  /// No description provided for @skillsAssignDissociationRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign grounding and sensory skills that help you reconnect when dissociating.'**
+  String get skillsAssignDissociationRecommendation;
+
+  /// No description provided for @skillsSlot1Rec.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot 1: High stress (e.g. sensory emergency stop)'**
+  String get skillsSlot1Rec;
+
+  /// No description provided for @skillsSlot2Rec.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot 2: High stress (e.g. calm body / breathing)'**
+  String get skillsSlot2Rec;
+
+  /// No description provided for @skillsSlot3Rec.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot 3: High stress (e.g. cognitive distraction / movement)'**
+  String get skillsSlot3Rec;
+
+  /// No description provided for @skillsSlot4Rec.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot 4: Crisis coping / emotion regulation'**
+  String get skillsSlot4Rec;
+
+  /// No description provided for @skillsSlot5Rec.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot 5 (optional): Crisis coping / emotion regulation'**
+  String get skillsSlot5Rec;
+
+  /// No description provided for @skillsSlotUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet assigned'**
+  String get skillsSlotUnassigned;
+
+  /// No description provided for @skillsAddSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Skill'**
+  String get skillsAddSheetTitle;
+
+  /// No description provided for @skillsFromTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from templates:'**
+  String get skillsFromTemplatesTitle;
+
+  /// No description provided for @skillsAllTemplatesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'All predefined skills of this category are already active.'**
+  String get skillsAllTemplatesAdded;
+
+  /// No description provided for @skillsCreateCustomButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom skill'**
+  String get skillsCreateCustomButton;
+
+  /// No description provided for @skillsCreateCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Custom Skill'**
+  String get skillsCreateCustomTitle;
+
+  /// No description provided for @skillsCustomNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name'**
+  String get skillsCustomNameLabel;
+
+  /// No description provided for @skillsCustomChooseIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose icon:'**
+  String get skillsCustomChooseIcon;
+
+  /// No description provided for @skillsCustomDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description / Instructions'**
+  String get skillsCustomDescLabel;
+
+  /// No description provided for @skillsCustomCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get skillsCustomCancelAction;
+
+  /// No description provided for @skillsCustomCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get skillsCustomCreateAction;
+
+  /// No description provided for @skillsCustomDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete skill'**
+  String get skillsCustomDeleteAction;
+
+  /// No description provided for @skillsCustomInstructionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal instructions:'**
+  String get skillsCustomInstructionsTitle;
+
+  /// No description provided for @skillsCustomNoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional description provided.'**
+  String get skillsCustomNoDesc;
+
+  /// No description provided for @skillsTimerStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get skillsTimerStartLabel;
+
+  /// No description provided for @skillsAddCustomSubSkillButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom option'**
+  String get skillsAddCustomSubSkillButton;
+
+  /// No description provided for @skillsCustomSubSkillTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get skillsCustomSubSkillTitleLabel;
+
+  /// No description provided for @skillsCustomSubSkillDescLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Short description'**
+  String get skillsCustomSubSkillDescLabel;
+
+  /// No description provided for @skillsCustomSubSkillCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sense / Area'**
+  String get skillsCustomSubSkillCategoryLabel;
+
+  /// No description provided for @skillsCustomSubSkillTimerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer in seconds (optional)'**
+  String get skillsCustomSubSkillTimerLabel;
+
+  /// No description provided for @skillsPacedBreathingRhythm.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing rhythm'**
+  String get skillsPacedBreathingRhythm;
+
+  /// No description provided for @skillsPacedInhale.
+  ///
+  /// In en, this message translates to:
+  /// **'Inhale...\n(3 sec.)'**
+  String get skillsPacedInhale;
+
+  /// No description provided for @skillsPacedHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold...\n(1 sec.)'**
+  String get skillsPacedHold;
+
+  /// No description provided for @skillsPacedExhale.
+  ///
+  /// In en, this message translates to:
+  /// **'Exhale...\n(5 sec.)'**
+  String get skillsPacedExhale;
+
+  /// No description provided for @skillsPacedPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause...\n(1 sec.)'**
+  String get skillsPacedPause;
+
+  /// No description provided for @skillsPacedReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to\nBreathe'**
+  String get skillsPacedReady;
+
+  /// No description provided for @skillsPacedStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start breathing rhythm'**
+  String get skillsPacedStart;
+
+  /// No description provided for @skillsPacedStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause breathing cycle'**
+  String get skillsPacedStop;
+
+  /// No description provided for @skillsPacedVagusNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Prolonged exhalation lowers pulse and blood pressure.'**
+  String get skillsPacedVagusNote;
+
+  /// No description provided for @skillsWallsitsInstructionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions:'**
+  String get skillsWallsitsInstructionsTitle;
+
+  /// No description provided for @skillsWallsitsInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Stand with your back flat against an open wall.\n2. Slide down until your thighs are parallel to the floor (knees at 90°).\n3. Let your arms hang loose (do not rest hands on thighs!).\n4. Hold this posture and focus all attention on the burning sensation in your quadriceps.'**
+  String get skillsWallsitsInstructions;
+
+  /// No description provided for @skillsWallsitsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: 60 seconds'**
+  String get skillsWallsitsGoal;
+
+  /// No description provided for @skillsWallsitsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer (60s)'**
+  String get skillsWallsitsStart;
+
+  /// No description provided for @skillsWallsitsStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop timer'**
+  String get skillsWallsitsStop;
+
+  /// No description provided for @skillsMathNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue the math chain as long as possible.'**
+  String get skillsMathNote;
+
+  /// No description provided for @skillsDistractionMathModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Math Chain'**
+  String get skillsDistractionMathModeTitle;
+
+  /// No description provided for @skillsDistractionWordsModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Word Finding'**
+  String get skillsDistractionWordsModeTitle;
+
+  /// No description provided for @skillsDistractionWordsPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Find as many words as possible in your head starting with'**
+  String get skillsDistractionWordsPrefix;
+
+  /// No description provided for @skillsDistractionWordsConnector.
+  ///
+  /// In en, this message translates to:
+  /// **'in the category'**
+  String get skillsDistractionWordsConnector;
+
+  /// No description provided for @skillsDistractionWordLetters.
+  ///
+  /// In en, this message translates to:
+  /// **'ABCDEFGHIJKLMNOPQRSTUVWZ'**
+  String get skillsDistractionWordLetters;
+
+  /// No description provided for @skillsDistractionGameModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini Runner Game'**
+  String get skillsDistractionGameModeTitle;
+
+  /// No description provided for @skillsDistractionGameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Jump” to jump over blocks.'**
+  String get skillsDistractionGameHint;
+
+  /// No description provided for @skillsDistractionGameStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get skillsDistractionGameStart;
+
+  /// No description provided for @skillsDistractionGameJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump'**
+  String get skillsDistractionGameJump;
+
+  /// No description provided for @skillsDistractionGameRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get skillsDistractionGameRestart;
+
+  /// No description provided for @skillsPmrTenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tense!'**
+  String get skillsPmrTenseTitle;
+
+  /// No description provided for @skillsPmrReleaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Relax...'**
+  String get skillsPmrReleaseTitle;
+
+  /// No description provided for @skillsPmrReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready for PMR'**
+  String get skillsPmrReadyTitle;
+
+  /// No description provided for @skillsPmrReadyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'5 seconds of maximum tension, followed by 15 seconds of relaxation.'**
+  String get skillsPmrReadyDetail;
+
+  /// No description provided for @skillsPmrStartButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start exercise'**
+  String get skillsPmrStartButton;
+
+  /// No description provided for @skillsPmrCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All muscle groups completed!'**
+  String get skillsPmrCompletedTitle;
+
+  /// No description provided for @skillsGroundingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the steps one by one:'**
+  String get skillsGroundingPrompt;
+
+  /// No description provided for @skillsOppositePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Which emotion are you feeling right now?'**
+  String get skillsOppositePrompt;
+
+  /// No description provided for @skillsEmotionWaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A current emotional intensity often lasts only about 60 to 90 seconds if you let it flow through your body like a wave without fueling it further with new thoughts. Repeat the exercise if necessary.'**
+  String get skillsEmotionWaveNote;
+
+  /// No description provided for @skillsEmotionWave90s.
+  ///
+  /// In en, this message translates to:
+  /// **'90 seconds'**
+  String get skillsEmotionWave90s;
+
+  /// No description provided for @skillsEmotionWaveStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride the wave'**
+  String get skillsEmotionWaveStart;
+
+  /// No description provided for @skillsEmotionWaveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop surfing'**
+  String get skillsEmotionWaveStop;
+
+  /// No description provided for @skillsRadicalAcceptanceFormulaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Core Concept:'**
+  String get skillsRadicalAcceptanceFormulaTitle;
+
+  /// No description provided for @skillsRadicalAcceptanceFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'“And this is how it is right now.”'**
+  String get skillsRadicalAcceptanceFormula;
+
+  /// No description provided for @skillsRadicalAcceptanceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Radical acceptance describes an attitude of acceptance toward unchangeable facts and the emotions associated with them.\nIt does not mean approving of or giving up on a situation, but rather that you stop fighting futile battles against unchangeable facts in order to regain your ability to act.'**
+  String get skillsRadicalAcceptanceDetail;
+
+  /// No description provided for @skillsWillingHandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Willing Hands'**
+  String get skillsWillingHandsTitle;
+
+  /// No description provided for @skillsWillingHandsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'An accepting turn toward life: stay awake and open, do what is necessary and possible right now, and listen to Wise Mind instead of “forcing your head through a wall”.\n\nRest forearms loosely, turn both palms upward, and let your shoulders drop.'**
+  String get skillsWillingHandsDetail;
+
+  /// No description provided for @skillsHalfSmileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial'**
+  String get skillsHalfSmileTitle;
+
+  /// No description provided for @skillsHalfSmileDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Relax your forehead, chin, neck, and shoulders (briefly tense them and then let them go). Lift the corners of your mouth slightly to form a gentle smile that is barely visible from the outside but clearly felt on the inside.'**
+  String get skillsHalfSmileDetail;
+
+  /// No description provided for @skillsWhatMakesDifferenceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Consciously check what is different today compared to back then. What differences exist in these areas? Is an old emotional network active?'**
+  String get skillsWhatMakesDifferenceIntro;
+
+  /// No description provided for @skillsWhatMakesDifferenceTodayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get skillsWhatMakesDifferenceTodayHeader;
+
+  /// No description provided for @skillsWhatMakesDifferenceThenHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference Question (Today vs. Then)'**
+  String get skillsWhatMakesDifferenceThenHeader;
+
+  /// No description provided for @skillsProsConsProblemHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem Behavior'**
+  String get skillsProsConsProblemHeader;
+
+  /// No description provided for @skillsProsConsSkillsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Using Skills'**
+  String get skillsProsConsSkillsHeader;
+
+  /// No description provided for @skillsProsConsProsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pros'**
+  String get skillsProsConsProsLabel;
+
+  /// No description provided for @skillsProsConsConsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cons'**
+  String get skillsProsConsConsLabel;
+
+  /// No description provided for @skillsProsConsShortTermLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Short-term'**
+  String get skillsProsConsShortTermLabel;
+
+  /// No description provided for @skillsProsConsLongTermLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-term'**
+  String get skillsProsConsLongTermLabel;
+
+  /// No description provided for @skillsProsConsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own points …'**
+  String get skillsProsConsEmptyHint;
+
+  /// No description provided for @skillsOldWayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Way'**
+  String get skillsOldWayTitle;
+
+  /// No description provided for @skillsOldWayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-harm, substances, isolation, blame.'**
+  String get skillsOldWayDetail;
+
+  /// No description provided for @skillsNewWayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Way'**
+  String get skillsNewWayTitle;
+
+  /// No description provided for @skillsNewWayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use skills, self-respect, long-term life goals.'**
+  String get skillsNewWayDetail;
+
+  /// No description provided for @skillsPositiveEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible ways to counterbalance'**
+  String get skillsPositiveEventsTitle;
+
+  /// No description provided for @skillsWiseMindNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wise Mind is the inner center: The integration of Rational Mind (logic, facts) and Emotion Mind (feelings, urges).'**
+  String get skillsWiseMindNote;
+
+  /// No description provided for @skillsWiseMindImpulseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Centering impulse:'**
+  String get skillsWiseMindImpulseTitle;
+
+  /// No description provided for @skillsWiseMindImpulse.
+  ///
+  /// In en, this message translates to:
+  /// **'“Breathe deeply into your abdomen. In the pause after exhaling, ask yourself: What does my Wise Mind advise me?”'**
+  String get skillsWiseMindImpulse;
+
+  /// No description provided for @skillsWiseMindButton.
+  ///
+  /// In en, this message translates to:
+  /// **'60s Stillness & Reflection'**
+  String get skillsWiseMindButton;
+
+  /// No description provided for @skillsConnectionTetherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Invisible Tether (Relationship Anchor):'**
+  String get skillsConnectionTetherTitle;
+
+  /// No description provided for @skillsConnectionTetherDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Close your eyes for a moment.\n2. Think of someone (or a pet) who cares about you: A friend, pet, partner, or family member.\n3. Imagine a fine, glowing cord leading from your heart directly to this person.\n4. Notice: This connection does not break just because you are physically apart. You are not alone.'**
+  String get skillsConnectionTetherDetail;
+
+  /// No description provided for @skillsJustNoticeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Register pure sensory input without attaching judgments. No descriptions, no judgments.'**
+  String get skillsJustNoticeNote;
+
+  /// No description provided for @skillsJustNotice2Min.
+  ///
+  /// In en, this message translates to:
+  /// **'2 minutes of presence'**
+  String get skillsJustNotice2Min;
+
+  /// No description provided for @skillsJustNoticeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get skillsJustNoticeStart;
+
+  /// No description provided for @skillsJustNoticeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get skillsJustNoticeStop;
+
+  /// No description provided for @skillsOneMindfullyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Do something with undivided attention. If your mind wanders: notice it without judging and return to the task at hand.'**
+  String get skillsOneMindfullyNote;
+
+  /// No description provided for @skillsOneMindfully3Min.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Minutes Focus'**
+  String get skillsOneMindfully3Min;
+
+  /// No description provided for @skillsOneMindfullyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start 3-minute focus'**
+  String get skillsOneMindfullyStart;
+
+  /// No description provided for @skillsOneMindfullyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'End focus'**
+  String get skillsOneMindfullyStop;
+
+  /// No description provided for @skillsBodyscanBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get skillsBodyscanBack;
+
+  /// No description provided for @skillsBodyscanNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next area'**
+  String get skillsBodyscanNext;
+
+  /// No description provided for @skillsBreathAwarenessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe your breath. Count after each exhalation: 1, 2, ... up to 20. If distracted, start again at 1.'**
+  String get skillsBreathAwarenessNote;
+
+  /// No description provided for @skillsLeavesOnStreamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Imagine a gently flowing woodland stream. Whenever a thought appears, place it on a falling leaf and watch it float downstream.'**
+  String get skillsLeavesOnStreamNote;
+
+  /// No description provided for @skillsLeavesOnStreamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a distressing thought...'**
+  String get skillsLeavesOnStreamHint;
+
+  /// No description provided for @skillsOppositeActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite action'**
+  String get skillsOppositeActionTitle;
+
+  /// No description provided for @skillsActionUrgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Action urge'**
+  String get skillsActionUrgeTitle;
+
+  /// No description provided for @skillsBackToEmotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to overview'**
+  String get skillsBackToEmotions;
+
+  /// No description provided for @skillsBreathTapCircleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap circle to count breaths'**
+  String get skillsBreathTapCircleHint;
+
+  /// No description provided for @skillsEditCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit skill'**
+  String get skillsEditCustomTitle;
+
+  /// No description provided for @skillsCustomSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get skillsCustomSaveAction;
+
+  /// No description provided for @skillsMathStartBoxInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this starting number in mind.'**
+  String get skillsMathStartBoxInstruction;
+
+  /// No description provided for @skillsMathStep1BoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'– 3'**
+  String get skillsMathStep1BoxTitle;
+
+  /// No description provided for @skillsMathStep1BoxInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract 3'**
+  String get skillsMathStep1BoxInstruction;
+
+  /// No description provided for @skillsMathStep2BoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'× 2'**
+  String get skillsMathStep2BoxTitle;
+
+  /// No description provided for @skillsMathStep2BoxInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply by 2'**
+  String get skillsMathStep2BoxInstruction;
+
+  /// No description provided for @skillsMathCycleRepeatInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the cycle mentally: – 3, then × 2, then – 3, then × 2 ...'**
+  String get skillsMathCycleRepeatInstruction;
+
+  /// No description provided for @skillsMathNewStartNumberButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New start number'**
+  String get skillsMathNewStartNumberButton;
+
+  /// No description provided for @skillsLeavesEmptyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a thought above\nto place it on a leaf in the stream.'**
+  String get skillsLeavesEmptyPrompt;
+
+  /// No description provided for @skillsPmrNextGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Next group'**
+  String get skillsPmrNextGroup;
+
+  /// No description provided for @skillsPmrBodyPartsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle groups in order:'**
+  String get skillsPmrBodyPartsTitle;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Example statements for radical acceptance:'**
+  String get skillsRadicalAcceptanceStatementsTitle;
+
+  /// No description provided for @skillsSensoryShowFavoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Show favorites only'**
+  String get skillsSensoryShowFavoritesOnly;
+
+  /// No description provided for @skillsSensoryNoFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite sensory stimuli in this category yet.'**
+  String get skillsSensoryNoFavorites;
+
+  /// No description provided for @skillsSlotAssignedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was assigned to slot {slot} of the skill chain.'**
+  String skillsSlotAssignedSnackbar(String name, int slot);
+
+  /// No description provided for @skillsTemplateAddedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” added.'**
+  String skillsTemplateAddedSnackbar(String name);
+
+  /// No description provided for @skillsCustomCreatedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom skill “{name}” created.'**
+  String skillsCustomCreatedSnackbar(String name);
+
+  /// No description provided for @skillsCustomDeletedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” removed.'**
+  String skillsCustomDeletedSnackbar(String name);
+
+  /// No description provided for @skillsWallsitsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{sec} seconds'**
+  String skillsWallsitsRemaining(int sec);
+
+  /// No description provided for @skillsDistractionMathRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule: − {sub}, then × 2 (continue endlessly in your head)'**
+  String skillsDistractionMathRule(int sub);
+
+  /// No description provided for @skillsDistractionWordsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Find as many words as possible in your head starting with “{letter}” in: {category}'**
+  String skillsDistractionWordsPrompt(String letter, String category);
+
+  /// No description provided for @skillsDistractionGameScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {score}'**
+  String skillsDistractionGameScore(int score);
+
+  /// No description provided for @skillsDistractionGameBest.
+  ///
+  /// In en, this message translates to:
+  /// **'All-time best: {best}'**
+  String skillsDistractionGameBest(int best);
+
+  /// No description provided for @skillsDistractionGameOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Game over! Score: {score}'**
+  String skillsDistractionGameOver(int score);
+
+  /// No description provided for @skillsPmrTenseDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the tension for {sec} more seconds!'**
+  String skillsPmrTenseDetail(int sec);
+
+  /// No description provided for @skillsPmrReleaseDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Instantly release all tension. Feel the tingling, warmth, and heaviness in your hands and shoulders. Notice for {sec} more seconds.'**
+  String skillsPmrReleaseDetail(int sec);
+
+  /// No description provided for @skillsPmrNextGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Next group: {group}'**
+  String skillsPmrNextGroupHint(String group);
+
+  /// No description provided for @skillsEmotionWaveRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{sec} seconds'**
+  String skillsEmotionWaveRemaining(int sec);
+
+  /// No description provided for @skillsWiseMindSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{sec} s'**
+  String skillsWiseMindSeconds(int sec);
+
+  /// No description provided for @skillsJustNoticeSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{sec} seconds'**
+  String skillsJustNoticeSeconds(int sec);
+
+  /// No description provided for @skillsOneMindfullySeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{sec} seconds'**
+  String skillsOneMindfullySeconds(int sec);
+
+  /// No description provided for @skillsCustomEditedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill \"{name}\" saved.'**
+  String skillsCustomEditedSnackbar(String name);
+
+  /// No description provided for @skillsMathStartBoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start number: {val}'**
+  String skillsMathStartBoxTitle(int val);
+
+  /// No description provided for @skillsSensoryShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String skillsSensoryShowAll(int count);
+
+  /// No description provided for @skillsSkillNameSensoryStimuli.
+  ///
+  /// In en, this message translates to:
+  /// **'Intense Sensory Stimuli'**
+  String get skillsSkillNameSensoryStimuli;
+
+  /// No description provided for @skillsSkillNamePacedBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paced Breathing'**
+  String get skillsSkillNamePacedBreathing;
+
+  /// No description provided for @skillsSkillNameWallsits.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical Activity'**
+  String get skillsSkillNameWallsits;
+
+  /// No description provided for @skillsSkillNameDistractionMath.
+  ///
+  /// In en, this message translates to:
+  /// **'Mental Math'**
+  String get skillsSkillNameDistractionMath;
+
+  /// No description provided for @skillsSkillNameStopSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'STOP – Ask Wise Mind'**
+  String get skillsSkillNameStopSkill;
+
+  /// No description provided for @skillsSkillNamePmr.
+  ///
+  /// In en, this message translates to:
+  /// **'PMR'**
+  String get skillsSkillNamePmr;
+
+  /// No description provided for @skillsSkillNameGrounding54321.
+  ///
+  /// In en, this message translates to:
+  /// **'5-4-3-2-1'**
+  String get skillsSkillNameGrounding54321;
+
+  /// No description provided for @skillsSkillNameImproveMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'IMPROVE the Moment'**
+  String get skillsSkillNameImproveMoment;
+
+  /// No description provided for @skillsSkillNameWhatMakesDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Then vs. Now'**
+  String get skillsSkillNameWhatMakesDifference;
+
+  /// No description provided for @skillsSkillNameProsCons.
+  ///
+  /// In en, this message translates to:
+  /// **'Pros & Cons'**
+  String get skillsSkillNameProsCons;
+
+  /// No description provided for @skillsSkillNameProblemSolutionAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem & Solution'**
+  String get skillsSkillNameProblemSolutionAnalysis;
+
+  /// No description provided for @skillsSkillNameOppositeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite Action'**
+  String get skillsSkillNameOppositeAction;
+
+  /// No description provided for @skillsSkillNameCheckFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the Facts'**
+  String get skillsSkillNameCheckFacts;
+
+  /// No description provided for @skillsSkillNameEmotionWave.
+  ///
+  /// In en, this message translates to:
+  /// **'Emotion Surfing'**
+  String get skillsSkillNameEmotionWave;
+
+  /// No description provided for @skillsSkillNameRadicalAcceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'Radical Acceptance'**
+  String get skillsSkillNameRadicalAcceptance;
+
+  /// No description provided for @skillsSkillNameWillingness.
+  ///
+  /// In en, this message translates to:
+  /// **'Willingness'**
+  String get skillsSkillNameWillingness;
+
+  /// No description provided for @skillsSkillNameHalfSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'Half-Smile'**
+  String get skillsSkillNameHalfSmile;
+
+  /// No description provided for @skillsSkillNameFourStepsNewWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Four Steps to the New Way'**
+  String get skillsSkillNameFourStepsNewWay;
+
+  /// No description provided for @skillsSkillNamePositiveEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter with Positives'**
+  String get skillsSkillNamePositiveEvents;
+
+  /// No description provided for @skillsSkillNameWiseMind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wise Mind Meditation'**
+  String get skillsSkillNameWiseMind;
+
+  /// No description provided for @skillsSkillNameConnectionTether.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Anchor'**
+  String get skillsSkillNameConnectionTether;
+
+  /// No description provided for @skillsSkillNameJustNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Just Notice'**
+  String get skillsSkillNameJustNotice;
+
+  /// No description provided for @skillsSkillNameDescribeFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe Facts'**
+  String get skillsSkillNameDescribeFacts;
+
+  /// No description provided for @skillsSkillNameOneMindfully.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Mindfully'**
+  String get skillsSkillNameOneMindfully;
+
+  /// No description provided for @skillsSkillNameBodyscan.
+  ///
+  /// In en, this message translates to:
+  /// **'Body Scan'**
+  String get skillsSkillNameBodyscan;
+
+  /// No description provided for @skillsSkillNameBreathAwareness.
+  ///
+  /// In en, this message translates to:
+  /// **'Breath Awareness'**
+  String get skillsSkillNameBreathAwareness;
+
+  /// No description provided for @skillsSkillNameLeavesOnStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves on a Stream'**
+  String get skillsSkillNameLeavesOnStream;
+
+  /// No description provided for @skillsSkillDescriptionSensoryStimuli.
+  ///
+  /// In en, this message translates to:
+  /// **'Use cold, sour, spicy, scent, touch, or sound stimuli.'**
+  String get skillsSkillDescriptionSensoryStimuli;
+
+  /// No description provided for @skillsSkillDescriptionPacedBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Inhale 3s, hold 1s, exhale 5s, pause 1s.'**
+  String get skillsSkillDescriptionPacedBreathing;
+
+  /// No description provided for @skillsSkillDescriptionWallsits.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief flashes of intense movement.'**
+  String get skillsSkillDescriptionWallsits;
+
+  /// No description provided for @skillsSkillDescriptionDistractionMath.
+  ///
+  /// In en, this message translates to:
+  /// **'Count down from a random start number in fixed steps.'**
+  String get skillsSkillDescriptionDistractionMath;
+
+  /// No description provided for @skillsSkillDescriptionStopSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause, check tensioncheck old networks or mixed emotions, then ask Wise Mind what you need.'**
+  String get skillsSkillDescriptionStopSkill;
+
+  /// No description provided for @skillsSkillDescriptionPmr.
+  ///
+  /// In en, this message translates to:
+  /// **'Tense each muscle group for 5s, then release for 15s.'**
+  String get skillsSkillDescriptionPmr;
+
+  /// No description provided for @skillsSkillDescriptionGrounding54321.
+  ///
+  /// In en, this message translates to:
+  /// **'Name 5 things you see, 4 hear, 3 feel, 2 smell, 1 taste.'**
+  String get skillsSkillDescriptionGrounding54321;
+
+  /// No description provided for @skillsSkillDescriptionImproveMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one focus: imagery, meaning, relaxation, break, or encouragement.'**
+  String get skillsSkillDescriptionImproveMoment;
+
+  /// No description provided for @skillsSkillDescriptionWhatMakesDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare what you see, hear, and feel today versus in the past.'**
+  String get skillsSkillDescriptionWhatMakesDifference;
+
+  /// No description provided for @skillsSkillDescriptionProsCons.
+  ///
+  /// In en, this message translates to:
+  /// **'List short- and long-term pros and cons of urge vs. skill.'**
+  String get skillsSkillDescriptionProsCons;
+
+  /// No description provided for @skillsSkillDescriptionProblemSolutionAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Define the problem, set a goal, list options, pick one step.'**
+  String get skillsSkillDescriptionProblemSolutionAnalysis;
+
+  /// No description provided for @skillsSkillDescriptionOppositeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Act opposite to the emotion urge (fear, shame, anger, sadness).'**
+  String get skillsSkillDescriptionOppositeAction;
+
+  /// No description provided for @skillsSkillDescriptionCheckFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate observable facts from thoughts and assumptions.'**
+  String get skillsSkillDescriptionCheckFacts;
+
+  /// No description provided for @skillsSkillDescriptionEmotionWave.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice the emotion in your body and stay with it as it rises and fades.'**
+  String get skillsSkillDescriptionEmotionWave;
+
+  /// No description provided for @skillsSkillDescriptionRadicalAcceptance.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge facts as they are without fighting them.'**
+  String get skillsSkillDescriptionRadicalAcceptance;
+
+  /// No description provided for @skillsSkillDescriptionWillingness.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay awake and open to what is needed.'**
+  String get skillsSkillDescriptionWillingness;
+
+  /// No description provided for @skillsSkillDescriptionHalfSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'Relax your jaw and face into a gentle slight smile.'**
+  String get skillsSkillDescriptionHalfSmile;
+
+  /// No description provided for @skillsSkillDescriptionFourStepsNewWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Find new ways using the following four steps.'**
+  String get skillsSkillDescriptionFourStepsNewWay;
+
+  /// No description provided for @skillsSkillDescriptionPositiveEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Do something deliberately pleasant to counterbalance negative stress.'**
+  String get skillsSkillDescriptionPositiveEvents;
+
+  /// No description provided for @skillsSkillDescriptionWiseMind.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose and play your own meditation audio file.'**
+  String get skillsSkillDescriptionWiseMind;
+
+  /// No description provided for @skillsSkillDescriptionConnectionTether.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture an anchor connecting you to a trusted person.'**
+  String get skillsSkillDescriptionConnectionTether;
+
+  /// No description provided for @skillsSkillDescriptionJustNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe raw sensory input without words or judgments.'**
+  String get skillsSkillDescriptionJustNotice;
+
+  /// No description provided for @skillsSkillDescriptionDescribeFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'State plain observable facts instead of labels or judgments.'**
+  String get skillsSkillDescriptionDescribeFacts;
+
+  /// No description provided for @skillsSkillDescriptionOneMindfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus all attention on one single activity at a time.'**
+  String get skillsSkillDescriptionOneMindfully;
+
+  /// No description provided for @skillsSkillDescriptionBodyscan.
+  ///
+  /// In en, this message translates to:
+  /// **'Move attention step by step from feet to head.'**
+  String get skillsSkillDescriptionBodyscan;
+
+  /// No description provided for @skillsSkillDescriptionBreathAwareness.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your natural breath in and out without changing it.'**
+  String get skillsSkillDescriptionBreathAwareness;
+
+  /// No description provided for @skillsSkillDescriptionLeavesOnStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Place each thought on a leaf and watch it float downstream.'**
+  String get skillsSkillDescriptionLeavesOnStream;
+
+  /// No description provided for @skillsSkillDescriptionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsSkillDescriptionDefault;
+
+  /// No description provided for @skillsSenseTitleEispack.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice pack'**
+  String get skillsSenseTitleEispack;
+
+  /// No description provided for @skillsSenseTitleIgelball.
+  ///
+  /// In en, this message translates to:
+  /// **'Spiky massage ball'**
+  String get skillsSenseTitleIgelball;
+
+  /// No description provided for @skillsSenseTitleKaltesWasser.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold water over forearms'**
+  String get skillsSenseTitleKaltesWasser;
+
+  /// No description provided for @skillsSenseTitleGummiband.
+  ///
+  /// In en, this message translates to:
+  /// **'Acupressure ring / rubber band'**
+  String get skillsSenseTitleGummiband;
+
+  /// No description provided for @skillsSenseTitleCenterShock.
+  ///
+  /// In en, this message translates to:
+  /// **'Sour candy / gum'**
+  String get skillsSenseTitleCenterShock;
+
+  /// No description provided for @skillsSenseTitleChillibonbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Chili candy / hot sauce'**
+  String get skillsSenseTitleChillibonbon;
+
+  /// No description provided for @skillsSenseTitleZitrone.
+  ///
+  /// In en, this message translates to:
+  /// **'Bite into a fresh lemon'**
+  String get skillsSenseTitleZitrone;
+
+  /// No description provided for @skillsSenseTitleFishermans.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong mint candy'**
+  String get skillsSenseTitleFishermans;
+
+  /// No description provided for @skillsSenseTitleAmmoniak.
+  ///
+  /// In en, this message translates to:
+  /// **'Ammonia inhalant'**
+  String get skillsSenseTitleAmmoniak;
+
+  /// No description provided for @skillsSenseTitleJapanischesOel.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese mint oil'**
+  String get skillsSenseTitleJapanischesOel;
+
+  /// No description provided for @skillsSenseTitleLavendel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender oil'**
+  String get skillsSenseTitleLavendel;
+
+  /// No description provided for @skillsSenseTitleKnackfolie.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble wrap'**
+  String get skillsSenseTitleKnackfolie;
+
+  /// No description provided for @skillsSenseTitleSignalton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp chime / tone'**
+  String get skillsSenseTitleSignalton;
+
+  /// No description provided for @skillsSenseTitleMeeresrauschen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature sounds & white noise'**
+  String get skillsSenseTitleMeeresrauschen;
+
+  /// No description provided for @skillsSenseTitleAugenbewegung.
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythmic Eye Movements'**
+  String get skillsSenseTitleAugenbewegung;
+
+  /// No description provided for @skillsSenseTitleOptischeMuster.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaleidoscope & contrast patterns'**
+  String get skillsSenseTitleOptischeMuster;
+
+  /// No description provided for @skillsSenseTitleHeisserStuhl.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall Sits'**
+  String get skillsSenseTitleHeisserStuhl;
+
+  /// No description provided for @skillsSenseTitleTreppenlaufen.
+  ///
+  /// In en, this message translates to:
+  /// **'Stair Climbing'**
+  String get skillsSenseTitleTreppenlaufen;
+
+  /// No description provided for @skillsSenseTitleSeilspringen.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump rope'**
+  String get skillsSenseTitleSeilspringen;
+
+  /// No description provided for @skillsSenseTitleStelleSprinten.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprinting in place'**
+  String get skillsSenseTitleStelleSprinten;
+
+  /// No description provided for @skillsSenseTitleLiegestuetze.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-ups'**
+  String get skillsSenseTitleLiegestuetze;
+
+  /// No description provided for @skillsSenseTitleKniebeugen.
+  ///
+  /// In en, this message translates to:
+  /// **'Squats'**
+  String get skillsSenseTitleKniebeugen;
+
+  /// No description provided for @skillsSenseTitleTennisball.
+  ///
+  /// In en, this message translates to:
+  /// **'Tennis ball against the wall'**
+  String get skillsSenseTitleTennisball;
+
+  /// No description provided for @skillsSenseTitleTanzen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance to music'**
+  String get skillsSenseTitleTanzen;
+
+  /// No description provided for @skillsSenseDescriptionEispack.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply a cold pack or immerse face in cold water.'**
+  String get skillsSenseDescriptionEispack;
+
+  /// No description provided for @skillsSenseDescriptionIgelball.
+  ///
+  /// In en, this message translates to:
+  /// **'Squeeze a spiky ball with both hands as firmly as tolerable, or roll it under the soles of your feet.'**
+  String get skillsSenseDescriptionIgelball;
+
+  /// No description provided for @skillsSenseDescriptionKaltesWasser.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the tap to ice cold and hold both forearms and wrists under running water for 30 to 60 seconds.'**
+  String get skillsSenseDescriptionKaltesWasser;
+
+  /// No description provided for @skillsSenseDescriptionGummiband.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll an acupressure ring firmly over your fingers or snap a rubber band on your wrist.'**
+  String get skillsSenseDescriptionGummiband;
+
+  /// No description provided for @skillsSenseDescriptionCenterShock.
+  ///
+  /// In en, this message translates to:
+  /// **'Chew sour gum or sour candy.'**
+  String get skillsSenseDescriptionCenterShock;
+
+  /// No description provided for @skillsSenseDescriptionChillibonbon.
+  ///
+  /// In en, this message translates to:
+  /// **'Place a drop of hot sauce or chili candy on your tongue.'**
+  String get skillsSenseDescriptionChillibonbon;
+
+  /// No description provided for @skillsSenseDescriptionZitrone.
+  ///
+  /// In en, this message translates to:
+  /// **'Bite into a freshly sliced lemon.'**
+  String get skillsSenseDescriptionZitrone;
+
+  /// No description provided for @skillsSenseDescriptionFishermans.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowly dissolve a eucalyptus candy and feel the cooling sensation when inhaling.'**
+  String get skillsSenseDescriptionFishermans;
+
+  /// No description provided for @skillsSenseDescriptionAmmoniak.
+  ///
+  /// In en, this message translates to:
+  /// **'Snap an inhalant ampoule and sniff cautiously. Do not apply directly to mucous membranes.'**
+  String get skillsSenseDescriptionAmmoniak;
+
+  /// No description provided for @skillsSenseDescriptionJapanischesOel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rub a drop of mint oil onto your palms and breathe in deeply with hands in front of your face.'**
+  String get skillsSenseDescriptionJapanischesOel;
+
+  /// No description provided for @skillsSenseDescriptionLavendel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inhale strong, herbaceous lavender oil.'**
+  String get skillsSenseDescriptionLavendel;
+
+  /// No description provided for @skillsSenseDescriptionKnackfolie.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop bubble wrap with thumb and index finger.'**
+  String get skillsSenseDescriptionKnackfolie;
+
+  /// No description provided for @skillsSenseDescriptionSignalton.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to a bell, singing bowl, or clear chime and follow the fading vibration to complete silence.'**
+  String get skillsSenseDescriptionSignalton;
+
+  /// No description provided for @skillsSenseDescriptionMeeresrauschen.
+  ///
+  /// In en, this message translates to:
+  /// **'Play ocean waves, thunderstorm, or white noise through headphones to block out external sensory overload.'**
+  String get skillsSenseDescriptionMeeresrauschen;
+
+  /// No description provided for @skillsSenseDescriptionAugenbewegung.
+  ///
+  /// In en, this message translates to:
+  /// **'Without moving your head, move your eyes rhythmically from left to right or from one corner of the ceiling to the opposite one.'**
+  String get skillsSenseDescriptionAugenbewegung;
+
+  /// No description provided for @skillsSenseDescriptionOptischeMuster.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at complex geometric mandalas or kaleidoscope patterns and trace the geometric symmetries.'**
+  String get skillsSenseDescriptionOptischeMuster;
+
+  /// No description provided for @skillsSenseDescriptionHeisserStuhl.
+  ///
+  /// In en, this message translates to:
+  /// **'Back flat against the wall, knees bent at 90 degrees and hold. Intense muscle sensation in thighs releases high tension.'**
+  String get skillsSenseDescriptionHeisserStuhl;
+
+  /// No description provided for @skillsSenseDescriptionTreppenlaufen.
+  ///
+  /// In en, this message translates to:
+  /// **'Briskly walk up and down one or two flights of stairs to release high tension and reconnect with your body.'**
+  String get skillsSenseDescriptionTreppenlaufen;
+
+  /// No description provided for @skillsSenseDescriptionSeilspringen.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump rope briskly for 1–2 minutes (or bounce on the balls of your feet without a rope) to discharge excess stress energy.'**
+  String get skillsSenseDescriptionSeilspringen;
+
+  /// No description provided for @skillsSenseDescriptionStelleSprinten.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint in place as fast as you can for 30 seconds, lifting your knees high. Engages large muscle groups.'**
+  String get skillsSenseDescriptionStelleSprinten;
+
+  /// No description provided for @skillsSenseDescriptionLiegestuetze.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic push-ups, or on your knees / against a wall. Feel your strength and bodily tension.'**
+  String get skillsSenseDescriptionLiegestuetze;
+
+  /// No description provided for @skillsSenseDescriptionKniebeugen.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform brisk or held squats. Strengthens leg muscles and brings your attention back into your body.'**
+  String get skillsSenseDescriptionKniebeugen;
+
+  /// No description provided for @skillsSenseDescriptionTennisball.
+  ///
+  /// In en, this message translates to:
+  /// **'Lean your back against the wall, feet at a right angle, place a tennis ball behind your back, and roll it up and down.'**
+  String get skillsSenseDescriptionTennisball;
+
+  /// No description provided for @skillsSenseDescriptionTanzen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance energetically to rhythmic music (e.g. flamenco or your favorite upbeat song).'**
+  String get skillsSenseDescriptionTanzen;
+
+  /// No description provided for @skillsSenseDescriptionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsSenseDescriptionDefault;
+
+  /// No description provided for @skillsSenseSafetyWarningEispack.
+  ///
+  /// In en, this message translates to:
+  /// **'Important: Never apply a cold pack directly to bare skin without a cloth (or only with great care) to prevent frostbite!'**
+  String get skillsSenseSafetyWarningEispack;
+
+  /// No description provided for @skillsSenseSafetyWarningAmmoniak.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only while seated or standing with a secure footing. Do not apply directly to mucous membranes.'**
+  String get skillsSenseSafetyWarningAmmoniak;
+
+  /// No description provided for @skillsSenseFilterLabelSpueren.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch'**
+  String get skillsSenseFilterLabelSpueren;
+
+  /// No description provided for @skillsSenseFilterLabelSchmecken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taste'**
+  String get skillsSenseFilterLabelSchmecken;
+
+  /// No description provided for @skillsSenseFilterLabelRiechen.
+  ///
+  /// In en, this message translates to:
+  /// **'Smell'**
+  String get skillsSenseFilterLabelRiechen;
+
+  /// No description provided for @skillsSenseFilterLabelHoeren.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearing'**
+  String get skillsSenseFilterLabelHoeren;
+
+  /// No description provided for @skillsSenseFilterLabelSehen.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision'**
+  String get skillsSenseFilterLabelSehen;
+
+  /// No description provided for @skillsSenseFilterLabelAktivitaet.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement'**
+  String get skillsSenseFilterLabelAktivitaet;
+
+  /// No description provided for @skillsSenseFilterLabelDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'All Senses'**
+  String get skillsSenseFilterLabelDefault;
+
+  /// No description provided for @skillsCategoryBadgeCrisis.
+  ///
+  /// In en, this message translates to:
+  /// **'High Stress (> 70%)'**
+  String get skillsCategoryBadgeCrisis;
+
+  /// No description provided for @skillsCategoryBadgeStressTolerance.
+  ///
+  /// In en, this message translates to:
+  /// **'Crisis Coping'**
+  String get skillsCategoryBadgeStressTolerance;
+
+  /// No description provided for @skillsCategoryBadgeEmotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Emotion Regulation'**
+  String get skillsCategoryBadgeEmotion;
+
+  /// No description provided for @skillsCategoryBadgeMindfulness.
+  ///
+  /// In en, this message translates to:
+  /// **'Mindfulness Exercise'**
+  String get skillsCategoryBadgeMindfulness;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem0.
+  ///
+  /// In en, this message translates to:
+  /// **'Female first names'**
+  String get skillsDistractionWordCategoriesItem0;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem1.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get skillsDistractionWordCategoriesItem1;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities & Countries'**
+  String get skillsDistractionWordCategoriesItem2;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem3.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods & Fruits'**
+  String get skillsDistractionWordCategoriesItem3;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem4.
+  ///
+  /// In en, this message translates to:
+  /// **'Professions'**
+  String get skillsDistractionWordCategoriesItem4;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem5.
+  ///
+  /// In en, this message translates to:
+  /// **'Plants & Trees'**
+  String get skillsDistractionWordCategoriesItem5;
+
+  /// No description provided for @skillsDistractionWordCategoriesItem6.
+  ///
+  /// In en, this message translates to:
+  /// **'Household items'**
+  String get skillsDistractionWordCategoriesItem6;
+
+  /// No description provided for @skillsCheckFactsStepsItem0.
+  ///
+  /// In en, this message translates to:
+  /// **'1. What is the triggering event? (Only what a camera could record, without interpretations)'**
+  String get skillsCheckFactsStepsItem0;
+
+  /// No description provided for @skillsCheckFactsStepsItem1.
+  ///
+  /// In en, this message translates to:
+  /// **'2. What automatic thoughts and judgments do I add? (“They hate me”, “I always fail”)'**
+  String get skillsCheckFactsStepsItem1;
+
+  /// No description provided for @skillsCheckFactsStepsItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Does the intensity of my emotion fit the objective facts?'**
+  String get skillsCheckFactsStepsItem2;
+
+  /// No description provided for @skillsCheckFactsStepsItem3.
+  ///
+  /// In en, this message translates to:
+  /// **'4. What is the worst realistic outcome, and how can I handle it?'**
+  String get skillsCheckFactsStepsItem3;
+
+  /// No description provided for @skillsPositiveEventsSuggestionsItem0.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a hot cup of tea or cocoa and drink it slowly.'**
+  String get skillsPositiveEventsSuggestionsItem0;
+
+  /// No description provided for @skillsPositiveEventsSuggestionsItem1.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel fresh air on your face during a walk.'**
+  String get skillsPositiveEventsSuggestionsItem1;
+
+  /// No description provided for @skillsPositiveEventsSuggestionsItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to three favorite songs on headphones.'**
+  String get skillsPositiveEventsSuggestionsItem2;
+
+  /// No description provided for @skillsPositiveEventsSuggestionsItem3.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply nice-smelling hand cream and massage your hands.'**
+  String get skillsPositiveEventsSuggestionsItem3;
+
+  /// No description provided for @skillsPositiveEventsSuggestionsItem4.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy a warm bath or a hot shower.'**
+  String get skillsPositiveEventsSuggestionsItem4;
+
+  /// No description provided for @skillsPositiveEventsSuggestionsItem5.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a comfort show.'**
+  String get skillsPositiveEventsSuggestionsItem5;
+
+  /// No description provided for @skillsPmrBodyPartsItem0.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Calves & feet'**
+  String get skillsPmrBodyPartsItem0;
+
+  /// No description provided for @skillsPmrBodyPartsItem1.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Thighs & buttocks'**
+  String get skillsPmrBodyPartsItem1;
+
+  /// No description provided for @skillsPmrBodyPartsItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Abdomen'**
+  String get skillsPmrBodyPartsItem2;
+
+  /// No description provided for @skillsPmrBodyPartsItem3.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Neck & shoulders'**
+  String get skillsPmrBodyPartsItem3;
+
+  /// No description provided for @skillsPmrBodyPartsItem4.
+  ///
+  /// In en, this message translates to:
+  /// **'5. Upper arms & biceps'**
+  String get skillsPmrBodyPartsItem4;
+
+  /// No description provided for @skillsPmrBodyPartsItem5.
+  ///
+  /// In en, this message translates to:
+  /// **'6. Hands & forearms'**
+  String get skillsPmrBodyPartsItem5;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsItem0.
+  ///
+  /// In en, this message translates to:
+  /// **'\"... and it may be that this cannot be changed.\"'**
+  String get skillsRadicalAcceptanceStatementsItem0;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsItem1.
+  ///
+  /// In en, this message translates to:
+  /// **'\"It is what it is.\"'**
+  String get skillsRadicalAcceptanceStatementsItem1;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsItem2.
+  ///
+  /// In en, this message translates to:
+  /// **'\"I cannot undo what has happened.\"'**
+  String get skillsRadicalAcceptanceStatementsItem2;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsItem3.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Reality is exactly like this in this moment.\"'**
+  String get skillsRadicalAcceptanceStatementsItem3;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsItem4.
+  ///
+  /// In en, this message translates to:
+  /// **'\"I am not fighting against reality right now.\"'**
+  String get skillsRadicalAcceptanceStatementsItem4;
+
+  /// No description provided for @skillsRadicalAcceptanceStatementsItem5.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Pain is a part of life, suffering comes from resistance.\"'**
+  String get skillsRadicalAcceptanceStatementsItem5;
+
+  /// No description provided for @skillsStopStepsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'STOP'**
+  String get skillsStopStepsItem0A;
+
+  /// No description provided for @skillsStopStepsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause. Step back internally. Do not act yet.'**
+  String get skillsStopStepsItem0B;
+
+  /// No description provided for @skillsStopStepsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Check tension'**
+  String get skillsStopStepsItem1A;
+
+  /// No description provided for @skillsStopStepsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'> 70%: use high-stress skills first. < 70%: continue.'**
+  String get skillsStopStepsItem1B;
+
+  /// No description provided for @skillsStopStepsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to Wise Mind'**
+  String get skillsStopStepsItem2A;
+
+  /// No description provided for @skillsStopStepsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand on chest/belly, relax jaw & hands, 10 slow breaths: inhale \"Wise\", exhale \"Mind\".'**
+  String get skillsStopStepsItem2B;
+
+  /// No description provided for @skillsStopStepsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe & check'**
+  String get skillsStopStepsItem3A;
+
+  /// No description provided for @skillsStopStepsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'Old network? -> Then vs. Now.\nMixed emotions? Name feelings and needs.'**
+  String get skillsStopStepsItem3B;
+
+  /// No description provided for @skillsStopStepsItem4A.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Wise Mind'**
+  String get skillsStopStepsItem4A;
+
+  /// No description provided for @skillsStopStepsItem4B.
+  ///
+  /// In en, this message translates to:
+  /// **'1. What do I need right now?\n2. What is the wise action?\n3. Do it.'**
+  String get skillsStopStepsItem4B;
+
+  /// No description provided for @skillsGroundingItemsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'5 things you see'**
+  String get skillsGroundingItemsItem0A;
+
+  /// No description provided for @skillsGroundingItemsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsGroundingItemsItem0B;
+
+  /// No description provided for @skillsGroundingItemsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'4 things you hear'**
+  String get skillsGroundingItemsItem1A;
+
+  /// No description provided for @skillsGroundingItemsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsGroundingItemsItem1B;
+
+  /// No description provided for @skillsGroundingItemsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'3 things you feel'**
+  String get skillsGroundingItemsItem2A;
+
+  /// No description provided for @skillsGroundingItemsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsGroundingItemsItem2B;
+
+  /// No description provided for @skillsGroundingItemsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'2 things you smell'**
+  String get skillsGroundingItemsItem3A;
+
+  /// No description provided for @skillsGroundingItemsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsGroundingItemsItem3B;
+
+  /// No description provided for @skillsGroundingItemsItem4A.
+  ///
+  /// In en, this message translates to:
+  /// **'1 thing you taste'**
+  String get skillsGroundingItemsItem4A;
+
+  /// No description provided for @skillsGroundingItemsItem4B.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get skillsGroundingItemsItem4B;
+
+  /// No description provided for @skillsImproveFacetsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'Imagery'**
+  String get skillsImproveFacetsItem0A;
+
+  /// No description provided for @skillsImproveFacetsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Imagine pleasant experiences, take an inner journey to a safe place, or look at travel guides or souvenir photos.'**
+  String get skillsImproveFacetsItem0B;
+
+  /// No description provided for @skillsImproveFacetsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get skillsImproveFacetsItem1A;
+
+  /// No description provided for @skillsImproveFacetsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for deeper meaning even in unpleasant situations. Every frightening moment you master makes you stronger; focus on positive aspects.'**
+  String get skillsImproveFacetsItem1B;
+
+  /// No description provided for @skillsImproveFacetsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Relaxation'**
+  String get skillsImproveFacetsItem2A;
+
+  /// No description provided for @skillsImproveFacetsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopt a relaxed, upright posture, turn your palms upward, relax your facial muscles, smile slightly, and notice your breathing (even while walking).'**
+  String get skillsImproveFacetsItem2B;
+
+  /// No description provided for @skillsImproveFacetsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-out'**
+  String get skillsImproveFacetsItem3A;
+
+  /// No description provided for @skillsImproveFacetsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupt a demanding day for a limited time: set a 10-minute timer, make a cup of tea, and put on gentle music.'**
+  String get skillsImproveFacetsItem3B;
+
+  /// No description provided for @skillsImproveFacetsItem4A.
+  ///
+  /// In en, this message translates to:
+  /// **'Encouragement'**
+  String get skillsImproveFacetsItem4A;
+
+  /// No description provided for @skillsImproveFacetsItem4B.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak encouragingly to yourself: “I can do this! I have overcome similar or worse situations, it will not last forever, I will do my best.”'**
+  String get skillsImproveFacetsItem4B;
+
+  /// No description provided for @skillsHalfSmileSituationsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking up in the morning'**
+  String get skillsHalfSmileSituationsItem0A;
+
+  /// No description provided for @skillsHalfSmileSituationsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Place a reminder symbol (e.g. the word “Smile”) on the wall or ceiling. Before getting up, breathe in and out gently 3× while holding a slight smile.'**
+  String get skillsHalfSmileSituationsItem0B;
+
+  /// No description provided for @skillsHalfSmileSituationsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'In free moments'**
+  String get skillsHalfSmileSituationsItem1A;
+
+  /// No description provided for @skillsHalfSmileSituationsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Wherever you are sitting or standing: look at something calming (a leaf, a painting), breathe quietly 3×, and smile gently.'**
+  String get skillsHalfSmileSituationsItem1B;
+
+  /// No description provided for @skillsHalfSmileSituationsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'When irritable'**
+  String get skillsHalfSmileSituationsItem2A;
+
+  /// No description provided for @skillsHalfSmileSituationsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'When you notice irritability: breathe calmly in and out and hold the gentle smile for 3 breaths.'**
+  String get skillsHalfSmileSituationsItem2B;
+
+  /// No description provided for @skillsHalfSmileSituationsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'During mindfulness exercises'**
+  String get skillsHalfSmileSituationsItem3A;
+
+  /// No description provided for @skillsHalfSmileSituationsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'Try to maintain a slight smile during all mindfulness exercises.'**
+  String get skillsHalfSmileSituationsItem3B;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'Agency & Reactions'**
+  String get skillsWhatMakesDifferencePairsItem0A;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Are there differences in your agency and possibilities for reacting today (e.g. setting boundaries, leaving, saying no)?'**
+  String get skillsWhatMakesDifferencePairsItem0B;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get skillsWhatMakesDifferencePairsItem1A;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Are there differences in your current physical environment compared to then (place, safety, ways to retreat)?'**
+  String get skillsWhatMakesDifferencePairsItem1B;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Conditions'**
+  String get skillsWhatMakesDifferencePairsItem2A;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Are there differences in the social conditions and the people around you today?'**
+  String get skillsWhatMakesDifferencePairsItem2B;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Mental Resources'**
+  String get skillsWhatMakesDifferencePairsItem3A;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'Are there differences in your mental resources, knowledge, experience, and skills today?'**
+  String get skillsWhatMakesDifferencePairsItem3B;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem4A.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Help'**
+  String get skillsWhatMakesDifferencePairsItem4A;
+
+  /// No description provided for @skillsWhatMakesDifferencePairsItem4B.
+  ///
+  /// In en, this message translates to:
+  /// **'Are there differences in the help and support available to you today (e.g. trusted people, therapy, crisis contacts)?'**
+  String get skillsWhatMakesDifferencePairsItem4B;
+
+  /// No description provided for @skillsProblemSolutionStepsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: Describe the problem concretely'**
+  String get skillsProblemSolutionStepsItem0A;
+
+  /// No description provided for @skillsProblemSolutionStepsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem as accurately and objectively as possible instead of global judgments.'**
+  String get skillsProblemSolutionStepsItem0B;
+
+  /// No description provided for @skillsProblemSolutionStepsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: Formulate a concrete goal'**
+  String get skillsProblemSolutionStepsItem1A;
+
+  /// No description provided for @skillsProblemSolutionStepsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'What would things look like if the problem were solved? Define a concrete, observable goal.'**
+  String get skillsProblemSolutionStepsItem1B;
+
+  /// No description provided for @skillsProblemSolutionStepsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3: Prioritize'**
+  String get skillsProblemSolutionStepsItem2A;
+
+  /// No description provided for @skillsProblemSolutionStepsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide which problem to tackle first: existential priorities first, or an easier problem for quick relief and confidence.'**
+  String get skillsProblemSolutionStepsItem2B;
+
+  /// No description provided for @skillsProblemSolutionStepsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 4: Brainstorm solutions'**
+  String get skillsProblemSolutionStepsItem3A;
+
+  /// No description provided for @skillsProblemSolutionStepsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'Gather many possible solutions and add realistic options.'**
+  String get skillsProblemSolutionStepsItem3B;
+
+  /// No description provided for @skillsProblemSolutionStepsItem4A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 5: Choose the best solution'**
+  String get skillsProblemSolutionStepsItem4A;
+
+  /// No description provided for @skillsProblemSolutionStepsItem4B.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the most realistic solution that is within your control, feasible soon, and likely to move you toward your goal.'**
+  String get skillsProblemSolutionStepsItem4B;
+
+  /// No description provided for @skillsProblemSolutionStepsItem5A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 6: Plan the next steps'**
+  String get skillsProblemSolutionStepsItem5A;
+
+  /// No description provided for @skillsProblemSolutionStepsItem5B.
+  ///
+  /// In en, this message translates to:
+  /// **'Use “Old Way & New Way”: anticipate inner/outer obstacles and note who or what can support you.'**
+  String get skillsProblemSolutionStepsItem5B;
+
+  /// No description provided for @skillsFourStepsNewWayItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: Wise Mind'**
+  String get skillsFourStepsNewWayItem0A;
+
+  /// No description provided for @skillsFourStepsNewWayItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Place your hand where you feel Wise Mind best. Relax open hands and jaw muscles, smile gently. Slowly breathe in and out.'**
+  String get skillsFourStepsNewWayItem0B;
+
+  /// No description provided for @skillsFourStepsNewWayItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: Brief stocktaking'**
+  String get skillsFourStepsNewWayItem1A;
+
+  /// No description provided for @skillsFourStepsNewWayItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe and describe without judging: How am I doing right now? What feelings and thoughts are present?'**
+  String get skillsFourStepsNewWayItem1B;
+
+  /// No description provided for @skillsFourStepsNewWayItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3: Think of the new way'**
+  String get skillsFourStepsNewWayItem2A;
+
+  /// No description provided for @skillsFourStepsNewWayItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do I want to go long-term? What are my goals? What does a meaningful life look like? Open yourself to advice from Wise Mind.'**
+  String get skillsFourStepsNewWayItem2B;
+
+  /// No description provided for @skillsFourStepsNewWayItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 4: Ask Wise Mind for advice'**
+  String get skillsFourStepsNewWayItem3A;
+
+  /// No description provided for @skillsFourStepsNewWayItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'“What do I need right now? How can I act wisely to take a step on the new path?”'**
+  String get skillsFourStepsNewWayItem3B;
+
+  /// No description provided for @skillsBodyscanStationsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Soles & toes'**
+  String get skillsBodyscanStationsItem0A;
+
+  /// No description provided for @skillsBodyscanStationsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel the contact of your soles with the floor. Notice pressure, warmth, or coolness.'**
+  String get skillsBodyscanStationsItem0B;
+
+  /// No description provided for @skillsBodyscanStationsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Lower legs & calves'**
+  String get skillsBodyscanStationsItem1A;
+
+  /// No description provided for @skillsBodyscanStationsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel the weight of your legs, the contact with the surface, and the muscles of your calves.'**
+  String get skillsBodyscanStationsItem1B;
+
+  /// No description provided for @skillsBodyscanStationsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Thighs & pelvis'**
+  String get skillsBodyscanStationsItem2A;
+
+  /// No description provided for @skillsBodyscanStationsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your thighs become heavy. Release any tension in the pelvic area.'**
+  String get skillsBodyscanStationsItem2B;
+
+  /// No description provided for @skillsBodyscanStationsItem3A.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Abdomen & back'**
+  String get skillsBodyscanStationsItem3A;
+
+  /// No description provided for @skillsBodyscanStationsItem3B.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice the gentle rising and falling of your belly and the contact points along your back.'**
+  String get skillsBodyscanStationsItem3B;
+
+  /// No description provided for @skillsBodyscanStationsItem4A.
+  ///
+  /// In en, this message translates to:
+  /// **'5. Chest & heart space'**
+  String get skillsBodyscanStationsItem4A;
+
+  /// No description provided for @skillsBodyscanStationsItem4B.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand your chest, making room for each breath.'**
+  String get skillsBodyscanStationsItem4B;
+
+  /// No description provided for @skillsBodyscanStationsItem5A.
+  ///
+  /// In en, this message translates to:
+  /// **'6. Hands & fingers'**
+  String get skillsBodyscanStationsItem5A;
+
+  /// No description provided for @skillsBodyscanStationsItem5B.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel your palms and fingertips. Notice warmth, tingling, or stillness.'**
+  String get skillsBodyscanStationsItem5B;
+
+  /// No description provided for @skillsBodyscanStationsItem6A.
+  ///
+  /// In en, this message translates to:
+  /// **'7. Arms & shoulders'**
+  String get skillsBodyscanStationsItem6A;
+
+  /// No description provided for @skillsBodyscanStationsItem6B.
+  ///
+  /// In en, this message translates to:
+  /// **'Let forearms and upper arms rest heavily, consciously dropping your shoulders.'**
+  String get skillsBodyscanStationsItem6B;
+
+  /// No description provided for @skillsBodyscanStationsItem7A.
+  ///
+  /// In en, this message translates to:
+  /// **'8. Neck, jaw & face'**
+  String get skillsBodyscanStationsItem7A;
+
+  /// No description provided for @skillsBodyscanStationsItem7B.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclench your jaw. Rest your tongue gently against your palate. Smooth your forehead.'**
+  String get skillsBodyscanStationsItem7B;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem0A.
+  ///
+  /// In en, this message translates to:
+  /// **'Judgment (harmful)'**
+  String get skillsDescribeFactsComparisonsItem0A;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem0B.
+  ///
+  /// In en, this message translates to:
+  /// **'“The food is disgusting.”'**
+  String get skillsDescribeFactsComparisonsItem0B;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem0C.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact (descriptive)'**
+  String get skillsDescribeFactsComparisonsItem0C;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem0D.
+  ///
+  /// In en, this message translates to:
+  /// **'“The food tastes too salty to me.”'**
+  String get skillsDescribeFactsComparisonsItem0D;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Judgment (harmful)'**
+  String get skillsDescribeFactsComparisonsItem1A;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem1B.
+  ///
+  /// In en, this message translates to:
+  /// **'“I failed.”'**
+  String get skillsDescribeFactsComparisonsItem1B;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem1C.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact (descriptive)'**
+  String get skillsDescribeFactsComparisonsItem1C;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem1D.
+  ///
+  /// In en, this message translates to:
+  /// **'“I did not finish this task today.”'**
+  String get skillsDescribeFactsComparisonsItem1D;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem2A.
+  ///
+  /// In en, this message translates to:
+  /// **'Judgment (harmful)'**
+  String get skillsDescribeFactsComparisonsItem2A;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem2B.
+  ///
+  /// In en, this message translates to:
+  /// **'“He hates me.”'**
+  String get skillsDescribeFactsComparisonsItem2B;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem2C.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact (descriptive)'**
+  String get skillsDescribeFactsComparisonsItem2C;
+
+  /// No description provided for @skillsDescribeFactsComparisonsItem2D.
+  ///
+  /// In en, this message translates to:
+  /// **'“He frowned today.”'**
+  String get skillsDescribeFactsComparisonsItem2D;
+
+  /// No description provided for @skillsOppositeEmotionsAngstA.
+  ///
+  /// In en, this message translates to:
+  /// **'Fear / Panic'**
+  String get skillsOppositeEmotionsAngstA;
+
+  /// No description provided for @skillsOppositeEmotionsAngstB.
+  ///
+  /// In en, this message translates to:
+  /// **'Action impulse: Avoidance, flight, withdrawal.'**
+  String get skillsOppositeEmotionsAngstB;
+
+  /// No description provided for @skillsOppositeEmotionsAngstC.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite action:\n• Stay in the situation until fear decreases.\n• Head up, shoulders back, open body posture.'**
+  String get skillsOppositeEmotionsAngstC;
+
+  /// No description provided for @skillsOppositeEmotionsWutA.
+  ///
+  /// In en, this message translates to:
+  /// **'Anger / Rage'**
+  String get skillsOppositeEmotionsWutA;
+
+  /// No description provided for @skillsOppositeEmotionsWutB.
+  ///
+  /// In en, this message translates to:
+  /// **'Action impulse: Attack, yell, blame, slam doors.'**
+  String get skillsOppositeEmotionsWutB;
+
+  /// No description provided for @skillsOppositeEmotionsWutC.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite action:\n• Calmly step away to take space.\n• Consciously lower your voice and speak quietly.\n• Open your hands, relax your body.'**
+  String get skillsOppositeEmotionsWutC;
+
+  /// No description provided for @skillsOppositeEmotionsSchamA.
+  ///
+  /// In en, this message translates to:
+  /// **'Shame / Guilt'**
+  String get skillsOppositeEmotionsSchamA;
+
+  /// No description provided for @skillsOppositeEmotionsSchamB.
+  ///
+  /// In en, this message translates to:
+  /// **'Action impulse: Hide, avoid eye contact, make yourself invisible.'**
+  String get skillsOppositeEmotionsSchamB;
+
+  /// No description provided for @skillsOppositeEmotionsSchamC.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite action:\n• Look up and hold eye contact.\n• If unjustified shame: Do what you feel ashamed of.'**
+  String get skillsOppositeEmotionsSchamC;
+
+  /// No description provided for @skillsOppositeEmotionsTrauerA.
+  ///
+  /// In en, this message translates to:
+  /// **'Sadness / Depression'**
+  String get skillsOppositeEmotionsTrauerA;
+
+  /// No description provided for @skillsOppositeEmotionsTrauerB.
+  ///
+  /// In en, this message translates to:
+  /// **'Action impulse: Stay in bed, darkness, isolation.'**
+  String get skillsOppositeEmotionsTrauerB;
+
+  /// No description provided for @skillsOppositeEmotionsTrauerC.
+  ///
+  /// In en, this message translates to:
+  /// **'Opposite action:\n• Open the curtains, turn on lights.\n• Meet with someone or go for a walk outside.'**
+  String get skillsOppositeEmotionsTrauerC;
+
+  /// No description provided for @skillsSkillNameDistractionWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Word Finding'**
+  String get skillsSkillNameDistractionWords;
+
+  /// No description provided for @skillsSkillNameDistractionGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get skillsSkillNameDistractionGame;
+
+  /// No description provided for @skillsSkillDescriptionDistractionWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Name words for a random letter and category.'**
+  String get skillsSkillDescriptionDistractionWords;
+
+  /// No description provided for @skillsSkillDescriptionDistractionGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a short jump-and-dodge reaction game.'**
+  String get skillsSkillDescriptionDistractionGame;
+
+  /// No description provided for @skillsWiseMindAudioReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected audio file.'**
+  String get skillsWiseMindAudioReadError;
+
+  /// No description provided for @skillsWiseMindAudioLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load audio file.'**
+  String get skillsWiseMindAudioLoadError;
+
+  /// No description provided for @skillsWiseMindAudioNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio file not found. Please pick it again.'**
+  String get skillsWiseMindAudioNotFound;
+
+  /// No description provided for @skillsWiseMindAudioPlayError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play audio file.'**
+  String get skillsWiseMindAudioPlayError;
+
+  /// No description provided for @skillsWiseMindNoAudioSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio file selected'**
+  String get skillsWiseMindNoAudioSelected;
+
+  /// No description provided for @skillsWiseMindChooseAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose audio file'**
+  String get skillsWiseMindChooseAudio;
+
+  /// No description provided for @skillsWiseMindPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get skillsWiseMindPlay;
+
+  /// No description provided for @skillsWiseMindPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get skillsWiseMindPause;
+
+  /// No description provided for @skillsWiseMindChangeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get skillsWiseMindChangeAudio;
+
+  /// No description provided for @skillsWiseMindRemoveAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get skillsWiseMindRemoveAudio;
+
+  /// No description provided for @skillsDistractionWordsRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New prompt'**
+  String get skillsDistractionWordsRefreshTooltip;
+
+  /// No description provided for @skillsDistractionMathRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New numbers'**
+  String get skillsDistractionMathRefreshTooltip;
+
+  /// No description provided for @skillsCustomDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete \"{name}\"?'**
+  String skillsCustomDeleteConfirm(String name);
+
+  /// No description provided for @logSectionOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Section Order'**
+  String get logSectionOrderTitle;
+
+  /// No description provided for @logSectionOrderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move sections up or down to change their order in the Protocol tab.'**
+  String get logSectionOrderSubtitle;
+
+  /// No description provided for @setupWizardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Logbook'**
+  String get setupWizardTitle;
+
+  /// No description provided for @setupWizardStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String setupWizardStepOf(int current, int total);
+
+  /// No description provided for @setupWizardSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get setupWizardSkip;
+
+  /// No description provided for @setupWizardFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get setupWizardFinish;
+
+  /// No description provided for @setupWizardNameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to enter a name?'**
+  String get setupWizardNameQuestion;
+
+  /// No description provided for @setupWizardNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — used in the greeting and PDF exports. You can change it anytime in Settings.'**
+  String get setupWizardNameSubtitle;
+
+  /// No description provided for @setupWizardDissociationQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable dissociation features?'**
+  String get setupWizardDissociationQuestion;
+
+  /// No description provided for @setupWizardBehaviorsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Problem Behaviors & New Ways'**
+  String get setupWizardBehaviorsQuestion;
+
+  /// No description provided for @setupWizardBehaviorsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add, rename, or remove items below. You can change these anytime in Log Settings.'**
+  String get setupWizardBehaviorsSubtitle;
+
+  /// No description provided for @setupWizardNewItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item...'**
+  String get setupWizardNewItemHint;
+
+  /// No description provided for @setupWizardCrisisQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Show crisis safety contact buttons?'**
+  String get setupWizardCrisisQuestion;
+
+  /// No description provided for @setupWizardCrisisSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optionally configure numbers for quick calling during high distress.'**
+  String get setupWizardCrisisSubtitle;
 }
 
 class _AppLocalizationsDelegate

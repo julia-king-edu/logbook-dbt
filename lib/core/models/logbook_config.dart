@@ -57,6 +57,20 @@ class DayCycleConfig {
 class LogbookConfig {
   LogbookConfig({DayCycleConfig? cycle}) : cycle = cycle ?? DayCycleConfig();
 
+  static const List<String> defaultLogSectionOrder = [
+    'whatHappened',
+    'symptoms',
+    'newWays',
+    'problemBehavior',
+    'dailyProtocol',
+  ];
+
+  static List<String> defaultTargetBehaviorsForLanguage(String languageCode) =>
+      languageCode == 'en' ? ['Self-harm'] : ['Selbstverletzung'];
+
+  static List<String> defaultSkillsForLanguage(String languageCode) =>
+      languageCode == 'en' ? ['Thought stopping'] : ['Gedankenstopp'];
+
   final DayCycleConfig cycle;
   final List<String> targetBehaviors = ['Selbstverletzung'];
   final List<String> archivedTargetBehaviors = [];
@@ -65,12 +79,14 @@ class LogbookConfig {
   final List<String> archivedSkills = [];
   final Set<String> partialThoughtSkills = {};
   final List<LogItemConfig> layoutItems = LogItemConfig.defaultLayout();
+  final List<String> logSectionOrder = List<String>.from(defaultLogSectionOrder);
   final List<ReviewBlockConfig> reviewLayout = ReviewBlockConfig.defaultLayout();
   bool reviewCollapseIncompleteWeeklyGoals = true;
   bool reviewCollapseIncompleteWeeklyEvents = true;
   bool reviewShowDailyGoalsInWeeklyGoals = true;
   bool reviewShowDailyEntriesInWeeklyEvents = true;
   String reviewDaysSinceBehavior = '';
+  bool setupCompleted = false;
   bool showDissociationDiary = true;
   bool showTensionDotNumbers = true;
   bool showDissociationDotNumbers = true;

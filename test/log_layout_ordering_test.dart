@@ -98,7 +98,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final l10n = AppLocalizationsDe();
     await tester.pumpWidget(
-      wrap(LogbookHome(database: database)),
+      wrap(LogbookHome(database: database, promptSetupIfNeeded: false)),
     );
     await tester.pumpAndSettle();
 

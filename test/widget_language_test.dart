@@ -196,16 +196,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Skill Chain'), findsOneWidget);
+      expect(find.text('High-Stress Chain'), findsOneWidget);
+    expect(find.text('Anti-Dissociation Chain'), findsOneWidget);
       expect(find.text('High-Stress (> 70%)'), findsOneWidget);
       expect(find.text('Crisis Coping'), findsOneWidget);
       expect(find.text('Emotion Regulation'), findsOneWidget);
       expect(find.text('Mindfulness Exercises'), findsOneWidget);
 
       expect(find.text('Intense Sensory Stimuli'), findsWidgets);
-      expect(find.text('Breathing Exercise'), findsWidgets);
+      expect(find.text('Paced Breathing'), findsWidgets);
       expect(find.text('Opposite Action'), findsWidgets);
-      expect(find.text('Wise Mind'), findsWidgets);
+      expect(find.text('Wise Mind Meditation'), findsWidgets);
 
       // Verify German text is NOT shown
       expect(find.text('Skillskette'), findsNothing);
@@ -213,7 +214,7 @@ void main() {
       expect(find.text('Gefühlsregulation'), findsNothing);
       expect(find.text('Achtsamkeitsübungen'), findsNothing);
       expect(find.text('Starke Sinnesreize'), findsNothing);
-      expect(find.text('Atemübung'), findsNothing);
+      expect(find.text('Beruhigende Atmung'), findsNothing);
       expect(find.text('Entgegengesetztes Handeln'), findsNothing);
     });
 
@@ -234,16 +235,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Skillskette'), findsOneWidget);
+      expect(find.text('Hochspannungs-Skillskette'), findsOneWidget);
+    expect(find.text('Antidissoziations-Skillskette'), findsOneWidget);
       expect(find.text('Hochstress (> 70%)'), findsOneWidget);
       expect(find.text('Krisenbewältigung'), findsOneWidget);
       expect(find.text('Gefühlsregulation'), findsOneWidget);
       expect(find.text('Achtsamkeitsübungen'), findsOneWidget);
 
       expect(find.text('Starke Sinnesreize'), findsWidgets);
-      expect(find.text('Atemübung'), findsWidgets);
+      expect(find.text('Beruhigende Atmung'), findsWidgets);
       expect(find.text('Entgegengesetztes Handeln'), findsWidgets);
-      expect(find.text('Wise Mind'), findsWidgets);
+      expect(find.text('Wise Mind Meditation'), findsWidgets);
 
       // Verify English text is NOT shown
       expect(find.text('Skill Chain'), findsNothing);
@@ -251,7 +253,7 @@ void main() {
       expect(find.text('Emotion Regulation'), findsNothing);
       expect(find.text('Mindfulness Exercises'), findsNothing);
       expect(find.text('Intense Sensory Stimuli'), findsNothing);
-      expect(find.text('Breathing Exercise'), findsNothing);
+      expect(find.text('Paced Breathing'), findsNothing);
     });
   });
 }

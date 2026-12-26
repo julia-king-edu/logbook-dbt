@@ -14,6 +14,7 @@ Future<void> showAddSkillSheet(
   required SkillCategory category,
   required SkillLibraryState libraryState,
   required Future<void> Function(SkillLibraryState newState) onSave,
+  bool isDissociation = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -25,6 +26,7 @@ Future<void> showAddSkillSheet(
       category: category,
       libraryState: libraryState,
       onSave: onSave,
+      isDissociation: isDissociation,
     ),
   );
 }
@@ -34,25 +36,41 @@ class _AddSkillSheet extends StatefulWidget {
     required this.category,
     required this.libraryState,
     required this.onSave,
+    required this.isDissociation,
   });
 
   final SkillCategory category;
   final SkillLibraryState libraryState;
   final Future<void> Function(SkillLibraryState newState) onSave;
+  final bool isDissociation;
 
   @override
   State<_AddSkillSheet> createState() => _AddSkillSheetState();
 }
 
 class _AddSkillSheetState extends State<_AddSkillSheet> {
+  late SkillLibraryState _libraryState = widget.libraryState;
+
+  Map<SkillCategory, List<String>> get _activeMap => widget.isDissociation
+      ? _libraryState.dissociationActiveSkillIds
+      : _libraryState.activeSkillIds;
+
+  Map<SkillCategory, List<String>> get _otherActiveMap => widget.isDissociation
+      ? _libraryState.activeSkillIds
+      : _libraryState.dissociationActiveSkillIds;
+
+  List<String> get _otherChain => widget.isDissociation
+      ? _libraryState.skillskette
+      : _libraryState.dissociationSkillskette;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final activeIds = widget.libraryState.activeSkillIds[widget.category] ?? [];
+    final activeIds = _activeMap[widget.category] ?? [];
     final predefinedTemplates = PredefinedSkills.forCategory(widget.category)
         .where((skill) => !activeIds.contains(skill.id))
         .toList();
-    final customTemplates = widget.libraryState.customSkills
+    final customTemplates = _libraryState.customSkills
         .where((skill) => skill.category == widget.category && !activeIds.contains(skill.id))
         .toList();
     final templates = [...predefinedTemplates, ...customTemplates];
@@ -141,19 +159,21 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
   }
 
   Widget _buildTemplateCard(DbtSkill template, AppLocalizations l10n) {
+    final inOtherChain = _otherChain.contains(template.id);
+    final activeInOtherTab =
+        (_otherActiveMap[widget.category] ?? []).contains(template.id);
+
     Future<void> addTemplate() async {
-      final newActive = Map<SkillCategory, List<String>>.from(
-        widget.libraryState.activeSkillIds,
-      );
+      final newActive = Map<SkillCategory, List<String>>.from(_activeMap);
       final list = List<String>.from(newActive[widget.category] ?? []);
       if (!list.contains(template.id)) {
         list.add(template.id);
         newActive[widget.category] = list;
       }
 
-      final updated = widget.libraryState.copyWith(
-        activeSkillIds: newActive,
-      );
+      final updated = widget.isDissociation
+          ? _libraryState.copyWith(dissociationActiveSkillIds: newActive)
+          : _libraryState.copyWith(activeSkillIds: newActive);
 
       await widget.onSave(updated);
       if (mounted) {
@@ -163,6 +183,89 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
           l10n.skills.templateAddedSnackbar(
             template.localizedName(l10n),
           ),
+        );
+      }
+    }
+
+    Future<void> deleteCustomSkill() async {
+      if (inOtherChain) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: LogbookColors.deepTeal,
+            title: Text(l10n.skills.customDeleteAction),
+            content: Text(l10n.skills.customDeleteBlockedInOtherChain),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+      final message = activeInOtherTab
+          ? l10n.skills.customDeleteOtherTabWarning(template.name)
+          : l10n.skills.customDeleteConfirm(template.name);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: LogbookColors.deepTeal,
+          title: Text(l10n.skills.customDeleteAction),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: LogbookColors.coral,
+                foregroundColor: LogbookColors.ink,
+              ),
+              child: Text(l10n.skills.customDeleteAction),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      final updatedCustom = _libraryState.customSkills
+          .where((s) => s.id != template.id)
+          .toList();
+      final updatedSkette = _libraryState.skillskette
+          .map((id) => id == template.id ? '' : id)
+          .toList();
+      final updatedDissSkette = _libraryState.dissociationSkillskette
+          .map((id) => id == template.id ? '' : id)
+          .toList();
+      final updatedActive = Map<SkillCategory, List<String>>.from(
+        _libraryState.activeSkillIds,
+      );
+      final updatedDissActive = Map<SkillCategory, List<String>>.from(
+        _libraryState.dissociationActiveSkillIds,
+      );
+      for (final cat in SkillCategory.values) {
+        updatedActive[cat] = List<String>.from(updatedActive[cat] ?? [])
+          ..remove(template.id);
+        updatedDissActive[cat] =
+            List<String>.from(updatedDissActive[cat] ?? [])
+              ..remove(template.id);
+      }
+      final updated = _libraryState.copyWith(
+        customSkills: updatedCustom,
+        skillskette: updatedSkette,
+        dissociationSkillskette: updatedDissSkette,
+        activeSkillIds: updatedActive,
+        dissociationActiveSkillIds: updatedDissActive,
+      );
+      await widget.onSave(updated);
+      if (mounted) {
+        setState(() => _libraryState = updated);
+        showAppSnackBar(
+          context,
+          l10n.skills.customDeletedSnackbar(template.name),
         );
       }
     }
@@ -214,6 +317,17 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
                 ],
               ),
             ),
+            if (template.isCustom)
+              IconButton(
+                tooltip: l10n.skills.customDeleteAction,
+                onPressed: deleteCustomSkill,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: inOtherChain
+                      ? LogbookColors.muted.withValues(alpha: .5)
+                      : LogbookColors.coral,
+                ),
+              ),
           ],
         ),
       ),
@@ -247,8 +361,44 @@ class _AddSkillSheetState extends State<_AddSkillSheet> {
     await showCustomSkillEditDialog(
       context,
       category: widget.category,
-      libraryState: widget.libraryState,
-      onSave: widget.onSave,
+      libraryState: _libraryState,
+      onSave: (newState) async {
+        if (!widget.isDissociation) {
+          await widget.onSave(newState);
+          return;
+        }
+        final oldIds = _libraryState.customSkills.map((s) => s.id).toSet();
+        final created = newState.customSkills
+            .where((s) => !oldIds.contains(s.id))
+            .toList();
+        if (created.isEmpty) {
+          await widget.onSave(newState);
+          return;
+        }
+        final updatedActive = Map<SkillCategory, List<String>>.from(
+          newState.activeSkillIds,
+        );
+        final updatedDissActive = Map<SkillCategory, List<String>>.from(
+          newState.dissociationActiveSkillIds,
+        );
+        for (final skill in created) {
+          updatedActive[skill.category] =
+              List<String>.from(updatedActive[skill.category] ?? [])
+                ..remove(skill.id);
+          final dissList =
+              List<String>.from(updatedDissActive[skill.category] ?? []);
+          if (!dissList.contains(skill.id)) {
+            dissList.add(skill.id);
+          }
+          updatedDissActive[skill.category] = dissList;
+        }
+        await widget.onSave(
+          newState.copyWith(
+            activeSkillIds: updatedActive,
+            dissociationActiveSkillIds: updatedDissActive,
+          ),
+        );
+      },
     );
     if (mounted) nav.pop();
   }

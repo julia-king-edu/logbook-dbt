@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../app/theme/logbook_theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -79,12 +83,24 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   int _timerTotalSeconds = 0;
   bool _timerRunning = false;
 
-  // Hirn-Flick-Flacks / Ablenkung state
+  // Distraction state (math / words)
   int _mathStartVal = 25;
   int _mathSubtrahend = 3;
-  int _distractionMode = 0; // 0: math, 1: words, 2: mini-runner
   int _wordLetterIndex = 0;
   int _wordCategoryIndex = 0;
+
+  // Wise Mind Meditation audio player state
+  AudioPlayer? _wiseMindPlayer;
+  StreamSubscription<Duration>? _wiseMindPosSub;
+  StreamSubscription<Duration>? _wiseMindDurSub;
+  StreamSubscription<PlayerState>? _wiseMindStateSub;
+  StreamSubscription<void>? _wiseMindCompleteSub;
+  Duration _wiseMindPosition = Duration.zero;
+  Duration _wiseMindDuration = Duration.zero;
+  bool _wiseMindPlaying = false;
+  bool _wiseMindLoading = false;
+  String? _wiseMindLoadedPath;
+  late double _wiseMindVolume = widget.libraryState.wiseMindAudioVolume;
 
   // Rhythmic eye-movement animation (used in Starke Sinnesreize)
   AnimationController? _eyeController;
@@ -105,23 +121,16 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   // STOP skill step
   int _stopStep = 0;
 
-  // Problem & Solution Analysis / Four Steps step
+  // Problem & Solution Analysis step
   int _problemSolutionStep = 0;
-  int _fourStepsIndex = 0;
 
   // PMR state
   int _pmrPhase = 0; // 0: bereit, 1: 5s anspannen, 2: 15s loslassen
   int _pmrRemaining = 0;
   int _pmrBodyPartIndex = 0;
 
-  // Opposite action selected emotion
-  String? _selectedOppositeEmotionKey;
-
   // Leaves on stream
   final TextEditingController _leafThoughtCtrl = TextEditingController();
-
-  // Bodyscan step
-  int _bodyscanIndex = 0;
 
   @override
   void initState() {
@@ -137,8 +146,11 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
         vsync: this,
         duration: const Duration(seconds: 1),
       )..repeat();
-    } else if (widget.skill.id == 'distraction_math') {
+    } else if (widget.skill.id == 'distraction_math' ||
+        widget.skill.id == 'distraction_words') {
       _randomizeDistraction();
+    } else if (widget.skill.id == 'wise_mind') {
+      _initWiseMindPlayer();
     } else if (widget.skill.id == 'sensory_stimuli') {
       _eyeController = AnimationController(
         vsync: this,
@@ -163,15 +175,83 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
 
   void _randomizeDistraction() {
     final rng = Random();
-    _distractionMode = rng.nextInt(3);
     _mathStartVal = rng.nextInt(21) + 20;
     _mathSubtrahend = 3 + rng.nextInt(7); // 3..9
     _wordLetterIndex = rng.nextInt(1000);
     _wordCategoryIndex = rng.nextInt(1000);
   }
 
+  void _initWiseMindPlayer() {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    final player = AudioPlayer();
+    _wiseMindPlayer = player;
+    player.setReleaseMode(ReleaseMode.stop);
+    player.setPlayerMode(PlayerMode.mediaPlayer);
+    _wiseMindPosSub = player.onPositionChanged.listen((pos) {
+      if (mounted) setState(() => _wiseMindPosition = pos);
+    });
+    _wiseMindDurSub = player.onDurationChanged.listen((dur) {
+      if (mounted && dur > Duration.zero) {
+        setState(() => _wiseMindDuration = dur);
+      }
+    });
+    _wiseMindStateSub = player.onPlayerStateChanged.listen((state) {
+      if (mounted) {
+        setState(() => _wiseMindPlaying = state == PlayerState.playing);
+      }
+    });
+    _wiseMindCompleteSub = player.onPlayerComplete.listen((_) {
+      if (mounted) {
+        setState(() {
+          _wiseMindPlaying = false;
+          _wiseMindPosition = Duration.zero;
+        });
+      }
+    });
+    final existingPath = _libraryState.wiseMindAudioPath;
+    if (existingPath != null && existingPath.isNotEmpty) {
+      _loadWiseMindSource(existingPath);
+    }
+  }
+
+  Future<bool> _loadWiseMindSource(String path) async {
+    final player = _wiseMindPlayer;
+    if (player == null) return false;
+    final file = File(path);
+    if (!file.existsSync()) return false;
+    if (mounted) setState(() => _wiseMindLoading = true);
+    try {
+      await player
+          .setSource(DeviceFileSource(file.path))
+          .timeout(const Duration(seconds: 5));
+      await player.setVolume(_wiseMindVolume);
+      final duration = await player
+          .getDuration()
+          .timeout(const Duration(seconds: 3), onTimeout: () => null);
+      _wiseMindLoadedPath = file.path;
+      if (mounted) {
+        setState(() {
+          _wiseMindDuration = duration ?? Duration.zero;
+          _wiseMindPosition = Duration.zero;
+          _wiseMindPlaying = false;
+          _wiseMindLoading = false;
+        });
+      }
+      return true;
+    } catch (_) {
+      _wiseMindLoadedPath = null;
+      if (mounted) setState(() => _wiseMindLoading = false);
+      return false;
+    }
+  }
+
   @override
   void dispose() {
+    _wiseMindPosSub?.cancel();
+    _wiseMindDurSub?.cancel();
+    _wiseMindStateSub?.cancel();
+    _wiseMindCompleteSub?.cancel();
+    _wiseMindPlayer?.dispose();
     _breathingController?.dispose();
     _streamController?.dispose();
     _eyeController?.dispose();
@@ -210,18 +290,12 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
   }
 
   bool get _hasNestedSubScreen =>
-      (widget.skill.id == 'opposite_action' &&
-          _selectedOppositeEmotionKey != null) ||
       (widget.skill.id == 'sensory_stimuli' && _showAllSensoryItems) ||
       (widget.skill.id == 'wallsits' && _showAllPhysicalItems);
 
   void _handleNestedBack() {
     setState(() {
-      if (widget.skill.id == 'opposite_action' &&
-          _selectedOppositeEmotionKey != null) {
-        _selectedOppositeEmotionKey = null;
-      } else if (widget.skill.id == 'sensory_stimuli' &&
-          _showAllSensoryItems) {
+      if (widget.skill.id == 'sensory_stimuli' && _showAllSensoryItems) {
         _showAllSensoryItems = false;
       } else if (widget.skill.id == 'wallsits' && _showAllPhysicalItems) {
         _showAllPhysicalItems = false;
@@ -253,7 +327,8 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
             children: [
               _buildHeader(l10n),
               const SizedBox(height: LogbookGaps.small),
-              if (widget.skill.localizedDescription(l10n).isNotEmpty) ...[
+              if (!widget.skill.isCustom &&
+                  widget.skill.localizedDescription(l10n).isNotEmpty) ...[
                 Text(
                   widget.skill.localizedDescription(l10n),
                   style: TextStyle(
@@ -332,7 +407,17 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
       'sensory_stimuli' => _buildSensoryStimuliContent(l10n),
       'paced_breathing' => _buildPacedBreathingContent(l10n),
       'wallsits' => _buildPhysicalActivityContent(l10n),
-      'distraction_math' => _buildDistractionMathContent(l10n),
+      'distraction_math' => _buildDistractionMathMode(l10n),
+      'distraction_words' => _buildDistractionWordsMode(l10n),
+      'distraction_game' => MiniRunnerGame(
+        l10n: l10n,
+        initialHighScore: _libraryState.runnerHighScore,
+        onNewHighScore: (newBest) async {
+          final updated = _libraryState.copyWith(runnerHighScore: newBest);
+          _libraryState = updated;
+          await widget.onSave(updated);
+        },
+      ),
       'stop_skill' => _buildStopSkillContent(l10n),
       'pmr' => _buildPmrContent(l10n),
       'grounding_54321' => _buildGroundingContent(l10n),
@@ -344,9 +429,7 @@ class _SkillGuidanceSheetState extends State<_SkillGuidanceSheet>
       'check_facts' => _buildCheckFactsContent(l10n),
       'emotion_wave' => _buildEmotionWaveContent(l10n),
       'radical_acceptance' => _buildRadicalAcceptanceContent(l10n),
-      'willingness' => _buildWillingnessContent(l10n),
       'half_smile' => _buildHalfSmileContent(l10n),
-      'four_steps_new_way' => _buildFourStepsNewWayContent(l10n),
       'positive_events' => _buildPositiveEventsContent(l10n),
       'wise_mind' => _buildWiseMindContent(l10n),
       'connection_tether' => _buildConnectionTetherContent(l10n),

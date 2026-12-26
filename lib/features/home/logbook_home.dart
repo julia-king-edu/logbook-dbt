@@ -18,6 +18,7 @@ import '../skills/skills_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
 import 'logbook_controller.dart';
 import 'widgets/add_custom_item_wizard_dialog.dart';
+import 'widgets/initial_setup_dialog.dart';
 
 part 'widgets/logbook_setup_panel.dart';
 
@@ -27,11 +28,13 @@ class LogbookHome extends StatefulWidget {
     required this.database,
     this.onLanguageChanged,
     this.onThemeChanged,
+    this.promptSetupIfNeeded = true,
   });
 
   final LogbookDatabase database;
   final ValueChanged<String?>? onLanguageChanged;
   final ValueChanged<String>? onThemeChanged;
+  final bool promptSetupIfNeeded;
 
   @override
   State<LogbookHome> createState() => _LogbookHomeState();
@@ -115,6 +118,32 @@ class _LogbookHomeState extends State<LogbookHome> {
       LocalCheckInService.instance.pendingTabPayload.value = null;
     }
     await _controller.loadConfig(pendingPayload: pendingPayload);
+    if (!mounted) return;
+    if (!config.setupCompleted && widget.promptSetupIfNeeded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || config.setupCompleted) return;
+        _localizeUntouchedDefaultsIfNeeded();
+        showInitialSetupDialog(
+          context,
+          config: config,
+          onSave: _saveConfig,
+        );
+      });
+    }
+  }
+
+  void _localizeUntouchedDefaultsIfNeeded() {
+    final l10n = AppLocalizations.of(context);
+    if (l10n.localeName != 'en') return;
+    if (config.targetBehaviors.length == 1 &&
+        config.targetBehaviors.first == 'Selbstverletzung') {
+      config.targetBehaviors[0] =
+          LogbookConfig.defaultTargetBehaviorsForLanguage('en').first;
+    }
+    if (config.skills.length == 1 &&
+        config.skills.first == 'Gedankenstopp') {
+      config.skills[0] = LogbookConfig.defaultSkillsForLanguage('en').first;
+    }
   }
 
   Future<void> _editUserName(AppLocalizations l10n) async {

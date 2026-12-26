@@ -52,7 +52,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
               l10n.skills.sensoryNoFavorites,
               style: TextStyle(
                 color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
+                fontSize: LogbookFontSizes.textMedium,
               ),
             ),
           )
@@ -124,7 +124,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
         labelStyle: TextStyle(
           color: isSelected ? LogbookColors.ink : LogbookColors.mint,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          fontSize: LogbookFontSizes.textSmall,
+          fontSize: LogbookFontSizes.textMedium,
         ),
         side: BorderSide.none,
       ),
@@ -187,6 +187,30 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
                   ],
                 ),
               ),
+              if (isCustom)
+                IconButton(
+                  tooltip: l10n.skills.customDeleteAction,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: LogbookColors.coral,
+                  ),
+                  onPressed: () async {
+                    final updatedCustom = _libraryState.customSenseItems
+                        .where((e) => e.id != item.id)
+                        .toList();
+                    final updatedFavs = _libraryState.favoriteSenseItems
+                        .where((id) => id != item.id)
+                        .toList();
+                    final updated = _libraryState.copyWith(
+                      customSenseItems: updatedCustom,
+                      favoriteSenseItems: updatedFavs,
+                    );
+                    _updateState(() {
+                      _libraryState = updated;
+                    });
+                    await widget.onSave(updated);
+                  },
+                ),
               IconButton(
                 icon: Icon(
                   isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
@@ -218,7 +242,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
               displayDesc,
               style: TextStyle(
                 color: LogbookColors.mint,
-                fontSize: LogbookFontSizes.textSmall,
+                fontSize: LogbookFontSizes.textMedium,
                 height: 1.35,
               ),
             ),
@@ -468,7 +492,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
               l10n.skills.sensoryNoFavorites,
               style: TextStyle(
                 color: LogbookColors.muted,
-                fontSize: LogbookFontSizes.textSmall,
+                fontSize: LogbookFontSizes.textMedium,
               ),
             ),
           )
@@ -526,24 +550,8 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Ablenkung & Hirn-Flick-Flacks
+  // 4. Wortfindung & Kopfrechnen
   // ---------------------------------------------------------------------------
-  Widget _buildDistractionMathContent(AppLocalizations l10n) {
-    return switch (_distractionMode) {
-      0 => _buildDistractionMathMode(l10n),
-      1 => _buildDistractionWordsMode(l10n),
-      _ => MiniRunnerGame(
-        l10n: l10n,
-        initialHighScore: _libraryState.runnerHighScore,
-        onNewHighScore: (newBest) async {
-          final updated = _libraryState.copyWith(runnerHighScore: newBest);
-          _libraryState = updated;
-          await widget.onSave(updated);
-        },
-      ),
-    };
-  }
-
   Widget _buildDistractionWordsMode(AppLocalizations l10n) {
     final categories = l10n.skills.distractionWordCategories;
     final category = categories[_wordCategoryIndex % categories.length];
@@ -564,12 +572,26 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
             children: [
               Icon(Icons.spellcheck_rounded, color: LogbookColors.aqua),
               const SizedBox(width: LogbookGaps.small),
-              Text(
-                l10n.skills.distractionWordsModeTitle,
-                style: TextStyle(
+              Expanded(
+                child: Text(
+                  l10n.skills.distractionWordsModeTitle,
+                  style: TextStyle(
+                    color: LogbookColors.aqua,
+                    fontWeight: FontWeight.w800,
+                    fontSize: LogbookFontSizes.textLarge,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.skills.distractionWordsRefreshTooltip,
+                onPressed: () => _updateState(() {
+                  final rng = Random();
+                  _wordLetterIndex = rng.nextInt(1000);
+                  _wordCategoryIndex = rng.nextInt(1000);
+                }),
+                icon: Icon(
+                  Icons.refresh_rounded,
                   color: LogbookColors.aqua,
-                  fontWeight: FontWeight.w800,
-                  fontSize: LogbookFontSizes.textLarge,
                 ),
               ),
             ],
@@ -631,13 +653,27 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.skills.mathNote,
-          style: TextStyle(
-            color: LogbookColors.mint.withValues(alpha: .9),
-            fontSize: LogbookFontSizes.textLarge,
-            height: 1.4,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.skills.mathNote,
+                style: TextStyle(
+                  color: LogbookColors.mint.withValues(alpha: .9),
+                  fontSize: LogbookFontSizes.textMedium,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.skills.distractionMathRefreshTooltip,
+              onPressed: () => _updateState(_randomizeDistraction),
+              icon: Icon(
+                Icons.refresh_rounded,
+                color: LogbookColors.aqua,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: LogbookGaps.medium),
 
@@ -860,7 +896,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
                           steps[i].$2,
                           style: TextStyle(
                             color: LogbookColors.muted,
-                            fontSize: LogbookFontSizes.textSmall,
+                            fontSize: LogbookFontSizes.textMedium,
                             height: 1.35,
                           ),
                         ),
@@ -948,7 +984,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
                   ),
                   style: TextStyle(
                     color: LogbookColors.aqua,
-                    fontSize: LogbookFontSizes.textSmall,
+                    fontSize: LogbookFontSizes.textMedium,
                     fontWeight: FontWeight.w700,
                   ),
                   textAlign: TextAlign.center,
@@ -1101,7 +1137,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
           l10n.skills.groundingPrompt,
           style: TextStyle(
             color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
+            fontSize: LogbookFontSizes.textMedium,
           ),
         ),
         const SizedBox(height: LogbookGaps.small),
@@ -1179,7 +1215,7 @@ extension _GuidanceCrisisExercises on _SkillGuidanceSheetState {
                         f.$2,
                         style: TextStyle(
                           color: LogbookColors.muted,
-                          fontSize: LogbookFontSizes.textSmall,
+                          fontSize: LogbookFontSizes.textMedium,
                           height: 1.3,
                         ),
                       ),

@@ -4,113 +4,6 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
   Widget _buildOppositeActionContent(AppLocalizations l10n) {
     final emotions = l10n.skills.oppositeEmotions;
 
-    if (_selectedOppositeEmotionKey != null &&
-        emotions.containsKey(_selectedOppositeEmotionKey)) {
-      final item = emotions[_selectedOppositeEmotionKey]!;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextButton.icon(
-            onPressed: () => _updateState(() => _selectedOppositeEmotionKey = null),
-            icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: Text(l10n.skills.backToEmotions),
-            style: TextButton.styleFrom(
-              foregroundColor: LogbookColors.aqua,
-              padding: EdgeInsets.zero,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.small),
-          Text(
-            item.$1,
-            style: TextStyle(
-              color: LogbookColors.mint,
-              fontSize: LogbookFontSizes.textTitle,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.medium),
-          Container(
-            width: double.infinity,
-            padding: LogbookInsets.card,
-            decoration: BoxDecoration(
-              color: LogbookColors.coral.withValues(alpha: .15),
-              borderRadius: BorderRadius.circular(LogbookRadii.card),
-              border: Border.all(
-                color: LogbookColors.coral.withValues(alpha: .5),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.bolt_rounded, color: LogbookColors.coral, size: 20),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.skills.actionUrgeTitle,
-                      style: TextStyle(
-                        color: LogbookColors.coral,
-                        fontWeight: FontWeight.w800,
-                        fontSize: LogbookFontSizes.textLarge,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: LogbookGaps.small),
-                Text(
-                  item.$2,
-                  style: TextStyle(
-                    color: LogbookColors.mint,
-                    fontSize: LogbookFontSizes.textLarge,
-                    height: 1.45,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: LogbookGaps.medium),
-          Container(
-            width: double.infinity,
-            padding: LogbookInsets.card,
-            decoration: BoxDecoration(
-              color: LogbookColors.deepTeal,
-              borderRadius: BorderRadius.circular(LogbookRadii.card),
-              border: Border.all(color: LogbookColors.aqua),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.swap_horiz_rounded, color: LogbookColors.aqua, size: 20),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.skills.oppositeActionTitle,
-                      style: TextStyle(
-                        color: LogbookColors.aqua,
-                        fontWeight: FontWeight.w800,
-                        fontSize: LogbookFontSizes.textLarge,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: LogbookGaps.small),
-                Text(
-                  item.$3,
-                  style: TextStyle(
-                    color: LogbookColors.mint,
-                    fontSize: LogbookFontSizes.textLarge,
-                    height: 1.45,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -118,67 +11,108 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
           l10n.skills.oppositePrompt,
           style: TextStyle(
             color: LogbookColors.mint.withValues(alpha: .9),
-            fontSize: LogbookFontSizes.textLarge,
-            height: 1.4,
+            fontSize: LogbookFontSizes.textMedium,
+            height: 1.35,
           ),
         ),
         const SizedBox(height: LogbookGaps.medium),
-        for (final entry in emotions.entries) ...[
-          InkWell(
-            onTap: () => _updateState(() => _selectedOppositeEmotionKey = entry.key),
-            borderRadius: BorderRadius.circular(LogbookRadii.card),
-            child: Container(
-              width: double.infinity,
-              padding: LogbookInsets.card,
-              margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: LogbookColors.deepTeal,
-                borderRadius: BorderRadius.circular(LogbookRadii.card),
-                border: Border.all(color: LogbookColors.panelLight),
-              ),
-              child: Row(
+        for (final entry in emotions.entries)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: LogbookColors.deepTeal,
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
+              border: Border.all(color: LogbookColors.panelLight),
+            ),
+            child: Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                initiallyExpanded: false,
+                tilePadding: LogbookInsets.sectionHeader,
+                childrenPadding: LogbookInsets.sectionBody,
+                leading: Icon(
+                  Icons.swap_horiz_rounded,
+                  color: LogbookColors.aqua,
+                  size: 20,
+                ),
+                title: Text(
+                  entry.value.$1,
+                  style: TextStyle(
+                    color: LogbookColors.mint,
+                    fontSize: LogbookFontSizes.textLarge,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: double.infinity,
+                    padding: LogbookInsets.cardTight,
                     decoration: BoxDecoration(
-                      color: LogbookColors.aqua.withValues(alpha: .15),
+                      color: LogbookColors.coral.withValues(alpha: .15),
                       borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                      border: Border.all(
+                        color: LogbookColors.coral.withValues(alpha: .45),
+                      ),
                     ),
-                    child: Icon(Icons.psychology_rounded, color: LogbookColors.aqua, size: 20),
-                  ),
-                  const SizedBox(width: LogbookGaps.small),
-                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          entry.value.$1,
+                          l10n.skills.actionUrgeTitle,
                           style: TextStyle(
-                            color: LogbookColors.mint,
-                            fontSize: LogbookFontSizes.textLarge,
-                            fontWeight: FontWeight.w700,
+                            color: LogbookColors.coral,
+                            fontWeight: FontWeight.w800,
+                            fontSize: LogbookFontSizes.textMedium,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           entry.value.$2,
                           style: TextStyle(
-                            color: LogbookColors.muted,
+                            color: LogbookColors.mint,
                             fontSize: LogbookFontSizes.textMedium,
+                            height: 1.35,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: LogbookColors.aqua),
+                  const SizedBox(height: LogbookGaps.small),
+                  Container(
+                    width: double.infinity,
+                    padding: LogbookInsets.cardTight,
+                    decoration: BoxDecoration(
+                      color: LogbookColors.panel,
+                      borderRadius: BorderRadius.circular(LogbookRadii.medium),
+                      border: Border.all(color: LogbookColors.aqua),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.skills.oppositeActionTitle,
+                          style: TextStyle(
+                            color: LogbookColors.aqua,
+                            fontWeight: FontWeight.w800,
+                            fontSize: LogbookFontSizes.textMedium,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          entry.value.$3,
+                          style: TextStyle(
+                            color: LogbookColors.mint,
+                            fontSize: LogbookFontSizes.textMedium,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-        ],
       ],
     );
   }
@@ -209,7 +143,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
                     s,
                     style: TextStyle(
                       color: LogbookColors.mint,
-                      fontSize: LogbookFontSizes.textSmall,
+                      fontSize: LogbookFontSizes.textMedium,
                       height: 1.35,
                     ),
                   ),
@@ -346,39 +280,6 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
   // ---------------------------------------------------------------------------
   // 13a. Innere Bereitschaft
   // ---------------------------------------------------------------------------
-  Widget _buildWillingnessContent(AppLocalizations l10n) {
-    return Container(
-      width: double.infinity,
-      padding: LogbookInsets.card,
-      decoration: BoxDecoration(
-        color: LogbookColors.deepTeal,
-        borderRadius: BorderRadius.circular(LogbookRadii.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.skills.willingHandsTitle,
-            style: TextStyle(
-              color: LogbookColors.aqua,
-              fontWeight: FontWeight.w700,
-              fontSize: LogbookFontSizes.textMedium,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.skills.willingHandsDetail,
-            style: TextStyle(
-              color: LogbookColors.mint,
-              fontSize: LogbookFontSizes.textMedium,
-              height: 1.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ---------------------------------------------------------------------------
   // 13b. Leichtes Lächeln
   // ---------------------------------------------------------------------------
@@ -410,44 +311,9 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: LogbookGaps.small),
-          for (final sit in l10n.skills.halfSmileSituations) ...[
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: LogbookGaps.tiny),
-                  padding: LogbookInsets.cardTight,
-                  decoration: BoxDecoration(
-                    color: LogbookColors.panel,
-                    borderRadius: BorderRadius.circular(LogbookRadii.small),
-                    border: Border.all(color: LogbookColors.panelLight),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        sit.$1,
-                        style: TextStyle(
-                          color: LogbookColors.aqua,
-                          fontWeight: FontWeight.w700,
-                          fontSize: LogbookFontSizes.textSmall,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        sit.$2,
-                        style: TextStyle(
-                          color: LogbookColors.muted,
-                          fontSize: LogbookFontSizes.textSmall,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        );
+        ],
+      ),
+    );
   }
 
   Widget _buildWhatMakesDifferenceContent(AppLocalizations l10n) {
@@ -459,7 +325,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
           l10n.skills.whatMakesDifferenceIntro,
           style: TextStyle(
             color: LogbookColors.muted,
-            fontSize: LogbookFontSizes.textSmall,
+            fontSize: LogbookFontSizes.textMedium,
             height: 1.35,
           ),
         ),
@@ -489,7 +355,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
                   pairs[i].$2,
                   style: TextStyle(
                     color: LogbookColors.mint,
-                    fontSize: LogbookFontSizes.textSmall,
+                    fontSize: LogbookFontSizes.textMedium,
                     height: 1.35,
                   ),
                 ),
@@ -514,7 +380,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
         maxLines: null,
         style: TextStyle(
           color: LogbookColors.mint,
-          fontSize: LogbookFontSizes.textSmall,
+          fontSize: LogbookFontSizes.textMedium,
         ),
         decoration: InputDecoration(
           hintText: l10n.skills.prosConsEmptyHint,
@@ -573,7 +439,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
                     style: TextStyle(
                       color: LogbookColors.positiveGreen,
                       fontWeight: FontWeight.w700,
-                      fontSize: LogbookFontSizes.textSmall,
+                      fontSize: LogbookFontSizes.textMedium,
                     ),
                   ),
                 ),
@@ -585,7 +451,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
                     style: TextStyle(
                       color: LogbookColors.coral,
                       fontWeight: FontWeight.w700,
-                      fontSize: LogbookFontSizes.textSmall,
+                      fontSize: LogbookFontSizes.textMedium,
                     ),
                   ),
                 ),
@@ -715,7 +581,7 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
                     steps[i].$2,
                     style: TextStyle(
                       color: LogbookColors.muted,
-                      fontSize: LogbookFontSizes.textSmall,
+                      fontSize: LogbookFontSizes.textMedium,
                       height: 1.35,
                     ),
                   ),
@@ -736,15 +602,8 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
         (i) => _updateState(() => _problemSolutionStep = i),
       );
 
-  Widget _buildFourStepsNewWayContent(AppLocalizations l10n) =>
-      _buildStepListContent(
-        l10n.skills.fourStepsNewWay,
-        _fourStepsIndex,
-        (i) => _updateState(() => _fourStepsIndex = i),
-      );
-
   // ---------------------------------------------------------------------------
-  // 15. Positive Erlebnisse aufbauen
+  // 15. Positives entgegensetzen
   // ---------------------------------------------------------------------------
   Widget _buildPositiveEventsContent(AppLocalizations l10n) {
     final suggestions = l10n.skills.positiveEventsSuggestions;
@@ -752,11 +611,27 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Center(
+          child: Container(
+            padding: LogbookInsets.card,
+            decoration: BoxDecoration(
+              color: LogbookColors.deepTeal,
+              borderRadius: BorderRadius.circular(LogbookRadii.card),
+              border: Border.all(color: LogbookColors.panelLight),
+            ),
+            child: Icon(
+              Icons.balance_rounded,
+              color: LogbookColors.aqua,
+              size: 44,
+            ),
+          ),
+        ),
+        const SizedBox(height: LogbookGaps.medium),
         Text(
           l10n.skills.positiveEventsTitle,
           style: TextStyle(
             color: LogbookColors.mint,
-            fontSize: LogbookFontSizes.textMedium,
+            fontSize: LogbookFontSizes.textLarge,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -778,7 +653,8 @@ extension _GuidanceEmotionExercises on _SkillGuidanceSheetState {
                     s,
                     style: TextStyle(
                       color: LogbookColors.mint,
-                      fontSize: LogbookFontSizes.textSmall,
+                      fontSize: LogbookFontSizes.textMedium,
+                      height: 1.35,
                     ),
                   ),
                 ),
