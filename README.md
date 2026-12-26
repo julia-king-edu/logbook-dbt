@@ -65,7 +65,7 @@ Logbook is built with Flutter for native mobile and desktop platforms:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/logbook-dbt.git
+git clone https://github.com/julia-king-edu/logbook-dbt.git
 cd logbook-dbt
 
 # 2. Install dependencies
@@ -89,6 +89,11 @@ flutter run
 ```bash
 flutter test
 ```
+
+## Privacy & Disclaimer
+
+- **Privacy**: All data is stored locally on your device in an encrypted SQLCipher database with no analytics, tracking, or cloud sync. See [PRIVACY.md](PRIVACY.md).
+- **Disclaimer**: Logbook is a self-help and therapy companion designed to digitize DBT worksheets. It is **not** a medical device, does not provide diagnosis or treatment, and is not a replacement for professional care or emergency services. If you are in immediate danger, contact your local emergency number.
 
 ---
 

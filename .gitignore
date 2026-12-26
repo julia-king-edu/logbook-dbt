@@ -1,6 +1,18 @@
 # Resources
 resources/*
 
+# Signing, secrets, and local backups
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.logbook
+.env
+.env.*
+key.properties
+android/key.properties
+
 # Miscellaneous
 *.class
 *.log
