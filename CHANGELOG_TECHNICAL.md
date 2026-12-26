@@ -4,6 +4,24 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.3.0] - 2026-12-26
+
+### Tension Curve Intervals (`lib/core/`, `lib/features/tension_curve/`, `lib/features/reports/`)
+- Added `curveIntervalMinutes` (`30`, `60`, or `120`; default `60`) to `LogbookConfig`, persisted in `reviewSettingsJson` via `SettingsDao` (included automatically in backups without a schema migration).
+- Added `TensionPoint.cycleMinute(dayStartHour)` and `TensionPoint.cycleHourPosition(dayStartHour)` plus optional `minute` parameter on `TensionDao.deleteTensionPoint` / `LogbookDatabase.deleteTensionPoint`.
+- Updated `TensionCurvePainter`, `TensionCurveControlBar`, `TensionCurveScreen`, and `LogbookPdfReport._CurvePainter` to plot and step at interval-snapped minute offsets while keeping existing `:30` points visible at their true fractional-hour coordinates.
+
+### Welcome Screen, In-App Changelog & Fixes (`lib/features/home/`, `pubspec.yaml`)
+- Simplified `showInitialSetupDialog` (`initial_setup_dialog.dart`) to a single welcome screen with a single `Got it` / `Verstanden` button.
+- Bundled `CHANGELOG.md` as a Flutter asset in `pubspec.yaml` and added `showChangelogDialog` (`changelog_dialog.dart`) parsing entries down to `1.0.0` (single source of truth), linked from the bottom of Global Settings.
+- Replaced `SwitchListTile` inside `_curveDotNumbersSettings` with a `Row` matching the **Time interval** row alignment, added the **Miscellaneous** (*Sonstiges*) heading, and switched the icon to `Icons.pin_outlined`.
+- Extracted `_UserNameDialog` in `logbook_home.dart` so its `TextEditingController` is disposed in `State.dispose()` after the route transition finishes, fixing the Cancel crash.
+
+### Tests (`test/`)
+- Added `test/curve_interval_test.dart` and updated `test/protocol_order_and_setup_test.dart` for the single-screen welcome dialog.
+
+---
+
 ## [4.2.0] - 2026-12-26
 
 ### Dual Skill Chains & Tabbed Skills Screen (`lib/features/skills/`, `lib/features/crisis/`)

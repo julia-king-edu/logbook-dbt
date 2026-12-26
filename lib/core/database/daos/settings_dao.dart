@@ -144,6 +144,7 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     'daysSinceBehavior': config.reviewDaysSinceBehavior,
     'logSectionOrder': config.logSectionOrder,
     'setupCompleted': config.setupCompleted,
+    'curveIntervalMinutes': config.curveIntervalMinutes,
   };
 
   void _applyReviewSettingsJson(LogbookConfig config, String raw) {
@@ -212,6 +213,12 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     }
     if (map['setupCompleted'] is bool) {
       config.setupCompleted = map['setupCompleted'] as bool;
+    }
+    if (map['curveIntervalMinutes'] is int) {
+      final v = map['curveIntervalMinutes'] as int;
+      if (v == 30 || v == 60 || v == 120) {
+        config.curveIntervalMinutes = v;
+      }
     }
   }
 

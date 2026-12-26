@@ -2769,4 +2769,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupWizardCrisisSubtitle =>
       'Optionally configure numbers for quick calling during high distress.';
+
+  @override
+  String get curveIntervalLabel => 'Time interval';
+
+  @override
+  String get curveInterval30m => '30 min';
+
+  @override
+  String get curveInterval1h => '1 hour';
+
+  @override
+  String get curveInterval2h => '2 hours';
+
+  @override
+  String get curveMiscSectionTitle => 'Miscellaneous';
+
+  @override
+  String get setupWelcomeBody =>
+      'Take a moment to explore the settings and customize the app to your needs.\n\nEach tab also has its own tab-specific settings that only appear while you are in that tab — so it is worth opening the settings icon on every tab before getting started.';
+
+  @override
+  String get setupWelcomeButton => 'Got it';
+
+  @override
+  String get changelogTitle => 'Changelog';
 }

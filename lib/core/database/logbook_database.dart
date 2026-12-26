@@ -701,8 +701,13 @@ class LogbookDatabase extends _$LogbookDatabase {
     int dayKey,
     int hour, {
     int dayStartHour = 0,
-  }) =>
-      tensionDao.deleteTensionPoint(dayKey, hour, dayStartHour: dayStartHour);
+    int minute = 0,
+  }) => tensionDao.deleteTensionPoint(
+    dayKey,
+    hour,
+    dayStartHour: dayStartHour,
+    minute: minute,
+  );
 
   Future<List<DissociationEntry>> loadDissociationEntriesForDay(
     int dayKey, {

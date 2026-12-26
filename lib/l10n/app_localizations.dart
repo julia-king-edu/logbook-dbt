@@ -4963,6 +4963,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optionally configure numbers for quick calling during high distress.'**
   String get setupWizardCrisisSubtitle;
+
+  /// No description provided for @curveIntervalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time interval'**
+  String get curveIntervalLabel;
+
+  /// No description provided for @curveInterval30m.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min'**
+  String get curveInterval30m;
+
+  /// No description provided for @curveInterval1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get curveInterval1h;
+
+  /// No description provided for @curveInterval2h.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours'**
+  String get curveInterval2h;
+
+  /// No description provided for @curveMiscSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Miscellaneous'**
+  String get curveMiscSectionTitle;
+
+  /// No description provided for @setupWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to explore the settings and customize the app to your needs.\n\nEach tab also has its own tab-specific settings that only appear while you are in that tab — so it is worth opening the settings icon on every tab before getting started.'**
+  String get setupWelcomeBody;
+
+  /// No description provided for @setupWelcomeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get setupWelcomeButton;
+
+  /// No description provided for @changelogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changelog'**
+  String get changelogTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -817,5 +817,13 @@
   "setupWizardBehaviorsSubtitle": "Hier kannst du Einträge hinzufügen, umbenennen oder entfernen. Jederzeit in den Protokoll-Einstellungen änderbar.",
   "setupWizardNewItemHint": "Eintrag hinzufügen...",
   "setupWizardCrisisQuestion": "Buttons für Krisensicherheit anzeigen?",
-  "setupWizardCrisisSubtitle": "Optional kannst du Nummern für schnelle Anrufe in Hochstress-Situationen hinterlegen."
+  "setupWizardCrisisSubtitle": "Optional kannst du Nummern für schnelle Anrufe in Hochstress-Situationen hinterlegen.",
+  "curveIntervalLabel": "Zeitintervall",
+  "curveInterval30m": "30 Min.",
+  "curveInterval1h": "1 Stunde",
+  "curveInterval2h": "2 Stunden",
+  "curveMiscSectionTitle": "Sonstiges",
+  "setupWelcomeBody": "Nimm dir kurz Zeit, um die Einstellungen anzuschauen und die App an deine Bedürfnisse anzupassen.\n\nEinige Tabs haben eigene Einstellungen, die nur in diesem Tab angezeigt werden – es lohnt sich also, einmal in jedem Tab auf das Zahnrad-Symbol zu tippen, bevor du loslegst.",
+  "setupWelcomeButton": "Verstanden",
+  "changelogTitle": "Changelog"
 }

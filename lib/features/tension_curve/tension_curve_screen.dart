@@ -54,12 +54,27 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
   final Set<int> safetyShownHours = {};
   final ScrollController _curveScrollController = ScrollController();
   bool _didInitialCenter = false;
-  late int _selectedHour;
-  int? _previewHour;
+  late int _selectedMinute;
+  int? _previewMinute;
   int? _previewTension;
   bool _canToggleLock = false;
   bool _isLocked = false;
   late int _lastLoadedStartHour = widget.config.cycle.startHour;
+  late int _lastIntervalMinutes = widget.config.curveIntervalMinutes;
+
+  int get _intervalMinutes => widget.config.curveIntervalMinutes;
+  int get _slotCount => 1440 ~/ _intervalMinutes;
+  int get _maxMinute => 1440 - _intervalMinutes;
+
+  int _snapMinute(int minute) =>
+      ((minute / _intervalMinutes).round() * _intervalMinutes)
+          .clamp(0, _maxMinute);
+
+  int get _currentCycleMinute {
+    final now = DateTime.now();
+    final h = (now.hour - widget.config.cycle.startHour + 24) % 24;
+    return _snapMinute(h * 60 + now.minute);
+  }
 
   @override
   bool get isTabActive => widget.isActive;
@@ -70,8 +85,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
   @override
   void initState() {
     super.initState();
-    _selectedHour =
-        (DateTime.now().hour - widget.config.cycle.startHour + 24) % 24;
+    _selectedMinute = _currentCycleMinute;
     _loadData(resetLock: true);
     WidgetsBinding.instance.addPostFrameCallback((_) => _centerPlot());
   }
@@ -88,10 +102,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
     if (oldWidget.date != widget.date ||
         _lastLoadedStartHour != widget.config.cycle.startHour) {
       _lastLoadedStartHour = widget.config.cycle.startHour;
-      _selectedHour = _currentCycleHour;
-      _previewHour = null;
+      _selectedMinute = _currentCycleMinute;
+      _previewMinute = null;
       _previewTension = null;
       _loadData(resetLock: true);
+    }
+    if (_lastIntervalMinutes != widget.config.curveIntervalMinutes) {
+      _lastIntervalMinutes = widget.config.curveIntervalMinutes;
+      _selectedMinute = _snapMinute(_selectedMinute);
+      _previewMinute = null;
+      _previewTension = null;
     }
     if (oldWidget.config.curveLockMode != widget.config.curveLockMode) {
       _resetLockState();
@@ -146,17 +166,22 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
     }
   }
 
-  int _hourFromOffset(Offset localPosition, Size size) =>
-      (localPosition.dx / size.width * 24).round().clamp(0, 23);
+  int _minuteFromOffset(Offset localPosition, Size size) {
+    final raw = (localPosition.dx / size.width * 1440).round();
+    final snapped = ((raw / _intervalMinutes).round() * _intervalMinutes);
+    return snapped.clamp(0, _maxMinute);
+  }
 
   int _tensionFromOffset(Offset localPosition, Size size) =>
       (10 - localPosition.dy / size.height * 9).round().clamp(1, 10);
 
-  void _setPointForHour(int hour, int tension) {
+  void _setPointForMinute(int minuteOfCycle, int tension) {
     if (_isLocked) return;
     final dayStartHour = widget.config.cycle.startHour;
+    final hour = minuteOfCycle ~/ 60;
+    final minute = minuteOfCycle % 60;
     final occurredAt = dateFromDayKey(_dayKey).add(
-      Duration(hours: dayStartHour + hour),
+      Duration(hours: dayStartHour + hour, minutes: minute),
     );
     final point = TensionPoint(
       hour: hour,
@@ -167,14 +192,18 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
     final existingDiss =
         dissociationEntries.where((e) => e.hour == hour).firstOrNull;
     setState(() {
-      _selectedHour = hour;
-      _previewHour = null;
+      _selectedMinute = minuteOfCycle;
+      _previewMinute = null;
       _previewTension = null;
-      points.removeWhere((existing) => existing.hour == hour);
+      points.removeWhere(
+        (existing) => existing.cycleMinute(dayStartHour) == minuteOfCycle,
+      );
       points.add(point);
-      if (tension < 7) {
+      if (tension < 7 && minute == 0) {
         dissociationEntries.removeWhere((e) => e.hour == hour);
-      } else if (existingDiss != null && existingDiss.intensity != tension) {
+      } else if (existingDiss != null &&
+          minute == 0 &&
+          existingDiss.intensity != tension) {
         final idx = dissociationEntries.indexWhere((e) => e.hour == hour);
         if (idx != -1) {
           dissociationEntries[idx] =
@@ -187,13 +216,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       point,
       dayStartHour: dayStartHour,
     );
-    if (tension < 7 && existingDiss != null) {
+    if (tension < 7 && minute == 0 && existingDiss != null) {
       widget.database.deactivateDissociationPoint(
         _dayKey,
         hour,
         dayStartHour: dayStartHour,
       );
     } else if (tension >= 7 &&
+        minute == 0 &&
         existingDiss != null &&
         existingDiss.intensity != tension) {
       widget.database.saveDissociationEntry(
@@ -201,7 +231,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       );
     }
     final isRecent = _isRecentCrisisPoint(point);
-    if (tension >= 7 && isRecent && safetyShownHours.add(hour)) {
+    if (tension >= 7 && isRecent && safetyShownHours.add(minuteOfCycle)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           final l10n = AppLocalizations.of(context);
@@ -210,28 +240,41 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
             showContacts: widget.config.showCrisisContacts,
             config: widget.config,
             database: widget.database,
-            reason: l10n.tensionCrisisRecorded(tension, _hourLabel(hour)),
+            reason: l10n.tensionCrisisRecorded(
+              tension,
+              _minuteLabel(minuteOfCycle),
+            ),
           );
         }
       });
     }
   }
 
-  void _deletePointForHour(int hour) {
+  void _deletePointForMinute(int minuteOfCycle) {
     if (_isLocked) return;
     final dayStartHour = widget.config.cycle.startHour;
-    final removed = points.where((point) => point.hour == hour).toList();
-    final hasDiss = dissociationEntries.any((e) => e.hour == hour);
+    final hour = minuteOfCycle ~/ 60;
+    final minute = minuteOfCycle % 60;
+    final removed = points
+        .where((point) => point.cycleMinute(dayStartHour) == minuteOfCycle)
+        .toList();
+    final hasDiss =
+        minute == 0 && dissociationEntries.any((e) => e.hour == hour);
     if (removed.isEmpty && !hasDiss) return;
     setState(() {
-      points.removeWhere((point) => point.hour == hour);
-      dissociationEntries.removeWhere((e) => e.hour == hour);
+      points.removeWhere(
+        (point) => point.cycleMinute(dayStartHour) == minuteOfCycle,
+      );
+      if (minute == 0) {
+        dissociationEntries.removeWhere((e) => e.hour == hour);
+      }
     });
     if (removed.isNotEmpty) {
       widget.database.deleteTensionPoint(
         _dayKey,
         hour,
         dayStartHour: dayStartHour,
+        minute: minute,
       );
     }
     if (hasDiss) {
@@ -264,16 +307,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
           };
     _canToggleLock = defaultLocked;
     _isLocked = defaultLocked;
-    _previewHour = null;
+    _previewMinute = null;
     _previewTension = null;
   }
 
-  void _selectHour(int hour, double chartWidth) {
-    final next = hour.clamp(0, 23);
-    setState(() => _selectedHour = next);
+  void _selectMinute(int minuteOfCycle, double chartWidth) {
+    final next = _snapMinute(minuteOfCycle);
+    setState(() => _selectedMinute = next);
     if (_curveScrollController.hasClients) {
       final pos = _curveScrollController.position;
-      final targetX = chartWidth * next / 24;
+      final targetX = chartWidth * next / 1440;
       final viewport = pos.viewportDimension;
       final minVisible = pos.pixels + 28;
       final maxVisible = pos.pixels + viewport - 28;
@@ -293,16 +336,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
     }
   }
 
-  void _stepSelectedHour(int delta, double chartWidth) {
-    if ((_selectedHour + delta).clamp(0, 23) == _selectedHour) return;
-    _selectHour(_selectedHour + delta, chartWidth);
+  void _stepSelectedMinute(int delta, double chartWidth) {
+    final next = (_selectedMinute + delta * _intervalMinutes).clamp(0, _maxMinute);
+    if (next == _selectedMinute) return;
+    _selectMinute(next, chartWidth);
   }
 
   void addPoint(Offset localPosition, Size size) {
     if (_isLocked) return;
-    final hour = _hourFromOffset(localPosition, size);
+    final minute = _minuteFromOffset(localPosition, size);
     final tension = _tensionFromOffset(localPosition, size);
-    _setPointForHour(hour, tension);
+    _setPointForMinute(minute, tension);
   }
 
   bool _isRecentCrisisPoint(TensionPoint point) {
@@ -313,24 +357,18 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       widget.date.day,
       widget.config.cycle.startHour,
     );
-    final pointTime = cycleStart.add(Duration(hours: point.hour));
+    final pointTime =
+        point.occurredAt ?? cycleStart.add(Duration(hours: point.hour));
     final age = now.difference(pointTime);
     return !age.isNegative &&
         age.inMinutes <= widget.config.crisisPopupWindowMinutes;
   }
 
-  void deletePoint(Offset localPosition, Size size) {
-    if (_isLocked) return;
-    final hour = (localPosition.dx / size.width * 24).round().clamp(0, 23);
-    final removed = points.where((point) => point.hour == hour).toList();
-    if (removed.isEmpty) return;
-    setState(() => points.removeWhere((point) => point.hour == hour));
-    widget.database.deleteTensionPoint(_dayKey, hour);
-  }
-
-  String _hourLabel(int hour) {
-    final actualHour = (widget.config.cycle.startHour + hour) % 24;
-    return '${actualHour.toString().padLeft(2, '0')}:00';
+  String _minuteLabel(int minuteOfCycle) {
+    final totalMinutes = widget.config.cycle.startHour * 60 + minuteOfCycle;
+    final actualHour = (totalMinutes ~/ 60) % 24;
+    final actualMinute = totalMinutes % 60;
+    return '${actualHour.toString().padLeft(2, '0')}:${actualMinute.toString().padLeft(2, '0')}';
   }
 
   int get _dayKey => dayKeyFromDate(widget.date);
@@ -341,17 +379,23 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final highTension = points.any((point) => point.tension >= 7);
+    final dayStartHour = widget.config.cycle.startHour;
     final crisisPoints = [...points.where((point) => point.tension >= 7)]
-      ..sort((a, b) => a.hour.compareTo(b.hour));
+      ..sort(
+        (a, b) => a
+            .cycleMinute(dayStartHour)
+            .compareTo(b.cycleMinute(dayStartHour)),
+      );
 
     final showDiss = widget.config.showDissociationDiary;
     final dissByHour = showDiss
         ? {for (final e in dissociationEntries) e.hour: e}
         : const <int, DissociationEntry>{};
-    final crisisStatuses = <int, CrisisPointStatus>{
+    final crisisStatusesByMinute = <int, CrisisPointStatus>{
       for (final point in crisisPoints)
-        point.hour: () {
-          if (dissByHour.containsKey(point.hour)) {
+        point.cycleMinute(dayStartHour): () {
+          if (point.cycleMinute(dayStartHour) % 60 == 0 &&
+              dissByHour.containsKey(point.hour)) {
             return CrisisPointStatus.dissociation;
           }
           final analysis = crisisAnalyses[_crisisKey(point)];
@@ -361,6 +405,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
               ? CrisisPointStatus.general
               : CrisisPointStatus.unanalyzed;
         }(),
+    };
+
+    final crisisStatuses = <int, CrisisPointStatus>{
+      for (final point in crisisPoints)
+        point.hour: crisisStatusesByMinute[point.cycleMinute(dayStartHour)] ??
+            CrisisPointStatus.unanalyzed,
     };
 
     return ListView(
@@ -377,7 +427,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
           onToggleLock: () {
             setState(() {
               _isLocked = !_isLocked;
-              _previewHour = null;
+              _previewMinute = null;
               _previewTension = null;
             });
           },
@@ -436,9 +486,10 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
               LayoutBuilder(
                 builder: (context, constraints) {
                   const double curveHeight = 260.0;
+                  final slotWidthMin = _intervalMinutes == 30 ? 22.0 : 26.0;
                   final chartWidth = math.max(
                     constraints.maxWidth - 32,
-                    24 * 26.0,
+                    _slotCount * slotWidthMin,
                   );
                   final hourWidth = chartWidth / 24;
 
@@ -479,8 +530,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                               showTensionDotNumbers:
                                   widget.config.showTensionDotNumbers,
                               crisisStatuses: crisisStatuses,
-                              selectedHour: _isLocked ? null : _selectedHour,
-                              previewHour: _previewHour,
+                              crisisStatusesByMinute: crisisStatusesByMinute,
+                              dayStartHour: dayStartHour,
+                              intervalMinutes: _intervalMinutes,
+                              selectedHour:
+                                  _isLocked ? null : (_selectedMinute ~/ 60),
+                              selectedMinute:
+                                  _isLocked ? null : _selectedMinute,
+                              previewHour: _previewMinute != null
+                                  ? (_previewMinute! ~/ 60)
+                                  : null,
+                              previewMinute: _previewMinute,
                               previewTension: _previewTension,
                             ),
                           ),
@@ -495,8 +555,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                       chartWidth,
                                                       curveHeight,
                                                     );
-                                                    final tappedHour =
-                                                        _hourFromOffset(
+                                                    final tappedMinute =
+                                                        _minuteFromOffset(
                                                       details.localPosition,
                                                       size,
                                                     );
@@ -508,22 +568,24 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                     final existing = points
                                                         .where(
                                                           (p) =>
-                                                              p.hour ==
-                                                              tappedHour,
+                                                              p.cycleMinute(
+                                                                dayStartHour,
+                                                              ) ==
+                                                              tappedMinute,
                                                         )
                                                         .firstOrNull;
                                                     setState(() {
-                                                      if (tappedHour ==
-                                                              _selectedHour &&
+                                                      if (tappedMinute ==
+                                                              _selectedMinute &&
                                                           !(existing != null &&
                                                               existing.tension ==
                                                                   tappedTension)) {
-                                                        _previewHour =
-                                                            tappedHour;
+                                                        _previewMinute =
+                                                            tappedMinute;
                                                         _previewTension =
                                                             tappedTension;
                                                       } else {
-                                                        _previewHour = null;
+                                                        _previewMinute = null;
                                                         _previewTension = null;
                                                       }
                                                     });
@@ -533,13 +595,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                 chartWidth,
                                                 curveHeight,
                                               );
-                                              final tappedHour =
-                                                  _hourFromOffset(
+                                              final tappedMinute =
+                                                  _minuteFromOffset(
                                                 details.localPosition,
                                                 size,
                                               );
                                               if (!_isLocked &&
-                                                  tappedHour == _selectedHour) {
+                                                  tappedMinute ==
+                                                      _selectedMinute) {
                                                 final tappedTension =
                                                     _tensionFromOffset(
                                                   details.localPosition,
@@ -548,14 +611,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                 final existing = points
                                                     .where(
                                                       (p) =>
-                                                          p.hour == tappedHour,
+                                                          p.cycleMinute(
+                                                            dayStartHour,
+                                                          ) ==
+                                                          tappedMinute,
                                                     )
                                                     .firstOrNull;
                                                 if (existing != null &&
                                                     existing.tension ==
                                                         tappedTension) {
-                                                  _deletePointForHour(
-                                                    tappedHour,
+                                                  _deletePointForMinute(
+                                                    tappedMinute,
                                                   );
                                                 } else {
                                                   addPoint(
@@ -565,15 +631,16 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                 }
                                               } else {
                                                 setState(() {
-                                                  _selectedHour = tappedHour;
-                                                  _previewHour = null;
+                                                  _selectedMinute =
+                                                      tappedMinute;
+                                                  _previewMinute = null;
                                                   _previewTension = null;
                                                 });
                                               }
                                             },
                                             onTapCancel: () {
                                               setState(() {
-                                                _previewHour = null;
+                                                _previewMinute = null;
                                                 _previewTension = null;
                                               });
                                             },
@@ -585,8 +652,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                       curveHeight,
                                                     );
                                                     setState(() {
-                                                      _previewHour =
-                                                          _hourFromOffset(
+                                                      _previewMinute =
+                                                          _minuteFromOffset(
                                                         details.localPosition,
                                                         size,
                                                       );
@@ -615,11 +682,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                             onVerticalDragEnd: _isLocked
                                                 ? null
                                                 : (_) {
-                                                    if (_previewHour != null &&
+                                                    if (_previewMinute !=
+                                                            null &&
                                                         _previewTension !=
                                                             null) {
-                                                      _setPointForHour(
-                                                        _previewHour!,
+                                                      _setPointForMinute(
+                                                        _previewMinute!,
                                                         _previewTension!,
                                                       );
                                                     }
@@ -628,7 +696,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                 ? null
                                                 : () {
                                                     setState(() {
-                                                      _previewHour = null;
+                                                      _previewMinute = null;
                                                       _previewTension = null;
                                                     });
                                                   },
@@ -640,8 +708,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                       curveHeight,
                                                     );
                                                     setState(() {
-                                                      _previewHour =
-                                                          _hourFromOffset(
+                                                      _previewMinute =
+                                                          _minuteFromOffset(
                                                         details.localPosition,
                                                         size,
                                                       );
@@ -660,8 +728,8 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                       curveHeight,
                                                     );
                                                     setState(() {
-                                                      _previewHour =
-                                                          _hourFromOffset(
+                                                      _previewMinute =
+                                                          _minuteFromOffset(
                                                         details.localPosition,
                                                         size,
                                                       );
@@ -675,11 +743,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                             onLongPressEnd: _isLocked
                                                 ? null
                                                 : (_) {
-                                                    if (_previewHour != null &&
+                                                    if (_previewMinute !=
+                                                            null &&
                                                         _previewTension !=
                                                             null) {
-                                                      _setPointForHour(
-                                                        _previewHour!,
+                                                      _setPointForMinute(
+                                                        _previewMinute!,
                                                         _previewTension!,
                                                       );
                                                     }
@@ -687,12 +756,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                             child: const SizedBox.expand(),
                                           ),
                                         ),
-                                          if (_previewHour != null &&
+                                          if (_previewMinute != null &&
                                               _previewTension != null)
                                             Positioned(
                                               left: (chartWidth *
-                                                          _previewHour! /
-                                                          24 -
+                                                          _previewMinute! /
+                                                          1440 -
                                                       42)
                                                   .clamp(4.0, chartWidth - 88.0),
                                               top: 8,
@@ -717,7 +786,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                                   ),
                                                 ),
                                                 child: Text(
-                                                  '${_hourLabel(_previewHour!)} · $_previewTension/10',
+                                                  '${_minuteLabel(_previewMinute!)} · $_previewTension/10',
                                                   style: TextStyle(
                                                     color: _previewTension! >= 7
                                                         ? LogbookColors.coral
@@ -752,15 +821,15 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                                 alignment: Alignment.topCenter,
                                 child: GestureDetector(
                                   onTap: () =>
-                                      _selectHour(index * 2, chartWidth),
+                                      _selectMinute(index * 120, chartWidth),
                                   child: Text(
-                                    _hourLabel(index * 2),
+                                    _minuteLabel(index * 120),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: _selectedHour == index * 2
+                                      color: _selectedMinute == index * 120
                                           ? LogbookColors.aqua
                                           : LogbookColors.muted,
-                                      fontWeight: _selectedHour == index * 2
+                                      fontWeight: _selectedMinute == index * 120
                                           ? FontWeight.w700
                                           : FontWeight.normal,
                                       fontSize: LogbookFontSizes.textTiny,
@@ -798,24 +867,33 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                         ),
                         const SizedBox(height: LogbookGaps.small),
                         TensionCurveControlBar(
-                          selectedHour: _selectedHour,
-                          hourLabel: _hourLabel(_selectedHour),
+                          selectedHour: _selectedMinute ~/ 60,
+                          hourLabel: _minuteLabel(_selectedMinute),
                           isViewingToday: _isViewingToday,
                           currentCycleHour: _currentCycleHour,
                           currentTension: points
-                              .where((p) => p.hour == _selectedHour)
+                              .where(
+                                (p) =>
+                                    p.cycleMinute(dayStartHour) ==
+                                    _selectedMinute,
+                              )
                               .firstOrNull
                               ?.tension,
                           isLocked: _isLocked,
+                          canStepLeft: _selectedMinute > 0,
+                          canStepRight: _selectedMinute < _maxMinute,
+                          showNowButton: _isViewingToday &&
+                              _selectedMinute != _currentCycleMinute,
                           onStepHour: (delta) =>
-                              _stepSelectedHour(delta, chartWidth),
+                              _stepSelectedMinute(delta, chartWidth),
                           onSelectNow: () =>
-                              _selectHour(_currentCycleHour, chartWidth),
+                              _selectMinute(_currentCycleMinute, chartWidth),
                           onDeletePoint: () =>
-                              _deletePointForHour(_selectedHour),
+                              _deletePointForMinute(_selectedMinute),
                           onSetPoint: (level) =>
-                              _setPointForHour(_selectedHour, level),
-                          currentCrisisStatus: crisisStatuses[_selectedHour],
+                              _setPointForMinute(_selectedMinute, level),
+                          currentCrisisStatus:
+                              crisisStatusesByMinute[_selectedMinute],
                         ),
                       ],
                     );
@@ -876,10 +954,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
         if (highTension) ...[
           const SizedBox(height: LogbookGaps.small),
           for (final point in crisisPoints)
-            if (crisisStatuses[point.hour] == CrisisPointStatus.dissociation)
+            if (crisisStatusesByMinute[point.cycleMinute(dayStartHour)] ==
+                CrisisPointStatus.dissociation)
               DissociationPointCard(
                 entry: dissByHour[point.hour]!,
-                hourLabel: _hourLabel(point.hour),
+                hourLabel: _minuteLabel(point.cycleMinute(dayStartHour)),
                 dayStartHour: widget.config.cycle.startHour,
                 isLocked: _isLocked,
                 database: widget.database,
@@ -894,7 +973,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
                 analysis: crisisAnalyses[_crisisKey(point)],
                 crisisKey: _crisisKey(point),
                 dayKey: _dayKey,
-                hourLabel: _hourLabel(point.hour),
+                hourLabel: _minuteLabel(point.cycleMinute(dayStartHour)),
                 isLocked: _isLocked,
                 database: widget.database,
                 onReload: _loadData,

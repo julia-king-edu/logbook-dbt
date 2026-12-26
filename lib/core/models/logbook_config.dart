@@ -90,6 +90,7 @@ class LogbookConfig {
   bool showDissociationDiary = true;
   bool showTensionDotNumbers = true;
   bool showDissociationDotNumbers = true;
+  int curveIntervalMinutes = 60; // 30, 60, or 120
   int crisisPopupWindowMinutes = 90;
   bool showCrisisContacts = true;
   String trustedContactNumber = '';

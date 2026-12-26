@@ -1173,5 +1173,13 @@
   "setupWizardBehaviorsSubtitle": "Add, rename, or remove items below. You can change these anytime in Log Settings.",
   "setupWizardNewItemHint": "Add item...",
   "setupWizardCrisisQuestion": "Show crisis safety contact buttons?",
-  "setupWizardCrisisSubtitle": "Optionally configure numbers for quick calling during high distress."
+  "setupWizardCrisisSubtitle": "Optionally configure numbers for quick calling during high distress.",
+  "curveIntervalLabel": "Time interval",
+  "curveInterval30m": "30 min",
+  "curveInterval1h": "1 hour",
+  "curveInterval2h": "2 hours",
+  "curveMiscSectionTitle": "Miscellaneous",
+  "setupWelcomeBody": "Take a moment to explore the settings and customize the app to your needs.\n\nEach tab also has its own tab-specific settings that only appear while you are in that tab — so it is worth opening the settings icon on every tab before getting started.",
+  "setupWelcomeButton": "Got it",
+  "changelogTitle": "Changelog"
 }

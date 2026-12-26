@@ -2790,4 +2790,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupWizardCrisisSubtitle =>
       'Optional kannst du Nummern für schnelle Anrufe in Hochstress-Situationen hinterlegen.';
+
+  @override
+  String get curveIntervalLabel => 'Zeitintervall';
+
+  @override
+  String get curveInterval30m => '30 Min.';
+
+  @override
+  String get curveInterval1h => '1 Stunde';
+
+  @override
+  String get curveInterval2h => '2 Stunden';
+
+  @override
+  String get curveMiscSectionTitle => 'Sonstiges';
+
+  @override
+  String get setupWelcomeBody =>
+      'Nimm dir kurz Zeit, um die Einstellungen anzuschauen und die App an deine Bedürfnisse anzupassen.\n\nEinige Tabs haben eigene Einstellungen, die nur in diesem Tab angezeigt werden – es lohnt sich also, einmal in jedem Tab auf das Zahnrad-Symbol zu tippen, bevor du loslegst.';
+
+  @override
+  String get setupWelcomeButton => 'Verstanden';
+
+  @override
+  String get changelogTitle => 'Changelog';
 }

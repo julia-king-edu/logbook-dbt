@@ -1252,6 +1252,7 @@ class LogbookPdfReport {
                                         painter: _CurvePainter(
                                           points: points,
                                           aqua: aqua,
+                                          dayStartHour: config.cycle.startHour,
                                         ).paint,
                                       ),
                                     ),
@@ -1938,10 +1939,15 @@ class LogbookPdfReport {
 }
 
 class _CurvePainter {
-  const _CurvePainter({required this.points, required this.aqua});
+  const _CurvePainter({
+    required this.points,
+    required this.aqua,
+    this.dayStartHour = 0,
+  });
 
   final List<TensionPoint> points;
   final PdfColor aqua;
+  final int dayStartHour;
 
   void paint(PdfGraphics canvas, PdfPoint size) {
     final width = size.x;
@@ -1968,15 +1974,20 @@ class _CurvePainter {
       canvas.strokePath();
     }
     if (points.isEmpty) return;
-    final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
+    final ordered = [...points]
+      ..sort(
+        (a, b) => a
+            .cycleMinute(dayStartHour)
+            .compareTo(b.cycleMinute(dayStartHour)),
+      );
     final highColor = PdfColor.fromHex('#D62828');
     canvas.setLineWidth(2.5);
     for (var index = 0; index < ordered.length - 1; index++) {
       final first = ordered[index];
       final second = ordered[index + 1];
-      final x1 = first.hour / 24 * width;
+      final x1 = first.cycleHourPosition(dayStartHour) / 24 * width;
       final y1 = (first.tension - 1) / 9 * height;
-      final x2 = second.hour / 24 * width;
+      final x2 = second.cycleHourPosition(dayStartHour) / 24 * width;
       final y2 = (second.tension - 1) / 9 * height;
       final firstHigh = first.tension >= 7;
       final secondHigh = second.tension >= 7;
@@ -2000,7 +2011,7 @@ class _CurvePainter {
     for (final point in ordered) {
       canvas.setFillColor(point.tension >= 7 ? highColor : aqua);
       canvas.drawEllipse(
-        point.hour / 24 * width,
+        point.cycleHourPosition(dayStartHour) / 24 * width,
         (point.tension - 1) / 9 * height,
         3.5,
         3.5,

@@ -11,29 +11,48 @@ class TensionCurvePainter extends CustomPainter {
     required this.points,
     this.showTensionDotNumbers = true,
     this.crisisStatuses = const {},
+    this.crisisStatusesByMinute,
+    this.dayStartHour = 0,
+    this.intervalMinutes = 60,
     this.selectedHour,
+    this.selectedMinute,
     this.previewHour,
+    this.previewMinute,
     this.previewTension,
   });
 
   final List<TensionPoint> points;
   final bool showTensionDotNumbers;
   final Map<int, CrisisPointStatus> crisisStatuses;
+  final Map<int, CrisisPointStatus>? crisisStatusesByMinute;
+  final int dayStartHour;
+  final int intervalMinutes;
   final int? selectedHour;
+  final int? selectedMinute;
   final int? previewHour;
+  final int? previewMinute;
   final int? previewTension;
 
-  Color _crisisColorFor(int hour) => switch (crisisStatuses[hour]) {
-    CrisisPointStatus.general => LogbookColors.purple,
-    CrisisPointStatus.dissociation => LogbookColors.amber,
-    _ => LogbookColors.coral,
-  };
+  Color _crisisColorFor(TensionPoint point) {
+    final byMinute = crisisStatusesByMinute;
+    final status = byMinute != null
+        ? byMinute[point.cycleMinute(dayStartHour)]
+        : crisisStatuses[point.hour];
+    return switch (status) {
+      CrisisPointStatus.general => LogbookColors.purple,
+      CrisisPointStatus.dissociation => LogbookColors.amber,
+      _ => LogbookColors.coral,
+    };
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
       ..color = LogbookColors.panelLight.withValues(alpha: .8)
       ..strokeWidth = 1;
+    final minorGridPaint = Paint()
+      ..color = LogbookColors.panelLight.withValues(alpha: .35)
+      ..strokeWidth = 0.8;
     final linePaint = Paint()
       ..color = LogbookColors.aqua
       ..strokeWidth = 3
@@ -63,14 +82,24 @@ class TensionCurvePainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    for (var index = 1; index <= 23; index++) {
-      final x = size.width * index / 24;
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    final slotCount = 1440 ~/ intervalMinutes;
+    for (var index = 1; index < slotCount; index++) {
+      final minuteOfDay = index * intervalMinutes;
+      final x = _xForHour(minuteOfDay / 60.0, size.width);
+      final isFullHour = minuteOfDay % 60 == 0;
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        isFullHour ? gridPaint : minorGridPaint,
+      );
     }
 
-    if (selectedHour != null) {
-      final sx = _xForHour(selectedHour!, size.width);
-      final colWidth = size.width / 24;
+    final effectiveSelectedHour = selectedMinute != null
+        ? selectedMinute! / 60.0
+        : selectedHour?.toDouble();
+    if (effectiveSelectedHour != null) {
+      final sx = _xForHour(effectiveSelectedHour, size.width);
+      final colWidth = size.width / slotCount;
       canvas.drawRect(
         Rect.fromLTWH(
           (sx - colWidth / 2).clamp(0, size.width),
@@ -96,13 +125,24 @@ class TensionCurvePainter extends CustomPainter {
       thresholdPaint,
     );
 
+    final orderedPoints = [...points]
+      ..sort(
+        (a, b) => a
+            .cycleMinute(dayStartHour)
+            .compareTo(b.cycleMinute(dayStartHour)),
+      );
     Path? curve;
-    if (points.isNotEmpty) {
-      final ordered = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
-      curve = _curvePath(ordered, size);
+    if (orderedPoints.isNotEmpty) {
+      curve = _curvePath(orderedPoints, size);
       final area = Path.from(curve)
-        ..lineTo(_xForHour(ordered.last.hour, size.width), size.height)
-        ..lineTo(_xForHour(ordered.first.hour, size.width), size.height)
+        ..lineTo(
+          _xForHour(orderedPoints.last.cycleHourPosition(dayStartHour), size.width),
+          size.height,
+        )
+        ..lineTo(
+          _xForHour(orderedPoints.first.cycleHourPosition(dayStartHour), size.width),
+          size.height,
+        )
         ..close();
       canvas.drawPath(area, areaPaint);
     }
@@ -110,18 +150,17 @@ class TensionCurvePainter extends CustomPainter {
     canvas.restore();
     canvas.drawRRect(outerRRect, outerBorderPaint);
 
-    final orderedPoints = [...points]..sort((a, b) => a.hour.compareTo(b.hour));
     final badgeBgPaint = Paint()..color = LogbookColors.ink;
     if (curve != null) {
       canvas.drawPath(curve, linePaint);
 
       for (final point in orderedPoints) {
         final position = Offset(
-          _xForHour(point.hour, size.width),
+          _xForHour(point.cycleHourPosition(dayStartHour), size.width),
           _yForTension(point.tension, size.height),
         );
         final isHigh = point.tension >= 7;
-        final accent = isHigh ? _crisisColorFor(point.hour) : LogbookColors.aqua;
+        final accent = isHigh ? _crisisColorFor(point) : LogbookColors.aqua;
         if (isHigh) {
           canvas.drawCircle(
             position,
@@ -168,8 +207,11 @@ class TensionCurvePainter extends CustomPainter {
       }
     }
 
-    if (previewHour != null && previewTension != null) {
-      final px = _xForHour(previewHour!, size.width);
+    final effectivePreviewHour = previewMinute != null
+        ? previewMinute! / 60.0
+        : previewHour?.toDouble();
+    if (effectivePreviewHour != null && previewTension != null) {
+      final px = _xForHour(effectivePreviewHour, size.width);
       final py = _yForTension(previewTension!, size.height);
       final isHigh = previewTension! >= 7;
       final previewColor = isHigh ? LogbookColors.coral : LogbookColors.mint;
@@ -206,7 +248,7 @@ class TensionCurvePainter extends CustomPainter {
   Path _curvePath(List<TensionPoint> points, Size size) {
     if (points.length == 1) {
       final position = Offset(
-        _xForHour(points.first.hour, size.width),
+        _xForHour(points.first.cycleHourPosition(dayStartHour), size.width),
         _yForTension(points.first.tension, size.height),
       );
       return Path()
@@ -218,7 +260,7 @@ class TensionCurvePainter extends CustomPainter {
     final coordinates = points
         .map(
           (point) => Offset(
-            _xForHour(point.hour, size.width),
+            _xForHour(point.cycleHourPosition(dayStartHour), size.width),
             _yForTension(point.tension, size.height),
           ),
         )

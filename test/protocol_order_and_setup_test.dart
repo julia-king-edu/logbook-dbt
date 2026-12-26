@@ -51,7 +51,7 @@ void main() {
   });
 
   testWidgets(
-      'Setup wizard appears on launch, localizes English defaults, and persists choices',
+      'Welcome setup screen appears on launch and persists completion',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -64,33 +64,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Wizard opens automatically on first launch / post-update
     expect(
       find.byKey(const ValueKey('initial_setup_dialog')),
       findsOneWidget,
     );
+    expect(find.text('Got it'), findsOneWidget);
 
-    // Step 1: Enter name
-    await tester.enterText(find.byKey(const ValueKey('setup_name_input')), 'Alex');
-    await tester.tap(find.byKey(const ValueKey('setup_next_button')));
-    await tester.pumpAndSettle();
-
-    // Step 2: Turn dissociation off
-    await tester.tap(find.byKey(const ValueKey('setup_dissociation_switch')));
-    await tester.tap(find.byKey(const ValueKey('setup_next_button')));
-    await tester.pumpAndSettle();
-
-    // Step 3: Verify English default items are shown
-    expect(find.text('Self-harm'), findsOneWidget);
-    expect(find.text('Thought stopping'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('setup_next_button')));
-    await tester.pumpAndSettle();
-
-    // Step 4: Set trusted contact and finish
-    await tester.enterText(
-      find.byKey(const ValueKey('setup_trusted_input')),
-      '123456',
-    );
     await tester.tap(find.byKey(const ValueKey('setup_finish_button')));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -101,10 +80,7 @@ void main() {
 
     final saved = await tester.runAsync(() => database.loadConfig());
     expect(saved!.setupCompleted, isTrue);
-    expect(saved.userName, 'Alex');
-    expect(saved.showDissociationDiary, isFalse);
     expect(saved.targetBehaviors, ['Self-harm']);
     expect(saved.skills, ['Thought stopping']);
-    expect(saved.trustedContactNumber, '123456');
   });
 }

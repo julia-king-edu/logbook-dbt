@@ -355,6 +355,26 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                   ],
                 ),
               ),
+              const SizedBox(height: LogbookGaps.small),
+              Center(
+                child: TextButton.icon(
+                  key: const ValueKey('open_changelog_button'),
+                  onPressed: () => showChangelogDialog(context),
+                  icon: Icon(
+                    Icons.history_rounded,
+                    size: 18,
+                    color: LogbookColors.aqua,
+                  ),
+                  label: Text(
+                    l10n.changelogTitle,
+                    style: TextStyle(
+                      color: LogbookColors.aqua,
+                      fontWeight: FontWeight.w700,
+                      fontSize: LogbookFontSizes.textSmall,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -2133,28 +2153,107 @@ extension _LogbookSetupPanel on _LogbookHomeState {
       borderRadius: BorderRadius.circular(LogbookRadii.card),
       border: Border.all(color: LogbookColors.panelLight),
     ),
-    child: Material(
-      type: MaterialType.transparency,
-      child: SwitchListTile(
-        key: const ValueKey('toggle_tension_dot_numbers'),
-        contentPadding: EdgeInsets.zero,
-        secondary: Icon(
-          Icons.show_chart_rounded,
-          color: LogbookColors.coral,
-        ),
-        title: Text(
-          l10n.showTensionDotNumbersLabel,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.curveMiscSectionTitle,
           style: const TextStyle(
             fontWeight: FontWeight.w700,
-            fontSize: LogbookFontSizes.textMedium,
+            fontSize: LogbookFontSizes.textLarge,
           ),
         ),
-        value: config.showTensionDotNumbers,
-        onChanged: (value) async {
-          _updateState(() => config.showTensionDotNumbers = value);
-          await _saveConfig();
-        },
-      ),
+        const SizedBox(height: LogbookGaps.small),
+        Row(
+          key: const ValueKey('toggle_tension_dot_numbers'),
+          children: [
+            Icon(Icons.pin_outlined, color: LogbookColors.aqua),
+            const SizedBox(width: LogbookGaps.small),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  _updateState(
+                    () => config.showTensionDotNumbers =
+                        !config.showTensionDotNumbers,
+                  );
+                  await _saveConfig();
+                },
+                child: Text(
+                  l10n.showTensionDotNumbersLabel,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: LogbookFontSizes.textMedium,
+                  ),
+                ),
+              ),
+            ),
+            Switch(
+              value: config.showTensionDotNumbers,
+              activeThumbColor: LogbookColors.aqua,
+              onChanged: (value) async {
+                _updateState(() => config.showTensionDotNumbers = value);
+                await _saveConfig();
+              },
+            ),
+          ],
+        ),
+        Divider(height: LogbookGaps.large, color: LogbookColors.panelLight),
+        Row(
+          children: [
+            Icon(Icons.schedule_rounded, color: LogbookColors.aqua),
+            const SizedBox(width: LogbookGaps.small),
+            Expanded(
+              child: Text(
+                l10n.curveIntervalLabel,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
+              ),
+            ),
+            DropdownButton<int>(
+              key: const ValueKey('curve_interval_dropdown'),
+              value: config.curveIntervalMinutes,
+              dropdownColor: LogbookColors.panel,
+              items: [
+                DropdownMenuItem(
+                  value: 30,
+                  child: Text(
+                    l10n.curveInterval30m,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 60,
+                  child: Text(
+                    l10n.curveInterval1h,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+                DropdownMenuItem(
+                  value: 120,
+                  child: Text(
+                    l10n.curveInterval2h,
+                    style: const TextStyle(
+                      fontSize: LogbookFontSizes.textMedium,
+                    ),
+                  ),
+                ),
+              ],
+              onChanged: (value) async {
+                if (value == null) return;
+                _updateState(() => config.curveIntervalMinutes = value);
+                await _saveConfig();
+              },
+            ),
+          ],
+        ),
+      ],
     ),
   );
 

@@ -161,9 +161,11 @@ class TensionDao extends DatabaseAccessor<LogbookDatabase>
     int dayKey,
     int hour, {
     int dayStartHour = 0,
+    int minute = 0,
   }) async {
-    final occurredAt =
-        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + hour));
+    final occurredAt = dateFromDayKey(dayKey).add(
+      Duration(hours: dayStartHour + hour, minutes: minute),
+    );
     await (delete(tensionLogs)..where(
           (table) =>
               table.occurredAtMillis.equals(occurredAt.millisecondsSinceEpoch),

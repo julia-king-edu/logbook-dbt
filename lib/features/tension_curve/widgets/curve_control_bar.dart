@@ -18,6 +18,9 @@ class TensionCurveControlBar extends StatelessWidget {
     required this.onDeletePoint,
     required this.onSetPoint,
     this.currentCrisisStatus,
+    this.canStepLeft,
+    this.canStepRight,
+    this.showNowButton,
   });
 
   final int selectedHour;
@@ -31,6 +34,9 @@ class TensionCurveControlBar extends StatelessWidget {
   final VoidCallback onDeletePoint;
   final ValueChanged<int> onSetPoint;
   final CrisisPointStatus? currentCrisisStatus;
+  final bool? canStepLeft;
+  final bool? canStepRight;
+  final bool? showNowButton;
 
   Color _accentFor(int level) {
     if (level < 7) return LogbookColors.aqua;
@@ -78,7 +84,9 @@ class TensionCurveControlBar extends StatelessWidget {
                           ),
                           visualDensity: VisualDensity.compact,
                           onPressed:
-                              selectedHour > 0 ? () => onStepHour(-1) : null,
+                              (canStepLeft ?? (selectedHour > 0))
+                                  ? () => onStepHour(-1)
+                                  : null,
                           icon: const Icon(Icons.chevron_left_rounded),
                         ),
                         Text(
@@ -100,10 +108,13 @@ class TensionCurveControlBar extends StatelessWidget {
                           ),
                           visualDensity: VisualDensity.compact,
                           onPressed:
-                              selectedHour < 23 ? () => onStepHour(1) : null,
+                              (canStepRight ?? (selectedHour < 23))
+                                  ? () => onStepHour(1)
+                                  : null,
                           icon: const Icon(Icons.chevron_right_rounded),
                         ),
-                        if (isViewingToday && selectedHour != currentCycleHour)
+                        if (showNowButton ??
+                            (isViewingToday && selectedHour != currentCycleHour))
                           TextButton(
                             style: TextButton.styleFrom(
                               padding: const EdgeInsets.symmetric(

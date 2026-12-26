@@ -18,9 +18,64 @@ import '../skills/skills_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
 import 'logbook_controller.dart';
 import 'widgets/add_custom_item_wizard_dialog.dart';
+import 'widgets/changelog_dialog.dart';
 import 'widgets/initial_setup_dialog.dart';
 
 part 'widgets/logbook_setup_panel.dart';
+
+class _UserNameDialog extends StatefulWidget {
+  const _UserNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_UserNameDialog> createState() => _UserNameDialogState();
+}
+
+class _UserNameDialogState extends State<_UserNameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      backgroundColor: LogbookColors.deepTeal,
+      title: Text(l10n.userNameLabel),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          hintText: l10n.userNameHint,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        if (widget.initialName.trim().isNotEmpty)
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(l10n.clearAction),
+          ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
 
 class LogbookHome extends StatefulWidget {
   const LogbookHome({
@@ -147,39 +202,10 @@ class _LogbookHomeState extends State<LogbookHome> {
   }
 
   Future<void> _editUserName(AppLocalizations l10n) async {
-    final controller = TextEditingController(text: config.userName);
     final result = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: LogbookColors.deepTeal,
-        title: Text(l10n.userNameLabel),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            hintText: l10n.userNameHint,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          if (config.userName.trim().isNotEmpty)
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, ''),
-              child: Text(l10n.clearAction),
-            ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
+      builder: (_) => _UserNameDialog(initialName: config.userName),
     );
-    controller.dispose();
     if (result == null || !mounted) return;
     await _controller.setUserName(result);
   }
