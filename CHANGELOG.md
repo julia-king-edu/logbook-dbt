@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **DBT Logbook**. For detailed engineering notes, see [CHANGELOG_TECHNICAL.md](CHANGELOG_TECHNICAL.md).
 
+## [4.3.1] - 2026-12-26
+### Changed
+- Switched Android reminders to inexact scheduling (no exact-alarm permission required)
+- Capitalized Android launcher app name to "Logbook"
+- Configured release signing via `android/key.properties` for Google Play builds
+
 ## [4.3.0] - 2026-12-26
 ### Added
 - Configurable tension curve intervals (30 min, 1 h, 2 h)

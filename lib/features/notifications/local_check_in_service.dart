@@ -130,22 +130,8 @@ class LocalCheckInService {
     _initialized = true;
   }
 
-  Future<AndroidScheduleMode> _resolveAndroidScheduleMode() async {
-    AndroidScheduleMode scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
-    if (Platform.isAndroid) {
-      try {
-        final androidImpl = _plugin
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
-        final canExact = await androidImpl?.canScheduleExactNotifications();
-        if (canExact == true) {
-          scheduleMode = AndroidScheduleMode.exactAllowWhileIdle;
-        }
-      } catch (_) {}
-    }
-    return scheduleMode;
-  }
+  Future<AndroidScheduleMode> _resolveAndroidScheduleMode() async =>
+      AndroidScheduleMode.inexactAllowWhileIdle;
 
   Future<void> _cancelGroup(int baseId) async {
     try {

@@ -4,6 +4,19 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.3.1] - 2026-12-26
+
+### Android & Play Store Readiness
+- **Inexact Reminder Scheduling (`lib/features/notifications/local_check_in_service.dart`, `android/app/src/main/AndroidManifest.xml`)**:
+  - Updated `_resolveAndroidScheduleMode()` to always return `AndroidScheduleMode.inexactAllowWhileIdle`.
+  - Removed `android.permission.SCHEDULE_EXACT_ALARM` from `AndroidManifest.xml`.
+- **Launcher Name (`android/app/src/main/AndroidManifest.xml`)**:
+  - Updated `android:label` from `"logbook"` to `"Logbook"`.
+- **Release Signing (`android/app/build.gradle.kts`)**:
+  - Added conditional `release` signing config loaded from gitignored `android/key.properties` (falling back to debug signing when absent so public clones still build).
+
+---
+
 ## [4.3.0] - 2026-12-26
 
 ### Tension Curve Intervals (`lib/core/`, `lib/features/tension_curve/`, `lib/features/reports/`)
