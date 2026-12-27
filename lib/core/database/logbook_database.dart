@@ -742,12 +742,14 @@ class LogbookDatabase extends _$LogbookDatabase {
     int dayKey,
     int hour, {
     int dayStartHour = 0,
+    int minute = 0,
     int? intensity,
   }) =>
       tensionDao.activateDissociationPoint(
         dayKey,
         hour,
         dayStartHour: dayStartHour,
+        minute: minute,
         intensity: intensity,
       );
 
@@ -755,11 +757,13 @@ class LogbookDatabase extends _$LogbookDatabase {
     int dayKey,
     int hour, {
     int dayStartHour = 0,
+    int minute = 0,
   }) =>
       tensionDao.deactivateDissociationPoint(
         dayKey,
         hour,
         dayStartHour: dayStartHour,
+        minute: minute,
       );
 
   Future<void> saveDissociationEntry(DissociationEntry entry) =>

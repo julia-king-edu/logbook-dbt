@@ -187,58 +187,78 @@ class TensionCurveControlBar extends StatelessWidget {
           wrapLockedOpacity(
             enabled: isLocked,
             child: Row(
-              children: List.generate(10, (index) {
-                final level = index + 1;
-                final isSelected = currentTension == level;
-                final accent = _accentFor(level);
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(LogbookRadii.small),
-                      onTap: isLocked
-                          ? null
-                          : () {
-                              if (isSelected) {
-                                onDeletePoint();
-                              } else {
-                                onSetPoint(level);
-                              }
-                            },
-                      child: Container(
-                        height: 32,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? accent.withValues(alpha: .22)
-                              : (isLocked
-                                  ? Colors.transparent
-                                  : LogbookColors.ink),
-                          borderRadius: BorderRadius.circular(
-                            LogbookRadii.small,
-                          ),
-                          border: Border.all(
-                            color: isSelected
-                                ? accent
-                                : (isLocked
-                                    ? Colors.transparent
-                                    : LogbookColors.panelLight),
-                          ),
-                        ),
-                        child: Text(
-                          '$level',
-                          style: TextStyle(
-                            color: isSelected ? accent : LogbookColors.mint,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
-                            fontSize: LogbookFontSizes.textSmall,
-                          ),
-                        ),
+              children: [
+                for (var index = 0; index < 10; index++) ...[
+                  if (index == 6)
+                    Container(
+                      width: 2,
+                      height: 24,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: LogbookColors.mint.withValues(alpha: .45),
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                      child: Builder(
+                        builder: (context) {
+                          final level = index + 1;
+                          final isSelected = currentTension == level;
+                          final accent = _accentFor(level);
+                          return InkWell(
+                            borderRadius:
+                                BorderRadius.circular(LogbookRadii.small),
+                            onTap: isLocked
+                                ? null
+                                : () {
+                                    if (isSelected) {
+                                      onDeletePoint();
+                                    } else {
+                                      onSetPoint(level);
+                                    }
+                                  },
+                            child: Container(
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? accent.withValues(alpha: .22)
+                                    : (isLocked
+                                        ? Colors.transparent
+                                        : LogbookColors.ink),
+                                borderRadius: BorderRadius.circular(
+                                  LogbookRadii.small,
+                                ),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? accent
+                                      : (isLocked
+                                          ? Colors.transparent
+                                          : LogbookColors.panelLight),
+                                ),
+                              ),
+                              child: Text(
+                                '$level',
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? accent
+                                      : LogbookColors.mint,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  fontSize: LogbookFontSizes.textSmall,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
-                );
-              }),
+                ],
+              ],
             ),
           ),
         ],

@@ -2,6 +2,16 @@
 
 All notable user-facing changes to **DBT Logbook**. For detailed engineering notes, see [CHANGELOG_TECHNICAL.md](CHANGELOG_TECHNICAL.md).
 
+## [4.4.0] - 2026-12-27
+### Added
+- Android 4x1 home-screen widget (1–10) with Material You colors, tap-to-deselect, and configurable background opacity
+- Backup reminder banner in Global Settings after 14 days
+- Independent crisis and dissociation entries for half-hour curve points
+- Divider bar between 6 and 7 on tension buttons (app and widget)
+
+### Fixed
+- Embedded Unicode font in PDF exports for umlauts and special symbols
+
 ## [4.3.1] - 2026-12-26
 ### Changed
 - Switched Android reminders to inexact scheduling (no exact-alarm permission required)

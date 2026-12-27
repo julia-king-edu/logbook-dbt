@@ -255,10 +255,12 @@ class TensionDao extends DatabaseAccessor<LogbookDatabase>
     int dayKey,
     int hour, {
     int dayStartHour = 0,
+    int minute = 0,
     int? intensity,
   }) async {
-    final occurredAt =
-        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + hour));
+    final occurredAt = dateFromDayKey(dayKey).add(
+      Duration(hours: dayStartHour + hour, minutes: minute),
+    );
     final millis = occurredAt.millisecondsSinceEpoch;
     final existing = await loadDissociationEntryByMillis(
       millis,
@@ -287,9 +289,11 @@ class TensionDao extends DatabaseAccessor<LogbookDatabase>
     int dayKey,
     int hour, {
     int dayStartHour = 0,
+    int minute = 0,
   }) async {
-    final occurredAt =
-        dateFromDayKey(dayKey).add(Duration(hours: dayStartHour + hour));
+    final occurredAt = dateFromDayKey(dayKey).add(
+      Duration(hours: dayStartHour + hour, minutes: minute),
+    );
     final millis = occurredAt.millisecondsSinceEpoch;
     await (update(dissociationEntries)
           ..where((table) => table.occurredAtMillis.equals(millis)))

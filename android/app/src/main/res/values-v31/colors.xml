@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">@android:color/system_neutral1_900</color>
+    <color name="widget_border">@android:color/system_neutral1_700</color>
+    <color name="widget_btn_normal">@android:color/system_neutral1_800</color>
+    <color name="widget_btn_border">@android:color/system_neutral1_600</color>
+    <color name="widget_text">@android:color/system_neutral1_100</color>
+    <color name="widget_accent">@android:color/system_accent1_200</color>
+    <color name="widget_on_accent">@android:color/system_neutral1_900</color>
+    <color name="widget_high">#F28482</color>
+</resources>

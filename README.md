@@ -12,7 +12,8 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
 - **24-Hour Tension Curve (*Spannungskurve*)**:
   - Tap-to-plot, tap-to-delete active hour points (preserving saved analyses), and drag crosshair preview on a rounded 24-hour canvas with smooth spline interpolation.
   - Optional numbered dots (`1–10`, toggleable in Curve settings) and status-colored high-tension markers (`>= 7`: coral red = unanalyzed, muted rose-plum = analyzed high tension, amber = dissociation) reflected in the grouped `(<7)` / `(≥7)` legend.
-  - **Configurable Day Cycle**: Set when your day starts and ends (e.g., `04:00 → 04:00`) to match your real sleep/wake schedule.
+  - **Configurable Day Cycle & Intervals**: Set when your day starts and ends (e.g., `04:00 → 04:00`) and choose **30 min**, **1 hour**, or **2 hour** intervals (with independent half-hour crisis/dissociation entries).
+  - **Android Home-Screen Widget**: Compact `4×1` quick tension widget (`1–10`) with Material You colors, tap-to-deselect, and configurable background transparency — logs straight to the active interval slot without opening the app.
 - **Daily Protocol (*Wochenprotokoll*)**:
   - Card-based daily log with collapsible, progress-badged sections, a compact 1-line daily goal evaluation header, and debounced auto-save.
   - Tracks qualitative events (pleasant events, difficult events, self-efficacy moments), core metrics (distress, self-compassion, suicidal ideation, dissociation, sleep quality, therapy trust, pleasant activities, exercise), *Neue Wege* acceptance states, problem behaviors (urge & action), applied skills, hydration (mL), and weekly highlights.
@@ -36,7 +37,7 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
   - 6 theme modes: System Material You (default), System Regular, Dark, Light, Material You Dark, and Material You Light.
 - **Local-First Privacy & Encrypted Backups**:
   - All data stays on-device in an encrypted SQLite/SQLCipher database.
-  - Export and restore `.logbook` backups encrypted with **AES-256-GCM** using a user-chosen password.
+  - Export and restore `.logbook` backups encrypted with **AES-256-GCM** using a user-chosen password (with a gentle 14-day backup reminder).
   - Optional per-tab local daily reminder notifications (Goal, Curve, and Log).
 
 ---
@@ -106,7 +107,7 @@ flutter test
 - **Local Persistence**: [Drift](https://drift.simonbinder.eu/) (`schemaVersion = 21` with incremental migrations `1 → 21` and modular `@DriftAccessor` DAOs) backed by `NativeDatabase` and `sqlcipher_flutter_libs` (`PRAGMA key`). See [database_schema.dbml.txt](database_schema.dbml.txt) and [CHANGELOG.md](CHANGELOG.md).
   - Core tables: `LogbookSettings`, `DailyLogs`, `WeeklyReviews`, `TensionLogs`, `CrisisAnalyses`, `DissociationEntries`.
 - **Encrypted Backups**: `LogbookBackupService` derives a 256-bit key via `PBKDF2-HMAC-SHA256` with a random 16-byte per-backup salt (`logbook-aes-gcm-v2`, with backward-compatible `v1` HKDF import) and encrypts a JSON database snapshot using `AES-256-GCM` (`cryptography` package), saved/loaded via `file_picker` as `.logbook` files.
-- **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package to render A4 landscape vector tables, daily tension plots, and the Dissociation Diary table directly from `DailyProtocolLog`, `TensionPoint`, `CrisisAnalysis`, and `DissociationEntry` models.
+- **Vector PDF Reports**: `LogbookPdfReport` uses the `pdf` package with embedded Unicode fonts (`Liberation Sans`) to render A4 landscape vector tables, daily tension plots, and the Dissociation Diary table directly from `DailyProtocolLog`, `TensionPoint`, `CrisisAnalysis`, and `DissociationEntry` models.
 - **Notifications**: `LocalCheckInService` schedules daily timezone-aware reminders via `flutter_local_notifications` and `timezone` (resolving the native Android IANA timezone via `MethodChannel`).
 - **Localization**: Flutter `gen-l10n` `.arb` files (`app_en.arb`, `app_de.arb`) + `AppLocalizationsExtras` and `SkillsLocalizations` supporting `en` and `de`.
 

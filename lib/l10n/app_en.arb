@@ -1181,5 +1181,12 @@
   "curveMiscSectionTitle": "Miscellaneous",
   "setupWelcomeBody": "Take a moment to explore the settings and customize the app to your needs.\n\nEach tab also has its own tab-specific settings that only appear while you are in that tab — so it is worth opening the settings icon on every tab before getting started.",
   "setupWelcomeButton": "Got it",
-  "changelogTitle": "Changelog"
+  "changelogTitle": "Changelog",
+  "backupReminderNever": "You haven't created a backup yet. Export one regularly to keep your data safe.",
+  "backupReminderDays": "Last backup was {days} days ago. Consider exporting a fresh backup.",
+  "@backupReminderDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  }
 }

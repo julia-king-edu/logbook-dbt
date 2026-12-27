@@ -124,11 +124,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Group items inside Layout anpassen should not have "3. " / "4. " prefixes.
-    expect(find.text('Neue Wege'), findsOneWidget);
-    expect(find.text('Problemverhalten'), findsOneWidget);
-    expect(find.text('3. Neue Wege'), findsAtLeastNWidgets(1));
-    expect(find.text('4. Problemverhalten'), findsAtLeastNWidgets(1));
+    // Group items and section headers no longer have "3. " / "4. " prefixes.
+    expect(find.text('Neue Wege'), findsAtLeastNWidgets(1));
+    expect(find.text('Problemverhalten'), findsAtLeastNWidgets(1));
   });
 
   testWidgets('DailyProtocolScreen respects reordered items within sections',

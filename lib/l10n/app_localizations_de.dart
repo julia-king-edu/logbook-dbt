@@ -2815,4 +2815,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get changelogTitle => 'Changelog';
+
+  @override
+  String get backupReminderNever =>
+      'Du hast noch kein Backup erstellt. Exportiere regelmäßig eines, um deine Daten zu sichern.';
+
+  @override
+  String backupReminderDays(int days) {
+    return 'Dein letztes Backup ist $days Tage her. Erstelle am besten bald ein neues Backup.';
+  }
 }

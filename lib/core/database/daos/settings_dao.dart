@@ -23,10 +23,17 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
       return config;
     }
 
+    final fallbackLang = row.languageCode ?? 'de';
     final (behaviors, archivedBehaviors, partialBehaviors) =
-        _decodeListWithArchived(row.targetBehaviors, 'Selbstverletzung');
+        _decodeListWithArchived(
+          row.targetBehaviors,
+          LogbookConfig.defaultTargetBehaviorsForLanguage(fallbackLang).first,
+        );
     final (skills, archivedSkills, partialSkills) =
-        _decodeListWithArchived(row.skills, 'Gedankenstopp');
+        _decodeListWithArchived(
+          row.skills,
+          LogbookConfig.defaultSkillsForLanguage(fallbackLang).first,
+        );
 
     final skillsLibrary = SkillLibraryState.decodeJson(row.skillsLibraryJson);
     final checkInTimes = row.checkInTimesJson != null
@@ -145,6 +152,8 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     'logSectionOrder': config.logSectionOrder,
     'setupCompleted': config.setupCompleted,
     'curveIntervalMinutes': config.curveIntervalMinutes,
+    if (config.lastBackupAtMillis != null)
+      'lastBackupAtMillis': config.lastBackupAtMillis,
   };
 
   void _applyReviewSettingsJson(LogbookConfig config, String raw) {
@@ -219,6 +228,9 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
       if (v == 30 || v == 60 || v == 120) {
         config.curveIntervalMinutes = v;
       }
+    }
+    if (map['lastBackupAtMillis'] is int) {
+      config.lastBackupAtMillis = map['lastBackupAtMillis'] as int;
     }
   }
 

@@ -2794,4 +2794,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changelogTitle => 'Changelog';
+
+  @override
+  String get backupReminderNever =>
+      'You haven\'t created a backup yet. Export one regularly to keep your data safe.';
+
+  @override
+  String backupReminderDays(int days) {
+    return 'Last backup was $days days ago. Consider exporting a fresh backup.';
+  }
 }

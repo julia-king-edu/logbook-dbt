@@ -65,20 +65,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('1. Daily reflection'), findsOneWidget);
+      expect(find.text('Daily reflection'), findsOneWidget);
       expect(find.text('Pleasant events'), findsOneWidget);
       expect(find.text('Unpleasant events'), findsOneWidget);
       expect(find.text('Self-efficacy moment'), findsOneWidget);
 
-      expect(find.text('2. Symptoms'), findsOneWidget);
+      expect(find.text('Symptoms'), findsOneWidget);
       expect(find.text('Distress'), findsOneWidget);
       expect(find.text('Self-compassion'), findsOneWidget);
       expect(find.text('Suicidal ideation'), findsOneWidget);
       expect(find.text('Dissociative symptoms'), findsOneWidget);
 
-      expect(find.text('3. New ways'), findsOneWidget);
-      expect(find.text('4. Problem behavior'), findsOneWidget);
-      expect(find.text('5. Influences'), findsOneWidget);
+      expect(find.text('New ways'), findsOneWidget);
+      expect(find.text('Problem behavior'), findsOneWidget);
+      expect(find.text('Influences'), findsOneWidget);
 
       // Verify German text is NOT shown
       expect(find.text('Angenehme Ereignisse'), findsNothing);
@@ -110,20 +110,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('1. Reflexion'), findsOneWidget);
+      expect(find.text('Reflexion'), findsOneWidget);
       expect(find.text('Angenehme Ereignisse'), findsOneWidget);
       expect(find.text('Unangenehme Ereignisse'), findsOneWidget);
       expect(find.text('Selbstwirksamer Moment'), findsOneWidget);
 
-      expect(find.text('2. Symptome'), findsOneWidget);
+      expect(find.text('Symptome'), findsOneWidget);
       expect(find.text('Not / Elend'), findsOneWidget);
       expect(find.text('Selbstmitgefühl'), findsOneWidget);
       expect(find.text('Dissoziative Symptome'), findsOneWidget);
       expect(find.text('Suizidgedanken'), findsOneWidget);
 
-      expect(find.text('3. Neue Wege'), findsOneWidget);
-      expect(find.text('4. Problemverhalten'), findsOneWidget);
-      expect(find.text('5. Einflussfaktoren'), findsOneWidget);
+      expect(find.text('Neue Wege'), findsOneWidget);
+      expect(find.text('Problemverhalten'), findsOneWidget);
+      expect(find.text('Einflussfaktoren'), findsOneWidget);
 
       // Verify English text is NOT shown
       expect(find.text('Pleasant events'), findsNothing);

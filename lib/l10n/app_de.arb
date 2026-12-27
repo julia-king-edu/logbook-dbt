@@ -825,5 +825,7 @@
   "curveMiscSectionTitle": "Sonstiges",
   "setupWelcomeBody": "Nimm dir kurz Zeit, um die Einstellungen anzuschauen und die App an deine Bedürfnisse anzupassen.\n\nEinige Tabs haben eigene Einstellungen, die nur in diesem Tab angezeigt werden – es lohnt sich also, einmal in jedem Tab auf das Zahnrad-Symbol zu tippen, bevor du loslegst.",
   "setupWelcomeButton": "Verstanden",
-  "changelogTitle": "Changelog"
+  "changelogTitle": "Changelog",
+  "backupReminderNever": "Du hast noch kein Backup erstellt. Exportiere regelmäßig eines, um deine Daten zu sichern.",
+  "backupReminderDays": "Dein letztes Backup ist {days} Tage her. Erstelle am besten bald ein neues Backup."
 }

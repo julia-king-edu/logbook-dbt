@@ -118,5 +118,38 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.jk.logbook/widget",
+        ).setMethodCallHandler { call, result ->
+            val prefs = getSharedPreferences(
+                TensionWidgetProvider.PREFS_NAME,
+                android.content.Context.MODE_PRIVATE,
+            )
+            when (call.method) {
+                "drainPendingPoints" -> {
+                    val raw = prefs.getString(TensionWidgetProvider.KEY_PENDING, "[]") ?: "[]"
+                    prefs.edit().putString(TensionWidgetProvider.KEY_PENDING, "[]").apply()
+                    result.success(raw)
+                }
+                "syncConfig" -> {
+                    val interval = call.argument<Int>("intervalMinutes") ?: 60
+                    val dayStartHour = call.argument<Int>("dayStartHour") ?: 4
+                    val currentSlotMillis = call.argument<Long>("currentSlotMillis")
+                        ?: (call.argument<Int>("currentSlotMillis")?.toLong() ?: -1L)
+                    val currentLevel = call.argument<Int>("currentLevel") ?: -1
+                    prefs.edit()
+                        .putInt(TensionWidgetProvider.KEY_INTERVAL, interval)
+                        .putInt(TensionWidgetProvider.KEY_DAY_START_HOUR, dayStartHour)
+                        .putLong(TensionWidgetProvider.KEY_LAST_SLOT_MILLIS, currentSlotMillis)
+                        .putInt(TensionWidgetProvider.KEY_LAST_LEVEL, currentLevel)
+                        .apply()
+                    TensionWidgetProvider.updateAllWidgets(this)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 }

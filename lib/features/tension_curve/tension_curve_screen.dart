@@ -175,6 +175,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
   int _tensionFromOffset(Offset localPosition, Size size) =>
       (10 - localPosition.dy / size.height * 9).round().clamp(1, 10);
 
+  int _dissCycleMinute(DissociationEntry e, int dayStartHour) {
+    final h = (e.occurredAt.hour - dayStartHour + 24) % 24;
+    return h * 60 + e.occurredAt.minute;
+  }
+
   void _setPointForMinute(int minuteOfCycle, int tension) {
     if (_isLocked) return;
     final dayStartHour = widget.config.cycle.startHour;
@@ -189,8 +194,9 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       loggedAt: DateTime.now(),
       occurredAt: occurredAt,
     );
-    final existingDiss =
-        dissociationEntries.where((e) => e.hour == hour).firstOrNull;
+    final existingDiss = dissociationEntries
+        .where((e) => _dissCycleMinute(e, dayStartHour) == minuteOfCycle)
+        .firstOrNull;
     setState(() {
       _selectedMinute = minuteOfCycle;
       _previewMinute = null;
@@ -199,12 +205,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
         (existing) => existing.cycleMinute(dayStartHour) == minuteOfCycle,
       );
       points.add(point);
-      if (tension < 7 && minute == 0) {
-        dissociationEntries.removeWhere((e) => e.hour == hour);
-      } else if (existingDiss != null &&
-          minute == 0 &&
-          existingDiss.intensity != tension) {
-        final idx = dissociationEntries.indexWhere((e) => e.hour == hour);
+      if (tension < 7) {
+        dissociationEntries.removeWhere(
+          (e) => _dissCycleMinute(e, dayStartHour) == minuteOfCycle,
+        );
+      } else if (existingDiss != null && existingDiss.intensity != tension) {
+        final idx = dissociationEntries.indexWhere(
+          (e) => _dissCycleMinute(e, dayStartHour) == minuteOfCycle,
+        );
         if (idx != -1) {
           dissociationEntries[idx] =
               existingDiss.copyWith(intensity: tension);
@@ -216,14 +224,14 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       point,
       dayStartHour: dayStartHour,
     );
-    if (tension < 7 && minute == 0 && existingDiss != null) {
+    if (tension < 7 && existingDiss != null) {
       widget.database.deactivateDissociationPoint(
         _dayKey,
         hour,
         dayStartHour: dayStartHour,
+        minute: minute,
       );
     } else if (tension >= 7 &&
-        minute == 0 &&
         existingDiss != null &&
         existingDiss.intensity != tension) {
       widget.database.saveDissociationEntry(
@@ -258,16 +266,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
     final removed = points
         .where((point) => point.cycleMinute(dayStartHour) == minuteOfCycle)
         .toList();
-    final hasDiss =
-        minute == 0 && dissociationEntries.any((e) => e.hour == hour);
+    final hasDiss = dissociationEntries.any(
+      (e) => _dissCycleMinute(e, dayStartHour) == minuteOfCycle,
+    );
     if (removed.isEmpty && !hasDiss) return;
     setState(() {
       points.removeWhere(
         (point) => point.cycleMinute(dayStartHour) == minuteOfCycle,
       );
-      if (minute == 0) {
-        dissociationEntries.removeWhere((e) => e.hour == hour);
-      }
+      dissociationEntries.removeWhere(
+        (e) => _dissCycleMinute(e, dayStartHour) == minuteOfCycle,
+      );
     });
     if (removed.isNotEmpty) {
       widget.database.deleteTensionPoint(
@@ -282,6 +291,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
         _dayKey,
         hour,
         dayStartHour: dayStartHour,
+        minute: minute,
       );
     }
   }
@@ -373,7 +383,12 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
 
   int get _dayKey => dayKeyFromDate(widget.date);
 
-  String _crisisKey(TensionPoint point) => '$_dayKey-${point.hour}';
+  String _crisisKey(TensionPoint point) {
+    final dayStartHour = widget.config.cycle.startHour;
+    final min = point.cycleMinute(dayStartHour) % 60;
+    if (min == 0) return '$_dayKey-${point.hour}';
+    return '$_dayKey-${point.hour}:${min.toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -388,14 +403,17 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       );
 
     final showDiss = widget.config.showDissociationDiary;
-    final dissByHour = showDiss
-        ? {for (final e in dissociationEntries) e.hour: e}
+    final dissByMinute = showDiss
+        ? {
+            for (final e in dissociationEntries)
+              _dissCycleMinute(e, dayStartHour): e,
+          }
         : const <int, DissociationEntry>{};
     final crisisStatusesByMinute = <int, CrisisPointStatus>{
       for (final point in crisisPoints)
         point.cycleMinute(dayStartHour): () {
-          if (point.cycleMinute(dayStartHour) % 60 == 0 &&
-              dissByHour.containsKey(point.hour)) {
+          final cm = point.cycleMinute(dayStartHour);
+          if (dissByMinute.containsKey(cm)) {
             return CrisisPointStatus.dissociation;
           }
           final analysis = crisisAnalyses[_crisisKey(point)];
@@ -957,7 +975,7 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
             if (crisisStatusesByMinute[point.cycleMinute(dayStartHour)] ==
                 CrisisPointStatus.dissociation)
               DissociationPointCard(
-                entry: dissByHour[point.hour]!,
+                entry: dissByMinute[point.cycleMinute(dayStartHour)]!,
                 hourLabel: _minuteLabel(point.cycleMinute(dayStartHour)),
                 dayStartHour: widget.config.cycle.startHour,
                 isLocked: _isLocked,

@@ -5011,6 +5011,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Changelog'**
   String get changelogTitle;
+
+  /// No description provided for @backupReminderNever.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t created a backup yet. Export one regularly to keep your data safe.'**
+  String get backupReminderNever;
+
+  /// No description provided for @backupReminderDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup was {days} days ago. Consider exporting a fresh backup.'**
+  String backupReminderDays(int days);
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,23 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.4.0] - 2026-12-27
+
+### Android Home-Screen Widget (`android/app/src/main/`, `lib/features/tension_curve/`)
+- Added `TensionWidgetProvider.kt` (`4×1`, `1–10`, tap-to-deselect, no app launch on tap) and `TensionWidgetConfigActivity.kt` (`0%–100%` background opacity via `ImageView.setImageAlpha`, `widgetFeatures="reconfigurable"`).
+- Added Material You dynamic colors on Android 12+ (`values-v31/colors.xml`) with dark-teal fallback (`values/colors.xml`).
+- Added `MethodChannel("com.jk.logbook/widget")` in `MainActivity.kt` and `TensionWidgetService.syncAndDrain` in `LogbookHome` (load, save, and `AppLifecycleState.resumed`) to queue taps in `SharedPreferences` and flush them into SQLCipher.
+- Added the `6 | 7` vertical separator bar to both `tension_widget.xml` and `TensionCurveControlBar`.
+
+### Backup Nudge, Half-Hour Analyses, PDF Font & Refactor
+- **Backup Reminder (`logbook_config.dart`, `settings_dao.dart`, `setup_locks_and_backup_panel.dart`)**: Persisted `lastBackupAtMillis` inside `reviewSettingsJson`, updated on successful export, and displayed a reminder banner when missing or ≥ 14 days old.
+- **Half-Hour Crisis & Dissociation (`tension_dao.dart`, `logbook_database.dart`, `tension_curve_screen.dart`)**: Added optional `minute` parameter to `activateDissociationPoint` / `deactivateDissociationPoint`, keyed `dissByMinute` by exact cycle minute, and updated `_crisisKey` to `dayKey-hour:mm` for non-zero minutes.
+- **Unicode PDF Font (`lib/features/reports/logbook_pdf_report.dart`, `pubspec.yaml`)**: Bundled `LiberationSans-Regular/Bold/Italic.ttf` under `assets/fonts/` and applied via `pw.ThemeData.withFont(...)` (eliminating all `Helvetica has no Unicode support` warnings).
+- **Refactor (`lib/features/home/widgets/`)**: Split `logbook_setup_panel.dart` into 4 focused `part` files (`logbook_setup_panel.dart`, `setup_review_panel.dart`, `setup_log_layout_panel.dart`, `setup_locks_and_backup_panel.dart`).
+- **Defaults & Tests**: Centralized default fallback strings in `SettingsDao` / `LogbookHome` via `LogbookConfig` helpers and updated 3 stale section-header test assertions (`164/164` passing).
+
+---
+
 ## [4.3.1] - 2026-12-26
 
 ### Android & Play Store Readiness

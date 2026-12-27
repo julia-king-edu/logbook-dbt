@@ -69,6 +69,7 @@ class LogbookController extends ChangeNotifier {
       ..addAll(saved.logSectionOrder);
     config.setupCompleted = saved.setupCompleted;
     config.curveIntervalMinutes = saved.curveIntervalMinutes;
+    config.lastBackupAtMillis = saved.lastBackupAtMillis;
     config.crisisPopupWindowMinutes = saved.crisisPopupWindowMinutes;
     config.checkInTimes = saved.checkInTimes;
     config.showCrisisContacts = saved.showCrisisContacts;

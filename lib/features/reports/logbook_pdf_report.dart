@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
@@ -57,6 +58,32 @@ class LogbookPdfReport {
     return file;
   }
 
+  static pw.ThemeData? _cachedPdfTheme;
+
+  static Future<pw.ThemeData?> _loadUnicodeTheme() async {
+    if (_cachedPdfTheme != null) return _cachedPdfTheme;
+    try {
+      final base = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/LiberationSans-Regular.ttf'),
+      );
+      final bold = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/LiberationSans-Bold.ttf'),
+      );
+      final italic = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/LiberationSans-Italic.ttf'),
+      );
+      _cachedPdfTheme = pw.ThemeData.withFont(
+        base: base,
+        bold: bold,
+        italic: italic,
+        boldItalic: bold,
+      );
+      return _cachedPdfTheme;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<Uint8List> buildWeeklyReportBytes({
     required LogbookConfig config,
     required Map<int, List<TensionPoint>> pointsByWeekday,
@@ -70,7 +97,11 @@ class LogbookPdfReport {
         lookupAppLocalizations(
           config.languageCode == 'de' ? const Locale('de') : const Locale('en'),
         );
-    final document = pw.Document(title: reportL10n.pdfWeeklyProtocolTitle);
+    final pdfTheme = await _loadUnicodeTheme();
+    final document = pw.Document(
+      title: reportL10n.pdfWeeklyProtocolTitle,
+      theme: pdfTheme,
+    );
     final teal = PdfColor.fromHex('#0B3037');
     final aqua = PdfColor.fromHex('#2A9D8F');
     final muted = PdfColor.fromHex('#607D7D');

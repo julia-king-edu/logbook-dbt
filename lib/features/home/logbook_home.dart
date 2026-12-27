@@ -16,12 +16,16 @@ import '../shared/app_snackbar.dart';
 import '../shared/tab_settings_card.dart';
 import '../skills/skills_screen.dart';
 import '../tension_curve/tension_curve_screen.dart';
+import '../tension_curve/tension_widget_service.dart';
 import 'logbook_controller.dart';
 import 'widgets/add_custom_item_wizard_dialog.dart';
 import 'widgets/changelog_dialog.dart';
 import 'widgets/initial_setup_dialog.dart';
 
 part 'widgets/logbook_setup_panel.dart';
+part 'widgets/setup_review_panel.dart';
+part 'widgets/setup_log_layout_panel.dart';
+part 'widgets/setup_locks_and_backup_panel.dart';
 
 class _UserNameDialog extends StatefulWidget {
   const _UserNameDialog({required this.initialName});
@@ -95,7 +99,8 @@ class LogbookHome extends StatefulWidget {
   State<LogbookHome> createState() => _LogbookHomeState();
 }
 
-class _LogbookHomeState extends State<LogbookHome> {
+class _LogbookHomeState extends State<LogbookHome>
+    with WidgetsBindingObserver {
   late final LogbookController _controller = LogbookController(
     database: widget.database,
   );
@@ -162,9 +167,20 @@ class _LogbookHomeState extends State<LogbookHome> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     LocalCheckInService.instance.pendingTabPayload
         .addListener(_handleNotificationPayload);
     _loadConfig();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !isLoading) {
+      TensionWidgetService.syncAndDrain(
+        config: config,
+        database: widget.database,
+      );
+    }
   }
 
   Future<void> _loadConfig() async {
@@ -173,6 +189,10 @@ class _LogbookHomeState extends State<LogbookHome> {
       LocalCheckInService.instance.pendingTabPayload.value = null;
     }
     await _controller.loadConfig(pendingPayload: pendingPayload);
+    await TensionWidgetService.syncAndDrain(
+      config: config,
+      database: widget.database,
+    );
     if (!mounted) return;
     if (!config.setupCompleted && widget.promptSetupIfNeeded) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -190,13 +210,14 @@ class _LogbookHomeState extends State<LogbookHome> {
   void _localizeUntouchedDefaultsIfNeeded() {
     final l10n = AppLocalizations.of(context);
     if (l10n.localeName != 'en') return;
+    final deBehavior = LogbookConfig.defaultTargetBehaviorsForLanguage('de').first;
+    final deSkill = LogbookConfig.defaultSkillsForLanguage('de').first;
     if (config.targetBehaviors.length == 1 &&
-        config.targetBehaviors.first == 'Selbstverletzung') {
+        config.targetBehaviors.first == deBehavior) {
       config.targetBehaviors[0] =
           LogbookConfig.defaultTargetBehaviorsForLanguage('en').first;
     }
-    if (config.skills.length == 1 &&
-        config.skills.first == 'Gedankenstopp') {
+    if (config.skills.length == 1 && config.skills.first == deSkill) {
       config.skills[0] = LogbookConfig.defaultSkillsForLanguage('en').first;
     }
   }
@@ -271,10 +292,17 @@ class _LogbookHomeState extends State<LogbookHome> {
     );
   }
 
-  Future<void> _saveConfig() => _controller.saveConfig();
+  Future<void> _saveConfig() async {
+    await _controller.saveConfig();
+    await TensionWidgetService.syncAndDrain(
+      config: config,
+      database: widget.database,
+    );
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     LocalCheckInService.instance.pendingTabPayload
         .removeListener(_handleNotificationPayload);
     behaviorController.dispose();

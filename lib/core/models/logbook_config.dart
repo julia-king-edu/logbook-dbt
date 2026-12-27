@@ -87,6 +87,7 @@ class LogbookConfig {
   bool reviewShowDailyEntriesInWeeklyEvents = true;
   String reviewDaysSinceBehavior = '';
   bool setupCompleted = false;
+  int? lastBackupAtMillis;
   bool showDissociationDiary = true;
   bool showTensionDotNumbers = true;
   bool showDissociationDotNumbers = true;
