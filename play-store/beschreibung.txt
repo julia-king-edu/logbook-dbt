@@ -1,0 +1,31 @@
+Logbook: DBT-Arbeitsblätter
+
+Digitale DBT-ähnliche Arbeitsblätter: Spannungskurve, Wochenprotokoll, Fähigkeiten & PDF-Export
+
+Logbook ist eine datenschutzorientierte Begleit-App für dialektisch-behaviorale Therapien (DBT). Sie digitalisiert gängige DBT-Arbeitsblätter wie das Wochenprotokoll, die Spannungskurve, tägliche Ziele und das Dissoziations-Tagebuch.
+
+Bitte beachte, dass es sich hierbei um eine völlig kostenlose App handelt, die ich in meiner Freizeit entwickelt habe. Diese App enthält keine Werbung und kein Tracking; ich verdiene damit kein Geld.
+
+Wichtigste Funktionen
+
+- Spannungskurve: Erfasse deine Spannung (1–10) über den Tag verteilt in Intervallen von 30 Minuten, 1 Stunde oder 2 Stunden. Die Eingabe erfolgt direkt über den Startbildschirm mithilfe des Schnell-Eingabe-Widgets.
+
+- Tagesprotokoll: Erfasse angenehme und schwierige Ereignisse, Symptome, Problemverhalten, neue Wege, Einflussfaktoren sowie benutzerdefinierte Einträge. Das gesamte Protokoll kann an deine Therapie angepasst werden.
+
+- Ziele: Lege tägliche und wöchentliche Ziele fest und bewerte deren Fortschritt am Ende des Tages bzw. der Woche. Mir hilft das dabei, ein Gefühl der Selbstwirksamkeit zu entwickeln.
+
+- Analyse: Für Hochspannungspunkte (≥ 7) kann in der App ein Eintrag zur Hochspannungsanalyse oder zum Dissoziations-Tagebuch erstellt werden. Das kann helfen, deinem Therapeuten die Situation zu erläutern.
+
+- Skills-Bibliothek: Die App enthält Erläuterungen zu einer Auswahl von DBT-Skills. Diese lassen sich zu einer persönlichen Skillskette kombinieren (mit separaten Ketten für Hochspannung und Dissoziation).
+
+- Wöchentlicher Rückblick: Der Abschnitt "Übersicht" fasst die letzten Einträge zusammen. Außerdem kann hier eine übersichtliche PDF-Version des Tages-/Wochenprotokolls, der Spannungskurven und des Dissoziations-Tagebuchs exportiert werden, um diese mit Therapeuten zu teilen.
+
+- Datenschutzorientiert: Kein Konto, keine Cloud, keine Werbung, keine an den Entwickler gesendeten Analysedaten. Alle Einträge werden ausschließlich auf dem Gerät in einer verschlüsselten SQLCipher-Datenbank gespeichert, mit optionalem passwortgeschütztem (AES-256-GCM) Backup-Export und -Wiederherstellung.
+
+- Unterstützte Sprachen: Englisch und Deutsch
+
+- Helle/dunkle Designs sowie "Material You"-Designs verfügbar
+
+Wichtiger Hinweis: "Logbook" ist ein persönlicher Begleiter zur Selbstbeobachtung im Rahmen der DBT-Therapie. Es handelt sich nicht um ein Medizinprodukt und ersetzt keine professionelle medizinische, psychologische oder notfallmedizinische Versorgung. Wenn Sie sich in unmittelbarer Gefahr befinden, wenden Sie sich bitte an Ihren örtlichen Rettungsdienst.
+
+Anmerkung zur Entwicklung: Die Entwicklung dieser App erfolgte KI-unterstützt, damit ich dieses Projekt halbwegs zeitig voranbringen kann. Der gesamte Code wurde vom Entwickler vor der Veröffentlichung überprüft. Der Quellcode steht auf GitHub zur Verfügung.

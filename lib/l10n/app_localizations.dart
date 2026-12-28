@@ -2000,6 +2000,30 @@ abstract class AppLocalizations {
   /// **'Your settings and data are stored only in the local database. No connection to external servers is made.'**
   String get privateByDesignBody;
 
+  /// No description provided for @privacyPolicyLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Read full privacy policy'**
+  String get privacyPolicyLinkLabel;
+
+  /// No description provided for @linkCopiedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied: {url}'**
+  String linkCopiedSnackbar(String url);
+
+  /// No description provided for @medicalDisclaimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a medical device'**
+  String get medicalDisclaimerTitle;
+
+  /// No description provided for @medicalDisclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Logbook is a personal self-tracking companion for DBT therapy. It is not a medical device and does not replace professional medical, psychological, or emergency care.'**
+  String get medicalDisclaimerBody;
+
   /// No description provided for @pdfWeeklyProtocolTitle.
   ///
   /// In en, this message translates to:

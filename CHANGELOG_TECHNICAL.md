@@ -4,6 +4,30 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.4.1] - 2026-12-28
+
+### Privacy Policy Link, Medical Disclaimer & Offline Hardening
+- **Privacy Policy Link & External URL Opener (`android/app/src/main/kotlin/com/example/logbook/MainActivity.kt`, `lib/core/utils/external_link.dart`, `lib/features/home/widgets/logbook_setup_panel.dart`, `lib/features/home/logbook_home.dart`)**:
+  - Added an `openUrl` handler (`Intent.ACTION_VIEW` for `https://` URLs) on the existing `com.jk.logbook/open_file` `MethodChannel` without adding `INTERNET` permission.
+  - Added `external_link.dart` defining `kPrivacyPolicyUrl`, `openExternalUrl` (Android `MethodChannel`, desktop launcher via `xdg-open`/`open`/`cmd`, and clipboard + snackbar fallback), and `externalUrlLauncherOverride` for tests.
+  - Updated `privacy_notice_card` in Global Settings with bold title, body, and clickable `privacy_policy_link`.
+- **Medical Disclaimer Card (`lib/features/shared/medical_disclaimer_card.dart`, `lib/features/home/widgets/logbook_setup_panel.dart`, `lib/features/home/widgets/initial_setup_dialog.dart`, `lib/l10n/`)**:
+  - Created reusable `MedicalDisclaimerCard` styled with `LogbookColors.amber` tint and `Icons.info_outline_rounded`.
+  - Placed directly below `privacy_notice_card` in Global Settings and inside a `SingleChildScrollView` in `showInitialSetupDialog`.
+  - Added EN/DE l10n keys (`privacyPolicyLinkLabel`, `linkCopiedSnackbar`, `medicalDisclaimerTitle`, `medicalDisclaimerBody`) and regenerated `app_localizations*.dart`.
+- **Android Auto Backup Disabled (`android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/data_extraction_rules.xml`)**:
+  - Added `android:allowBackup="false"`, `android:fullBackupContent="false"`, and `android:dataExtractionRules="@xml/data_extraction_rules"` excluding all domains (`root`, `file`, `database`, `sharedpref`, `external`) from cloud backup and device transfer.
+
+### Tension Curve Time-Slot Flooring
+- **Floor Current Slot (`lib/features/tension_curve/tension_curve_screen.dart`)**:
+  - Extracted `floorCycleMinuteForTime(...)` using integer floor division (`~/`) and updated `_currentCycleMinute` so initial selection and the `Now` button always round down to the most recent slot boundary while keeping `_snapMinute` for chart tap/drag.
+
+### Tests (`test/`)
+- Updated `test/protocol_order_and_setup_test.dart` to cover the first-run dialog disclaimer, Global Settings privacy link/fallback, and disclaimer card.
+- Updated `test/curve_interval_test.dart` with unit tests for `floorCycleMinuteForTime` across 30/60/120-min intervals and cycle boundaries.
+
+---
+
 ## [4.4.0] - 2026-12-27
 
 ### Android Home-Screen Widget (`android/app/src/main/`, `lib/features/tension_curve/`)

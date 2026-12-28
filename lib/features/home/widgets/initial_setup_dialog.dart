@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/logbook_theme.dart';
 import '../../../core/models/logbook_config.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../shared/medical_disclaimer_card.dart';
 
 Future<void> showInitialSetupDialog(
   BuildContext context, {
@@ -57,12 +58,24 @@ class _InitialSetupDialog extends StatelessWidget {
           ),
         ],
       ),
-      content: Text(
-        l10n.setupWelcomeBody,
-        style: TextStyle(
-          color: LogbookColors.mint,
-          fontSize: LogbookFontSizes.textMedium,
-          height: 1.45,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.setupWelcomeBody,
+              style: TextStyle(
+                color: LogbookColors.mint,
+                fontSize: LogbookFontSizes.textMedium,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: LogbookGaps.large),
+            const MedicalDisclaimerCard(
+              key: ValueKey('initial_setup_medical_disclaimer'),
+            ),
+          ],
         ),
       ),
       actions: [

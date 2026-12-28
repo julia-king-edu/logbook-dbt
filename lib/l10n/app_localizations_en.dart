@@ -1057,6 +1057,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your settings and data are stored only in the local database. No connection to external servers is made.';
 
   @override
+  String get privacyPolicyLinkLabel => 'Read full privacy policy';
+
+  @override
+  String linkCopiedSnackbar(String url) {
+    return 'Link copied: $url';
+  }
+
+  @override
+  String get medicalDisclaimerTitle => 'Not a medical device';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'Logbook is a personal self-tracking companion for DBT therapy. It is not a medical device and does not replace professional medical, psychological, or emergency care.';
+
+  @override
   String get pdfWeeklyProtocolTitle => 'Weekly Protocol';
 
   @override

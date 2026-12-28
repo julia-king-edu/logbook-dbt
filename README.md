@@ -36,9 +36,10 @@ A local-first, privacy-focused **Dialectical Behavior Therapy (DBT)** companion 
   - Full **English** and **German** localization (including the skills library).
   - 6 theme modes: System Material You (default), System Regular, Dark, Light, Material You Dark, and Material You Light.
 - **Local-First Privacy & Encrypted Backups**:
-  - All data stays on-device in an encrypted SQLite/SQLCipher database.
+  - All data stays on-device in an encrypted SQLite/SQLCipher database (with Android Auto Backup and device-to-device data extraction explicitly disabled via `allowBackup="false"` and `data_extraction_rules.xml`).
   - Export and restore `.logbook` backups encrypted with **AES-256-GCM** using a user-chosen password (with a gentle 14-day backup reminder).
   - Optional per-tab local daily reminder notifications (Goal, Curve, and Log).
+  - Global Settings includes a direct link to the online Privacy Policy alongside a *"Not a medical device"* disclaimer (also shown in the first-run welcome dialog).
 
 ---
 
@@ -93,7 +94,7 @@ flutter test
 
 ## Privacy & Disclaimer
 
-- **Privacy**: All data is stored locally on your device in an encrypted SQLCipher database with no analytics, tracking, or cloud sync. See [PRIVACY.md](PRIVACY.md).
+- **Privacy**: All data is stored locally on your device in an encrypted SQLCipher database with no analytics, tracking, or cloud sync. See [PRIVACY.md](PRIVACY.md) or https://julia-king.de/logbook/privacy.
 - **Disclaimer**: Logbook is a self-help and therapy companion designed to digitize DBT worksheets. It is **not** a medical device, does not provide diagnosis or treatment, and is not a replacement for professional care or emergency services. If you are in immediate danger, contact your local emergency number.
 
 ---
@@ -122,7 +123,7 @@ lib/
 ├── core/
 │   ├── database/                     # Drift schema, migrations (v1–v21), DAOs, SQLCipher opener
 │   ├── models/                       # DailyProtocolLog, TensionPoint, CrisisAnalysis, DissociationEntry, LogbookConfig
-│   └── utils/                        # Cycle-aware date-key helpers (YYYYMMDD)
+│   └── utils/                        # Cycle-aware date-key helpers (YYYYMMDD) & external URL launcher
 ├── features/
 │   ├── backup/                       # AES-256-GCM .logbook export/import service
 │   ├── chain_analysis/               # Unified crisis category chooser, 5-step chain analysis & dissociation diary sheets

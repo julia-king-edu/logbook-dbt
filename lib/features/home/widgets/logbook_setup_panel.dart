@@ -332,6 +332,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
               _backupSection(l10n),
               const SizedBox(height: LogbookGaps.section),
               Container(
+                key: const ValueKey('privacy_notice_card'),
                 padding: LogbookInsets.cardTight,
                 decoration: BoxDecoration(
                   color: LogbookColors.aqua.withValues(alpha: .08),
@@ -343,17 +344,71 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                     Icon(Icons.lock_outline_rounded, color: LogbookColors.aqua),
                     const SizedBox(width: LogbookGaps.small),
                     Expanded(
-                      child: Text(
-                        '${l10n.privateByDesignTitle}\n${l10n.privateByDesignBody}',
-                        style: TextStyle(
-                          color: LogbookColors.mint,
-                          fontSize: LogbookFontSizes.textSmall,
-                          height: 1.35,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.privateByDesignTitle,
+                            style: TextStyle(
+                              color: LogbookColors.mint,
+                              fontWeight: FontWeight.w700,
+                              fontSize: LogbookFontSizes.textSmall,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.privateByDesignBody,
+                            style: TextStyle(
+                              color: LogbookColors.mint,
+                              fontSize: LogbookFontSizes.textSmall,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: LogbookGaps.small),
+                          InkWell(
+                            key: const ValueKey('privacy_policy_link'),
+                            onTap: () =>
+                                openExternalUrl(context, kPrivacyPolicyUrl),
+                            borderRadius: BorderRadius.circular(
+                              LogbookRadii.small,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 15,
+                                    color: LogbookColors.aqua,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      l10n.privacyPolicyLinkLabel,
+                                      style: TextStyle(
+                                        color: LogbookColors.aqua,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: LogbookFontSizes.textSmall,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: LogbookColors.aqua,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: LogbookGaps.section),
+              const MedicalDisclaimerCard(
+                key: ValueKey('medical_disclaimer_card'),
               ),
               const SizedBox(height: LogbookGaps.small),
               Center(

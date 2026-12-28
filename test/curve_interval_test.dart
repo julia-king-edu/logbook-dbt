@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/logbook_config.dart';
 import 'package:logbook/core/models/tension_point.dart';
+import 'package:logbook/features/tension_curve/tension_curve_screen.dart';
 
 void main() {
   late LogbookDatabase database;
@@ -66,5 +67,57 @@ void main() {
     expect(points.length, 1);
     expect(points.first.tension, 5);
     expect(points.first.cycleMinute(dayStartHour), 600);
+  });
+
+  test('floorCycleMinuteForTime always rounds down to the most recent slot',
+      () {
+    expect(
+      floorCycleMinuteForTime(
+        DateTime(2026, 12, 28, 18, 55),
+        dayStartHour: 4,
+        intervalMinutes: 60,
+      ),
+      14 * 60,
+    );
+    expect(
+      floorCycleMinuteForTime(
+        DateTime(2026, 12, 28, 18, 55),
+        dayStartHour: 4,
+        intervalMinutes: 30,
+      ),
+      14 * 60 + 30,
+    );
+    expect(
+      floorCycleMinuteForTime(
+        DateTime(2026, 12, 28, 18, 29),
+        dayStartHour: 4,
+        intervalMinutes: 30,
+      ),
+      14 * 60,
+    );
+    expect(
+      floorCycleMinuteForTime(
+        DateTime(2026, 12, 28, 19, 55),
+        dayStartHour: 4,
+        intervalMinutes: 120,
+      ),
+      14 * 60,
+    );
+    expect(
+      floorCycleMinuteForTime(
+        DateTime(2026, 12, 28, 3, 59),
+        dayStartHour: 4,
+        intervalMinutes: 60,
+      ),
+      23 * 60,
+    );
+    expect(
+      floorCycleMinuteForTime(
+        DateTime(2026, 12, 28, 4, 0),
+        dayStartHour: 4,
+        intervalMinutes: 60,
+      ),
+      0,
+    );
   });
 }

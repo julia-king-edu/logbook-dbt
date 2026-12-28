@@ -2,6 +2,17 @@
 
 All notable user-facing changes to **DBT Logbook**. For detailed engineering notes, see [CHANGELOG_TECHNICAL.md](CHANGELOG_TECHNICAL.md).
 
+## [4.4.1] - 2026-12-28
+### Added
+- Clickable Privacy Policy link inside the Privacy notice card in Global Settings
+- "Not a medical device" disclaimer card in Global Settings and the first-run welcome dialog
+
+### Changed
+- Disabled Android Auto Backup and device-to-device transfer so local data stays strictly on-device
+
+### Fixed
+- Tension Curve "Now" button and initial time selection now always round down to the most recent time slot instead of jumping ahead to the next one
+
 ## [4.4.0] - 2026-12-27
 ### Added
 - Android 4x1 home-screen widget (1–10) with Material You colors, tap-to-deselect, and configurable background opacity

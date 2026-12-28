@@ -1068,6 +1068,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Einstellungen und Daten sind nur der lokalen Datenbank gespeichert. Die App stellt keine Verbindung zu externen Servern her.';
 
   @override
+  String get privacyPolicyLinkLabel =>
+      'Vollständige Datenschutzerklärung öffnen';
+
+  @override
+  String linkCopiedSnackbar(String url) {
+    return 'Link kopiert: $url';
+  }
+
+  @override
+  String get medicalDisclaimerTitle => 'Kein Medizinprodukt';
+
+  @override
+  String get medicalDisclaimerBody =>
+      'Logbook dient als digitales Tagebuch zur persönlichen Unterstützung im Rahmen einer DBT-Therapie. Die App ist kein Medizinprodukt und ersetzt keine professionelle ärztliche, psychotherapeutische oder notfallmedizinische Behandlung.';
+
+  @override
   String get pdfWeeklyProtocolTitle => 'Wochenprotokoll';
 
   @override

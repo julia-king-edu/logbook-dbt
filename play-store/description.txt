@@ -1,0 +1,31 @@
+Logbook: DBT Worksheets
+
+Digital DBT-esque worksheets: tension curve, weekly log, skills & PDF export
+
+Logbook is a local-first, privacy-focused companion for Dialectical Behavior Therapy (DBT). It digitalizes common DBT worksheets, including your weekly protocol, tension curve, daily goals, and dissociation diary, into one place.
+
+Please note that this is a completely free app I made in my spare time. This app has no ads or tracking, I do not make money off of this.
+
+Key Features
+
+- Tension Curve: Log your tension (1–10) throughout the day in 30-minute, 1-hour, or 2-hour intervals. Log directly from your home screen with the quick-entry widget.
+
+- Daily Protocol: Track pleasant and difficult events, distress/symptom ratings, problem behaviors, new ways, applied skills, and custom items you can reorder or archive to match your therapy setup.
+
+- Goals: Set daily and weekly goals and evaluate their progression at the end of the day/week. This helps me in feeling a sense of self-efficacy.
+
+- Analysis: If your tension curve contains tension scenarios (≥ 7), the app allows you to fill out a high-tension analysis or dissociation diary entry so you can explain the situation to your therapist.
+
+- Skills Library: The app contains explanations for a selection of DBT skills, and allows you to create personal skill chains (with separate chains for high tension and dissociation). 
+
+- Weekly Review: The review tab summarizes your recent entries. It also allows exporting a clean PDF version of your daily/weekly protocol, your tension curves and your dissociation diary to share with your therapist.
+
+- 100% Offline: No account, no cloud, no ads, and no analytics. All entries are stored exclusively on your device in an encrypted SQLCipher database, with optional password-protected (AES-256-GCM) backup export and restore.
+
+- Supported Languages: English and German
+
+- Light/Dark Themes & Material You Themes available
+
+Important Notice: Logbook is a personal self-tracking companion for DBT therapy. It is not a medical device and does not replace professional medical, psychological, or emergency care. If you are in immediate danger, please contact your local emergency services.
+
+Development Note: Development of this app was AI-assisted to increase coding efficiency. All code was reviewed by the developer before going into production. The source code is available on GitHub.

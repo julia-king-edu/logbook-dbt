@@ -20,6 +20,19 @@ import 'widgets/curve_control_bar.dart';
 import 'widgets/dissociation_point_card.dart';
 import 'widgets/tension_curve_painter.dart';
 
+/// Returns the cycle-relative minute floored to the most recent slot boundary
+/// for [time] (never rounding up to the next slot).
+int floorCycleMinuteForTime(
+  DateTime time, {
+  required int dayStartHour,
+  required int intervalMinutes,
+}) {
+  final h = (time.hour - dayStartHour + 24) % 24;
+  final raw = h * 60 + time.minute;
+  final maxMinute = 1440 - intervalMinutes;
+  return ((raw ~/ intervalMinutes) * intervalMinutes).clamp(0, maxMinute);
+}
+
 /// Interactive 24-hour tension curve (*Spannungskurve*) screen with two-step
 /// tap placement, drag crosshair preview, and deferred chain analysis prompts.
 class TensionCurveScreen extends StatefulWidget {
@@ -70,11 +83,11 @@ class _TensionCurveScreenState extends State<TensionCurveScreen>
       ((minute / _intervalMinutes).round() * _intervalMinutes)
           .clamp(0, _maxMinute);
 
-  int get _currentCycleMinute {
-    final now = DateTime.now();
-    final h = (now.hour - widget.config.cycle.startHour + 24) % 24;
-    return _snapMinute(h * 60 + now.minute);
-  }
+  int get _currentCycleMinute => floorCycleMinuteForTime(
+        DateTime.now(),
+        dayStartHour: widget.config.cycle.startHour,
+        intervalMinutes: _intervalMinutes,
+      );
 
   @override
   bool get isTabActive => widget.isActive;

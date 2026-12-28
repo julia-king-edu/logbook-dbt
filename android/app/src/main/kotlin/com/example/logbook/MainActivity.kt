@@ -103,6 +103,23 @@ class MainActivity : FlutterActivity() {
                 } else {
                     result.success(path.ifBlank { fallbackName })
                 }
+            } else if (call.method == "openUrl") {
+                val url = call.argument<String>("url")
+                if (url.isNullOrBlank() || !url.startsWith("https://")) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    result.success(true)
+                } catch (_: ActivityNotFoundException) {
+                    result.success(false)
+                } catch (_: Exception) {
+                    result.success(false)
+                }
             } else {
                 result.notImplemented()
             }
