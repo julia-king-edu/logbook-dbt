@@ -660,14 +660,31 @@ class LogbookDatabase extends _$LogbookDatabase {
   }) =>
       tensionDao.saveCrisisAnalysis(analysis, dayStartHour: dayStartHour);
 
-  Future<DailyProtocolLog?> loadDailyLog(int dayKey) =>
-      dailyLogDao.loadDailyLog(dayKey);
+  Future<DailyProtocolLog?> loadDailyLog(
+    int dayKey, {
+    int weekStartDay = DateTime.monday,
+  }) => dailyLogDao.loadDailyLog(dayKey, weekStartDay: weekStartDay);
 
-  Future<Map<int, DailyProtocolLog>> loadDailyLogs() =>
-      dailyLogDao.loadDailyLogs();
+  Future<Map<int, DailyProtocolLog>> loadDailyLogs({
+    int weekStartDay = DateTime.monday,
+  }) => dailyLogDao.loadDailyLogs(weekStartDay: weekStartDay);
 
-  Future<void> saveDailyLog(DailyProtocolLog log) =>
-      dailyLogDao.saveDailyLog(log);
+  Future<void> saveDailyLog(
+    DailyProtocolLog log, {
+    int weekStartDay = DateTime.monday,
+  }) => dailyLogDao.saveDailyLog(log, weekStartDay: weekStartDay);
+
+  Future<bool> hasAnyWeeklyReviews() => dailyLogDao.hasAnyWeeklyReviews();
+
+  Future<void> migrateWeekStartDay({
+    required int oldWeekStartDay,
+    required int newWeekStartDay,
+    required int shiftDays,
+  }) => dailyLogDao.migrateWeekStartDay(
+    oldWeekStartDay: oldWeekStartDay,
+    newWeekStartDay: newWeekStartDay,
+    shiftDays: shiftDays,
+  );
 
   /// Migrates keys in `daily_logs.problem_behaviors_json` when a target behavior
   /// is renamed in Setup so historical entries are preserved.

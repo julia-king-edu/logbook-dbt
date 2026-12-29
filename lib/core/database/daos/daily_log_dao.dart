@@ -14,19 +14,20 @@ class DailyLogDao extends DatabaseAccessor<LogbookDatabase>
     with _$DailyLogDaoMixin {
   DailyLogDao(super.db);
 
-  int _weekMondayKeyForDayKey(int dayKey) {
-    final d = dateFromDayKey(dayKey);
-    return dayKeyFromDate(d.subtract(Duration(days: d.weekday - 1)));
-  }
-
-  Future<DailyProtocolLog?> loadDailyLog(int dayKey) async {
+  Future<DailyProtocolLog?> loadDailyLog(
+    int dayKey, {
+    int weekStartDay = DateTime.monday,
+  }) async {
     final row = await (select(
       dailyLogs,
     )..where((table) => table.dayKey.equals(dayKey))).getSingleOrNull();
-    final isSunday = dateFromDayKey(dayKey).weekday == DateTime.sunday;
-    final weeklyRow = isSunday
+    final isWeekEnd =
+        dateFromDayKey(dayKey).weekday == weekEndWeekdayFor(weekStartDay);
+    final weeklyRow = isWeekEnd
         ? await (select(weeklyReviews)..where(
-                (t) => t.weekMondayKey.equals(_weekMondayKeyForDayKey(dayKey)),
+                (t) => t.weekMondayKey.equals(
+                  weekStartKeyForDayKey(dayKey, weekStartDay: weekStartDay),
+                ),
               ))
               .getSingleOrNull()
         : null;
@@ -37,27 +38,30 @@ class DailyLogDao extends DatabaseAccessor<LogbookDatabase>
     return _rowToDailyLog(row, weeklyRow: weeklyRow);
   }
 
-  Future<Map<int, DailyProtocolLog>> loadDailyLogs() async {
+  Future<Map<int, DailyProtocolLog>> loadDailyLogs({
+    int weekStartDay = DateTime.monday,
+  }) async {
     final rows = await select(dailyLogs).get();
     final weeklyRows = await select(weeklyReviews).get();
-    final weeklyByMonday = {
+    final weeklyByStart = {
       for (final w in weeklyRows) w.weekMondayKey: w,
     };
+    final endWeekday = weekEndWeekdayFor(weekStartDay);
     final result = <int, DailyProtocolLog>{};
     for (final row in rows) {
-      final isSunday = dateFromDayKey(row.dayKey).weekday == DateTime.sunday;
-      final weeklyRow = isSunday
-          ? weeklyByMonday[_weekMondayKeyForDayKey(row.dayKey)]
+      final isWeekEnd = dateFromDayKey(row.dayKey).weekday == endWeekday;
+      final weeklyRow = isWeekEnd
+          ? weeklyByStart[
+              weekStartKeyForDayKey(row.dayKey, weekStartDay: weekStartDay)
+            ]
           : null;
       result[row.dayKey] = _rowToDailyLog(row, weeklyRow: weeklyRow);
     }
     for (final w in weeklyRows) {
-      final sundayKey = dayKeyFromDate(
-        dateFromDayKey(w.weekMondayKey).add(const Duration(days: 6)),
-      );
-      if (!result.containsKey(sundayKey)) {
-        result[sundayKey] = _mergeWeeklyReview(
-          DailyProtocolLog(dayKey: sundayKey),
+      final weekEndKey = weekEndKeyForStartKey(w.weekMondayKey);
+      if (!result.containsKey(weekEndKey)) {
+        result[weekEndKey] = _mergeWeeklyReview(
+          DailyProtocolLog(dayKey: weekEndKey),
           w,
         );
       }
@@ -128,7 +132,10 @@ class DailyLogDao extends DatabaseAccessor<LogbookDatabase>
     return weeklyRow != null ? _mergeWeeklyReview(log, weeklyRow) : log;
   }
 
-  Future<void> saveDailyLog(DailyProtocolLog log) async {
+  Future<void> saveDailyLog(
+    DailyProtocolLog log, {
+    int weekStartDay = DateTime.monday,
+  }) async {
     final effectiveStatus = log.effectiveDailyGoalStatus;
     final effectiveTherapyTasks = log.effectiveTherapyTasksStatus;
 
@@ -151,12 +158,16 @@ class DailyLogDao extends DatabaseAccessor<LogbookDatabase>
         log.mostPleasantWeekly.isNotEmpty ||
         log.mostUnpleasantWeekly.isNotEmpty;
     if (hasWeeklyData ||
-        dateFromDayKey(log.dayKey).weekday == DateTime.sunday) {
-      final mondayKey = _weekMondayKeyForDayKey(log.dayKey);
+        dateFromDayKey(log.dayKey).weekday ==
+            weekEndWeekdayFor(weekStartDay)) {
+      final weekStartKey = weekStartKeyForDayKey(
+        log.dayKey,
+        weekStartDay: weekStartDay,
+      );
       if (hasWeeklyData) {
         await into(weeklyReviews).insertOnConflictUpdate(
           WeeklyReviewsCompanion.insert(
-            weekMondayKey: Value(mondayKey),
+            weekMondayKey: Value(weekStartKey),
             weeklyGoalsJson: Value(
               jsonEncode(log.weeklyGoals.map((g) => g.toJson()).toList()),
             ),
@@ -168,7 +179,7 @@ class DailyLogDao extends DatabaseAccessor<LogbookDatabase>
       } else {
         await (delete(
           weeklyReviews,
-        )..where((t) => t.weekMondayKey.equals(mondayKey))).go();
+        )..where((t) => t.weekMondayKey.equals(weekStartKey))).go();
       }
     }
 
@@ -201,6 +212,117 @@ class DailyLogDao extends DatabaseAccessor<LogbookDatabase>
         customValuesJson: Value(jsonEncode(customValuesToSave)),
       ),
     );
+  }
+
+  /// Returns `true` when at least one `weekly_reviews` row exists.
+  Future<bool> hasAnyWeeklyReviews() async =>
+      (await select(weeklyReviews).get()).isNotEmpty;
+
+  /// Migrates `weekly_reviews` when the user changes [oldWeekStartDay] to
+  /// [newWeekStartDay].
+  ///
+  /// - Weekly goals and legacy free-text highlights are shifted by [shiftDays].
+  /// - Date-keyed highlights (`_weekly_day_*`) are re-homed into whichever new
+  ///   7-day week contains their actual `dayKey`, using the shifted week
+  ///   ([shiftDays]) as the tie-breaker if two old weeks collide.
+  Future<void> migrateWeekStartDay({
+    required int oldWeekStartDay,
+    required int newWeekStartDay,
+    required int shiftDays,
+  }) async {
+    if (oldWeekStartDay == newWeekStartDay) return;
+    await transaction(() async {
+      final rows = await select(weeklyReviews).get();
+      if (rows.isEmpty) return;
+
+      final migrated =
+          <
+            int,
+            ({
+              String weeklyGoalsJson,
+              Map<String, dynamic> highlights,
+              String mostPleasantWeekly,
+              String mostUnpleasantWeekly,
+            })
+          >{};
+
+      // Pass A: Shift weekly goals and legacy free-text highlights.
+      for (final w in rows) {
+        final newStartKey = dayKeyFromDate(
+          dateFromDayKey(w.weekMondayKey).add(Duration(days: shiftDays)),
+        );
+        final rawHighlights = decodeDbMap(w.highlightsJson);
+        final nonDayHighlights = <String, dynamic>{};
+        for (final entry in rawHighlights.entries) {
+          if (!entry.key.startsWith('_weekly_day_')) {
+            nonDayHighlights[entry.key] = entry.value;
+          }
+        }
+        final hasDayPleasant = rawHighlights.containsKey(
+          '_weekly_day_pleasant_events',
+        );
+        final hasDayDifficult = rawHighlights.containsKey(
+          '_weekly_day_difficult_events',
+        );
+        migrated[newStartKey] = (
+          weeklyGoalsJson: w.weeklyGoalsJson,
+          highlights: nonDayHighlights,
+          mostPleasantWeekly: hasDayPleasant ? '' : w.mostPleasantWeekly,
+          mostUnpleasantWeekly: hasDayDifficult ? '' : w.mostUnpleasantWeekly,
+        );
+      }
+
+      // Pass B: Re-home date-keyed `_weekly_day_*` highlights by actual dayKey.
+      for (final w in rows) {
+        final shiftedKey = dayKeyFromDate(
+          dateFromDayKey(w.weekMondayKey).add(Duration(days: shiftDays)),
+        );
+        final rawHighlights = decodeDbMap(w.highlightsJson);
+        for (final entry in rawHighlights.entries) {
+          if (!entry.key.startsWith('_weekly_day_')) continue;
+          final rawVal = entry.value;
+          if (rawVal is! num) continue;
+          final targetDayKey = rawVal.toInt();
+          final homeWeekKey = weekStartKeyForDayKey(
+            targetDayKey,
+            weekStartDay: newWeekStartDay,
+          );
+          final isPrimary = shiftedKey == homeWeekKey;
+          final bucket = migrated.putIfAbsent(
+            homeWeekKey,
+            () => (
+              weeklyGoalsJson: '[]',
+              highlights: <String, dynamic>{},
+              mostPleasantWeekly: '',
+              mostUnpleasantWeekly: '',
+            ),
+          );
+          if (!bucket.highlights.containsKey(entry.key) || isPrimary) {
+            bucket.highlights[entry.key] = targetDayKey;
+          }
+        }
+      }
+
+      await delete(weeklyReviews).go();
+      for (final entry in migrated.entries) {
+        final data = entry.value;
+        final hasData =
+            data.weeklyGoalsJson != '[]' ||
+            data.highlights.isNotEmpty ||
+            data.mostPleasantWeekly.isNotEmpty ||
+            data.mostUnpleasantWeekly.isNotEmpty;
+        if (!hasData) continue;
+        await into(weeklyReviews).insert(
+          WeeklyReviewsCompanion.insert(
+            weekMondayKey: Value(entry.key),
+            weeklyGoalsJson: Value(data.weeklyGoalsJson),
+            highlightsJson: Value(jsonEncode(data.highlights)),
+            mostPleasantWeekly: Value(data.mostPleasantWeekly),
+            mostUnpleasantWeekly: Value(data.mostUnpleasantWeekly),
+          ),
+        );
+      }
+    });
   }
 
   /// Migrates keys in `daily_logs.problem_behaviors_json` when a target behavior

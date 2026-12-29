@@ -151,6 +151,7 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     'daysSinceBehavior': config.reviewDaysSinceBehavior,
     'logSectionOrder': config.logSectionOrder,
     'setupCompleted': config.setupCompleted,
+    'weekStartDay': config.weekStartDay,
     'curveIntervalMinutes': config.curveIntervalMinutes,
     if (config.lastBackupAtMillis != null)
       'lastBackupAtMillis': config.lastBackupAtMillis,
@@ -222,6 +223,12 @@ class SettingsDao extends DatabaseAccessor<LogbookDatabase>
     }
     if (map['setupCompleted'] is bool) {
       config.setupCompleted = map['setupCompleted'] as bool;
+    }
+    if (map['weekStartDay'] is int) {
+      final w = map['weekStartDay'] as int;
+      if (w >= DateTime.monday && w <= DateTime.sunday) {
+        config.weekStartDay = w;
+      }
     }
     if (map['curveIntervalMinutes'] is int) {
       final v = map['curveIntervalMinutes'] as int;

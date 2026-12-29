@@ -87,6 +87,7 @@ class LogbookConfig {
   bool reviewShowDailyEntriesInWeeklyEvents = true;
   String reviewDaysSinceBehavior = '';
   bool setupCompleted = false;
+  int weekStartDay = DateTime.monday; // 1 = Monday .. 7 = Sunday
   int? lastBackupAtMillis;
   bool showDissociationDiary = true;
   bool showTensionDotNumbers = true;

@@ -132,7 +132,9 @@ class _ReviewWeeklyMatrixCardState extends State<ReviewWeeklyMatrixCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final days = l10n.matrixWeekdays;
+    final days = l10n.matrixWeekdaysFor(
+      weekStartDay: widget.selectedMonday.weekday,
+    );
     final monday = widget.selectedMonday;
     final defaultIds = LogItemConfig.defaultLayout().map((d) => d.id).toSet();
 

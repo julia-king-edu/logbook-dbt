@@ -57,6 +57,141 @@ extension _LogbookSetupPanel on _LogbookHomeState {
     ),
   );
 
+  Widget _weekStartCard(AppLocalizations l10n) => Container(
+    padding: LogbookInsets.cardTight,
+    decoration: BoxDecoration(
+      color: LogbookColors.panel,
+      borderRadius: BorderRadius.circular(LogbookRadii.card),
+      border: Border.all(color: LogbookColors.panelLight),
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: LogbookColors.aqua.withValues(alpha: .12),
+            borderRadius: BorderRadius.circular(LogbookRadii.medium),
+          ),
+          child: Icon(
+            Icons.calendar_view_week_rounded,
+            color: LogbookColors.aqua,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: LogbookGaps.small),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.weekStartTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: LogbookFontSizes.textMedium,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${l10n.formatWeekday(config.weekStartDay)} – ${l10n.formatWeekday(weekEndWeekdayFor(config.weekStartDay))}',
+                style: TextStyle(
+                  color: LogbookColors.mint,
+                  fontSize: LogbookFontSizes.textSmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          key: const ValueKey('edit_week_start_button'),
+          onPressed: () => _showWeekStartEditor(l10n),
+          child: Text(
+            l10n.edit,
+            style: const TextStyle(fontSize: LogbookFontSizes.textMedium),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _showWeekStartEditor(AppLocalizations l10n) async {
+    final oldDay = config.weekStartDay;
+    final newDay = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: LogbookColors.deepTeal,
+        title: Text(l10n.weekStartDialogTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var d = DateTime.monday; d <= DateTime.sunday; d++)
+                ListTile(
+                  key: ValueKey('week_start_option_$d'),
+                  title: Text(l10n.formatWeekday(d)),
+                  trailing: d == oldDay
+                      ? Icon(Icons.check_rounded, color: LogbookColors.aqua)
+                      : null,
+                  onTap: () => Navigator.pop(context, d),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
+    );
+    if (newDay == null || newDay == oldDay || !mounted) return;
+
+    final hasWeekly = await widget.database.hasAnyWeeklyReviews();
+    if (!mounted) return;
+
+    if (hasWeekly) {
+      final (:backwardDays, :forwardDays) = weekShiftOffsets(oldDay, newDay);
+      final startName = l10n.formatWeekday(newDay);
+      final endName = l10n.formatWeekday(weekEndWeekdayFor(newDay));
+      final chosenShift = await showDialog<int>(
+        context: context,
+        builder: (context) => AlertDialog(
+          key: const ValueKey('week_start_shift_dialog'),
+          backgroundColor: LogbookColors.deepTeal,
+          title: Text(l10n.weekStartShiftTitle),
+          content: Text(l10n.weekStartShiftBody(startName, endName)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            OutlinedButton(
+              key: const ValueKey('week_start_shift_backward'),
+              onPressed: () => Navigator.pop(context, backwardDays),
+              child: Text(l10n.weekStartShiftBackward(backwardDays.abs())),
+            ),
+            FilledButton(
+              key: const ValueKey('week_start_shift_forward'),
+              onPressed: () => Navigator.pop(context, forwardDays),
+              child: Text(l10n.weekStartShiftForward(forwardDays)),
+            ),
+          ],
+        ),
+      );
+      if (chosenShift == null || !mounted) return;
+      await widget.database.migrateWeekStartDay(
+        oldWeekStartDay: oldDay,
+        newWeekStartDay: newDay,
+        shiftDays: chosenShift,
+      );
+    }
+
+    if (!mounted) return;
+    _updateState(() => config.weekStartDay = newDay);
+    await _saveConfig();
+  }
+
   ({String mode, bool materialYou}) _themeParts() {
     final resolved = LogbookThemeType.fromString(config.themeMode);
     return switch (resolved) {
@@ -324,6 +459,8 @@ extension _LogbookSetupPanel on _LogbookHomeState {
               _defaultTabCard(l10n),
               const SizedBox(height: LogbookGaps.section),
               _cycleCard(l10n),
+              const SizedBox(height: LogbookGaps.section),
+              _weekStartCard(l10n),
               const SizedBox(height: LogbookGaps.section),
               _globalDissociationSettings(l10n),
               const SizedBox(height: LogbookGaps.section),

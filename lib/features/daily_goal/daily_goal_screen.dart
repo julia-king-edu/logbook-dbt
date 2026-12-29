@@ -77,10 +77,10 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
   bool _isDailyLocked(int dayKey) =>
       !_overrideUnlocked && _lockedDailyDayKeys.contains(dayKey);
 
-  DateTime get _selectedMonday {
-    final d = DateTime(widget.date.year, widget.date.month, widget.date.day);
-    return d.subtract(Duration(days: d.weekday - 1));
-  }
+  int get _weekStartDay => widget.config?.weekStartDay ?? DateTime.monday;
+
+  DateTime get _selectedMonday =>
+      weekStartFor(widget.date, weekStartDay: _weekStartDay);
 
   @override
   void initState() {
@@ -91,12 +91,13 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
   @override
   void didUpdateWidget(covariant DailyGoalScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final oldMonday = DateTime(
-      oldWidget.date.year,
-      oldWidget.date.month,
-      oldWidget.date.day,
-    ).subtract(Duration(days: oldWidget.date.weekday - 1));
+    final oldWeekStartDay = oldWidget.config?.weekStartDay ?? DateTime.monday;
+    final oldMonday = weekStartFor(
+      oldWidget.date,
+      weekStartDay: oldWeekStartDay,
+    );
     if (oldMonday != _selectedMonday ||
+        oldWeekStartDay != _weekStartDay ||
         (!oldWidget.isActive && widget.isActive)) {
       _loadWeek();
     } else if (oldWidget.config?.goalsLockMode != widget.config?.goalsLockMode) {
@@ -122,7 +123,9 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
   Future<void> _loadWeek() async {
     final monday = _selectedMonday;
     setState(() => _isLoading = true);
-    final allLogs = await widget.database.loadDailyLogs();
+    final allLogs = await widget.database.loadDailyLogs(
+      weekStartDay: _weekStartDay,
+    );
     if (!mounted || monday != _selectedMonday) return;
 
     final keys = [
@@ -161,7 +164,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
     }
 
     final today = currentCycleDate(widget.config?.cycle.startHour ?? 0);
-    final currentMonday = today.subtract(Duration(days: today.weekday - 1));
+    final currentMonday = weekStartFor(today, weekStartDay: _weekStartDay);
     final isCurrentWeek = monday == currentMonday;
     final hasAnyWeeklyGoal = _weeklyGoals.any((g) => g.text.trim().isNotEmpty);
 
@@ -169,7 +172,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
       _carryOverSundayKey = prevSundayKey;
       _carryOverWeeklyGoals = carryOver;
       _weeklyGoalsExpanded = !(isCurrentWeek &&
-          today.weekday != DateTime.monday &&
+          today.weekday != _weekStartDay &&
           hasAnyWeeklyGoal);
       _recomputeGoalLocks();
       _isLoading = false;
@@ -186,7 +189,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
     if (mode == LogbookConfig.goalsLockAllOff) return;
 
     final today = currentCycleDate(widget.config?.cycle.startHour ?? 0);
-    final currentMonday = today.subtract(Duration(days: today.weekday - 1));
+    final currentMonday = weekStartFor(today, weekStartDay: _weekStartDay);
     final monday = _selectedMonday;
     final isCurrentWeek = monday == currentMonday;
 
@@ -233,10 +236,14 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
       const Duration(milliseconds: 350),
       () async {
         final latest =
-            await widget.database.loadDailyLog(sundayKey) ??
+            await widget.database.loadDailyLog(
+              sundayKey,
+              weekStartDay: _weekStartDay,
+            ) ??
             DailyProtocolLog(dayKey: sundayKey);
         await widget.database.saveDailyLog(
           latest.copyWith(weeklyGoals: snapshot),
+          weekStartDay: _weekStartDay,
         );
       },
     );
@@ -309,7 +316,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
     final monday = _selectedMonday;
     final dayStartHour = widget.config?.cycle.startHour ?? 0;
     final today = currentCycleDate(dayStartHour);
-    final weekdays = l10n.matrixWeekdays;
+    final weekdays = l10n.matrixWeekdaysFor(weekStartDay: _weekStartDay);
 
     return ListView(
       padding: LogbookInsets.screen,
@@ -318,6 +325,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
           date: widget.date,
           onChanged: widget.onDateChanged,
           dayStartHour: dayStartHour,
+          weekStartDay: _weekStartDay,
           settingsExpanded: showInlineSettings,
           isLocked: _isLockIconLocked,
           canToggleLock: _hasAnyRuleLock,
@@ -408,6 +416,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
                                   final prevLog =
                                       await widget.database.loadDailyLog(
                                             sundayKey,
+                                            weekStartDay: _weekStartDay,
                                           ) ??
                                           DailyProtocolLog(dayKey: sundayKey);
                                   final updated = List<WeeklyGoal>.generate(
@@ -420,6 +429,7 @@ class _DailyGoalScreenState extends State<DailyGoalScreen>
                                       updated[goalIndex].copyWith(status: status);
                                   await widget.database.saveDailyLog(
                                     prevLog.copyWith(weeklyGoals: updated),
+                                    weekStartDay: _weekStartDay,
                                   );
                                 },
                               ),

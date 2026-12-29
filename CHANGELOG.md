@@ -2,6 +2,20 @@
 
 All notable user-facing changes to **DBT Logbook**. For detailed engineering notes, see [CHANGELOG_TECHNICAL.md](CHANGELOG_TECHNICAL.md).
 
+## [4.5.0] - 2026-12-29
+### Added
+- Configurable week start day (Monday–Sunday) in Global Settings, with backwards/forwards shift options for existing weekly goals and automatic re-homing of weekly highlights
+- Two-week German & English sample backups and example PDF reports in `docs/`, plus localized READMEs with screenshot galleries and an Obtainium install guide
+
+### Changed
+- All end-of-week actions (weekly highlight pickers, weekly goal evaluation, and incomplete-week auto-collapse in Review) now follow the configured last day of the week instead of always Sunday
+- Dissociation Diary PDF date/time cells now display `Weekday, dd.mm.yyyy hh:mm` across three lines
+
+### Fixed
+- Crash after pressing Enter in the backup password dialog
+- Desktop backup export/import file handling and false "restored" message when canceling the file picker
+- PDF Table 1 and daily tension curve page headers now show the true weekday names for custom week start days
+
 ## [4.4.1] - 2026-12-28
 ### Added
 - In-app Privacy Policy viewer (loaded offline from `PRIVACY.md`) in Global Settings

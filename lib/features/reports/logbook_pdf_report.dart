@@ -108,8 +108,9 @@ class LogbookPdfReport {
     final headerBg = PdfColor.fromHex('#E8EFEF');
     final today = currentCycleDate(config.cycle.startHour);
     final monday =
-        weekMonday ?? today.subtract(Duration(days: today.weekday - 1));
-    final weekdays = reportL10n.matrixWeekdays;
+        weekMonday ??
+        weekStartFor(today, weekStartDay: config.weekStartDay);
+    final weekdays = reportL10n.matrixWeekdaysFor(weekStartDay: monday.weekday);
 
     document.addPage(
       pw.MultiPage(
@@ -177,7 +178,7 @@ class LogbookPdfReport {
             points: dayPoints,
             analyses: filteredAnalyses,
             linkedDissociationHours: linkedHours,
-            dayName: reportL10n.formatWeekday(index + 1),
+            dayName: reportL10n.formatWeekday(date.weekday),
             teal: teal,
             aqua: aqua,
             muted: muted,
@@ -267,11 +268,10 @@ class LogbookPdfReport {
     required PdfColor headerBg,
     required AppLocalizations l10n,
   }) {
-    final fullHeaders = List.generate(
-      7,
-      (index) =>
-          '${l10n.formatWeekday(index + 1)} ${monday.add(Duration(days: index)).day.toString().padLeft(2, '0')}.${monday.add(Duration(days: index)).month.toString().padLeft(2, '0')}',
-    );
+    final fullHeaders = List.generate(7, (index) {
+      final d = monday.add(Duration(days: index));
+      return '${l10n.formatWeekday(d.weekday)} ${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
+    });
 
     final table1Rows = <pw.TableRow>[
       _table1Row(
@@ -1878,10 +1878,12 @@ class LogbookPdfReport {
 
     String formatDateTime(DissociationEntry entry) {
       final dt = entry.occurredAt;
+      final w = l10n.formatWeekday(dt.weekday);
       final d =
-          '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${(dt.year % 100).toString().padLeft(2, '0')}';
-      final h = '${dt.hour.toString().padLeft(2, '0')}:00';
-      return '$d\n$h';
+          '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year.toString().padLeft(4, '0')}';
+      final h =
+          '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      return '$w,\n$d\n$h';
     }
 
     return [

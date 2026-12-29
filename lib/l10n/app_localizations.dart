@@ -1280,6 +1280,42 @@ abstract class AppLocalizations {
   /// **'Save day cycle'**
   String get saveDayCycle;
 
+  /// No description provided for @weekStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Week start day'**
+  String get weekStartTitle;
+
+  /// No description provided for @weekStartDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of the week'**
+  String get weekStartDialogTitle;
+
+  /// No description provided for @weekStartShiftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift existing weekly data?'**
+  String get weekStartShiftTitle;
+
+  /// No description provided for @weekStartShiftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whether to shift existing weekly goals backwards or forwards to the new {startDay} – {endDay} weeks. Weekly highlights automatically stay with the week containing their logged day.'**
+  String weekStartShiftBody(String startDay, String endDay);
+
+  /// No description provided for @weekStartShiftBackward.
+  ///
+  /// In en, this message translates to:
+  /// **'Backwards (-{days} {days, plural, =1{day} other{days}})'**
+  String weekStartShiftBackward(int days);
+
+  /// No description provided for @weekStartShiftForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwards (+{days} {days, plural, =1{day} other{days}})'**
+  String weekStartShiftForward(int days);
+
   /// No description provided for @showTensionDotNumbersLabel.
   ///
   /// In en, this message translates to:

@@ -30,16 +30,16 @@ Eine lokale Begleit-App für die **Dialektisch-Behaviorale Therapie (DBT)**. Log
 - **24-Stunden-Spannungskurve (*Spannungskurve*)**:
   - Tippen zum Eintragen, Editieren oder Löschen von `Spannungspunkten`. 
   - **Konfigurierbarer Tageszyklus & Intervalle**: Frei wählbarer Tagesbeginn (z. B. `04:00 → 04:00`), einstellbares Intervall für die Spannungskurve (alle **30 Min.**, **1 Stunde** oder **2 Stunden**).
-  - **Homesreen-Widget**: `4×1`-Widget (`1–10`) mit Material-You-Farben, Abwählen per erneutem Tippen und einstellbarer Hintergrundtransparenz -> trägt ein, ohne die App zu öffnen.
+  - **Homescreen-Widget**: `4×1`-Widget (`1–10`) mit Material-You-Farben, Abwählen per erneutem Tippen und einstellbarer Hintergrundtransparenz -> trägt ein, ohne die App zu öffnen.
 - **Tagesprotokoll (*Wochenprotokoll*)**:
   - Kartenbasiertes Tagesprotokoll mit Tagesziel-Auswertung.
   - Erfasst Tagesevents (angenehme Ereignisse, schwierige Ereignisse, Selbstwirksamkeit), therapierelevante Metriken (Belastung, Selbstmitgefühl, Suizidgedanken, Dissoziation, Schlafqualität, Therapievertrauen, angenehme Aktivitäten, Bewegung), *Neue Wege*, Problemverhalten (Drang & Handlung), angewandte Skills, Trinkmenge (mL) und Wochenhighlights.
   - Protokoll-Layout, Inhalte und Problemverhalten / *Neue Wege* frei anpassbar.
 - **Dissoziationsfunktionen**
-  - In den Einstellungen können alle auf Dissoziationen bezogenen Funkionen aktiviert/deaktiviert werden. Damit wird die App übersichtlicher, wenn Dissoziationen kein Problem sind. 
+  - In den Einstellungen können alle auf Dissoziationen bezogenen Funktionen aktiviert/deaktiviert werden. Damit wird die App übersichtlicher, wenn Dissoziationen kein Problem sind. 
 - **Wochenrückblick & PDF-Export**:
   - Anpassbare, sortierbare Rückblick-Module: **Wochenziele**, **Ereignisse der Woche**, 7-Tage-*Wochenprotokoll*-Matrix, durchschnittlicher Spannungsverlauf, **Vollständigkeit der Woche**, **Krisenanalysen**, **Dissoziationstagebuch**, ....
-  - Export der Daten als PDF möglich. Enthält Wochenprotokoll-Matrix (inkl. Tagesziele), eine Spannungskurve pro Tag inkl. Verhaltensanalysen, sowie das **Dissoziationstagebuch** (falls Dissoziationsfunktionen aktiviert sind). Das Export-Format folgt gängigen DBT-Arbeitsblättern. 
+  - Export der Daten als PDF möglich. Enthält Wochenprotokoll-Matrix (inkl. Tagesziele), eine Spannungskurve pro Tag inkl. Verhaltensanalysen, sowie das **Dissoziationstagebuch** (falls Dissoziationsfunktionen aktiviert sind). Das Export-Format folgt gängigen DBT-Arbeitsblättern ([Beispiel-PDF](docs/beispiel-wochenbericht-de.pdf)). 
 - **Skills-Bibliothek & *Skillsketten***:
   - Integrierte DBT-Skills-Bibliothek (aufgeteilt in Hochstress, Krisenbewältigung, Gefühlsregulation und Achtsamkeit).
   - Eigene Skills hinzufügbar.
@@ -49,7 +49,7 @@ Eine lokale Begleit-App für die **Dialektisch-Behaviorale Therapie (DBT)**. Log
   - Bei Hochspannung (`>= 7/10`) kann eine **Verhaltensanalyse** (*Situation → Gedanken → Gefühle → Verhalten → Konsequenzen*) ausgefüllt werden, um die Situation später in der Therapie weitergeben zu können.
   - Wenn Dissoziationsfunktionen aktiviert wurden, kann alternativ zur Verhaltensanalyse das **Dissoziationstagebuch** ausgefüllt werden (*Symptome → Auslöser → Verwundbarkeit & Frühwarnzeichen → Ausprobierte Skills & Hilfreichkeit → Konsequenzen*). 
 - **Einstellungen & Benachrichtigungen**:
-  - Globale Einstellungen auf jedem Tab verfügbar (Theme, Sprache (Deutsch & Englisch), Start-Tab, Tagesbeginn, ...).
+  - Globale Einstellungen auf jedem Tab verfügbar (Theme, Sprache (Deutsch & Englisch), Start-Tab, Tagesbeginn, Wochenbeginn, ...).
   - Tab-Spezifische Einstellungen aufgeteilt auf die einzelnen Tabs, um nicht zu überfordern.
   - Optionale Erinnerungen pro Tab (Ziele, Kurve und Protokoll).
 - **Datenschutz & verschlüsselte Backups**:

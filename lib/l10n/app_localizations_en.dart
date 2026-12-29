@@ -654,6 +654,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveDayCycle => 'Save day cycle';
 
   @override
+  String get weekStartTitle => 'Week start day';
+
+  @override
+  String get weekStartDialogTitle => 'First day of the week';
+
+  @override
+  String get weekStartShiftTitle => 'Shift existing weekly data?';
+
+  @override
+  String weekStartShiftBody(String startDay, String endDay) {
+    return 'Choose whether to shift existing weekly goals backwards or forwards to the new $startDay – $endDay weeks. Weekly highlights automatically stay with the week containing their logged day.';
+  }
+
+  @override
+  String weekStartShiftBackward(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return 'Backwards (-$days $_temp0)';
+  }
+
+  @override
+  String weekStartShiftForward(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return 'Forwards (+$days $_temp0)';
+  }
+
+  @override
   String get showTensionDotNumbersLabel => 'Show numbers on tension points';
 
   @override

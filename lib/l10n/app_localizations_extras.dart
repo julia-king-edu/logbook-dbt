@@ -10,6 +10,14 @@ extension AppLocalizationsExtras on AppLocalizations {
       ? const ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
       : const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
+  /// Returns short weekday labels rotated to start on [weekStartDay]
+  /// (`1` = Monday .. `7` = Sunday).
+  List<String> matrixWeekdaysFor({int weekStartDay = DateTime.monday}) {
+    final base = matrixWeekdays;
+    final start = (weekStartDay - 1) % 7;
+    return [for (var i = 0; i < 7; i++) base[(start + i) % 7]];
+  }
+
   String formatWeekday(int weekday) {
     const de = [
       'Montag',

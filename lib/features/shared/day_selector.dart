@@ -297,6 +297,7 @@ class WeekSelector extends StatelessWidget {
     required this.date,
     required this.onChanged,
     this.dayStartHour = 0,
+    this.weekStartDay = DateTime.monday,
     this.onOpenSettings,
     this.settingsExpanded = false,
     this.trailingBoxChild,
@@ -308,6 +309,7 @@ class WeekSelector extends StatelessWidget {
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
   final int dayStartHour;
+  final int weekStartDay;
   final VoidCallback? onOpenSettings;
   final bool settingsExpanded;
   final Widget? trailingBoxChild;
@@ -315,10 +317,8 @@ class WeekSelector extends StatelessWidget {
   final bool canToggleLock;
   final VoidCallback? onToggleLock;
 
-  DateTime get _selectedMonday {
-    final d = _dateOnly(date);
-    return d.subtract(Duration(days: d.weekday - 1));
-  }
+  DateTime get _selectedMonday =>
+      weekStartFor(_dateOnly(date), weekStartDay: weekStartDay);
 
   Future<void> _pick(BuildContext context) async {
     final picked = await showLogbookDatePicker(
@@ -336,7 +336,7 @@ class WeekSelector extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final monday = _selectedMonday;
     final today = currentCycleDate(dayStartHour);
-    final currentMonday = today.subtract(Duration(days: today.weekday - 1));
+    final currentMonday = weekStartFor(today, weekStartDay: weekStartDay);
     final canAdvance = monday.isBefore(currentMonday);
     final label = formatWeekRangeLabel(monday, currentYear: today.year);
 

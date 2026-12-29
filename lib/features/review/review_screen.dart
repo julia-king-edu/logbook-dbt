@@ -135,19 +135,19 @@ class ReviewScreenState extends State<ReviewScreen>
 
   DateTime get _effectiveDate => widget.date ?? selectedWeek;
 
-  DateTime get selectedMonday {
-    final monday = _effectiveDate.subtract(
-      Duration(days: _effectiveDate.weekday - 1),
-    );
-    return DateTime(monday.year, monday.month, monday.day);
-  }
+  int get _weekStartDay => widget.config.weekStartDay;
+
+  DateTime get selectedMonday =>
+      weekStartFor(_effectiveDate, weekStartDay: _weekStartDay);
 
   Future<void> exportReview() async {
 
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final dayStartHour = widget.config.cycle.startHour;
-    final dailyLogs = await widget.database.loadDailyLogs();
+    final dailyLogs = await widget.database.loadDailyLogs(
+      weekStartDay: _weekStartDay,
+    );
     final analyses = await widget.database.loadCrisisAnalyses(
       dayStartHour: dayStartHour,
     );
@@ -170,7 +170,8 @@ class ReviewScreenState extends State<ReviewScreen>
     for (final analysis in analyses) {
       final date = dateFromDayKey(analysis.dayKey);
       if (!date.isBefore(selectedMonday) && date.isBefore(weekEndExclusive)) {
-        analysesByWeekday.putIfAbsent(date.weekday, () => []).add(analysis);
+        final offset = date.difference(selectedMonday).inDays + 1;
+        analysesByWeekday.putIfAbsent(offset, () => []).add(analysis);
       }
     }
     for (final list in analysesByWeekday.values) {
@@ -275,7 +276,7 @@ class ReviewScreenState extends State<ReviewScreen>
       )
     >(
       future: Future.wait([
-        widget.database.loadDailyLogs(),
+        widget.database.loadDailyLogs(weekStartDay: _weekStartDay),
         widget.database.loadAllTensionPoints(
           dayStartHour: widget.config.cycle.startHour,
         ),
@@ -300,9 +301,10 @@ class ReviewScreenState extends State<ReviewScreen>
         final dissociationEntries = snapshot.data?.$4 ?? const [];
 
         final today = currentCycleDate(widget.config.cycle.startHour);
-        final currentMonday = today.subtract(Duration(days: today.weekday - 1));
+        final currentMonday = weekStartFor(today, weekStartDay: _weekStartDay);
         final isIncompleteCurrentWeek =
-            selectedMonday == currentMonday && today.weekday != DateTime.sunday;
+            selectedMonday == currentMonday &&
+            today.weekday != weekEndWeekdayFor(_weekStartDay);
 
         Widget buildBlock(ReviewBlockConfig block) {
           return switch (block.id) {
@@ -448,6 +450,7 @@ class ReviewScreenState extends State<ReviewScreen>
     return WeekSelector(
       date: _effectiveDate,
       dayStartHour: widget.config.cycle.startHour,
+      weekStartDay: _weekStartDay,
       onChanged: (newDate) {
         if (widget.onDateChanged != null) {
           widget.onDateChanged!(newDate);

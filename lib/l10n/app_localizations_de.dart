@@ -656,6 +656,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saveDayCycle => 'Tageszyklus speichern';
 
   @override
+  String get weekStartTitle => 'Wochenbeginn';
+
+  @override
+  String get weekStartDialogTitle => 'Erster Tag der Woche';
+
+  @override
+  String get weekStartShiftTitle => 'Bestehende Wochendaten verschieben?';
+
+  @override
+  String weekStartShiftBody(String startDay, String endDay) {
+    return 'Wähle, ob bestehende Wochenziele rückwärts oder vorwärts in die neuen $startDay – $endDay-Wochen verschoben werden sollen. Wochenhighlights bleiben automatisch bei der Woche ihres jeweiligen Tages.';
+  }
+
+  @override
+  String weekStartShiftBackward(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tage',
+      one: 'Tag',
+    );
+    return 'Rückwärts (-$days $_temp0)';
+  }
+
+  @override
+  String weekStartShiftForward(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tage',
+      one: 'Tag',
+    );
+    return 'Vorwärts (+$days $_temp0)';
+  }
+
+  @override
   String get showTensionDotNumbersLabel =>
       'Zahlen auf Spannungspunkten anzeigen';
 

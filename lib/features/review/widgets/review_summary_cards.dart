@@ -39,7 +39,9 @@ class _ReviewWeeklyGoalsCardState extends State<ReviewWeeklyGoalsCard> {
         dayKeyFromDate(widget.selectedMonday.add(const Duration(days: 6)));
     final goals = widget.logs[sundayKey]?.weeklyGoals ?? const <WeeklyGoal>[];
     final activeGoals = goals.where((g) => g.text.trim().isNotEmpty).toList();
-    final weekdays = l10n.matrixWeekdays;
+    final weekdays = l10n.matrixWeekdaysFor(
+      weekStartDay: widget.selectedMonday.weekday,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +203,9 @@ class _ReviewWeeklyEventsCardState extends State<ReviewWeeklyEventsCard> {
     final sundayDate = widget.selectedMonday.add(const Duration(days: 6));
     final sundayKey = dayKeyFromDate(sundayDate);
     final sundayLog = widget.logs[sundayKey];
-    final weekdays = l10n.matrixWeekdays;
+    final weekdays = l10n.matrixWeekdaysFor(
+      weekStartDay: widget.selectedMonday.weekday,
+    );
     final activeItems = widget.config.layoutItems
         .where(
           (i) =>
@@ -401,7 +405,9 @@ class ReviewCrisisSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final weekdays = l10n.matrixWeekdays;
+    final weekdays = l10n.matrixWeekdaysFor(
+      weekStartDay: selectedMonday.weekday,
+    );
     final weekKeys = <int, int>{
       for (var i = 0; i < 7; i++)
         dayKeyFromDate(selectedMonday.add(Duration(days: i))): i,
@@ -581,7 +587,9 @@ class ReviewDissociationSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final weekdays = l10n.matrixWeekdays;
+    final weekdays = l10n.matrixWeekdaysFor(
+      weekStartDay: selectedMonday.weekday,
+    );
     final weekKeys = <int, int>{
       for (var i = 0; i < 7; i++)
         dayKeyFromDate(selectedMonday.add(Duration(days: i))): i,
@@ -990,7 +998,9 @@ class ReviewCompletenessSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final weekdays = l10n.matrixWeekdays;
+    final weekdays = l10n.matrixWeekdaysFor(
+      weekStartDay: selectedMonday.weekday,
+    );
     final today = currentCycleDate(config.cycle.startHour);
     bool isFutureDay(int offset) =>
         selectedMonday.add(Duration(days: offset)).isAfter(today);

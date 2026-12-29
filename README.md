@@ -39,7 +39,7 @@ A local companion app for **Dialectical Behavior Therapy (DBT)**. Logbook digiti
   - All dissociation-related features can be enabled or disabled in settings, keeping the app simpler when dissociation is not a concern.
 - **Weekly Review & PDF Export**:
   - Customizable, reorderable review modules: **Weekly Goals**, **Events of the week**, 7-day *Weekly Protocol* matrix, average tension curve, **Weekly Completeness**, **Crisis Analyses**, **Dissociation Diary**, and more.
-  - Data can be exported as PDF, containing the weekly protocol matrix (incl. daily goals), one tension curve per day incl. chain analyses, and the **Dissociation Diary** (if dissociation features are enabled). The export layout follows common DBT worksheets.
+  - Data can be exported as PDF, containing the weekly protocol matrix (incl. daily goals), one tension curve per day incl. chain analyses, and the **Dissociation Diary** (if dissociation features are enabled). The export layout follows common DBT worksheets ([example PDF](docs/example-weekly-report-en.pdf)).
 - **Skills Library & *Skill Chains***:
   - Built-in DBT skills library (grouped into high distress, crisis survival, emotion regulation, and mindfulness).
   - Custom skills can be added.
@@ -49,7 +49,7 @@ A local companion app for **Dialectical Behavior Therapy (DBT)**. Logbook digiti
   - At high tension (`>= 7/10`), you can fill out a **Chain Analysis** (*Situation → Thoughts → Feelings → Behavior → Consequences*) so you can share the situation in therapy later.
   - When dissociation features are enabled, you can fill out the **Dissociation Diary** instead (*Symptoms → Triggers → Vulnerability & Early Warning Signs → Skills Tried & Helpfulness → Consequences*).
 - **Settings & Notifications**:
-  - Global settings available from every tab (theme, language (German & English), default launch tab, day start time, ...).
+  - Global settings available from every tab (theme, language (German & English), default launch tab, day start time, week start day, ...).
   - Tab-specific settings split across individual tabs to avoid clutter.
   - Optional daily reminders per tab (Goals, Curve, and Log).
 - **Privacy & Encrypted Backups**:

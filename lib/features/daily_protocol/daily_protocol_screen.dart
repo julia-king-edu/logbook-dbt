@@ -84,6 +84,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
 
   Timer? _debounceSave;
 
+  int get _weekStartDay => widget.config.weekStartDay;
+  bool get _isLastDayOfWeek =>
+      widget.date.weekday == weekEndWeekdayFor(_weekStartDay);
+
   int get dayKey => dayKeyFromDate(widget.date);
 
   @override
@@ -96,6 +100,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
   void didUpdateWidget(covariant DailyProtocolScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.date != widget.date ||
+        oldWidget.config.weekStartDay != widget.config.weekStartDay ||
         (!oldWidget.isActive && widget.isActive)) {
       _loadLog();
     } else if (oldWidget.config.logLockMode != widget.config.logLockMode) {
@@ -118,10 +123,15 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
 
   Future<void> _loadLog() async {
     final requestedDayKey = dayKey;
-    final log = await widget.database.loadDailyLog(requestedDayKey);
+    final log = await widget.database.loadDailyLog(
+      requestedDayKey,
+      weekStartDay: _weekStartDay,
+    );
     Map<int, DailyProtocolLog> weekLogs = {};
-    if (widget.date.weekday == DateTime.sunday) {
-      weekLogs = await widget.database.loadDailyLogs();
+    if (_isLastDayOfWeek) {
+      weekLogs = await widget.database.loadDailyLogs(
+        weekStartDay: _weekStartDay,
+      );
     }
     if (!mounted || requestedDayKey != dayKey) return;
 
@@ -146,13 +156,19 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
 
   Future<void> _saveLog() async {
     _debounceSave?.cancel();
-    await widget.database.saveDailyLog(currentLog);
+    await widget.database.saveDailyLog(
+      currentLog,
+      weekStartDay: _weekStartDay,
+    );
   }
 
   void _debouncedSave() {
     _debounceSave?.cancel();
     _debounceSave = Timer(const Duration(milliseconds: 300), () {
-      widget.database.saveDailyLog(currentLog);
+      widget.database.saveDailyLog(
+        currentLog,
+        weekStartDay: _weekStartDay,
+      );
     });
   }
 
@@ -315,7 +331,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
   Widget _buildDailyGoalCard(AppLocalizations l10n) {
     final goalText = currentLog.dailyGoal.trim();
     final hasGoal = goalText.isNotEmpty;
-    final isSunday = widget.date.weekday == DateTime.sunday;
+    final isSunday = _isLastDayOfWeek;
     final activeWeeklyGoals = <(int, WeeklyGoal)>[
       if (isSunday)
         for (var i = 0; i < currentLog.weeklyGoals.length && i < 3; i++)
@@ -617,7 +633,7 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
         children: [
           for (var i = 0; i < items.length; i++) ...[
             buildItem(items[i]),
-            if (widget.date.weekday == DateTime.sunday &&
+            if (_isLastDayOfWeek &&
                 items[i].type == LogItemType.text)
               _buildSundayWeeklyHighlightPicker(items[i], l10n),
             if (i < items.length - 1) const SizedBox(height: LogbookGaps.medium),
@@ -647,12 +663,8 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
       _ => (log.customValues[item.id] as String? ?? '').trim(),
     };
 
-    final weekdays = l10n.matrixWeekdays;
-    final monday = DateTime(
-      widget.date.year,
-      widget.date.month,
-      widget.date.day,
-    ).subtract(Duration(days: widget.date.weekday - 1));
+    final weekdays = l10n.matrixWeekdaysFor(weekStartDay: _weekStartDay);
+    final monday = weekStartFor(widget.date, weekStartDay: _weekStartDay);
     final options = <(int, String, String)>[];
     for (var d = 0; d < 7; d++) {
       final k = dayKeyFromDate(monday.add(Duration(days: d)));
@@ -1342,7 +1354,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
                               fluidController.text = '$next';
                             }
                           });
-                          widget.database.saveDailyLog(currentLog);
+                          widget.database.saveDailyLog(
+                            currentLog,
+                            weekStartDay: _weekStartDay,
+                          );
                         },
                       ),
                   ],
@@ -1407,7 +1422,10 @@ class _DailyProtocolScreenState extends State<DailyProtocolScreen>
             currentLog = currentLog.copyWith(customValues: map);
           });
           if (immediate) {
-            widget.database.saveDailyLog(currentLog);
+            widget.database.saveDailyLog(
+              currentLog,
+              weekStartDay: _weekStartDay,
+            );
           } else {
             _debouncedSave();
           }

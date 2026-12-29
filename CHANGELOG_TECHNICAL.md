@@ -4,6 +4,33 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ---
 
+## [4.5.0] - 2026-12-29
+
+### Customizable Week Start Day & Strategy-1 Migration
+- **Core Helpers & Persistence (`lib/core/utils/date_key.dart`, `lib/l10n/app_localizations_extras.dart`, `lib/core/models/logbook_config.dart`, `lib/core/database/daos/settings_dao.dart`, `lib/core/database/daos/snapshot_dao.dart`, `lib/features/home/logbook_controller.dart`)**:
+  - Added `weekEndWeekdayFor`, `weekStartFor`, `weekStartKeyForDayKey`, `weekEndKeyForStartKey`, and `weekShiftOffsets`, plus `AppLocalizationsExtras.matrixWeekdaysFor({weekStartDay})`.
+  - Added `weekStartDay` (`1` = Monday .. `7` = Sunday) to `LogbookConfig`, persisted in `reviewSettingsJson` (included in encrypted backups without a schema migration).
+- **Database Generalization & Migration (`lib/core/database/daos/daily_log_dao.dart`, `lib/core/database/logbook_database.dart`)**:
+  - Parameterized `loadDailyLog`, `loadDailyLogs`, and `saveDailyLog` with `{int weekStartDay = DateTime.monday}` so `weekly_reviews` attach to the configured last day of each week.
+  - Added `hasAnyWeeklyReviews()` and transactional `migrateWeekStartDay(...)` implementing Strategy 1: shifts weekly goals & legacy text highlights by the user-chosen backward/forward offset, and re-homes `_weekly_day_*` highlights into whichever new 7-day week contains their actual `dayKey` (using the shifted week as tie-breaker on collision).
+- **Screens, Global Settings & PDF Export (`day_selector.dart`, `daily_goal_screen.dart`, `daily_protocol_screen.dart`, `review_screen.dart`, `review_summary_cards.dart`, `weekly_matrix_card.dart`, `logbook_pdf_report.dart`, `logbook_setup_panel.dart`, `logbook_home.dart`, `lib/l10n/`)**:
+  - Wired `weekStartDay` across `WeekSelector`, Goals, Daily Protocol, Review cards, and `LogbookPdfReport` so end-of-week highlight pickers, weekly goal evaluation, incomplete-week auto-collapse, and rotated weekday headers all follow the configured week start.
+  - Added `_weekStartCard` and `_showWeekStartEditor` in Global Settings (skipping the shift dialog when no `weekly_reviews` exist) with new EN/DE ARB keys (`weekStartTitle`, `weekStartDialogTitle`, `weekStartShiftTitle`, `weekStartShiftBody`, `weekStartShiftBackward`, `weekStartShiftForward`).
+  - Fixed `exportReview()` to index crisis analyses by week offset (`1..7`), fixed `LogbookPdfReport` Table 1 and daily curve headers to use `date.weekday`, and formatted Dissociation Diary PDF timestamps as 3-line `Weekday,\ndd.mm.yyyy\nhh:mm`.
+
+### Backup Dialog & Desktop File Picker Fixes
+- **Password Dialog Lifecycle (`lib/features/home/logbook_home.dart`, `lib/features/home/widgets/setup_locks_and_backup_panel.dart`)**:
+  - Extracted `_BackupPasswordDialog` (`StatefulWidget`) so its `TextEditingController` is disposed in `State.dispose()` after the pop transition finishes.
+- **Desktop `file_picker` Handling (`lib/features/backup/logbook_backup_service.dart`)**:
+  - Wrote encrypted bytes directly via `File(savedPath).writeAsBytes(...)` on Linux/macOS/Windows in `exportBackup`.
+  - Changed `importBackup` to return `Future<bool>`, safely handle empty cancel results, and fall back to `File(picked.path!).readAsBytes()` when `picked.bytes` is null; `_importBackup` only shows `backupRestored` when `true`.
+
+### Docs, Demo Data & Tests
+- Added localized `README.de.md`, moved store screenshots into `docs/screenshots/{en,de,raw}/`, added 2-week EN & DE encrypted demo backups (`!docs/*.logbook`) and rendered example PDFs in `docs/`.
+- Added `test/week_start_day_test.dart` (7 tests) and a backup password dialog regression test in `test/protocol_order_and_setup_test.dart`.
+
+---
+
 ## [4.4.1] - 2026-12-28
 
 ### Privacy Policy Dialog, Medical Disclaimer & Release Hardening

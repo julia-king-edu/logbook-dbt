@@ -325,6 +325,36 @@
   "dayCycleTitle": "Your day cycle",
   "dayCycleSubtitle": "Choose when your 24-hour day begins. The tension curve will adjust accordingly.",
   "saveDayCycle": "Save day cycle",
+  "weekStartTitle": "Week start day",
+  "weekStartDialogTitle": "First day of the week",
+  "weekStartShiftTitle": "Shift existing weekly data?",
+  "weekStartShiftBody": "Choose whether to shift existing weekly goals backwards or forwards to the new {startDay} – {endDay} weeks. Weekly highlights automatically stay with the week containing their logged day.",
+  "@weekStartShiftBody": {
+    "placeholders": {
+      "startDay": {
+        "type": "String"
+      },
+      "endDay": {
+        "type": "String"
+      }
+    }
+  },
+  "weekStartShiftBackward": "Backwards (-{days} {days, plural, =1{day} other{days}})",
+  "@weekStartShiftBackward": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "weekStartShiftForward": "Forwards (+{days} {days, plural, =1{day} other{days}})",
+  "@weekStartShiftForward": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "showTensionDotNumbersLabel": "Show numbers on tension points",
   "showDissociationDiaryLabel": "Enable dissociation features",
   "showDissociationDiarySubtitle": "Enables the dissociation diary, anti-dissociation skill chain, dissociation skills tab, and the relvant pages in the PDF export.",

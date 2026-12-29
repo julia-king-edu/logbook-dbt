@@ -30,7 +30,7 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
 
   Future<Map<String, dynamic>> exportSnapshot() async {
     final config = await db.loadConfig();
-    final dailyLogs = await db.loadDailyLogs();
+    final dailyLogs = await db.loadDailyLogs(weekStartDay: config.weekStartDay);
     final analyses = await db.loadCrisisAnalyses(
       dayStartHour: config.cycle.startHour,
     );
@@ -344,6 +344,7 @@ class SnapshotDao extends DatabaseAccessor<LogbookDatabase>
               ? Map<String, dynamic>.from(log['customValues'] as Map)
               : {},
         ),
+        weekStartDay: config.weekStartDay,
       );
     }
 
