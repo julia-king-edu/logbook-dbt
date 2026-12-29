@@ -368,8 +368,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                           const SizedBox(height: LogbookGaps.small),
                           InkWell(
                             key: const ValueKey('privacy_policy_link'),
-                            onTap: () =>
-                                openExternalUrl(context, kPrivacyPolicyUrl),
+                            onTap: () => showPrivacyPolicyDialog(context),
                             borderRadius: BorderRadius.circular(
                               LogbookRadii.small,
                             ),
@@ -379,7 +378,7 @@ extension _LogbookSetupPanel on _LogbookHomeState {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.open_in_new_rounded,
+                                    Icons.description_outlined,
                                     size: 15,
                                     color: LogbookColors.aqua,
                                   ),

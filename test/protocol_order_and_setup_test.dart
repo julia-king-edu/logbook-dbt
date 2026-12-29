@@ -1,11 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logbook/core/database/logbook_database.dart';
 import 'package:logbook/core/models/logbook_config.dart';
-import 'package:logbook/core/utils/external_link.dart';
 import 'package:logbook/features/home/logbook_home.dart';
 import 'package:logbook/l10n/app_localizations.dart';
 
@@ -92,7 +90,7 @@ void main() {
   });
 
   testWidgets(
-      'Global settings shows privacy policy link and medical disclaimer',
+      'Global settings shows privacy notice and medical disclaimer',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(900, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -101,14 +99,6 @@ void main() {
       ..setupCompleted = true
       ..userNamePrompted = true;
     await database.saveConfig(config);
-
-    final launchedUrls = <String>[];
-    var shouldOpen = true;
-    externalUrlLauncherOverride = (url) async {
-      launchedUrls.add(url);
-      return shouldOpen;
-    };
-    addTearDown(() => externalUrlLauncherOverride = null);
 
     await tester.pumpWidget(
       buildApp(LogbookHome(database: database), locale: const Locale('en')),
@@ -129,7 +119,7 @@ void main() {
     final privacyLink = find.byKey(const ValueKey('privacy_policy_link'));
     final disclaimerCard = find.byKey(const ValueKey('medical_disclaimer_card'));
 
-    await tester.ensureVisible(privacyLink);
+    await tester.ensureVisible(disclaimerCard);
     await tester.pumpAndSettle();
 
     expect(privacyCard, findsOneWidget);
@@ -139,29 +129,15 @@ void main() {
 
     await tester.tap(privacyLink);
     await tester.pumpAndSettle();
-    expect(launchedUrls, [kPrivacyPolicyUrl]);
 
-    String? copiedText;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copiedText = (call.arguments as Map<dynamic, dynamic>)['text'] as String?;
-        }
-        return null;
-      },
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null),
+    expect(find.byKey(const ValueKey('privacy_policy_dialog')), findsOneWidget);
+    expect(
+      find.textContaining('local-first and private by design', findRichText: true),
+      findsOneWidget,
     );
 
-    shouldOpen = false;
-    await tester.tap(privacyLink);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(launchedUrls, [kPrivacyPolicyUrl, kPrivacyPolicyUrl]);
-    expect(copiedText, kPrivacyPolicyUrl);
-    expect(find.text('Link copied: $kPrivacyPolicyUrl'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('privacy_policy_dialog')), findsNothing);
   });
 }

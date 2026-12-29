@@ -61,3 +61,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local store-asset generation virtualenv
+play-store/.venv/

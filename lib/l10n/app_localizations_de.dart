@@ -1069,12 +1069,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyPolicyLinkLabel =>
-      'Vollständige Datenschutzerklärung öffnen';
-
-  @override
-  String linkCopiedSnackbar(String url) {
-    return 'Link kopiert: $url';
-  }
+      'Vollständige Datenschutzerklärung lesen';
 
   @override
   String get medicalDisclaimerTitle => 'Kein Medizinprodukt';

@@ -488,14 +488,6 @@
   "privateByDesignTitle": "Privacy notice",
   "privateByDesignBody": "Your settings and data are stored only in the local database. No connection to external servers is made.",
   "privacyPolicyLinkLabel": "Read full privacy policy",
-  "linkCopiedSnackbar": "Link copied: {url}",
-  "@linkCopiedSnackbar": {
-    "placeholders": {
-      "url": {
-        "type": "String"
-      }
-    }
-  },
   "medicalDisclaimerTitle": "Not a medical device",
   "medicalDisclaimerBody": "Logbook is a personal self-tracking companion for DBT therapy. It is not a medical device and does not replace professional medical, psychological, or emergency care.",
   "pdfWeeklyProtocolTitle": "Weekly Protocol",

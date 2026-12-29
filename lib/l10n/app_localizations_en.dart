@@ -1060,11 +1060,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicyLinkLabel => 'Read full privacy policy';
 
   @override
-  String linkCopiedSnackbar(String url) {
-    return 'Link copied: $url';
-  }
-
-  @override
   String get medicalDisclaimerTitle => 'Not a medical device';
 
   @override

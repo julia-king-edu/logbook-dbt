@@ -5,7 +5,6 @@ import '../../app/theme/logbook_theme.dart';
 import '../../core/database/logbook_database.dart';
 import '../../core/models/log_item_config.dart';
 import '../../core/models/logbook_config.dart';
-import '../../core/utils/external_link.dart';
 import '../../l10n/app_localizations.dart';
 import '../backup/logbook_backup_service.dart';
 import '../crisis/emergency_skill_kit.dart';
@@ -23,6 +22,7 @@ import 'logbook_controller.dart';
 import 'widgets/add_custom_item_wizard_dialog.dart';
 import 'widgets/changelog_dialog.dart';
 import 'widgets/initial_setup_dialog.dart';
+import 'widgets/privacy_policy_dialog.dart';
 
 part 'widgets/logbook_setup_panel.dart';
 part 'widgets/setup_review_panel.dart';

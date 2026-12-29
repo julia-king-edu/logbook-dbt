@@ -35,6 +35,7 @@ flutter:
   uses-material-design: true
   assets:
     - CHANGELOG.md
+    - PRIVACY.md
     - assets/fonts/LiberationSans-Regular.ttf
     - assets/fonts/LiberationSans-Bold.ttf
     - assets/fonts/LiberationSans-Italic.ttf

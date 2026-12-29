@@ -2006,12 +2006,6 @@ abstract class AppLocalizations {
   /// **'Read full privacy policy'**
   String get privacyPolicyLinkLabel;
 
-  /// No description provided for @linkCopiedSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Link copied: {url}'**
-  String linkCopiedSnackbar(String url);
-
   /// No description provided for @medicalDisclaimerTitle.
   ///
   /// In en, this message translates to:

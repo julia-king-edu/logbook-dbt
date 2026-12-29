@@ -1,0 +1,5 @@
+- Offline-Ansicht der Datenschutzerklärung (PRIVACY.md) in den globalen Einstellungen
+- Hinweis "Kein Medizinprodukt" in den globalen Einstellungen und beim ersten Start
+- Android Auto-Backup und Geräteübertragung deaktiviert
+- "Jetzt"-Button der Spannungskurve rundet immer auf das letzte Intervall ab
+- F-Droid-Metadaten vorbereitet und APK DependencyInfoBlock deaktiviert

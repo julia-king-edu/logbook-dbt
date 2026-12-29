@@ -4,11 +4,12 @@ All notable user-facing changes to **DBT Logbook**. For detailed engineering not
 
 ## [4.4.1] - 2026-12-28
 ### Added
-- Clickable Privacy Policy link inside the Privacy notice card in Global Settings
+- In-app Privacy Policy viewer (loaded offline from `PRIVACY.md`) in Global Settings
 - "Not a medical device" disclaimer card in Global Settings and the first-run welcome dialog
 
 ### Changed
 - Disabled Android Auto Backup and device-to-device transfer so local data stays strictly on-device
+- Prepared F-Droid metadata (Fastlane EN/DE listings & screenshots) and disabled Android APK DependencyInfoBlock
 
 ### Fixed
 - Tension Curve "Now" button and initial time selection now always round down to the most recent time slot instead of jumping ahead to the next one
