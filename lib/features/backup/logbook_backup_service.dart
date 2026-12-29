@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -24,16 +25,21 @@ class LogbookBackupService {
   }) async {
     final snapshot = await database.exportSnapshot();
     final encoded = await encryptSnapshot(snapshot, password);
-    return FilePicker.platform.saveFile(
+    final savedPath = await FilePicker.platform.saveFile(
       dialogTitle: 'Export Logbook backup',
       fileName: 'logbook-backup.logbook',
       bytes: encoded,
       type: FileType.custom,
       allowedExtensions: ['logbook'],
     );
+    if (savedPath != null &&
+        (Platform.isLinux || Platform.isMacOS || Platform.isWindows)) {
+      await File(savedPath).writeAsBytes(encoded);
+    }
+    return savedPath;
   }
 
-  static Future<void> importBackup({
+  static Future<bool> importBackup({
     required LogbookDatabase database,
     required String password,
   }) async {
@@ -43,12 +49,16 @@ class LogbookBackupService {
       allowedExtensions: ['logbook'],
       withData: true,
     );
-    if (result == null || result.files.single.bytes == null) return;
-    final snapshot = await decryptSnapshot(
-      result.files.single.bytes!,
-      password,
-    );
+    if (result == null || result.files.isEmpty) return false;
+    final picked = result.files.single;
+    var bytes = picked.bytes;
+    if (bytes == null && picked.path != null) {
+      bytes = await File(picked.path!).readAsBytes();
+    }
+    if (bytes == null) return false;
+    final snapshot = await decryptSnapshot(bytes, password);
     await database.restoreSnapshot(snapshot);
+    return true;
   }
 
   /// Encrypts [snapshot] into the v2 backup envelope using a random per-backup

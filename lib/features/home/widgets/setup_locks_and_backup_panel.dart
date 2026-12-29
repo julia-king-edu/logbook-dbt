@@ -112,33 +112,10 @@ extension _LogbookSetupLocksAndBackupPanel on _LogbookHomeState {
   }
 
   Future<String?> _backupPassword(AppLocalizations l10n) async {
-    final controller = TextEditingController();
     final password = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.backupPasswordTitle),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          obscureText: true,
-          onSubmitted: (_) => Navigator.pop(context, controller.text),
-          decoration: InputDecoration(
-            hintText: l10n.backupPasswordHint,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(l10n.continueAction),
-          ),
-        ],
-      ),
+      builder: (_) => const _BackupPasswordDialog(),
     );
-    controller.dispose();
     return password?.isEmpty == true ? null : password;
   }
 
@@ -171,11 +148,11 @@ extension _LogbookSetupLocksAndBackupPanel on _LogbookHomeState {
     final password = await _backupPassword(l10n);
     if (password == null) return;
     try {
-      await LogbookBackupService.importBackup(
+      final restored = await LogbookBackupService.importBackup(
         database: widget.database,
         password: password,
       );
-      if (mounted) {
+      if (mounted && restored) {
         showAppSnackBar(context, l10n.backupRestored);
       }
     } catch (error) {

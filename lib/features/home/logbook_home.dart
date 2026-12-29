@@ -83,6 +83,50 @@ class _UserNameDialogState extends State<_UserNameDialog> {
   }
 }
 
+class _BackupPasswordDialog extends StatefulWidget {
+  const _BackupPasswordDialog();
+
+  @override
+  State<_BackupPasswordDialog> createState() => _BackupPasswordDialogState();
+}
+
+class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.backupPasswordTitle),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        obscureText: true,
+        onSubmitted: (_) => Navigator.pop(context, _controller.text),
+        decoration: InputDecoration(
+          hintText: l10n.backupPasswordHint,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: Text(l10n.continueAction),
+        ),
+      ],
+    );
+  }
+}
+
 class LogbookHome extends StatefulWidget {
   const LogbookHome({
     super.key,

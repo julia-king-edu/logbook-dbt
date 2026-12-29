@@ -8,6 +8,7 @@ resources/*
 *.pem
 *.key
 *.logbook
+!docs/*.logbook
 .env
 .env.*
 key.properties

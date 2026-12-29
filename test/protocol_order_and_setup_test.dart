@@ -140,4 +140,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('privacy_policy_dialog')), findsNothing);
   });
+
+  testWidgets(
+      'Submitting backup password dialog with Enter does not dispose controller early',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final config = LogbookConfig()
+      ..setupCompleted = true
+      ..userNamePrompted = true;
+    await database.saveConfig(config);
+
+    await tester.pumpWidget(
+      buildApp(LogbookHome(database: database), locale: const Locale('en')),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+
+    final settingsToggle = find.descendant(
+      of: find.byType(IconButton),
+      matching: find.byIcon(Icons.tune_rounded),
+    );
+    await tester.tap(settingsToggle.first);
+    await tester.pumpAndSettle();
+
+    final restoreButton = find.text('Restore backup');
+    await tester.ensureVisible(restoreButton);
+    await tester.pumpAndSettle();
+    await tester.tap(restoreButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Backup password'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'demo');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Backup password'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
