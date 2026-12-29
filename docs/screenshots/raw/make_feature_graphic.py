@@ -239,7 +239,7 @@ def prompt_non_empty(label: str) -> str:
 def main():
     parser = argparse.ArgumentParser(description="Google Play Store EN + DE feature graphic generator.")
     parser.add_argument("--icon", type=Path, default=Path("icon.png"), help="Path to icon.png")
-    parser.add_argument("--out-dir", type=Path, default=Path("out"), help="Base output directory")
+    parser.add_argument("--out-dir", type=Path, default=Path(".."), help="Base output directory")
     parser.add_argument("--title", type=str, default=None, help="Shared title (prompted if omitted)")
     parser.add_argument("--subtitle-en", type=str, default=None, help="English subtitle (prompted if omitted)")
     parser.add_argument("--subtitle-de", type=str, default=None, help="German subtitle (prompted if omitted)")

@@ -1,5 +1,0 @@
-- Added offline in-app Privacy Policy viewer (PRIVACY.md) in Global Settings
-- Added "Not a medical device" disclaimer card in Global Settings and first-run dialog
-- Disabled Android Auto Backup and device-to-device data transfer
-- Fixed tension curve "Now" button and initial selection to always round down to the latest slot
-- Prepared F-Droid metadata and disabled APK DependencyInfoBlock

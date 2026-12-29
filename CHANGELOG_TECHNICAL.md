@@ -6,7 +6,7 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
 
 ## [4.4.1] - 2026-12-28
 
-### Privacy Policy Dialog, Medical Disclaimer & F-Droid Readiness
+### Privacy Policy Dialog, Medical Disclaimer & Release Hardening
 - **Offline Privacy Policy Viewer (`PRIVACY.md`, `pubspec.yaml`, `lib/features/home/widgets/privacy_policy_dialog.dart`, `lib/features/home/widgets/logbook_setup_panel.dart`, `lib/features/home/logbook_home.dart`)**:
   - Bundled `PRIVACY.md` as a Flutter asset in `pubspec.yaml`.
   - Added `showPrivacyPolicyDialog` mirroring `changelog_dialog.dart` to render `PRIVACY.md` completely offline with selectable rich text and zero network access.
@@ -15,10 +15,10 @@ Detailed engineering changelog for **DBT Logbook**, documenting architectural ch
   - Created reusable `MedicalDisclaimerCard` styled with `LogbookColors.amber` tint and `Icons.info_outline_rounded`.
   - Placed directly below `privacy_notice_card` in Global Settings and inside a `SingleChildScrollView` in `showInitialSetupDialog`.
   - Added EN/DE l10n keys (`privacyPolicyLinkLabel`, `medicalDisclaimerTitle`, `medicalDisclaimerBody`) and regenerated `app_localizations*.dart`.
-- **Android Auto Backup Disabled & F-Droid Metadata (`android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/data_extraction_rules.xml`, `android/app/build.gradle.kts`, `fastlane/metadata/android/`)**:
+- **Android Auto Backup Disabled & Release Hardening (`android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/data_extraction_rules.xml`, `android/app/build.gradle.kts`, `README.md`)**:
   - Added `android:allowBackup="false"`, `android:fullBackupContent="false"`, and `android:dataExtractionRules="@xml/data_extraction_rules"` excluding all domains (`root`, `file`, `database`, `sharedpref`, `external`) from cloud backup and device transfer.
   - Disabled AGP's encrypted `DependencyInfoBlock` via `dependenciesInfo { includeInApk = false; includeInBundle = false }`.
-  - Added Fastlane metadata under `fastlane/metadata/android/{en-US,de-DE}/` (titles, descriptions, `changelogs/4.txt`, `icon.png`, `featureGraphic.png`, and `phoneScreenshots/`).
+  - Added an Obtainium auto-update installation guide (plus direct APK fallback) to `README.md`.
   - Ignored `play-store/.venv/` in `.gitignore`.
 
 ### Tension Curve Time-Slot Flooring

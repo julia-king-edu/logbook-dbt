@@ -9,7 +9,7 @@ All notable user-facing changes to **DBT Logbook**. For detailed engineering not
 
 ### Changed
 - Disabled Android Auto Backup and device-to-device transfer so local data stays strictly on-device
-- Prepared F-Droid metadata (Fastlane EN/DE listings & screenshots) and disabled Android APK DependencyInfoBlock
+- Disabled Google's encrypted DependencyInfoBlock in Android release APKs
 
 ### Fixed
 - Tension Curve "Now" button and initial time selection now always round down to the most recent time slot instead of jumping ahead to the next one

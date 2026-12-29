@@ -2,7 +2,7 @@
   {
     "locale": "de",
     "input": "de/curve.png",
-    "output": "out/de/curve.png",
+    "output": "../de/curve.png",
     "include": true,
     "headline": "Digitale Spannungskurve",
     "subtitle": "Erfasse Hochspannung und Dissoziation"
@@ -10,7 +10,7 @@
   {
     "locale": "de",
     "input": "de/chain.png",
-    "output": "out/de/chain.png",
+    "output": "../de/chain.png",
     "include": true,
     "headline": "Interaktive Skillskette",
     "subtitle": "Benutze vordefinierte Skills oder füge eigene hinzu"
@@ -18,7 +18,7 @@
   {
     "locale": "de",
     "input": "de/log.png",
-    "output": "out/de/log.png",
+    "output": "../de/log.png",
     "include": true,
     "headline": "Tages- & Wochenprotokoll",
     "subtitle": "Mit frei anpassbaren Kategorien"
@@ -26,7 +26,7 @@
   {
     "locale": "de",
     "input": "de/goals.png",
-    "output": "out/de/goals.png",
+    "output": "../de/goals.png",
     "include": true,
     "headline": "Tages- & Wochenziele",
     "subtitle": "Mit einstellbaren Erinnerungen"
@@ -34,7 +34,7 @@
   {
     "locale": "de",
     "input": "de/goals-combined.png",
-    "output": "out/de/goals-combined.png",
+    "output": "../de/goals-combined.png",
     "include": true,
     "headline": "Themes",
     "subtitle": "Dark- und Light-Themes verfügbar"
@@ -42,7 +42,7 @@
   {
     "locale": "de",
     "input": "de/goals-light.png",
-    "output": "out/de/goals-light.png",
+    "output": "../de/goals-light.png",
     "include": false,
     "headline": "",
     "subtitle": ""
@@ -50,7 +50,7 @@
   {
     "locale": "de",
     "input": "de/review.png",
-    "output": "out/de/review.png",
+    "output": "../de/review.png",
     "include": true,
     "headline": "Wöchentliche Zusammenfassungen",
     "subtitle": "Auch als PDF exportierbar"
@@ -58,7 +58,7 @@
   {
     "locale": "de",
     "input": "de/review-combined.png",
-    "output": "out/de/review-combined.png",
+    "output": "../de/review-combined.png",
     "include": true,
     "headline": "Material You",
     "subtitle": "Passt sich auf Wunsch deinem Android an"
@@ -66,7 +66,7 @@
   {
     "locale": "de",
     "input": "de/review-material-you.png",
-    "output": "out/de/review-material-you.png",
+    "output": "../de/review-material-you.png",
     "include": false,
     "headline": "",
     "subtitle": ""
@@ -74,7 +74,7 @@
   {
     "locale": "en",
     "input": "en/curve.png",
-    "output": "out/en/curve.png",
+    "output": "../en/curve.png",
     "include": true,
     "headline": "Digital Tension Curve",
     "subtitle": "Track high tension and dissociation"
@@ -82,7 +82,7 @@
   {
     "locale": "en",
     "input": "en/chain.png",
-    "output": "out/en/chain.png",
+    "output": "../en/chain.png",
     "include": true,
     "headline": "Interactive Skills Chain",
     "subtitle": "Use predefined skills or add your own"
@@ -90,7 +90,7 @@
   {
     "locale": "en",
     "input": "en/log.png",
-    "output": "out/en/log.png",
+    "output": "../en/log.png",
     "include": true,
     "headline": "Daily & Weekly Log",
     "subtitle": "With freely customizable categories"
@@ -98,7 +98,7 @@
   {
     "locale": "en",
     "input": "en/goals.png",
-    "output": "out/en/goals.png",
+    "output": "../en/goals.png",
     "include": true,
     "headline": "Daily & Weekly Goals",
     "subtitle": "With customizable reminders"
@@ -106,7 +106,7 @@
   {
     "locale": "en",
     "input": "en/goals-combined.png",
-    "output": "out/en/goals-combined.png",
+    "output": "../en/goals-combined.png",
     "include": true,
     "headline": "Themes",
     "subtitle": "Dark and light themes available"
@@ -114,7 +114,7 @@
   {
     "locale": "en",
     "input": "en/goals-light.png",
-    "output": "out/en/goals-light.png",
+    "output": "../en/goals-light.png",
     "include": false,
     "headline": "",
     "subtitle": ""
@@ -122,7 +122,7 @@
   {
     "locale": "en",
     "input": "en/review.png",
-    "output": "out/en/review.png",
+    "output": "../en/review.png",
     "include": true,
     "headline": "Weekly Summaries",
     "subtitle": "Also exportable as PDF"
@@ -130,7 +130,7 @@
   {
     "locale": "en",
     "input": "en/review-combined.png",
-    "output": "out/en/review-combined.png",
+    "output": "../en/review-combined.png",
     "include": true,
     "headline": "Material You",
     "subtitle": "Adapts to your Android if desired"
@@ -138,7 +138,7 @@
   {
     "locale": "en",
     "input": "en/review-material-you.png",
-    "output": "out/en/review-material-you.png",
+    "output": "../en/review-material-you.png",
     "include": false,
     "headline": "",
     "subtitle": ""

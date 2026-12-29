@@ -320,7 +320,7 @@ def run_from_manifest(manifest_path: Path, font_bold, font_reg):
 def main():
     parser = argparse.ArgumentParser(description="Interactive Google Play Store screenshot builder.")
     parser.add_argument("--dir", type=Path, default=Path("."), help="Base directory containing de/ and en/")
-    parser.add_argument("--out", type=Path, default=Path("out"), help="Output directory")
+    parser.add_argument("--out", type=Path, default=Path(".."), help="Output directory")
     parser.add_argument("--locales", nargs="+", default=["de", "en"], help="Locale folders to walk")
     parser.add_argument("--manifest", type=Path, default=Path("playstore_manifest.json"), help="Manifest JSON path")
     parser.add_argument("--render-manifest", action="store_true", help="Re-render from existing manifest without prompts")
